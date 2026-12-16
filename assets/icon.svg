@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title desc">
+  <title id="title">AssetVault</title>
+  <desc id="desc">Three luminous asset layers, sealed by a keyhole in a machined vault dial.</desc>
+  <defs>
+    <linearGradient id="case" x2=".32" y2="1">
+      <stop stop-color="#526e9d"/><stop offset=".32" stop-color="#2b4266"/>
+      <stop offset=".76" stop-color="#17233e"/><stop offset="1" stop-color="#10162d"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".12" y2="1">
+      <stop stop-color="#afcbed"/><stop offset=".22" stop-color="#6584b9"/>
+      <stop offset=".68" stop-color="#1b294b"/><stop offset="1" stop-color="#06091b"/>
+    </linearGradient>
+    <linearGradient id="titanium" x1=".16" y1="0" x2=".84" y2="1">
+      <stop stop-color="#8399c1"/><stop offset=".16" stop-color="#fbffff"/>
+      <stop offset=".31" stop-color="#acc4e4"/><stop offset=".48" stop-color="#6077a1"/>
+      <stop offset=".64" stop-color="#92a9cc"/><stop offset=".82" stop-color="#e5f4ff"/>
+      <stop offset="1" stop-color="#637ba9"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1=".24" x2=".67" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".42" stop-color="#97afcf"/>
+      <stop offset=".58" stop-color="#435981"/><stop offset="1" stop-color="#243558"/>
+    </linearGradient>
+    <radialGradient id="well" cx=".47" cy=".37" r=".64">
+      <stop stop-color="#274976"/><stop offset=".65" stop-color="#132340"/><stop offset="1" stop-color="#080d21"/>
+    </radialGradient>
+    <linearGradient id="iris" x1="0" y1=".5" x2="1" y2=".5">
+      <stop stop-color="#989aff"/><stop offset=".49" stop-color="#7355ff"/>
+      <stop offset=".51" stop-color="#5935ee"/><stop offset="1" stop-color="#b570ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1=".5" x2="1" y2=".5">
+      <stop stop-color="#59dfff"/><stop offset=".49" stop-color="#338aff"/>
+      <stop offset=".51" stop-color="#1252f4"/><stop offset="1" stop-color="#668bff"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".23" x2=".68" y2="1">
+      <stop stop-color="#bcffea"/><stop offset=".4" stop-color="#48ffdf"/>
+      <stop offset=".74" stop-color="#14d9ef"/><stop offset="1" stop-color="#0fa8ff"/>
+    </linearGradient>
+    <linearGradient id="glint" x1=".3" x2=".7" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#76faff" stop-opacity=".25"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <path id="body" d="M388 100H636C739 100 795 100 852 151C910 203 924 258 924 388V636C924 766 910 821 852 873C795 924 739 924 636 924H388C285 924 229 924 172 873C114 821 100 766 100 636V388C100 258 114 203 172 151C229 100 285 100 388 100Z"/>
+    <path id="tile" d="M484 309Q512 294 540 309L721 405Q754 423 721 441L540 537Q512 552 484 537L303 441Q270 423 303 405Z"/>
+    <path id="key" d="M489 425a39 39 0 1 1 46 0l13 43q3 10-8 10h-56q-11 0-8-10Z"/>
+    <g id="quarter" stroke="#23395d" stroke-linecap="round">
+      <path id="tick" d="M512 177v12" stroke-width="7"/>
+      <use xlink:href="#tick" transform="rotate(15 512 512)"/>
+      <use xlink:href="#tick" transform="rotate(30 512 512)"/>
+      <use xlink:href="#tick" transform="rotate(45 512 512)"/>
+      <use xlink:href="#tick" transform="rotate(60 512 512)"/>
+      <use xlink:href="#tick" transform="rotate(75 512 512)"/>
+    </g>
+  </defs>
+  <!-- Enamel housing, inset to match the macOS icon grid. -->
+  <use xlink:href="#body" y="17" fill="#000522" opacity=".38" filter="url(#blur)"/>
+  <use xlink:href="#body" fill="url(#lip)"/>
+  <use xlink:href="#body" transform="translate(512 506) scale(.983 .971) translate(-512 -512)" fill="url(#case)"/>
+  <!-- Recessed steel bezel. -->
+  <circle cx="512" cy="524" r="361" fill="#030819" filter="url(#blur)"/>
+  <circle cx="512" cy="512" r="361" fill="#080f24" stroke="#b0cdff" stroke-opacity=".24" stroke-width="3"/>
+  <circle cx="512" cy="512" r="352" fill="url(#bevel)"/>
+  <circle cx="512" cy="510" r="341" fill="url(#titanium)"/>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90 512 512)"/>
+  <use xlink:href="#quarter" transform="rotate(180 512 512)"/><use xlink:href="#quarter" transform="rotate(270 512 512)"/>
+  <circle cx="512" cy="512" r="313" fill="url(#bevel)" transform="rotate(180 512 512)"/>
+  <circle cx="512" cy="512" r="302" fill="url(#well)" stroke="#0a142d" stroke-width="5"/>
+  <circle cx="512" cy="512" r="281" fill="none" stroke="#6791d3" stroke-width="2" opacity=".3"/>
+  <!-- The three planes are spaced to remain distinct at Dock sizes. -->
+  <g stroke-linejoin="round">
+    <use xlink:href="#tile" y="199" fill="#6943ff" opacity=".55" filter="url(#blur)"/>
+    <use xlink:href="#tile" y="192" fill="#4223b2"/>
+    <use xlink:href="#tile" y="182" fill="url(#iris)" stroke="#c7afff" stroke-width="4"/>
+    <use xlink:href="#tile" y="110" fill="#060d39" stroke="#0a1640" stroke-width="17"/>
+    <use xlink:href="#tile" y="102" fill="#124abe"/>
+    <use xlink:href="#tile" y="91" fill="url(#blue)" stroke="#9adfff" stroke-width="4"/>
+    <use xlink:href="#tile" y="20" fill="#041939" stroke="#051738" stroke-width="17"/>
+    <use xlink:href="#tile" y="11" fill="#008ccf"/>
+    <use xlink:href="#tile" fill="url(#glass)" stroke="url(#glint)" stroke-width="6"/>
+    <use xlink:href="#key" y="5" fill="#a4ffff" opacity=".75"/>
+    <use xlink:href="#key" fill="#0c1935" stroke="#068db1" stroke-width="3"/>
+  </g>
+</svg>

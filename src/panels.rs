@@ -1,0 +1,334 @@
+//! Image Browser side panels. Store desired widths separately from viewport constraints.
+use super::{META_PANEL_WIDTH, PhotosApp, SIDEBAR_WIDTH, shell::RAIL_WIDTH};
+use gpui_kit::component::resizable::{HandleEdge, resize_handle};
+use gpui_kit::{
+    AppContext, Axis, Context, IntoElement, Render, Window, base::InteractiveElementExt as _, div,
+};
+use serde::{Deserialize, Serialize};
+
+const MIN_SOURCES: f32 = 140.;
+const MIN_INSPECTOR: f32 = 260.;
+const GRID_PADDING: f32 = 24.;
+const MIN_GRID: f32 = 120.;
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct PanelPreferences {
+    pub sources: f32,
+    pub inspector: f32,
+    pub hide_activity: bool,
+    pub collapsed: bool,
+    pub show_inspector: bool,
+}
+
+impl Default for PanelPreferences {
+    fn default() -> Self {
+        Self {
+            sources: SIDEBAR_WIDTH,
+            inspector: META_PANEL_WIDTH,
+            hide_activity: false,
+            collapsed: false,
+            show_inspector: true,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct Layout {
+    pub width: f32,
+    pub inspector: bool,
+    pub grid_width: f32,
+    pub source_width: f32,
+    pub inspector_width: f32,
+}
+
+impl Layout {
+    /// Centre a full row, not each individual row, so the last row stays aligned.
+    pub fn grid_metrics(&self, cell: f32, gap: f32) -> (usize, f32) {
+        let cols = (((self.grid_width + gap) / (cell + gap)).floor() as usize).clamp(1, 64);
+        let used = cols as f32 * cell + (cols - 1) as f32 * gap;
+        (cols, ((self.grid_width + GRID_PADDING - used) / 2.).floor())
+    }
+}
+
+impl PanelPreferences {
+    pub fn normalize(&mut self) {
+        self.sources = self.sources.round().clamp(MIN_SOURCES, 420.);
+        self.inspector = self.inspector.round().clamp(MIN_INSPECTOR, 600.);
+    }
+
+    pub fn rail_width(self) -> f32 {
+        if self.hide_activity { 0. } else { RAIL_WIDTH }
+    }
+
+    pub fn layout(self, viewport: f32) -> Layout {
+        let width = viewport - self.rail_width();
+        let budget = width - GRID_PADDING - MIN_GRID;
+        let inspector =
+            self.show_inspector && (self.collapsed || budget >= MIN_SOURCES + MIN_INSPECTOR);
+        let reserve = if inspector { MIN_INSPECTOR } else { 0. };
+        let source_width = self.sources.min((budget - reserve).max(MIN_SOURCES));
+        let occupied = if self.collapsed { 0. } else { source_width };
+        let inspector_width = self.inspector.min((budget - occupied).max(MIN_INSPECTOR));
+        let grid_width =
+            width - GRID_PADDING - occupied - if inspector { inspector_width } else { 0. };
+        Layout {
+            width,
+            inspector,
+            grid_width,
+            source_width,
+            inspector_width,
+        }
+    }
+
+    fn drag(&mut self, side: Side, viewport: f32, x: f32) {
+        let layout = self.layout(viewport);
+        let spare = layout.grid_width - MIN_GRID;
+        match side {
+            Side::Sources => {
+                self.sources = (x - self.rail_width()).min(layout.source_width + spare)
+            }
+            Side::Inspector => self.inspector = (viewport - x).min(layout.inspector_width + spare),
+        }
+        self.normalize();
+    }
+}
+
+pub const STRIP_PADDING: f32 = 20.;
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct GallerySize {
+    pub thumbnail: f32,
+    pub inspector: f32,
+}
+
+impl Default for GallerySize {
+    fn default() -> Self {
+        Self {
+            thumbnail: 72.,
+            inspector: META_PANEL_WIDTH,
+        }
+    }
+}
+
+impl GallerySize {
+    pub fn normalize(&mut self) {
+        self.thumbnail = self.thumbnail.round().clamp(48., 160.);
+        self.inspector = self.inspector.round().clamp(MIN_INSPECTOR, 600.);
+    }
+
+    pub fn constrained(self, width: f32, height: f32) -> Self {
+        Self {
+            inspector: self.inspector.min((width - 200.).max(MIN_INSPECTOR)),
+            thumbnail: self.thumbnail.min((height - 240. - STRIP_PADDING).max(48.)),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Side {
+    Sources,
+    Inspector,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Panel {
+    Grid(Side),
+    Gallery,
+    Filmstrip,
+}
+
+// GPUI moves this empty preview; the actual panel is resized in place.
+impl Render for Panel {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+    }
+}
+
+impl PhotosApp {
+    pub(super) fn restore_layout(&mut self, cx: &mut Context<Self>) {
+        self.display.restore_layout();
+        self.display.save();
+        self.reveal_selection = true;
+        cx.notify();
+    }
+
+    pub(super) fn resize_handle(&self, panel: Panel, cx: &Context<Self>) -> gpui_kit::AnyElement {
+        let (id, edge) = match panel {
+            Panel::Grid(Side::Sources) => ("resize-sources", HandleEdge::Trailing),
+            Panel::Grid(Side::Inspector) => ("resize-inspector", HandleEdge::Leading),
+            Panel::Gallery => ("resize-gallery", HandleEdge::Leading),
+            Panel::Filmstrip => ("resize-filmstrip", HandleEdge::Leading),
+        };
+        let weak = cx.entity().downgrade();
+        let axis = if matches!(panel, Panel::Filmstrip) {
+            Axis::Vertical
+        } else {
+            Axis::Horizontal
+        };
+        resize_handle(id, axis)
+            .inside(edge)
+            .on_double_click(cx.listener(move |app, _, _, cx| {
+                match panel {
+                    Panel::Grid(Side::Sources) => app.display.panels.sources = SIDEBAR_WIDTH,
+                    Panel::Grid(Side::Inspector) => app.display.panels.inspector = META_PANEL_WIDTH,
+                    Panel::Gallery => app.display.gallery_size.inspector = META_PANEL_WIDTH,
+                    Panel::Filmstrip => {
+                        app.display.gallery_size.thumbnail = GallerySize::default().thumbnail
+                    }
+                }
+                app.display.save();
+                app.reveal_selection = true;
+                cx.notify();
+            }))
+            .on_drag(panel, move |drag, _, _, cx| {
+                let weak = weak.clone();
+                cx.new(|cx| {
+                    // Only write once the drag has ended, never on every mouse move.
+                    cx.on_release(move |_, cx| {
+                        weak.update(cx, |app, cx| {
+                            app.display.save();
+                            app.reveal_selection = true;
+                            cx.notify();
+                        })
+                        .ok();
+                    })
+                    .detach();
+                    *drag
+                })
+            })
+            .into_any_element()
+    }
+
+    pub(super) fn drag_panel(
+        &mut self,
+        event: &gpui_kit::DragMoveEvent<Panel>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        let before = self.display;
+        let vp = window.viewport_size();
+        let (w, h) = (vp.width.as_f32(), vp.height.as_f32());
+        let p = event.event.position;
+        let size = &mut self.display.gallery_size;
+        match *event.drag(cx) {
+            Panel::Grid(side) => self.display.panels.drag(side, w, p.x.as_f32()),
+            Panel::Gallery => {
+                size.inspector = w - p.x.as_f32();
+                size.inspector = size.constrained(w, h).inspector;
+            }
+            Panel::Filmstrip => {
+                size.thumbnail = h - p.y.as_f32() - STRIP_PADDING;
+                size.thumbnail = size.constrained(w, h).thumbnail;
+            }
+        }
+        size.normalize();
+        if before != self.display {
+            cx.notify();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shell::MIN_WINDOW_WIDTH;
+
+    #[test]
+    fn gallery_dimensions_keep_preferences_when_viewport_shrinks() {
+        let mut size = GallerySize {
+            thumbnail: 999.,
+            inspector: 999.,
+        };
+        size.normalize();
+        let narrow = size.constrained(500., 360.);
+        assert_eq!((narrow.thumbnail, narrow.inspector), (100., 300.));
+        assert_eq!((size.thumbnail, size.inspector), (160., 600.));
+        assert_eq!(size.constrained(1200., 800.), size);
+    }
+
+    #[test]
+    fn grid_counts_only_internal_gaps_and_centres_complete_rows() {
+        let prefs = PanelPreferences::default();
+        let viewport = RAIL_WIDTH + SIDEBAR_WIDTH + META_PANEL_WIDTH + 660.;
+        assert_eq!(prefs.layout(viewport).grid_metrics(120., 8.), (5, 14.));
+        assert_eq!(prefs.layout(viewport - 4.).grid_metrics(120., 8.), (5, 12.));
+        assert_eq!(prefs.layout(viewport - 5.).grid_metrics(120., 8.), (4, 75.));
+    }
+
+    #[test]
+    fn dividers_measure_from_the_correct_edges() {
+        let mut prefs = PanelPreferences::default();
+        prefs.drag(Side::Sources, 1200., RAIL_WIDTH + 201.);
+        prefs.drag(Side::Inspector, 1200., 817.);
+        let layout = prefs.layout(1200.);
+        assert_eq!(layout.source_width, 201.);
+        assert_eq!(layout.inspector_width, 383.);
+        assert_eq!(
+            layout.grid_width,
+            1200. - RAIL_WIDTH - GRID_PADDING - 201. - 383.
+        );
+    }
+
+    #[test]
+    fn temporary_constraints_preserve_saved_widths() {
+        let prefs = PanelPreferences {
+            sources: 400.,
+            inspector: 500.,
+            ..Default::default()
+        };
+        for viewport in MIN_WINDOW_WIDTH as usize..1500 {
+            let layout = prefs.layout(viewport as f32);
+            assert!(layout.grid_width >= MIN_GRID);
+            assert!(layout.source_width >= MIN_SOURCES);
+            assert!(layout.inspector_width >= MIN_INSPECTOR);
+        }
+        let wide = prefs.layout(1400.);
+        assert_eq!((wide.source_width, wide.inspector_width), (400., 500.));
+    }
+
+    #[test]
+    fn limits_protect_the_grid_and_opposite_panel() {
+        let mut prefs = PanelPreferences::default();
+        prefs.drag(Side::Sources, 800., 900.);
+        assert_eq!(prefs.layout(800.).grid_width, MIN_GRID);
+        assert_eq!(prefs.layout(800.).inspector_width, META_PANEL_WIDTH);
+        prefs.drag(Side::Sources, 800., -100.);
+        prefs.drag(Side::Inspector, 800., 900.);
+        assert_eq!(
+            (prefs.sources, prefs.inspector),
+            (MIN_SOURCES, MIN_INSPECTOR)
+        );
+    }
+
+    #[test]
+    fn hiding_activity_bar_reclaims_space_and_adjusts_drag_origin() {
+        let mut prefs = PanelPreferences::default();
+        let before = prefs.layout(1200.);
+        prefs.hide_activity = true;
+        assert_eq!(
+            prefs.layout(1200.).grid_width,
+            before.grid_width + RAIL_WIDTH
+        );
+        prefs.drag(Side::Sources, 1200., 220.);
+        assert_eq!(prefs.sources, 220.);
+        assert!(!prefs.collapsed && prefs.show_inspector);
+        prefs.hide_activity = false;
+        assert_eq!(prefs.layout(1200.).source_width, 220.);
+    }
+
+    #[test]
+    fn narrow_windows_trade_sources_for_inspector() {
+        let mut prefs = PanelPreferences::default();
+        assert!(!prefs.layout(MIN_WINDOW_WIDTH).inspector);
+        prefs.collapsed = true;
+        assert!(prefs.layout(MIN_WINDOW_WIDTH).inspector);
+        assert!(prefs.layout(MIN_WINDOW_WIDTH).grid_width >= MIN_GRID);
+        prefs.show_inspector = false;
+        assert_eq!(
+            prefs.layout(MIN_WINDOW_WIDTH).grid_width,
+            MIN_WINDOW_WIDTH - RAIL_WIDTH - GRID_PADDING
+        );
+    }
+}

@@ -1,0 +1,253 @@
+use blake3;
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn cache_dir() -> PathBuf {
+    dirs::cache_dir()
+        .unwrap_or_else(|| PathBuf::from("/tmp"))
+        .join("assetvault")
+}
+
+fn hash_path(path: &Path) -> String {
+    let canonical = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    blake3::hash(canonical.to_string_lossy().as_bytes()).to_hex().to_string()
+}
+
+// ─── Directory Index ────────────────────────────────────────────────────────
+
+#[derive(Serialize, Deserialize)]
+pub struct DirIndex {
+    pub dir_mtime: i64,
+    pub files: Vec<(PathBuf, u64, i64)>, // (path, size, mtime)
+}
+
+pub fn load_dir_index(dir: &Path) -> Option<DirIndex> {
+    let hash = hash_path(dir);
+    let path = cache_dir().join(format!("{hash}.dir.json"));
+    let data = fs::read_to_string(path).ok()?;
+    serde_json::from_str(&data).ok()
+}
+
+pub fn save_dir_index(dir: &Path, dir_mtime: i64, files: &[(PathBuf, u64, i64)]) {
+    let hash = hash_path(dir);
+    let path = cache_dir().join(format!("{hash}.dir.json"));
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let index = DirIndex {
+        dir_mtime,
+        files: files.to_vec(),
+    };
+    if let Ok(json) = serde_json::to_string(&index) {
+        let tmp = path.with_extension("json.tmp");
+        let _ = fs::write(&tmp, json);
+        let _ = fs::rename(&tmp, path);
+    }
+}
+
+pub fn invalidate_dir_index(dir: &Path) {
+    let hash = hash_path(dir);
+    let path = cache_dir().join(format!("{hash}.dir.json"));
+    let _ = fs::remove_file(path);
+}
+
+// ─── EXIF Cache ─────────────────────────────────────────────────────────────
+
+pub fn load_exif(path: &Path) -> Option<Vec<String>> {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.exif.json"));
+
+    // Quick mtime check
+    let Ok(cache_meta) = fs::metadata(&file) else {
+        return None;
+    };
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+
+    let data = fs::read_to_string(file).ok()?;
+    serde_json::from_str(&data).ok()
+}
+
+pub fn save_exif(path: &Path, lines: &[String]) {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.exif.json"));
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string(lines) {
+        let tmp = file.with_extension("json.tmp");
+        let _ = fs::write(&tmp, json);
+        let _ = fs::rename(&tmp, file);
+    }
+}
+
+// ─── Location (GPS) Cache ───────────────────────────────────────────────────
+
+/// Load a cached GPS location for `path`.
+///
+/// `Some(None)` = cached result "this file has no location",
+/// `Some(Some(point))` = cached coordinate, `None` = not cached / stale.
+pub fn load_location(path: &Path) -> Option<Option<crate::media::geo::GeoPoint>> {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.geo.json"));
+    let cache_meta = fs::metadata(&file).ok()?;
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+    let data = fs::read_to_string(file).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&data).ok()?;
+    match value.get("location") {
+        Some(serde_json::Value::Null) | None => Some(None),
+        Some(point) => serde_json::from_value(point.clone())
+            .ok()
+            .map(Some),
+    }
+}
+
+/// Store the GPS location (or absence of one) for `path`.
+pub fn save_location(path: &Path, location: Option<crate::media::geo::GeoPoint>) {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.geo.json"));
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let value = match location {
+        Some(point) => serde_json::json!({ "location": point }),
+        None => serde_json::json!({ "location": null }),
+    };
+    if let Ok(json) = serde_json::to_string(&value) {
+        let tmp = file.with_extension("json.tmp");
+        let _ = fs::write(&tmp, json);
+        let _ = fs::rename(&tmp, file);
+    }
+}
+
+pub fn invalidate_exif(path: &Path) {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.exif.json"));
+    let _ = fs::remove_file(file);
+}
+
+// ─── Thumbnail Cache ────────────────────────────────────────────────────────
+
+pub fn thumb_dir() -> PathBuf {
+    let dir = cache_dir().join("thumbs");
+    let _ = fs::create_dir_all(&dir);
+    dir
+}
+
+// Old image-crate thumbnails lost EXIF orientation during JPEG encoding.
+// Rebuild those lazily, without reprocessing the unchanged sips / 3D caches.
+fn thumbnail_file(path: &Path) -> PathBuf {
+    let hash = hash_path(path);
+    let suffix = if super::thumb::needs_preview(path) { "jpg" } else { "v2.jpg" };
+    thumb_dir().join(format!("{hash}.{suffix}"))
+}
+
+pub fn load_thumb(path: &Path) -> Option<Vec<u8>> {
+    let file = thumbnail_file(path);
+
+    let Ok(cache_meta) = fs::metadata(&file) else {
+        return None;
+    };
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+
+    fs::read(&file).ok()
+}
+
+pub fn save_thumb(path: &Path, jpeg: &[u8]) {
+    let file = thumbnail_file(path);
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let tmp = file.with_extension("jpg.tmp");
+    let _ = fs::write(&tmp, jpeg);
+    let _ = fs::rename(&tmp, file);
+}
+
+/// Return the cached thumbnail path if it exists and is fresh (not older than
+/// the source file).
+pub fn thumb_path(path: &Path) -> Option<PathBuf> {
+    let file = thumbnail_file(path);
+    let cache_meta = fs::metadata(&file).ok()?;
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+    Some(file)
+}
+
+pub fn invalidate_thumb(path: &Path) {
+    let file = thumbnail_file(path);
+    let _ = fs::remove_file(file);
+}
+
+// ─── AI Detection Cache ─────────────────────────────────────────────────────
+
+pub fn load_ai_flag(path: &Path) -> Option<bool> {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.ai.json"));
+    let cache_meta = fs::metadata(&file).ok()?;
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+    let data = fs::read_to_string(file).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&data).ok()?;
+    v.get("is_ai").and_then(|b| b.as_bool())
+}
+
+pub fn save_ai_flag(path: &Path, is_ai: bool) {
+    let hash = hash_path(path);
+    let file = cache_dir().join(format!("{hash}.ai.json"));
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let tmp = file.with_extension("json.tmp");
+    let _ = fs::write(&tmp, serde_json::json!({ "is_ai": is_ai }).to_string());
+    let _ = fs::rename(&tmp, file);
+}
+
+// ─── Viewer Preview Cache ───────────────────────────────────────────────────
+
+pub fn preview_dir() -> PathBuf {
+    let dir = cache_dir().join("previews");
+    let _ = fs::create_dir_all(&dir);
+    dir
+}
+
+/// Return the cached viewer preview path if it exists and is fresh.
+pub fn preview_path(path: &Path) -> Option<PathBuf> {
+    let hash = hash_path(path);
+    let file = preview_dir().join(format!("{hash}.jpg"));
+    let cache_meta = fs::metadata(&file).ok()?;
+    let cache_mtime = cache_meta.modified().ok()?;
+    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
+    if cache_mtime < source_mtime {
+        return None;
+    }
+    Some(file)
+}
+
+pub fn save_preview(path: &Path, jpeg: &[u8]) {
+    let hash = hash_path(path);
+    let file = preview_dir().join(format!("{hash}.jpg"));
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let tmp = file.with_extension("jpg.tmp");
+    let _ = fs::write(&tmp, jpeg);
+    let _ = fs::rename(&tmp, file);
+}

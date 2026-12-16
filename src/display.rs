@@ -1,0 +1,182 @@
+//! Shared folder and vault display settings. Never persist asset or vault data here.
+use serde::{Deserialize, Serialize};
+use std::{fs, path::Path};
+
+pub const MIN_SIZE: f32 = 88.;
+pub const MAX_SIZE: f32 = 240.;
+pub const DEFAULT_SIZE: f32 = 120.;
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct DisplayOptions {
+    pub size: f32,
+    pub filenames: bool,
+    pub extensions: bool,
+    pub formats: bool,
+    pub ai: bool,
+    pub gps: bool,
+    pub fit: bool,
+    pub separate_search: bool,
+    pub gallery_strip: bool,
+    pub gallery_inspector: bool,
+    pub gallery_size: crate::panels::GallerySize,
+    pub panels: crate::panels::PanelPreferences,
+}
+
+impl Default for DisplayOptions {
+    fn default() -> Self {
+        Self {
+            size: DEFAULT_SIZE,
+            filenames: true,
+            extensions: true,
+            formats: true,
+            ai: true,
+            gps: true,
+            fit: false,
+            separate_search: false,
+            gallery_strip: true,
+            gallery_inspector: false,
+            gallery_size: Default::default(),
+            panels: Default::default(),
+        }
+    }
+}
+
+impl DisplayOptions {
+    pub fn load() -> Self {
+        let Some(dir) = dirs::config_dir() else {
+            return Self::default();
+        };
+        // New location first; fall back to the pre-rename `AssetVault` path
+        // until the one-time directory migration has run.
+        fs::read(dir.join("assetvault/display.json"))
+            .or_else(|_| fs::read(dir.join("AssetVault/display.json")))
+            .map(|data| Self::decode(&data))
+            .unwrap_or_default()
+    }
+
+    fn decode(data: &[u8]) -> Self {
+        let mut options = serde_json::from_slice::<Self>(data).unwrap_or_default();
+        options.size = options.size.round().clamp(MIN_SIZE, MAX_SIZE);
+        options.panels.normalize();
+        options.gallery_size.normalize();
+        options
+    }
+
+    pub fn restore_layout(&mut self) {
+        self.panels = Default::default();
+        self.separate_search = false;
+        self.gallery_strip = true;
+        self.gallery_inspector = false;
+        self.gallery_size = Default::default();
+    }
+
+    pub fn save(&self) {
+        let Some(dir) = dirs::config_dir() else {
+            return;
+        };
+        let dir = dir.join("assetvault");
+        let write = || -> std::io::Result<()> {
+            fs::create_dir_all(&dir)?;
+            let tmp = dir.join(format!("display-{}.tmp", std::process::id()));
+            fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
+            fs::rename(tmp, dir.join("display.json"))
+        };
+        if let Err(err) = write() {
+            eprintln!("Cannot save display preferences: {err}");
+        }
+    }
+
+    pub fn caption<'a>(&self, name: &'a str) -> &'a str {
+        if !self.filenames {
+            ""
+        } else if self.extensions {
+            name
+        } else {
+            Path::new(name)
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or(name)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_and_size_limits() {
+        let defaults = DisplayOptions::default();
+        assert_eq!(DisplayOptions::decode(b"bad json"), defaults);
+        assert_eq!(DisplayOptions::decode(b"{}"), defaults);
+        assert_eq!(DisplayOptions::decode(br#"{"size":500}"#).size, MAX_SIZE);
+        assert_eq!(DisplayOptions::decode(br#"{"size":-2}"#).size, MIN_SIZE);
+    }
+
+    #[test]
+    fn browser_defaults_and_existing_preferences() {
+        let d = DisplayOptions::default();
+        assert!(d.filenames && d.extensions && d.formats && d.ai && d.gps);
+        assert!(!d.fit && !d.separate_search);
+        let saved = DisplayOptions::decode(br#"{"formats":false,"size":168}"#);
+        assert!(!saved.formats && !saved.separate_search);
+        assert_eq!(saved.size, 168.);
+    }
+
+    #[test]
+    fn layout_reset_preserves_thumbnail_choices() {
+        let mut d = DisplayOptions::decode(br#"{"size":173,"formats":false,"separate_search":true,"panels":{"sources":230,"inspector":405,"collapsed":true}}"#);
+        assert_eq!(d.panels.sources, 230.);
+        assert_eq!(d.panels.inspector, 405.);
+        assert!(d.panels.collapsed && d.panels.show_inspector);
+        assert_eq!(DisplayOptions::decode(&serde_json::to_vec(&d).unwrap()), d);
+        d.restore_layout();
+        assert_eq!(d.panels, DisplayOptions::default().panels);
+        assert!(!d.separate_search && !d.formats);
+        assert_eq!(d.size, 173.);
+    }
+
+    #[test]
+    fn gallery_layout_is_independent_and_resets_with_panels() {
+        let mut d = DisplayOptions::decode(br#"{"panels":{"show_inspector":true}}"#);
+        assert!(d.gallery_strip && !d.gallery_inspector);
+        d.gallery_size.thumbnail = 116.;
+        d.gallery_size.inspector = 388.;
+        d.gallery_strip = false;
+        d.gallery_inspector = true;
+        d.panels.show_inspector = false;
+        assert_eq!(DisplayOptions::decode(&serde_json::to_vec(&d).unwrap()), d);
+        d.restore_layout();
+        assert!(d.gallery_strip && !d.gallery_inspector && d.panels.show_inspector);
+        assert_eq!(d.gallery_size, Default::default());
+    }
+
+    #[test]
+    fn independent_options_round_trip() {
+        let options = DisplayOptions {
+            size: 137.,
+            formats: false,
+            separate_search: true,
+            ai: false,
+            gps: false,
+            fit: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            DisplayOptions::decode(&serde_json::to_vec(&options).unwrap()),
+            options
+        );
+    }
+
+    #[test]
+    fn caption_only_hides_final_extension() {
+        let mut options = DisplayOptions::default();
+        assert_eq!(options.caption("one.two.jpg"), "one.two.jpg");
+        options.extensions = false;
+        assert_eq!(options.caption("one.two.jpg"), "one.two");
+        assert_eq!(options.caption(".hidden"), ".hidden");
+        options.filenames = false;
+        assert_eq!(options.caption("one.two.jpg"), "");
+    }
+}

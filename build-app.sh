@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+#
+# Build AssetVault as a macOS .app bundle.
+#
+# Usage:
+#   ./build-app.sh              # debug build
+#   ./build-app.sh release      # release build
+#
+# Output: target/AssetVault.app
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+APP_NAME="AssetVault"
+BUNDLE_ID="com.cydeas.assetvault"
+VERSION="0.1.0"
+
+# Parse flags
+PROFILE="debug"
+if [[ "${1:-}" == "release" ]]; then
+    PROFILE="release"
+fi
+
+CARGO_PROFILE_FLAG=""
+if [[ "$PROFILE" == "release" ]]; then
+    CARGO_PROFILE_FLAG="--release"
+fi
+
+BIN_NAME="assetvault"
+BIN_PATH="target/${PROFILE}/${BIN_NAME}"
+DIST_DIR="$SCRIPT_DIR/target"
+APP_DIR="${DIST_DIR}/${APP_NAME}.app"
+MACOS_DIR="${APP_DIR}/Contents/MacOS"
+RESOURCES_DIR="${APP_DIR}/Contents/Resources"
+
+echo "▸ Building ${APP_NAME} (${PROFILE})…"
+cargo build $CARGO_PROFILE_FLAG
+
+if [[ ! -x "$BIN_PATH" ]]; then
+    echo "✗ Binary not found at $BIN_PATH"
+    exit 1
+fi
+
+echo "▸ Creating ${APP_NAME}.app bundle…"
+rm -rf "$APP_DIR"
+# Clean up the legacy bundle from before the rename.
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+
+# Info.plist
+cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>${APP_NAME}</string>
+    <key>CFBundleDisplayName</key>
+    <string>AssetVault</string>
+    <key>CFBundleIdentifier</key>
+    <string>${BUNDLE_ID}</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${VERSION}</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>${BIN_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.photography</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>AssetVault reads images from folders you select.</string>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Image</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>png</string>
+                <string>jpg</string>
+                <string>jpeg</string>
+                <string>gif</string>
+                <string>bmp</string>
+                <string>webp</string>
+                <string>tiff</string>
+                <string>tif</string>
+                <string>heic</string>
+                <string>heif</string>
+                <string>avif</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Folder</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>None</string>
+            <key>CFBundleTypeOSTypes</key>
+            <array>
+                <string>fldr</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+PLIST
+
+# Copy binary
+cp "$BIN_PATH" "${MACOS_DIR}/${BIN_NAME}"
+chmod +x "${MACOS_DIR}/${BIN_NAME}"
+
+# PkgInfo
+echo -n "APPL????" > "${APP_DIR}/Contents/PkgInfo"
+
+# Copy app icon
+ICON_SRC="${ICON_SRC:-$SCRIPT_DIR/resources/AppIcon.icns}"
+if [[ -f "$ICON_SRC" ]]; then
+    cp "$ICON_SRC" "${RESOURCES_DIR}/AppIcon.icns"
+    echo "  Icon: $ICON_SRC"
+else
+    echo "  (no AppIcon.icns found, skipping icon)"
+fi
+
+# Ad-hoc codesign (required for macOS to run the app)
+echo "▸ Codesigning (ad-hoc)…"
+codesign --force --deep --sign - "$APP_DIR" 2>/dev/null || echo "  (codesign skipped)"
+
+echo ""
+echo "✓ Built: ${APP_DIR}"
+echo "  Run:   open ${APP_DIR}"
+echo "  Size:  $(du -sh "$APP_DIR" | cut -f1)"

@@ -1,0 +1,261 @@
+# AssetVault — User Guide
+
+AssetVault is a native macOS photo viewer for image folders, 3D models and
+encrypted `.pvlib` vaults, with metadata, AI-generation detection, GPS location
+and offline maps. This guide covers the current feature set.
+
+> The same guide is available inside the app: **Help → AssetVault User Guide**
+> (or ⌘?). The screenshots use a set of 20 synthetic sample files in
+> `~/Documents/Examples` (created with a sample generator — no personal data).
+
+![The in-app User Guide](../assets/guide/13-user-guide.jpg)
+
+## Overview
+
+![AssetVault main window](../assets/guide/01-overview.jpg)
+
+- **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches. Click the highlighted Image Browser icon to show or hide the source list (⌘1 on Mac, Ctrl+1 on Linux). Settings and User Guide stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
+- **Toolbar** — **Open** (⌘O) opens a folder or a `.pvlib` vault; **+ New**
+  creates a new vault (⌘N) or folder (⇧⌘N).
+- **Left pane** — *Folders* and *Vaults* lists. Click a folder or unlocked vault
+  to show it in the grid; click a locked vault to unlock it. Close a row with
+  × (vault files are left on disk). Toggle the pane with the Image Browser icon
+  or **View → Toggle Sidebar** (⌥⌘S).
+- **Search and sort** share the main toolbar by default. They apply only to the current folder or unlocked vault.
+- **Grid** — virtualized thumbnails whose column count adapts to the window
+  width (including full screen and compacted side panels, so the grid always
+  fills the available space). Drag the status-bar slider to resize thumbnails
+  (88–240 px), or use **− / +** for 16 px steps. Click the pixel value beside **+**
+  to reset to 120 px. Folders and vaults share the size. Single-click selects
+  an item (blue ring + bold filename, metadata updates); double-click opens it.
+  Hovering a card shows its full name in a pill at the bottom of the grid and
+  expands the pin badge. Arrow keys move the selection and **Enter** / **Space**
+  opens the selected item.
+- **Metadata pane** (right, default open) — **File** and **EXIF** tabs, plus a
+  location mini-map when the selected item has GPS data. Toggle with
+  **View → Toggle Metadata Panel** (⌥⌘I).
+- **Status bar** — thumbnail size, item count and the
+  folder scan status. Processing progress (`done/total` and percentage) appears
+  here only for jobs lasting longer than 400 ms and disappears on completion.
+
+## Folder and vault overview
+
+With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
+
+Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten.
+
+## Resize and restore the layout
+
+Drag the right edge of Sources or the left edge of the inspector, above or below the toggle arrow. Double-click a divider to restore just that width (160 px for Sources, 300 px for the inspector). The browser remembers widths and explicit visibility choices across restarts. A narrow window may temporarily reduce the widths or hide the inspector to protect the grid.
+
+**View → Restore Default Layout** or **Settings → Layout → Restore Default Layout** reopens both side panels at their default widths and returns search and sort to the main toolbar. It leaves thumbnail size and badges alone. **Restore Defaults** resets all Image Browser preferences, including the layout.
+
+## Image Browser settings and grid badges
+
+Open **AssetVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.
+
+**Restore Defaults** sets thumbnails to 120 px, turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them.
+
+For quick changes click the **Display Options** sliders icon. Toggle filenames, file extensions, extra format badges, AI indicators and location indicators independently. GIF and 3D badges remain visible. **Fit thumbnails without cropping** shows the entire thumbnail inside its square. Hover still reveals the full filename; hiding badges does not turn off metadata processing.
+
+The app remembers these settings and thumbnail size across launches in `assetvault/display.json` under the system configuration directory. The file contains only display settings, not names, paths or vault content.
+
+| Badge | Position | Meaning |
+|---|---|---|
+| **AI** (pink) | top-left | Filename or embedded metadata matches an AI indicator; this does not prove origin |
+| **Location pin** | bottom-left | Image has GPS coordinates (hover the card to expand the badge with coordinates) |
+| **Format** (colour-coded) | top-right | JPG, PNG, GIF, WEBP, HEIC, AVIF, BMP, TIFF, **3D** |
+
+Thumbnails are generated in the background (4 workers, disk-cached) along with
+AI detection and GPS extraction; the progress bar in the status bar shows
+progress.
+
+## Searching and sorting
+
+![Search](../assets/guide/03-search.jpg)
+
+Press **⌘F** or click the search box to filter the current folder or unlocked
+vault by filename. Matching ignores case and includes the extension (try `.jpg`).
+The status bar shows `N of M items`. Clear with × or, when nothing matches,
+**Clear search**. Gallery arrows and the filmstrip follow only matching items.
+
+Each unlocked vault keeps its own search and sort while you switch sources.
+Switching away does **not** lock the vault. Close its sidebar row with × to
+discard the session. Reopening requires the password and starts unfiltered.
+There is no saved search history or separate vault index. See [search and indexing](search-and-indexing.md).
+
+![Sort menu](../assets/guide/02-sort.jpg)
+
+Click the sort button (e.g. **Name ↑**) to choose **Date**, **Name**, **Size**
+or **File type**, and **Reverse order**. Defaults: Name/Type ascending,
+Date/Size descending (newest/largest first).
+
+## Gallery
+
+Double-click an item or press **Space** or **Enter** on a selection. The gallery
+replaces the grid with a charcoal canvas. **Esc**, **Space** or the back arrow
+returns to the grid with the current item selected.
+
+- **← / →** and the floating arrows follow the current sort and filter, wrapping
+  at either end. Move the pointer over the canvas to reveal the arrows.
+- **T** toggles the filmstrip. Click a thumbnail or scroll over the strip to browse.
+- **I** toggles File/EXIF. Drag the inspector’s left edge to resize it (260–600 px,
+  default 300). Drag the filmstrip’s top edge to change its thumbnail size
+  (48–160 px, default 72). Double-click either edge to reset that size.
+  The gallery remembers both sizes and visibility separately from the grid.
+  Restore Default Layout resets both sizes, shows the strip and hides this inspector.
+- **F** hides the bars and inspector without changing preferences. Press **F**
+  again or move the pointer and click the exit icon to restore the controls.
+- **Window → Toggle Full Screen** (⌃⌘F) enters or exits native macOS full screen.
+  It works independently of immersive mode.
+- Scroll over the photo or use **+ / −** to zoom. Drag to pan. Click **Fit**, the zoom
+  percentage or press **0** to fit. **1:1** or **1** shows actual pixels; double-click the
+  photo to switch between fit and actual pixels. For converted formats such as
+  HEIC/AVIF, 100% refers to the decoded preview, not necessarily the original.
+
+## 3D models (STL, OBJ, 3MF)
+
+![3D viewer](../assets/guide/05-3d-viewer.jpg)
+
+STL (binary and ASCII), OBJ and 3MF models are rendered to thumbnails by a
+built-in software renderer. Double-click a model to open the interactive viewer:
+
+- **drag** — rotate
+- **Shift-drag** or **right-drag** — pan
+- **scroll** — zoom
+
+## Metadata and EXIF
+
+![EXIF tab](../assets/guide/06-exif.jpg)
+
+Selecting an item fills the right pane:
+
+- **File** — name, format, dimensions, aspect ratio, size, metadata, dates and
+  storage path. Dimensions use the original image with orientation applied where
+  supported. **EXIF pixels** indicates recorded dimensions instead, which may not
+  reflect rotation. Missing dimensions are omitted. Location and AI indicators
+  appear under Metadata when available. **Not yet available** means no scan result is cached. **None detected** does not rule out AI generation.
+- **EXIF** — decoded metadata grouped into sections (**Image**, **Camera &
+  Lens**, **Exposure**, **Dates & Times**, **GPS**), with humanised tag names
+  (e.g. *Exposure Time*). Long values are truncated on screen; double-click any
+  row to copy the **full** value to the clipboard (a toast confirms).
+
+The panel stays empty ("No file selected") until an item is selected. While the
+viewer is open, stepping through images updates the selection and metadata.
+
+## Location and maps
+
+![Offline map overlay](../assets/guide/07-map-overlay.jpg)
+
+GPS coordinates are read from EXIF (`GPSLatitude`/`GPSLongitude`, with altitude
+when present) and, for files without an EXIF block, from XMP
+(`exif:GPSLatitude="51,30.0N"`).
+
+- Items with coordinates get the **pin badge** bottom-left; hovering the card
+  shows the coordinates in the badge.
+- The **File** tab adds **Location** (`51.50740, -0.12780`) and **Altitude**
+  (`12 m`) rows.
+- The bottom half of the metadata pane shows an **offline mini-map** (Natural
+  Earth 1:110 m land, rendered locally — no network requests, so coordinates
+  never leave the machine) with a **scale bar**, a north indicator and an
+  **Open in Maps** button (Apple Maps).
+- **Click the mini-map** for a larger map overlay: drag to pan, scroll to zoom
+  (0.25°–120° span), arrow keys pan, **Esc** closes.
+
+## Creating folders and vaults
+
+![+ New menu](../assets/guide/08-new-menu.jpg)
+
+- **Open** (⌘O / toolbar) — choose a folder or an existing `.pvlib` vault.
+- **+ New → New Vault…** (⌘N) — choose where to save the `.pvlib` file, then set
+  a password (with confirmation). Key derivation (Argon2id) runs in the
+  background.
+- **+ New → New Folder…** (⇧⌘N) — create a new folder and add it to the
+  folder list.
+
+## Vaults
+
+![Locked vault and unlock dialog](../assets/guide/09-vault-unlock.jpg)
+
+A vault is a single encrypted `.pvlib` file. Vaults are listed in the left pane
+with a **closed padlock** when locked and an **open padlock** when unlocked;
+their paths are remembered between launches (paths only — passwords are never
+stored). Click a locked vault to enter its password (press **Enter** to submit).
+
+![Vault grid with metadata and map](../assets/guide/10-vault-grid.jpg)
+
+When unlocked, the vault shows its items in the grid with the same badges:
+
+- **Add Photos…** or **drag files from Finder onto the grid** (the grid border
+  turns blue while dragging) to encrypt files into the vault. Each file is
+  stored as an encrypted blob plus a 256 px encrypted thumbnail.
+- Selecting a vault item fills the metadata pane (File: name/kind/size/
+  modified/AI indicators/location/vault; EXIF parsed from the decrypted blob).
+- **AI detection, GPS extraction and EXIF are computed from the decrypted data
+  in memory only.** Vault content never touches the plaintext disk caches.
+
+Vaults use the same [gallery](#gallery). The filmstrip reads encrypted
+thumbnails into memory, never the folder thumbnail cache. The selected item
+is decrypted and decoded off the UI thread (HEIC/AVIF conversion uses a private
+temporary directory that is deleted immediately).
+
+## Appearance (light & dark)
+
+![Dark mode](assets/guide/14-dark-mode.jpg)
+
+Switch between light and dark themes with the **moon / sun** button at the
+right of the Mac title bar, or **View → Appearance → Light / Dark** in the menu bar.
+The grid, metadata pane, dialogs and the offline map all adapt (the map uses a
+dark palette in dark mode).
+
+## Menus, shortcuts and About
+
+| Action | Shortcut |
+|---|---|
+| Open… | ⌘O |
+| New Vault… | ⌘N |
+| New Folder… | ⇧⌘N |
+| Focus search | ⌘F |
+| Toggle activity bar | ⌥⌘A |
+| Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |
+| Toggle Metadata Panel | ⌥⌘I |
+| Image Browser settings | ⌘, |
+| Toggle light/dark appearance | moon/sun in title bar / View → Appearance |
+| Move selection (grid) | ← ↑ → ↓ |
+| Resize grid cards | − / + keys or status-bar slider; click the pixel value to reset |
+| Open selected item | Enter / Space |
+| Switch item in gallery | ← / → (or ‹ / ›) |
+| Filmstrip / inspector / immersive view | T / I / F |
+| Native Mac full screen | ⌃⌘F |
+| Zoom image | Scroll, + / − |
+| Fit / actual pixels | 0 / 1 (also ⌘0 / ⌘1) |
+| Return to grid | Esc / Space |
+| Hide AssetVault / Hide Others | ⌘H / ⌥⌘H |
+| Minimize / Zoom | ⌘M / Window menu |
+| Quit AssetVault | ⌘Q |
+| AssetVault User Guide | ⌘? |
+| Close overlay / dialog | Esc |
+
+The User Guide dialog has a table of contents on the left and Previous / Next
+buttons at the bottom.
+
+The macOS menu bar contains **AssetVault** (About, Services, Hide/Hide Others/Show
+All, Quit), **File**, **Edit** (Undo/Redo/Cut/Copy/Paste/Delete/Select All),
+**View**, **Window** and **Help**.
+
+![About dialog](../assets/guide/12-about.jpg)
+
+**Help → About AssetVault** shows the app icon, version, current build short hash
+and author (`Rowland Watkins`).
+
+## Tips and limitations
+
+- Background processing (AI flags, thumbnails, GPS) runs per folder and is
+  cached on disk (`~/Library/Caches/assetvault/`); vault items are never cached
+  on disk in plaintext.
+- The mini-map uses 1:110 m land outlines (coastlines/countries); use
+  **Open in Maps** for full detail.
+- There is no folder watcher — re-open or re-select a folder to refresh after
+  files change on disk.
+- Vault items can be browsed and viewed; removing items, changing the password
+  or exporting files back out are not yet available in the UI.
