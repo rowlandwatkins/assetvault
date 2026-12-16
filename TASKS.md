@@ -1,0 +1,281 @@
+# AssetVault — Task List
+
+> Design & architecture: see **[design.md](design.md)**.
+
+## In Progress
+
+- [ ] Review the new AssetVault icon in the Mac Dock, Finder and About panel.
+
+- [ ] Check Fit/1:1, ⌃⌘F vs F and unlocked vault models on Mac.
+
+- [ ] Verify the top-right appearance toggle on Mac with the activity bar shown and hidden.
+
+- [ ] Review the centred grid, tab-free overview, File/EXIF slide, sidebar insets and orientation on Mac. Compare a rotated photo in folder and vault views.
+
+- [ ] Retest the dedicated Mac title bar with activity bar shown and hidden: drag blank space, double-click title, check native buttons, search and saved visibility.
+
+- [ ] Verify the resizable panels on Mac: drag both sides with a selected photo,
+      restart, double-click each divider and check View → Restore Default Layout.
+
+- [ ] Visually verify the [design review](docs/design-review.md) changes on
+      macOS in light and dark appearances.
+
+## Next
+
+- [ ] Prototype the bottom Activity panel. Keep it collapsed by default, toggle it from the status bar and reuse the filmstrip’s resize and reset behaviour.
+
+- [ ] **Vault management UI** — remove items from a vault, change password,
+      export/decrypt a file back out (format/compaction APIs exist in
+      `src/vault/`).
+- [ ] **Folder watcher** — the `notify` dependency is present but unused;
+      auto-refresh the grid when the open folder changes on disk.
+- [ ] **Inspector** — copy affordances. See the [review](docs/design-review.md#delivery-order-and-acceptance).
+- [ ] **Vault privacy** — audit session and cache lifetimes before implementing
+      explicit and automatic lock controls.
+
+## Later / Ideas
+
+- [ ] [Workspace navigation and movable toolbars](docs/design-review.md#follow-up-multiple-workspaces):
+      image browser, Civitai viewer/archive and 3D printing asset manager.
+
+- [ ] **Avoid the `sips` temp file for vault HEIC/AVIF imports** — decodes go
+      through macOS ImageIO via `sips`, which needs a file; the temp dir is
+      private (0700) and short-lived but a memory-based ImageIO call (objc2)
+      would remove the plaintext window entirely. See `src/media/thumb.rs`.
+- [ ] **Wire up HDR detection** (`src/media/hdr.rs`) — HEIC ISOBMFF HDR/SDR
+      badges are implemented in the module but not shown in the grid.
+- [ ] Plan [encrypted metadata indexing](docs/search-and-indexing.md) after background task controls. Keep it distinct from filename search.
+- [ ] **Wire up semantic search** (`src/media/embedding.rs`) — module ported
+      from the iced viewer; needs an embedding backend.
+- [ ] **Higher-detail map data** — Natural Earth 1:110m (coastlines/countries)
+      is embedded; 1:50m or 1:10m land would look sharper at low zoom spans.
+      Optional: labels (country/city names) or a full-screen pinch zoom.
+- [ ] **Multi-select** in the grid + batch actions (add to vault, reveal in
+      Finder, copy paths).
+- [ ] **Context menus** on grid cards and folder/vault rows (reveal in Finder,
+      copy path, remove from vault, open in default app).
+- [ ] **Map pin click in grid** — clicking the pin could open the map overlay
+      directly (currently only the metadata mini-map is clickable).
+- [ ] **Vault item EXIF/AI/GPS cache persistence** — currently recomputed on
+      every unlock (in-memory only by design; could store an encrypted sidecar
+      inside the vault).
+- [ ] **THM / sidecar thumbnails** and other formats (e.g. JPEG XL, PSD previews).
+- [ ] **Drag folders onto the window** (only file drops onto a vault grid are
+      supported; folders are added via Open).
+
+## Done (recent)
+
+- [x] **User Guide screenshots refreshed for the current UI** (2026-12-16) —
+      all `assets/guide/*.jpg` recaptured against the 20-file Examples folder
+      and a demo vault with the latest app (activity bar, title bar, folder/
+      vault overviews, gallery with filmstrip/inspector, display options,
+      dark mode, About); 13-user-guide.jpg shows the updated in-app guide.
+      The camera-EXIF sample now identifies as AssetVault.
+
+- [x] **Renamed product to AssetVault** (2026-12-16) — app/window/menu/About/
+      User Guide name `AssetVault`; Cargo package and binary `assetvault`;
+      bundle `target/AssetVault.app` with id `com.cydeas.assetvault`; config/
+      cache directories moved to `assetvault` (one-time migration from the
+      legacy `imgvault` directory preserves the vault list,
+      display prefs and caches); `ASSETVAULT_BUILD_HASH`; sips temp prefix
+      `assetvault-`; CI workflow, README/design/guides updated. About + guide
+      screenshots refreshed.
+
+- [x] [Unlocked vault search and sorting](docs/search-and-indexing.md) with session-local queries, stable selection and filtered gallery navigation. No vault format changes.
+- [x] Resizable gallery filmstrip and inspector, animated panel toggles, Fit/1:1 controls and shared File details. Both resize handles confirmed on Mac.
+
+- [x] Shared folder and vault gallery with bounded filmstrip, optional inspector and immersive view (`3cd79ce`). Reviewed all three Mac folder layouts.
+
+- [x] Folder and vault overviews, sliding File/EXIF tabs, centred thumbnail grid,
+      EXIF orientation handling and global macOS appearance toggle.
+
+- [x] Dedicated Mac title bar, independent activity toggle and resizable panels with saved layout (`4c8aa4f`).
+
+- [x] [Workspace shell](docs/workspace-architecture.md): vertical activity bar, Image Browser, Settings and Help.
+
+- [x] Image Browser settings, optional search row and saved display preferences (`60e30f9`).
+
+- [x] Status-bar-only progress with a 400 ms delay (`b349b87`).
+
+- [x] First visual pass: quieter folder and vault grids, format badge toggle,
+      source title, sidebar polish and AI indicator states. [Verification](docs/progress.md).
+
+- [x] **Grid fills full screen + card-size zoom control** (2026-12-16) —
+      removed the 12-column cap (responsive columns up to 64 from available
+      width) so full screen / wide windows use the space; added a `−` / `+`
+      pill at the bottom-right of the grid (folder and vault grids) that steps
+      card size through 88–240 px (rows/columns reflow automatically; tooltips
+      "Smaller cards"/"Larger cards").
+
+- [x] **GUI design review pass** (2026-12-16) — implemented all review
+      recommendations: WCAG-contrast badge palette (white text ≥ 4.5:1);
+      embedded SVG icons for padlock (closed = locked, open = unlocked) and
+      map pin; constant 2px card borders with distinct hover (tinted blue) vs
+      selected (blue + bold name) states; overlay hint text legible on dark;
+      removed clipped carousel arrows; responsive grid columns (2–12) derived
+      from available width; EXIF tab grouped into sections with humanised
+      labels; Location/Altitude split rows; metadata panel widened to 300px;
+      mini-map fills available height with scale bar, north indicator and
+      attribution + "click map to enlarge"; dark mode (toolbar moon/sun toggle,
+      View → Appearance Light/Dark, dark map palette, dark-aware scale/N
+      pills); image viewer zoom (scroll, +/−, 0 reset) & drag pan for folder
+      and vault viewers; sort button restyled as outline control with icon &
+      caret + grid header border/status; no-results & empty-folder states with
+      Clear search; placeholder icons for loading thumbs; hover full-name pill
+      and row × buttons on hover; sidebar active accent bar & empty hint;
+      restyled metadata-panel divider handle; Enter submits vault password;
+      ⌘F focuses search; arrow keys move grid selection, Enter/Space opens;
+      User Guide redesigned with section table of contents + Prev/Next +
+      Appearance section; regenerated all guide screenshots from Examples;
+      `06-camera-exif.jpg` regenerated with proper rational EXIF.
+
+- [x] **Examples folder + refreshed User Guide screenshots** (2026-12-16) —
+      20 synthetic sample files covering JPG (geotagged EXIF + XMP, AI-marked,
+      camera EXIF, panorama, grayscale), PNG (RGBA + text chunk), animated GIF,
+      WebP, HEIC, AVIF, BMP, TIFF and 3D (STL torus, OBJ cube, 3MF pyramid)
+      created in `~/Documents/Examples`; all User Guide screenshots retaken
+      against that folder (no personal photos). Also fixed an OBJ loader crash
+      exposed by the cube sample (quad triangulation + per-vertex normals;
+      `e3e4634`).
+
+- [x] **User Guide with screenshots** (2026-12-16) — in-app **Help → User Guide**
+      (⌘?): scrollable overlay with 12 sections (overview, badges/
+      sorting, search, viewer, 3D, EXIF, location/maps, new vault/folder,
+      vaults lock/unlock, vault grid, vault viewer, menus/About) and embedded
+      screenshots in `assets/guide/*.jpg`; plus a markdown version at
+      `docs/user-guide.md`. Screenshots captured with the driver on the Mac.
+
+- [x] **Native macOS menu bar + About dialog** (2026-12-16) — full menu bar
+      (AssetVault: About, Services, Hide/Hide Others/Show All via NSApplication,
+      Quit; File: Open/New Vault/New Folder; Edit: Undo/Redo/Cut/Copy/Paste/
+      Delete/Select All; View: Toggle Sidebar ⌥⌘S, Toggle Metadata ⌥⌘I;
+      Window: Minimize ⌘M, Zoom; Help: About). About dialog shows the app icon
+      (assets/icon-256.png rendered from the SVG), AssetVault, Version 0.1.0,
+      Build `<short git hash>` (build.rs → env/git/.build-hash) and
+      "by Rowland Watkins". Root view now tracks focus so menu/key actions
+      dispatch. Fixed GPUI RenderImage BGRA order (map/3D/vault images/icon
+      colours were R/B swapped).
+
+- [x] **New AssetVault app icon** (2026-12-16) — designed `assets/icon.svg` (a
+      steel vault door with bolts/spokes/combination dial holding a framed
+      photo — "your photos in a vault"); the legacy icon is kept at
+      `assets/AppIcon-legacy.icns`. Rendered the SVG to an iconset and packed
+      `resources/AppIcon.icns` (16–1024px, all @1x/@2x slots) for the `.app`
+      bundle.
+
+- [x] **Location improvements** (2026-12-16) — clicking the mini-map opens an
+      enlarged map overlay (drag pan, scroll zoom 0.25°–120°, arrows pan, Esc/
+      backdrop close, coords + span + Open in Maps); hovering a grid card
+      expands the pin badge with 3-decimal coordinates; long EXIF values
+      truncated in the table (full value still copied on double-click); XMP GPS
+      fallback (`exif:GPSLatitude="51,30.0N"` attribute or element) for files
+      without an EXIF block.
+- [x] **GPS location detection + offline mini-map** (2026-12-16) —
+      `media/geo.rs` extracts EXIF GPS across JPEG/TIFF/PNG/WebP/HEIC;
+      folder pipeline caches in `*.geo.json`, vault items derive in memory from
+      decrypted blobs; pin badge bottom-left on thumbnails; `Location` row in
+      File tab; offline vector mini-map (`media/map.rs`, Natural Earth 1:110m
+      land in `media/land.txt`) in the bottom half of the metadata pane with
+      coordinates and *Open in Maps*.
+- [x] **Metadata panel empty until an image is selected** (2026-12-16) — folder
+      panel no longer falls back to the first file; switching/opening a folder
+      or unlocking a vault clears selection; viewer selection/stepping updates
+      the panel.
+- [x] **Folder viewer prev/next footer** (2026-12-16) — full-screen folder
+      viewer gained the vault viewer's footer: ‹ / `name · n of m` / › / Close
+      (Esc), wrap-around stepping in sync with metadata/preview/3D.
+- [x] **Native panel settle delay before modals** (2026-12-16) — 250 ms
+      background wait after Open/New-Vault native dialogs return before showing
+      the password modal, so the native panel can't linger on screen.
+- [x] **Vault/folder switching + vault image viewer** (2026-12-16) — clicking a
+      folder clears vault mode; sidebar headers use `muted_foreground`;
+      double-click a non-3D vault item opens full-screen viewer (decrypt+decode
+      off-thread, `sips` fallback via private temp dir for HEIC/AVIF), ←/→ wrap,
+      ‹/› buttons, Esc/backdrop close; missing vault files dropped on load.
+- [x] **Vaults: unlock existing `.pvlib` + persistent vault list** (2026-12-16) —
+      Open (⌘O) accepts folders and `.pvlib`; vault paths persist in
+      a per-user config file (`vaults.json`, paths only); locked vaults appear
+      muted in the left pane and unlock on click; password modal
+      is mode-aware (Create/Unlock) and autofocuses the field.
+- [x] **Vault item metadata: AI / EXIF / 3D** (2026-12-16) — selection drives the
+      right panel (File: name/kind/size/modified/AI/vault; EXIF parsed from the
+      decrypted blob, in-memory cache); AI badge via background blob-decrypt
+      scan; double-click STL/OBJ/3MF opens the interactive 3D viewer.
+- [x] **Drag & drop into a vault** (2026-12-15) — vault grid is a drop target
+      (blue border while hovering); shared `add_paths_to_vault` path.
+- [x] **Vault thumbnails stay encrypted** (2026-12-15) — audit confirmed vault
+      items never touch plaintext disk caches; thumbs live inside `.pvlib`, only
+      decrypted to memory; `sips` uses a private 0700 temp dir removed at once.
+- [x] **Encrypted vault (`.pvlib`) — Phase 1** (2026-12-15) — ported the iced
+      vault library (`src/vault/`, Argon2id + XChaCha20-Poly1305, record log,
+      catalogue, compaction; ~126 tests); + New > New Vault… (⌘N) with password
+      modal; lock icon in sidebar; vault grid decrypts thumbnails; Add Photos…
+      encrypts files + thumbnails; status bar shows vault item count.
+- [x] **Grid header row: centred search + sort** (2026-12-15) — search + sort
+      live in a thin header row inside the grid column (centred over the grid).
+- [x] **Toolbar** (2026-12-15) — gpui-kit `Toolbar`: **Open** (FolderOpen, ⌘O),
+      **+ New** dropdown (New Vault… ⌘N / New Folder… ⇧⌘N).
+- [x] **Status bar** (2026-12-15) — gpui-kit `StatusBar`: sidebar toggle, item
+      count, metadata toggle, background progress bar + N/M.
+- [x] **Interactive 3D viewer** (2026-12-15) — drag rotate, shift/right-drag
+      pan, scroll zoom; 800px in-memory `RenderImage`; 3MF support; 3D
+      thumbnails/previews via the software renderer.
+- [x] **HEIC/AVIF support** (2026-12-15) — `sips` fallback for thumbnails and
+      viewer previews; grid images never run AI detection inside render.
+- [x] **Background processing pipeline + progress bar** (2026-12-15) — 4 workers
+      × 8 files: AI flag + 256px thumb (+ now GPS location), disk-cached; bottom
+      bar progress bar.
+- [x] **AI-generated badge** (2026-12-15) — filename + head/tail metadata scan
+      (UTF-8/UTF-16LE markers) → pink AI pill.
+- [x] **Folder viewer + carousel** (2026-12-15) — overlay, looping carousel,
+      arrow keys, Esc/backdrop close, no settle bounce.
+- [x] **Right metadata panel** (2026-12-15) — File/EXIF tabs, two-column table,
+      copy on double-click + toast, Created/Modified, lazy EXIF cache.
+- [x] **Search + sort dropdown** (2026-12-15) — filename filter and
+      Date/Name/Size/File type + Reverse.
+- [x] **Animated sidebar + collapse toggle, metadata panel toggle, 6 columns,
+      card polish (type badge, filename, hover/selection borders)** (2026-12-15).
+- [x] **Virtualized grid, async folder scan, folder list, native folder picker,
+      empty state, `.app` bundle** (2026-12-15).
+
+## Test Suite
+
+- `cargo test` — **138 unit tests**, 3 ignored (all passing). Most cover the
+  vault library (~126); the rest cover `media::geo` (GPS EXIF + XMP), `media::map`
+  (land/water + marker), `media::metadata`, `media::mesh`.
+- Manual verification via the GPUI driver (debug builds):
+
+```shell
+GPUI_KIT_DRIVER=stdin cargo run
+# commands: screenshot <path>, click x y | click label:"…", move x y,
+#           drag x y to x y steps=N, scroll x y dx dy line, key <combo>,
+#           type <text>, find label:…, resize, wait, quit
+```
+
+The driver keeps the app from activating on macOS (never steals focus); set
+`GPUI_KIT_DRIVER_FOREGROUND=1` for real activation, or use
+`GPUI_KIT_DRIVER=socket:<path>`. Native file dialogs cannot be driven by the
+driver — vault create/unlock flows were tested with a temporary env-driven source
+bypass on the Mac copy (reverted before committing).
+
+Or run the app bundle:
+
+```shell
+bash build-app.sh release   # then open the .app in target/
+```
+
+## Known Limitations
+
+- No folder watcher / auto-refresh (`notify` unused).
+- HDR detection (`media/hdr.rs`) and embeddings (`media/embedding.rs`) are not
+  exposed in the UI.
+- Mini-map uses 1:110m Natural Earth coastlines/countries only (no roads/labels);
+  "Open in Maps" provides full detail.
+- HEIC/AVIF decoding relies on macOS `sips` (private 0700 temp dir, deleted
+  immediately).
+- Vault item EXIF/AI/GPS/thumbnails are in-memory caches, rebuilt on unlock;
+  no item removal / password change / export UI yet.
+- Native dialogs cannot be automated by the driver; tests are unit tests plus
+  manual driver checks.
+- Metadata pane: EXIF tab for 3D models shows "Unknown image format" (expected —
+  no EXIF in STL/OBJ/3MF).

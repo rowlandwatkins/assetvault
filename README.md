@@ -1,0 +1,78 @@
+# AssetVault
+
+A native macOS photo viewer built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit)
+(GPUI). It browses image folders and encrypted `.pvlib` vaults, renders 3D
+models (STL/OBJ/3MF), checks for AI indicators and GPS location data, and
+shows metadata with an offline mini-map.
+
+## Features
+
+- [Workspace shell](docs/workspace-architecture.md) with a vertical activity bar for Image Browser sources (⌘1), Settings and Help
+
+- Responsive virtualized grid with optional format badges, persistent GIF/3D
+  cues, AI indicators, location pins and hover/selection states
+- Folder list (left pane) with animated collapse and native folder picker
+- [Gallery](docs/user-guide.md#gallery) for folders and vaults with a dark canvas,
+  resizable filmstrip (T) and inspector (I), immersive mode (F), native Mac
+  full screen (⌃⌘F), wrap-around navigation,
+  fit (0), actual pixels (1), zoom and pan
+- Interactive 3D viewer for STL/OBJ/3MF (drag rotate, shift/right-drag pan,
+  scroll zoom) with rendered thumbnails/previews
+- Right metadata panel (File / EXIF tabs, two-column table, copy on
+  double-click, lazy EXIF cache)
+- AI-generation detection (filename + metadata markers) with pink AI badge
+- GPS location detection (EXIF + XMP fallback) with pin badge, `Location` row,
+  offline vector mini-map (Natural Earth 1:110m) and a zoom/pan map overlay,
+  plus "Open in Maps"
+- HEIC/HEIF/AVIF thumbnails and previews via macOS `sips`
+- Filename search and sorting (Date / Name / Size / File type + Reverse) in folders and [unlocked vaults](docs/search-and-indexing.md). Vault searches stay in memory.
+- Drag either side panel divider to resize, double-click to reset, or use View → Restore Default Layout. Panel widths and visibility persist across launches.
+- Folder and unlocked vault overview with format, size and metadata counts (Esc in the grid)
+- Image Browser settings (⌘,) with optional second search/sort bar and Restore Defaults
+- Shared folder/vault display preferences: thumbnail size slider, fit or crop,
+  captions, extensions and independent format, AI and location indicators
+- Responsive grid columns, arrow-key navigation (Enter/Space opens), ⌘F search
+- Light & dark appearance (Mac title-bar toggle or View → Appearance)
+- Encrypted vaults (`.pvlib`): create, unlock, add photos, drag & drop, lock
+  icons, in-memory metadata (AI/EXIF/3D/GPS), persisted vault list
+- Background folder scan + processing pipeline (AI flags, thumbnails, GPS
+  locations) with progress bar; disk caches with mtime invalidation
+- macOS `.app` bundle (`build-app.sh`)
+
+## Building
+
+Requires **Rust beta** toolchain (GPUI uses `trim_prefix`, not yet stable):
+
+```shell
+cargo build                       # debug binary: target/debug/assetvault
+cargo test                        # unit tests
+bash build-app.sh release         # -> target/AssetVault.app
+open target/AssetVault.app
+```
+
+Development driving (debug builds only):
+
+```shell
+GPUI_KIT_DRIVER=stdin ./target/debug/assetvault
+```
+
+## Architecture
+
+```
+src/
+├── main.rs          # App shell: PhotosApp state, Render, overlays, background jobs
+├── media/
+│   ├── scan.rs      # Non-recursive folder scan
+│   ├── metadata.rs  # EXIF/PNG metadata, UserComment decode, AI detection
+│   ├── cache.rs     # Disk caches (EXIF, thumbnails, previews, AI flags, GPS)
+│   ├── thumb.rs     # Thumbnails/previews; sips fallback for HEIC/AVIF; 3D render
+│   ├── geo.rs       # GPS extraction (EXIF + XMP fallback)
+│   ├── map.rs       # Offline vector map renderer (+ land.txt Natural Earth data)
+│   ├── mesh.rs      # 3D mesh parsing (STL/OBJ/3MF)
+│   ├── render3d.rs  # Software 3D renderer
+│   └── hdr.rs       # HEIC HDR detection (not wired into UI yet)
+└── vault/           # Encrypted .pvlib library (Argon2id + XChaCha20-Poly1305)
+```
+
+See [design.md](design.md) for the full design and [TASKS.md](TASKS.md) for the
+task list.
