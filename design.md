@@ -532,3 +532,10 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 - No multi-select, keyboard grid navigation, or context menus on cards/folders.
 - Native dialogs cannot be automated by the driver; tests are unit tests plus
   manual driver verification.
+
+
+## CI
+
+GitHub Actions builds the macOS `.app` with
+[`.github/workflows/macos.yml`](../.github/workflows/macos.yml); see
+[docs/ci.md](../docs/ci.md) for runner status and self-hosted setup.
