@@ -22,6 +22,13 @@
 
 ## Next
 
+- [ ] **CI: self-hosted macOS runner** — GitHub-hosted `macos-14` jobs are
+      cancelled instantly (no macOS minutes on the account, even though the
+      repo is public). Parked with setup steps in [docs/ci.md](docs/ci.md):
+      register an arm64 runner on the Mac, switch the workflow to
+      `runs-on: [self-hosted, macOS, arm64, assetvault]` and drop
+      `pull_request` from the triggers.
+
 - [ ] Prototype the bottom Activity panel. Keep it collapsed by default, toggle it from the status bar and reuse the filmstrip’s resize and reset behaviour.
 
 - [ ] **Vault management UI** — remove items from a vault, change password,
