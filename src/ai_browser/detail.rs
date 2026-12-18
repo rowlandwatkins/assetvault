@@ -45,17 +45,32 @@ fn strip_range(active: usize, count: usize, slots: usize) -> std::ops::Range<usi
 }
 impl PhotosApp {
     pub(crate) fn open_model_detail(&mut self, cx: &mut Context<Self>) {
-        let ai = &mut self.ai_browser;
-        let Some(index) = ai.selected_result else {
+        let Some(index) = self.ai_browser.selected_result else {
             return;
         };
-        match ai.results.get(index).map(|r| &r.resource) {
-            Some(Resource::Model(_)) => ai.detail.enter(index, ai.version_index),
-            Some(Resource::Image(_)) => {
-                ai.detail.enter(index, 0);
-                ai.detail.example = index;
+        let Some(resource) = self.ai_browser.results.get(index).map(|r| r.resource.clone()) else {
+            return;
+        };
+        match resource {
+            Resource::Model(_) => self
+                .ai_browser
+                .detail
+                .enter(index, self.ai_browser.version_index),
+            Resource::Image(_) => {
+                self.ai_browser.detail.enter(index, 0);
+                self.ai_browser.detail.example = index;
             }
-            _ => return,
+            Resource::Video => {
+                self.ai_browser.detail.enter(index, 0);
+                let url = self.ai_browser.results[index].image_url.clone();
+                if self
+                    .video_player
+                    .as_ref()
+                    .is_none_or(|player| player.url != url)
+                {
+                    self.start_video(url, cx);
+                }
+            }
         }
         self.hovered_name = None;
         cx.notify();
@@ -64,9 +79,117 @@ impl PhotosApp {
         if self.ai_browser.browse == BrowseTab::Images {
             self.reveal_selection = true;
         }
+        self.stop_video();
         let d = &mut self.ai_browser.detail;
         d.open = false;
         d.loaded = None;
+        cx.notify();
+    }
+
+    // ── Native video playback (libmpv) ─────────────────────────────────────
+
+    /// Start the native player for a Civitai video URL, replacing any current
+    /// player and streaming its frames into this view.
+    pub(crate) fn start_video(&mut self, url: String, cx: &mut Context<Self>) {
+        self.stop_video();
+        let (player, mut updates) = crate::video::VideoPlayer::open(url);
+        let id = player.id;
+        self.video_player = Some(player);
+        cx.spawn(async move |this, cx| {
+            use futures::StreamExt as _;
+            while let Some(update) = updates.next().await {
+                if this
+                    .update(cx, |app, cx| app.apply_video_update(id, update, cx))
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
+    pub(crate) fn stop_video(&mut self) {
+        if let Some(mut player) = self.video_player.take() {
+            player.stop();
+        }
+    }
+
+    fn apply_video_update(
+        &mut self,
+        id: u64,
+        update: crate::video::VideoUpdate,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(player) = self.video_player.as_mut() else {
+            return;
+        };
+        if player.id != id {
+            return;
+        }
+        let mut changed = false;
+        if let Some(frame) = update.frame {
+            player.frame = Some(frame);
+            player.loading = false;
+            changed = true;
+        }
+        if let Some(error) = update.error {
+            player.error = Some(error);
+            player.loading = false;
+            changed = true;
+        }
+        if !player.dragging && (player.time - update.time).abs() > 0.001 {
+            player.time = update.time;
+            changed = true;
+        }
+        if (player.duration - update.duration).abs() > 0.001 {
+            player.duration = update.duration;
+            changed = true;
+        }
+        if player.paused != update.paused {
+            player.paused = update.paused;
+            changed = true;
+        }
+        if player.muted != update.muted {
+            player.muted = update.muted;
+            changed = true;
+        }
+        if player.ended != update.ended {
+            player.ended = update.ended;
+            changed = true;
+        }
+        if changed {
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn toggle_video_pause(&mut self, cx: &mut Context<Self>) {
+        if let Some(player) = &self.video_player {
+            player.toggle_pause();
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn toggle_video_mute(&mut self, cx: &mut Context<Self>) {
+        if let Some(player) = &self.video_player {
+            player.toggle_mute();
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn seek_video(&mut self, delta: f64, cx: &mut Context<Self>) {
+        let Some(player) = self.video_player.as_mut() else {
+            return;
+        };
+        let max = if player.duration > 0.0 {
+            player.duration
+        } else {
+            f64::MAX
+        };
+        let target = (player.time + delta).clamp(0.0, max);
+        player.time = target;
+        player.ended = false;
+        player.seek(target);
         cx.notify();
     }
     pub(crate) fn model_forward(&mut self, cx: &mut Context<Self>) {
@@ -132,15 +255,28 @@ impl PhotosApp {
                 _ => {}
             }
         } else if ai.detail.open {
-            match key {
-                "left" => self.step_example(-1, cx),
-                "right" => self.step_example(1, cx),
-                "i" => {
-                    self.ai_browser.detail.hide_info = !ai.detail.hide_info;
-                    cx.notify();
+            let video = ai
+                .selected_result
+                .and_then(|i| ai.results.get(i))
+                .is_some_and(|r| matches!(r.resource, Resource::Video));
+            if video {
+                match key {
+                    "left" => self.seek_video(-5.0, cx),
+                    "right" => self.seek_video(5.0, cx),
+                    "space" => self.toggle_video_pause(cx),
+                    _ => {}
                 }
-                "space" => self.model_back(cx),
-                _ => {}
+            } else {
+                match key {
+                    "left" => self.step_example(-1, cx),
+                    "right" => self.step_example(1, cx),
+                    "i" => {
+                        self.ai_browser.detail.hide_info = !ai.detail.hide_info;
+                        cx.notify();
+                    }
+                    "space" => self.model_back(cx),
+                    _ => {}
+                }
             }
         } else if matches!(key, "enter" | "space") {
             self.open_model_detail(cx);
@@ -225,6 +361,258 @@ impl PhotosApp {
             .ok();
         })
         .detach();
+    }
+
+    /// The native video viewer: plays the selected Civitai clip via libmpv's
+    /// frames rendered by [`crate::video`], with transport controls.
+    pub(crate) fn render_video_detail(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui_kit::AnyElement> {
+        let row = self
+            .ai_browser
+            .selected_result
+            .and_then(|i| self.ai_browser.results.get(i))?;
+        if !matches!(&row.resource, Resource::Video) {
+            return None;
+        }
+        let title = row.label.clone();
+        let url = row.image_url.clone();
+
+        let Some(player) = self.video_player.as_ref() else {
+            return None;
+        };
+        let (frame, time, duration, paused, muted, loading, error, dragging) = (
+            player.frame.clone(),
+            player.time,
+            player.duration,
+            player.paused,
+            player.muted,
+            player.loading,
+            player.error.clone(),
+            player.dragging,
+        );
+        if player.url != url {
+            return None;
+        }
+
+        // Keep the seek bar in step with playback unless the user is dragging.
+        let slider = self.video_slider.clone();
+        slider.update(cx, |state, cx| {
+            let max = duration.max(0.1) as f32;
+            if (state.max_value() - max).abs() > 0.01 {
+                state.set_max(max, window, cx);
+            }
+            let want = time.clamp(0.0, duration.max(0.0)) as f32;
+            if !dragging && (state.value().start() - want).abs() > 0.05 {
+                state.set_value(want, window, cx);
+            }
+        });
+
+        let mut header = h_flex()
+            .w_full()
+            .h(px(44.))
+            .flex_shrink_0()
+            .px_2()
+            .gap_2()
+            .items_center()
+            .border_b_1()
+            .border_color(cx.theme().border);
+        #[cfg(not(target_os = "macos"))]
+        {
+            header = header.child(self.activity_toggle(cx));
+        }
+        header = header
+            .child(
+                Button::new("video-back")
+                    .small()
+                    .ghost()
+                    .icon(Icon::new(Glyph::ArrowLeft))
+                    .tooltip("Back to results (Esc)")
+                    .on_click(cx.listener(|app, _, _, cx| app.model_back(cx))),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .text_sm()
+                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                    .child(title),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child("Video"),
+            );
+
+        let mut stage = div()
+            .id("video-stage")
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .flex()
+            .items_center()
+            .justify_center()
+            .overflow_hidden()
+            .bg(rgb(0x111113))
+            .cursor_pointer()
+            .on_click(cx.listener(|app, _, _, cx| {
+                if app.video_player.as_ref().is_some_and(|p| p.error.is_none()) {
+                    app.toggle_video_pause(cx);
+                }
+            }));
+
+        if let Some(error) = &error {
+            stage = stage.child(
+                v_flex()
+                    .gap_2()
+                    .items_center()
+                    .px_6()
+                    .child(
+                        Icon::new(Glyph::CircleAlert)
+                            .with_size(px(34.))
+                            .text_color(cx.theme().danger),
+                    )
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_center()
+                            .text_color(cx.theme().foreground)
+                            .child(error.clone()),
+                    ),
+            );
+        } else if let Some(frame) = frame {
+            stage = stage.child(
+                img(frame)
+                    .id("video-frame")
+                    .absolute()
+                    .inset_0()
+                    .size_full()
+                    .object_fit(gpui_kit::ObjectFit::Contain)
+                    .into_any_element(),
+            );
+            if paused {
+                stage = stage.child(
+                    div()
+                        .absolute()
+                        .size(px(64.))
+                        .rounded_full()
+                        .bg(gpui_kit::rgba(0x000000aa))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(
+                            Icon::new(Glyph::Play)
+                                .with_size(px(30.))
+                                .text_color(rgb(0xffffff)),
+                        ),
+                );
+            }
+        } else if loading {
+            stage = stage.child(
+                v_flex()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        Icon::new(Glyph::LoaderCircle)
+                            .with_size(px(28.))
+                            .text_color(cx.theme().muted_foreground),
+                    )
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(cx.theme().muted_foreground)
+                            .child("Loading video…"),
+                    ),
+            );
+        } else {
+            stage = stage.child(
+                div()
+                    .text_sm()
+                    .text_color(cx.theme().muted_foreground)
+                    .child("No video frame"),
+            );
+        }
+
+        let play_icon = if paused { Glyph::Play } else { Glyph::Pause };
+        let play_tip = if paused { "Play (Space)" } else { "Pause (Space)" };
+        let controls = h_flex()
+            .w_full()
+            .h(px(58.))
+            .flex_shrink_0()
+            .px_3()
+            .gap_2()
+            .items_center()
+            .border_t_1()
+            .border_color(cx.theme().border)
+            .bg(cx.theme().background)
+            .child(
+                Button::new("video-play")
+                    .small()
+                    .primary()
+                    .icon(Icon::new(play_icon))
+                    .tooltip(play_tip)
+                    .on_click(cx.listener(|app, _, _, cx| app.toggle_video_pause(cx))),
+            )
+            .child(
+                Button::new("video-back-5")
+                    .small()
+                    .ghost()
+                    .label("−5s")
+                    .on_click(cx.listener(|app, _, _, cx| app.seek_video(-5.0, cx))),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        gpui_kit::component::slider::Slider::new(&self.video_slider)
+                            .accessibility_label("Video position")
+                            .disabled(duration <= 0.0 || error.is_some()),
+                    ),
+            )
+            .child(
+                Button::new("video-fwd-5")
+                    .small()
+                    .ghost()
+                    .label("+5s")
+                    .on_click(cx.listener(|app, _, _, cx| app.seek_video(5.0, cx))),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .font_family(cx.theme().mono_font_family.clone())
+                    .text_color(cx.theme().muted_foreground)
+                    .child(format!(
+                        "{} / {}",
+                        crate::video::format_time(time),
+                        crate::video::format_time(duration)
+                    )),
+            )
+            .child(
+                Button::new("video-mute")
+                    .small()
+                    .ghost()
+                    .label(if muted { "Unmute" } else { "Mute" })
+                    .on_click(cx.listener(|app, _, _, cx| app.toggle_video_mute(cx))),
+            );
+
+        Some(
+            v_flex()
+                .size_full()
+                .bg(cx.theme().background)
+                .on_drag_move::<crate::panels::Panel>(cx.listener(
+                    |app, event, window, cx| app.drag_panel(event, window, cx),
+                ))
+                .child(header)
+                .child(stage)
+                .child(controls)
+                .into_any_element(),
+        )
     }
 
     pub(crate) fn render_model_detail(

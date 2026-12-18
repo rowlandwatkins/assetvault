@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] Review native Civitai video playback (libmpv) on macOS and Linux: open Videos → Play video / double-click, confirm play/pause, seek slider, ±5 s, mute, audio, landscape/vertical aspect, loading/error states, Esc closes and stops audio.
+
 - [ ] Review Stage 10 Library status, availability menu and storage footer on macOS, including narrow windows.
 
 - [ ] Review Stage 9 additive updates on Mac: add a preview, repeat for a no-op and confirm existing snapshots remain unchanged.
@@ -276,7 +278,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **223 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **226 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell
