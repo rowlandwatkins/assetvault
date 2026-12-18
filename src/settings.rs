@@ -1,4 +1,4 @@
-//! Image Browser settings and the corresponding quick display menu.
+//! Workspace settings and the Image Browser quick display menu.
 use super::*;
 use gpui_kit::component::checkbox::Checkbox;
 
@@ -29,6 +29,7 @@ impl PhotosApp {
         if self.vault_prompt.is_some() {
             return;
         }
+        self.settings_ai = self.active_section == ai_browser::Section::AiBrowser;
         self.settings_open = true;
         self.focus_handle.focus(window, cx);
         cx.notify();
@@ -36,6 +37,7 @@ impl PhotosApp {
 
     pub(super) fn dismiss_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settings_open = false;
+        self.refresh_ai_if_visible(cx);
         self.focus_handle.focus(window, cx);
         cx.notify();
     }
@@ -61,33 +63,86 @@ impl PhotosApp {
                 .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                 .child(title)
         };
-        let body = v_flex()
-            .id("browser-settings-body")
-            .min_h_0()
-            .overflow_y_scroll()
-            .gap_3()
-            .py_2()
-            .child(
-                h_flex()
-                    .items_center()
-                    .justify_between()
-                    .child(heading("Layout"))
-                    .child(
-                        Button::new("restore-layout")
-                            .ghost()
-                            .small()
-                            .label("Restore Default Layout")
-                            .tooltip("Reset side panels and toolbar only")
-                            .on_click(cx.listener(|app, _, _, cx| app.restore_layout(cx))),
-                    ),
-            )
-            .child(checkbox(
-                "Put search and sort on a second bar",
-                |p| &mut p.separate_search,
-            ))
-            .child(heading("Thumbnails"))
-            .child(self.grid_zoom_controls(false, cx))
-            .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)));
+        let body = if self.settings_ai {
+            use ai_search::{Ratings, Site};
+            let ratings = self.display.ai_ratings;
+            let site = self.display.ai_site;
+            let note = |s: &'static str| {
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child(s)
+            };
+            let sites = TabBar::new("settings-site")
+                .segmented()
+                .selected_index(usize::from(site == Site::Com))
+                .on_click(cx.listener(|app, ix: &usize, _, cx| {
+                    let site = if *ix == 0 { Site::Red } else { Site::Com };
+                    app.change_ai_preferences(site, app.display.ai_ratings, cx);
+                }))
+                .child(Tab::new().label(Site::Red.host()))
+                .child(Tab::new().label(Site::Com.host()));
+            let levels = Ratings::LEVELS.map(|(bit, label)| {
+                Checkbox::new(label)
+                    .label(label)
+                    .checked(ratings.contains(bit))
+                    .disabled(ratings == Ratings::from(bit))
+                    .on_click(cx.listener(move |app, _, _, cx| {
+                        app.change_ai_preferences(
+                            app.display.ai_site,
+                            app.display.ai_ratings.toggle(bit),
+                            cx,
+                        );
+                    }))
+            });
+            let presets =
+                [("PG only", Ratings::PG), ("NSFW only", Ratings::NSFW)].map(|(name, value)| {
+                    Button::new(name)
+                        .small()
+                        .outline()
+                        .label(name)
+                        .disabled(value == ratings)
+                        .on_click(cx.listener(move |app, _, _, cx| {
+                            app.change_ai_preferences(app.display.ai_site, value, cx)
+                        }))
+                });
+            v_flex().id("ai-settings-body").min_h_0().overflow_y_scroll().gap_3().py_2()
+                .child(heading("Catalogue site"))
+                .child(sites)
+                .child(note("Switching sites repeats the current search there when browsing resumes."))
+                .child(heading("Images and Videos · Content ratings"))
+                .child(note("Select one or more ratings. R, X and XXX are for adults only. Civitai’s access limits still apply."))
+                .children(levels)
+                .child(h_flex().gap_2().children(presets))
+                .child(note("Model previews stay PG. The folder downloader has separate content rules and uses civitai.com."))
+        } else {
+            v_flex()
+                .id("browser-settings-body")
+                .min_h_0()
+                .overflow_y_scroll()
+                .gap_3()
+                .py_2()
+                .child(
+                    h_flex()
+                        .items_center()
+                        .justify_between()
+                        .child(heading("Layout"))
+                        .child(
+                            Button::new("restore-layout")
+                                .ghost()
+                                .small()
+                                .label("Restore Default Layout")
+                                .tooltip("Reset side panels and toolbar only")
+                                .on_click(cx.listener(|app, _, _, cx| app.restore_layout(cx))),
+                        ),
+                )
+                .child(checkbox("Put search and sort on a second bar", |p| {
+                    &mut p.separate_search
+                }))
+                .child(heading("Thumbnails"))
+                .child(self.grid_zoom_controls(false, cx))
+                .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))
+        };
         let card = v_flex()
             .id("browser-settings-card")
             .w(px(428.))
@@ -103,13 +158,24 @@ impl PhotosApp {
                 div()
                     .text_lg()
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                    .child("Settings · Image Browser"),
+                    .child("Settings"),
+            )
+            .child(
+                TabBar::new("settings-workspace")
+                    .segmented()
+                    .selected_index(usize::from(self.settings_ai))
+                    .on_click(cx.listener(|app, ix: &usize, _, cx| {
+                        app.settings_ai = *ix == 1;
+                        cx.notify();
+                    }))
+                    .child(Tab::new().label("Image Browser"))
+                    .child(Tab::new().label("AI Browser")),
             )
             .child(
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child("Changes are saved automatically for folders and vaults."),
+                    .child("Changes are saved automatically."),
             )
             .child(body)
             .child(
@@ -123,7 +189,22 @@ impl PhotosApp {
                             .small()
                             .label("Restore Defaults")
                             .on_click(cx.listener(|app, _, window, cx| {
-                                app.display = DisplayOptions::default();
+                                if app.settings_ai {
+                                    app.change_ai_preferences(
+                                        Default::default(),
+                                        Default::default(),
+                                        cx,
+                                    );
+                                    return;
+                                }
+                                app.display = DisplayOptions {
+                                    model_size: app.display.model_size,
+                                    ai_site: app.display.ai_site,
+                                    ai_ratings: app.display.ai_ratings,
+                                    activity_height: app.display.activity_height,
+                                    model_detail_size: app.display.model_detail_size,
+                                    ..DisplayOptions::default()
+                                };
                                 app.rebuild_row_sizes();
                                 app.reveal_selection = true;
                                 app.set_card_size(DEFAULT_SIZE, window, cx);

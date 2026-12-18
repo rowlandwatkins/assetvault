@@ -1,5 +1,66 @@
 //! Shared File tab. Never substitute thumbnail or downsampled preview dimensions.
 use super::{MetaEntry, ai_indicator, format_size, format_time, media};
+
+fn metadata_text(entries: &[MetaEntry]) -> String {
+    let mut lines = Vec::new();
+    for entry in entries {
+        match entry {
+            MetaEntry::Heading(text) => {
+                if !lines.is_empty() {
+                    lines.push(String::new());
+                }
+                lines.push(text.clone());
+            }
+            MetaEntry::Row(label, value) => lines.push(format!("{label}: {value}")),
+            MetaEntry::Message(_) => {}
+        }
+    }
+    lines.join("\n")
+}
+
+impl super::PhotosApp {
+    pub(crate) fn copy_all_metadata(
+        &self,
+        entries: &[MetaEntry],
+        cx: &super::Context<Self>,
+    ) -> Option<super::Button> {
+        use super::*;
+        if !entries.iter().any(|e| matches!(e, MetaEntry::Row(..))) {
+            return None;
+        }
+        let text = metadata_text(entries);
+        Some(
+            Button::new("copy-all-metadata")
+                .small()
+                .outline()
+                .w_full()
+                .icon(Icon::new(gpui_kit::assets::IconName::Copy))
+                .label("Copy all metadata")
+                .tooltip("Copy all available fields in this inspector to the clipboard")
+                .on_click(cx.listener(move |_, _, window, cx| {
+                    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(text.clone()));
+                    window.push_notification(Notification::success("Metadata copied"), cx);
+                })),
+        )
+    }
+}
+
+#[test]
+fn metadata_copy_preserves_groups_multiline_values_and_duplicate_fields() {
+    use MetaEntry::*;
+    let entries = [
+        Message("Loading…".into()),
+        Heading("Generation".into()),
+        Row("Prompt".into(), "first\nsecond".into()),
+        Heading("Files".into()),
+        Row("File".into(), "a".into()),
+        Row("File".into(), "b".into()),
+    ];
+    assert_eq!(
+        metadata_text(&entries),
+        "Generation\nPrompt: first\nsecond\n\nFiles\nFile: a\nFile: b"
+    );
+}
 use std::{path::Path, time::SystemTime};
 
 pub(super) struct FileDetails<'a> {

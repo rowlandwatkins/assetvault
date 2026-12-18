@@ -4,6 +4,20 @@
 
 ## In Progress
 
+- [ ] Review independent Filters on Mac. Try LoRA + Krea 2 on Models, choose different families on Images and Videos, and check that Reset and Clear affect only the current tab.
+
+- [ ] Review Stage 5 SafeTensor file menu and native folder selection on Mac. Verify a small public download only after approval; check cancellation and SHA-256. Plan portable offline manifests separately.
+
+- [ ] Review Settings → AI Browser on Mac, including rating filters, site selection and field-specific search errors.
+
+- [ ] Review site selection, shared image gallery, Copy all metadata and the new Activity panel on Mac. Check the media queue and cancellation with a limited transfer.
+
+- [ ] Review model details on Mac: double-click, preview/metadata changes, copy actions, Back/Forward, panel drags and resets.
+
+- [ ] Review [AI discovery stage 2](docs/civitai-api-capabilities.md): tab-specific searches, sort controls, cursor paging and preview loading. Live Rust catalogue and preview checks passed on Mac; Linux received HTTP 451.
+
+- [ ] Review [AI Browser stage 1](docs/ai-browser-design.md) on Mac: distinct models, independent card sizing, version selection and media download review. No vault writes.
+
 - [ ] Review the new AssetVault icon in the Mac Dock, Finder and About panel.
 
 - [ ] Check Fit/1:1, ⌃⌘F vs F and unlocked vault models on Mac.
@@ -22,14 +36,15 @@
 
 ## Next
 
+- [ ] Verify a small, explicitly limited folder transfer separately from preview browsing; check transient provider errors and retry UX.
+- [ ] Extend Activity beyond folder media jobs and design portable manifests before adding a vault destination. Review streaming, lock revocation and `.pvlib` compatibility first.
+
 - [ ] **CI: self-hosted macOS runner** — GitHub-hosted `macos-14` jobs are
       cancelled instantly (no macOS minutes on the account, even though the
       repo is public). Parked with setup steps in [docs/ci.md](docs/ci.md):
       register an arm64 runner on the Mac, switch the workflow to
       `runs-on: [self-hosted, macOS, arm64, assetvault]` and drop
       `pull_request` from the triggers.
-
-- [ ] Prototype the bottom Activity panel. Keep it collapsed by default, toggle it from the status bar and reuse the filmstrip’s resize and reset behaviour.
 
 - [ ] **Vault management UI** — remove items from a vault, change password,
       export/decrypt a file back out (format/compaction APIs exist in
@@ -71,6 +86,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] Implement [AI Browser](docs/ai-browser-design.md) discovery, per-tab filters, gallery, metadata copying, settings and Activity with verified-file download support. Live transfer checks and Mac UI review remain above.
 
 - [x] **User Guide screenshots refreshed for the current UI** (2026-12-16) —
       all `assets/guide/*.jpg` recaptured against the 20-file Examples folder
@@ -247,9 +264,7 @@
 
 ## Test Suite
 
-- `cargo test` — **138 unit tests**, 3 ignored (all passing). Most cover the
-  vault library (~126); the rest cover `media::geo` (GPS EXIF + XMP), `media::map`
-  (land/water + marker), `media::metadata`, `media::mesh`.
+- `cargo test --locked` — **203 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

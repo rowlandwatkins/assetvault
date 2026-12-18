@@ -1,3 +1,6 @@
+mod activity;
+mod ai_browser;
+mod ai_search;
 mod display;
 mod gallery;
 mod inspector;
@@ -8,6 +11,7 @@ mod settings;
 mod shell;
 mod vault;
 mod vault_search;
+mod weights;
 use vault_search::{Change as VaultChange, VaultView};
 
 use display::{DEFAULT_SIZE, DisplayOptions, MAX_SIZE, MIN_SIZE};
@@ -403,6 +407,7 @@ struct PhotosApp {
     /// About dialog open.
     about_open: bool,
     settings_open: bool,
+    settings_ai: bool,
     /// User Guide dialog open.
     guide_open: bool,
     /// Render cache for the enlarged map overlay.
@@ -467,6 +472,11 @@ struct PhotosApp {
     img_pan: (f32, f32),
     /// Last mouse position while dragging an image in the viewer.
     img_drag: Option<(f32, f32)>,
+    /// Active workspace: Image Browser or AI Browser.
+    active_section: ai_browser::Section,
+    /// AI Browser (CivitAI downloader) state.
+    ai_browser: ai_browser::AiBrowserState,
+    activity: activity::Activity,
 }
 
 /// One section of the in-app User Guide.
@@ -1284,6 +1294,7 @@ impl PhotosApp {
             map_overlay_cache: None,
             about_open: false,
             settings_open: false,
+            settings_ai: false,
             guide_open: false,
             scanning: false,
             scan_generation: 0,
@@ -1327,6 +1338,9 @@ impl PhotosApp {
             img_zoom: 1.0,
             img_pan: (0.0, 0.0),
             img_drag: None,
+            active_section: ai_browser::Section::Images,
+            ai_browser: ai_browser::AiBrowserState::new(window, cx, display.model_size),
+            activity: Default::default(),
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -1937,6 +1951,9 @@ impl PhotosApp {
 
     /// With no selection the File inspector shows the source overview.
     fn grid_shortcuts_active(&self, window: &Window, cx: &App) -> bool {
+        if self.active_section == ai_browser::Section::AiBrowser {
+            return false;
+        }
         !self.active_search().is_some_and(|input| input.read(cx).focus_handle(cx).is_focused(window))
             && self.viewer.is_none() && self.model_view.is_none()
             && self.vault_viewer.is_none() && self.map_overlay.is_none()
@@ -2912,39 +2929,55 @@ impl PhotosApp {
     }
 
     fn grid_zoom_controls(&self, compact: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
+        use ai_browser::catalogue::{MODEL_MIN, MODEL_MAX, MODEL_WIDTH};
+        let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && self.ai_browser.models_visible();
+        let (slider, value, min, max, default) = if models {
+            (&self.ai_browser.model_slider, self.display.model_size, MODEL_MIN, MODEL_MAX, MODEL_WIDTH)
+        } else {
+            (&self.size_slider, self.display.size, MIN_SIZE, MAX_SIZE, DEFAULT_SIZE)
+        };
+        let set = move |app: &mut Self, size: f32, window: &mut Window, cx: &mut Context<Self>| {
+            if models {
+                let size = size.clamp(min, max);
+                app.display.model_size = size;
+                app.ai_browser.model_slider.update(cx, |state,cx|state.set_value(size, window, cx));
+                app.display.save();
+                cx.notify();
+            } else {app.set_card_size(size, window, cx);}
+        };
         h_flex()
             .items_center()
             .gap_1()
             .child(Button::new("grid-zoom-out").ghost().xsmall()
                 .icon(Icon::new(IconName::Minus))
-                .disabled(self.display.size <= MIN_SIZE)
+                .disabled(value <= min)
                 .tooltip("Smaller thumbnails (−)")
-                .on_click(cx.listener(|app, _, window, cx| {
-                    app.set_card_size(app.display.size - 16., window, cx)
+                .on_click(cx.listener(move |app, _, window, cx| {
+                    set(app, value - 16., window, cx)
                 })))
             .child(div().id("thumbnail-size").w(px(if compact { 72. } else { 112. }))
-                .child(Slider::new(&self.size_slider).accessibility_label("Thumbnail size"))
-                .on_click(cx.listener(|app, event: &gpui_kit::ClickEvent, window, cx| {
+                .child(Slider::new(slider).accessibility_label("Thumbnail size"))
+                .on_click(cx.listener(move |app, event: &gpui_kit::ClickEvent, window, cx| {
                     if event.click_count() == 2 {
-                        app.set_card_size(DEFAULT_SIZE, window, cx);
+                        set(app, default, window, cx);
                     }
                 })))
             .child(Button::new("grid-zoom-in").ghost().xsmall()
                 .icon(Icon::new(IconName::Plus))
-                .disabled(self.display.size >= MAX_SIZE)
+                .disabled(value >= max)
                 .tooltip("Larger thumbnails (+)")
-                .on_click(cx.listener(|app, _, window, cx| {
-                    app.set_card_size(app.display.size + 16., window, cx)
+                .on_click(cx.listener(move |app, _, window, cx| {
+                    set(app, value + 16., window, cx)
                 })))
             .child(
                 Button::new("reset-thumbnail-size")
                     .ghost()
                     .xsmall()
                     .w(px(56.))
-                    .label(format!("{:.0} px", self.display.size))
+                    .label(format!("{value:.0} px"))
                     .tooltip("Reset thumbnail size")
-                    .on_click(cx.listener(|app, _, window, cx| {
-                        app.set_card_size(DEFAULT_SIZE, window, cx);
+                    .on_click(cx.listener(move |app, _, window, cx| {
+                        set(app, default, window, cx);
                     })),
             )
             .into_any_element()
@@ -3178,7 +3211,20 @@ impl PhotosApp {
                 self.focus_handle.focus(window, cx);
             }
         }
-        let layout = self.display.panels.layout(window.viewport_size().width.as_f32());
+        let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
+        if vault_mode && self.ai_browser.show_downloads {
+            let downloads = self.render_ai_downloads(window, cx);
+            return self.render_shell(downloads, cx);
+        }
+        if vault_mode && self.ai_browser.detail.open {
+            if let Some(detail) = self.render_model_detail(window, cx) { return detail; }
+            self.ai_browser.detail.open = false;
+        }
+        let mut panel_prefs = self.display.panels;
+        if vault_mode {
+            panel_prefs.collapsed = true;
+        }
+        let layout = panel_prefs.layout(window.viewport_size().width.as_f32());
         let (inspector_width, reveal) = if self.gallery_open() {
             let progress = self.gallery_inspector_progress(window, cx);
             if progress <= 0. {
@@ -3189,9 +3235,11 @@ impl PhotosApp {
         } else {
             (layout.inspector_width, 1.)
         };
-        let cell = self.display.size.min(layout.grid_width.max(MIN_SIZE));
+        let models = vault_mode && self.ai_browser.models_visible();
+        let preferred = if models {self.display.model_size} else {self.display.size};
+        let cell = preferred.min(layout.grid_width.max(MIN_SIZE));
         let label_h = self.label_height();
-        let card_h = cell + label_h;
+        let card_h = if models { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
         let row_h = px(card_h + GAP);
         let total_items = self.files.len();
         let window_w = px(layout.width);
@@ -3203,9 +3251,10 @@ impl PhotosApp {
         self.set_grid_layout(desired_cols, cell);
         let grid_cols = self.grid_cols;
         if std::mem::take(&mut self.reveal_selection) {
-            let selected = if self.current_vault.is_some() { self.selected_vault_item } else { self.selected };
+            let selected = if vault_mode { self.ai_browser.selected_result } else if self.current_vault.is_some() { self.selected_vault_item } else { self.selected };
             if let Some(index) = selected {
-                self.scroll_handle.scroll_to_item(index / grid_cols, gpui_kit::ScrollStrategy::Nearest);
+                let scroll = if vault_mode { &self.ai_browser.grid_scroll } else { &self.scroll_handle };
+                scroll.scroll_to_item(index / grid_cols, gpui_kit::ScrollStrategy::Nearest);
             }
         }
 
@@ -3217,7 +3266,32 @@ impl PhotosApp {
         } else {
             px(0.)
         };
-        let count_label = if let Some(session) = self.active_vault() {
+        let count_label = if vault_mode {
+            if let Some(secs) = self.ai_browser.retry_remaining {
+                if self.ai_browser.results.is_empty() {
+                    format!("Rate limited · retrying in {secs}s")
+                } else {
+                    format!(
+                        "{} · retrying in {secs}s",
+                        self.ai_browser.loaded()
+                    )
+                }
+            } else if self.ai_browser.loading && self.ai_browser.results.is_empty() {
+                if self.ai_browser.search_query.trim().is_empty() {
+                    format!("Loading {}…", self.ai_browser.browse.label().to_lowercase())
+                } else {
+                    "Searching CivitAI…".to_string()
+                }
+            } else if self.ai_browser.results.is_empty() {
+                "No results".to_string()
+            } else if self.ai_browser.error.is_some() {
+                format!("{} · page failed", self.ai_browser.loaded())
+            } else if self.ai_browser.loading_more {
+                format!("{} · loading more…", self.ai_browser.loaded())
+            } else {
+                self.ai_browser.loaded()
+            }
+        } else if let Some(session) = self.active_vault() {
             session.items.count_label()
         } else if self.scanning {
             "Scanning folder…".to_string()
@@ -3262,28 +3336,78 @@ impl PhotosApp {
                 menu
             });
 
-        let source_title = self.current_vault
-            .and_then(|i| self.vaults.get(i))
-            .map(|slot| slot.name.clone())
-            .or_else(|| self.current_folder.and_then(|i| self.folders.get(i))
-                .map(|path| path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned()))
-            .unwrap_or_else(|| "AssetVault".into());
-        let mut search_controls = self.active_search().map(|search| {
-            let search_width = if self.display.separate_search { SEARCH_W.min(layout.width - 128.) } else {
-                (window_w.as_f32() - 520.).clamp(100., SEARCH_W)
-            };
-            h_flex().gap_2().items_center()
-                .child(div().w(px(search_width)).child(Input::new(search)
-                    .cleanable(true).prefix(Icon::new(IconName::Search)
-                        .with_size(px(14.)).text_color(cx.theme().muted_foreground))))
-                .child(sort_button)
-        });
-        let search_bar = if self.display.separate_search {
+        let source_title = if vault_mode {
+            "AI Browser".to_string()
+        } else if let Some(slot) = self.current_vault.and_then(|i| self.vaults.get(i)) {
+            slot.name.clone()
+        } else {
+            self.current_folder
+                .and_then(|i| self.folders.get(i))
+                .map(|path| path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned())
+                .unwrap_or_else(|| "AssetVault".into())
+        };
+        let search_width = if self.display.separate_search { SEARCH_W.min(layout.width - 128.) } else {
+            (window_w.as_f32() - 520.).clamp(100., SEARCH_W)
+        };
+        let mut sort_button = Some(sort_button);
+        let mut vault_search_controls = |app: &mut PhotosApp, cx: &mut Context<PhotosApp>| {
+            let sort_button = sort_button.take()?;
+            app.active_search().map(|search| {
+                h_flex().gap_2().items_center()
+                    .child(div().w(px(search_width)).child(Input::new(search)
+                        .cleanable(true).prefix(Icon::new(IconName::Search)
+                            .with_size(px(14.)).text_color(cx.theme().muted_foreground))))
+                    .child(sort_button)
+                    .into_any_element()
+            })
+        };
+        let ai_bar_search_width = (window_w.as_f32() - 830.).clamp(245., SEARCH_W + 110.);
+        let mut search_controls = if vault_mode {
+            None
+        } else {
+            vault_search_controls(self, cx)
+        };
+        let search_bar = if !vault_mode && self.display.separate_search {
             search_controls.take().map(|controls| {
                 h_flex().w_full().justify_center().py_1().border_b_1()
                     .border_color(cx.theme().border).child(controls)
             })
         } else { None };
+        let ai_content_bar = vault_mode.then(|| {
+            let selected = match self.ai_browser.browse {
+                ai_search::BrowseTab::Models => 0,
+                ai_search::BrowseTab::Images => 1,
+                ai_search::BrowseTab::Videos => 2,
+            };
+            h_flex()
+                .w_full()
+                .justify_center()
+                .flex_wrap()
+                .flex_shrink_0()
+                .py_1()
+                .px_4()
+                .gap_2()
+                .items_center()
+                .border_b_1()
+                .border_color(cx.theme().border)
+                .child(
+                    TabBar::new("ai-browse-tabs")
+                        .segmented()
+                        .selected_index(selected)
+                        .on_click(cx.listener(|app, ix: &usize, window, cx| {
+                            let next = match *ix {
+                                0 => ai_search::BrowseTab::Models,
+                                1 => ai_search::BrowseTab::Images,
+                                _ => ai_search::BrowseTab::Videos,
+                            };
+                            app.select_ai_browse_tab(next, window, cx);
+                        }))
+                        .child(Tab::new().label("Models"))
+                        .child(Tab::new().label("Images"))
+                        .child(Tab::new().label("Videos")),
+                )
+                .child(self.ai_search_controls(cx, ai_bar_search_width))
+        });
         let top_bar = gpui_kit::component::toolbar::Toolbar::new("main-toolbar");
         #[cfg(not(target_os = "macos"))]
         let top_bar = top_bar.child(self.activity_toggle(cx));
@@ -3291,16 +3415,27 @@ impl PhotosApp {
             .w_full()
             .border_b_1()
             .border_color(cx.theme().border)
-            .child(
+            .child(if vault_mode {
+                Button::new("ai-downloads").small().outline()
+                    .icon(Icon::new(gpui_kit::assets::IconName::Download))
+                    .label(if self.ai_browser.running {"Downloading…"} else {"Media downloads"})
+                    .on_click(cx.listener(|app,_,_,cx| {app.ai_browser.show_downloads=true;cx.notify();}))
+            } else {
                 Button::new("open-folder")
                     .small()
                     .primary()
                     .icon(Icon::new(IconName::FolderOpen))
                     .label(if compact { "" } else { "Open" })
                     .tooltip_with_action("Open folder or vault", &OpenFolder, None)
-                    .on_click(cx.listener(|app, _, _, cx| app.open(cx))),
-            )
-            .content({
+                    .on_click(cx.listener(|app, _, _, cx| app.open(cx)))
+            })
+            .content(if vault_mode {
+                if self.ai_browser.detail.forward.is_some() {
+                    Button::new("model-forward").small().ghost().label("Forward →")
+                        .tooltip("Return to the gallery")
+                        .on_click(cx.listener(|app,_,window,cx| {app.focus_handle.focus(window,cx);app.model_forward(cx);})).into_any_element()
+                } else { div().into_any_element() }
+            } else {
                 let weak = cx.entity().downgrade();
                 Button::new("new-menu")
                     .outline()
@@ -3325,6 +3460,7 @@ impl PhotosApp {
                             }),
                         )
                     })
+                    .into_any_element()
             })
             .content(div().flex_1().min_w_0().overflow_hidden().text_ellipsis()
                 .text_center().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(source_title.clone()))
@@ -3356,8 +3492,10 @@ impl PhotosApp {
         let top_bar = top_bar.child(self.appearance_toggle(cx));
 
         // ── Left panel: Folder list ──
-        let mut folder_items: Vec<gpui_kit::AnyElement> = self
-            .folders
+        let mut folder_items: Vec<gpui_kit::AnyElement> = if vault_mode {
+            Vec::new()
+        } else {
+            self.folders
             .iter()
             .enumerate()
             .map(|(i, folder)| {
@@ -3422,24 +3560,27 @@ impl PhotosApp {
                     .on_click(cx.listener(move |app, _, _, cx| app.select_folder(i, cx)))
                     .into_any_element()
             })
-            .collect();
+            .collect()
+        };
 
         // Vaults section: unlocked encrypted libraries.
         if !self.vaults.is_empty() {
-            folder_items.push(
-                div()
-                    .w_full()
-                    .px_2()
-                    .pt_3()
-                    .pb_1()
-                    .child(
-                        Label::new("Vaults")
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .font_weight(gpui_kit::FontWeight::SEMIBOLD),
-                    )
-                    .into_any_element(),
-            );
+            if !vault_mode {
+                folder_items.push(
+                    div()
+                        .w_full()
+                        .px_2()
+                        .pt_3()
+                        .pb_1()
+                        .child(
+                            Label::new("Vaults")
+                                .text_xs()
+                                .text_color(cx.theme().muted_foreground)
+                                .font_weight(gpui_kit::FontWeight::SEMIBOLD),
+                        )
+                        .into_any_element(),
+                );
+            }
             for (i, vault) in self.vaults.iter().enumerate() {
                 let is_current = self.current_vault == Some(i);
                 folder_items.push(
@@ -3537,7 +3678,7 @@ impl PhotosApp {
                     .border_b_1()
                     .border_color(cx.theme().border)
                     .child(
-                        Label::new("Folders")
+                        Label::new(if vault_mode { "Vaults" } else { "Folders" })
                             .text_xs()
                             .text_color(cx.theme().muted_foreground)
                             .font_weight(gpui_kit::FontWeight::SEMIBOLD),
@@ -3549,7 +3690,9 @@ impl PhotosApp {
                     .min_h_0()
                     .overflow_hidden()
                     .child(
-                        if self.folders.is_empty() && self.vaults.is_empty() {
+                        if (vault_mode && self.vaults.is_empty())
+                            || (!vault_mode && self.folders.is_empty() && self.vaults.is_empty())
+                        {
                             v_flex()
                                 .p_2()
                                 .gap_2()
@@ -3557,7 +3700,11 @@ impl PhotosApp {
                                     div()
                                         .text_xs()
                                         .text_color(cx.theme().muted_foreground)
-                                        .child("No folders or vaults yet."),
+                                        .child(if vault_mode {
+                                            "No vaults yet."
+                                        } else {
+                                            "No folders or vaults yet."
+                                        }),
                                 )
                                 .child(
                                     Button::new("sidebar-open")
@@ -3594,16 +3741,20 @@ impl PhotosApp {
 
         // ── Right panel: metadata (File / EXIF tabs) ──
         // Read/compute the EXIF lines lazily for the current file.
-        self.ensure_vault_meta(cx);
-        self.ensure_meta_lines();
+        if !vault_mode {
+            self.ensure_vault_meta(cx);
+            self.ensure_meta_lines();
+        }
+        // The online inspector must never inherit a local selection or GPS map.
+        let local_vault = self.current_vault.filter(|_| !vault_mode);
         let meta_index = self.meta_index();
-        let meta_file = if self.current_vault.is_some() {
+        let meta_file = if self.current_vault.is_some() || vault_mode {
             None
         } else {
             meta_index.map(|i| self.files[i].clone())
         };
         let vault_sel: Option<(String, VaultItem, Vec<String>)> =
-            self.current_vault.and_then(|vi| {
+            local_vault.and_then(|vi| {
                 let slot = self.vaults.get(vi)?;
                 let session = slot.session.as_ref()?;
                 let item = session.items.get(self.selected_vault_item?)?.clone();
@@ -3615,8 +3766,7 @@ impl PhotosApp {
                     .unwrap_or_default();
                 Some((slot.path.to_string_lossy().to_string(), item, lines))
             });
-        let selected_point: Option<media::geo::GeoPoint> = if let Some((vi, id)) = self
-            .current_vault
+        let selected_point: Option<media::geo::GeoPoint> = if let Some((vi, id)) = local_vault
             .zip(self.selected_vault_item)
             .and_then(|(vi, si)| {
                 let slot = self.vaults.get(vi)?;
@@ -3638,7 +3788,22 @@ impl PhotosApp {
         // two-column table (double-click a row copies its value).
         let mut entries: Vec<MetaEntry> = Vec::new();
         let mut message: Option<String> = None;
+        let ai_selected: Option<ai_search::AiResult> = if vault_mode {
+            self.ai_browser
+                .selected_result
+                .and_then(|i| self.ai_browser.results.get(i))
+                .cloned()
+        } else {
+            None
+        };
         let inspecting_item = meta_file.is_some() || vault_sel.is_some();
+        if let Some(result) = &ai_selected {
+            entries = result.inspector_rows(self.ai_browser.version_index);
+        } else if vault_mode {
+            entries.push(MetaEntry::Heading("Civitai".into()));
+            entries.push(MetaEntry::Row("Loaded".into(), self.ai_browser.results.len().to_string()));
+            entries.push(MetaEntry::Heading(if models {"Select a model to inspect its versions and files."} else {"Select a result to see its details."}.into()));
+        } else {
         match (self.meta_tab, &meta_file, vault_sel) {
             (_, _, Some((vault_path, item, lines))) => match self.meta_tab {
                 0 => {
@@ -3719,7 +3884,11 @@ impl PhotosApp {
                 }
             }
         }
+        }
 
+        let copy_metadata = if inspecting_item || ai_selected.is_some() {
+            self.copy_all_metadata(&entries, cx)
+        } else { None };
         let mut meta_rows: Vec<gpui_kit::AnyElement> = Vec::new();
         if let Some(msg) = message {
             meta_rows.push(
@@ -3825,7 +3994,7 @@ impl PhotosApp {
             .h_full()
             .border_l_1()
             .border_color(cx.theme().border)
-            .children((tab_height > 0.).then(|| {
+            .children((!vault_mode && tab_height > 0.).then(|| {
                 let tabs = TabBar::new("meta-tabs")
                     .segmented()
                     .selected_index(self.meta_tab)
@@ -3850,12 +4019,15 @@ impl PhotosApp {
             }))
             .child(
                 div()
-                    .id(if inspecting_item { "meta-scroll" } else { "overview-scroll" })
+                    .id(if vault_mode {"ai-details-scroll"} else if inspecting_item { "meta-scroll" } else { "overview-scroll" })
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
                     .p_3()
-                    .child(v_flex().gap_2().children(meta_rows).into_any_element()),
+                    .child(v_flex().gap_2()
+                        .children(copy_metadata)
+                        .children(ai_selected.as_ref().and_then(|result|self.model_controls(result,cx)))
+                        .children(meta_rows).into_any_element()),
             )
             .children(selected_point.map(|point| {
                 let map_image = self.map_image(point, map_w, map_h, dark);
@@ -3961,7 +4133,7 @@ impl PhotosApp {
         // ── Status bar ──
         // Keep the count and slider anchored while background work starts and stops.
         let progress_width = if window_w.as_f32() < 620. { 0. } else { 96. };
-        let progress_el: gpui_kit::AnyElement = if self.processing && self.progress_visible && !self.scanning {
+        let progress_el: gpui_kit::AnyElement = if self.processing && self.progress_visible && !self.scanning && !vault_mode {
             let frac =
                 (self.process_done as f32 / self.process_total as f32).clamp(0.0, 1.0);
             h_flex()
@@ -4005,10 +4177,10 @@ impl PhotosApp {
 
         let bottom_bar = StatusBar::new()
             .left(
-                div()
+                h_flex().gap_2().child(self.activity_button(cx)).child(div()
                     .text_xs()
                     .text_color(cx.theme().secondary_foreground)
-                    .child(count_label),
+                    .child(count_label)),
             )
             .child(progress_el)
             .right(if self.settings_open {
@@ -4256,12 +4428,14 @@ impl PhotosApp {
         .py_4();
 
         // ── Main layout ──
-        let main = v_flex().size_full();
+        let main = v_flex().size_full()
+            .on_drag_move::<panels::Panel>(cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)));
         #[cfg(target_os = "macos")]
         let main = main.child(self.app_title_bar(cx));
         let main = main
             .child(top_bar)
             .children(search_bar)
+            .children(ai_content_bar)
             .child(
                 div().relative().w_full().flex_1().min_h_0().child(
                     // h_flex() centers children on the cross axis; use items_stretch
@@ -4269,13 +4443,344 @@ impl PhotosApp {
                     h_flex()
                         .size_full()
                         .items_stretch()
-                        .on_drag_move::<panels::Panel>(cx.listener(|app, event, window, cx| {
-                            app.drag_panel(event, window, cx);
-                        }))
-                        .child(panel_anim)
+                        .children((!vault_mode).then(|| panel_anim))
                         .child(
                             div().flex_1().min_w_0().min_h_0().overflow_hidden().child({
-                                if self.folders.is_empty() && self.vaults.is_empty() {
+                                if vault_mode && self.ai_browser.results.is_empty() {
+                                    let query = self.ai_browser.search_query.clone();
+                                    let (icon, title, sub) =
+                                        if let Some(err) = &self.ai_browser.error {
+                                            (
+                                                gpui_kit::assets::IconName::CircleAlert,
+                                                "Search failed".to_string(),
+                                                Some(err.clone()),
+                                            )
+                                        } else if self.ai_browser.loading {
+                                            (
+                                                gpui_kit::assets::IconName::LoaderCircle,
+                                                if query.trim().is_empty() {
+                                                    format!(
+                                                        "Loading {}…",
+                                                        self.ai_browser.browse.label().to_lowercase()
+                                                    )
+                                                } else {
+                                                    "Searching CivitAI…".to_string()
+                                                },
+                                                if query.trim().is_empty() {
+                                                    None
+                                                } else {
+                                                    Some(format!("Looking for “{query}”."))
+                                                },
+                                            )
+                                        } else {
+                                            (
+                                                gpui_kit::assets::IconName::Sparkles,
+                                                "No results".to_string(),
+                                                Some(if query.trim().is_empty() {
+                                                    format!(
+                                                        "No {} found.",
+                                                        self.ai_browser.browse.label().to_lowercase()
+                                                    )
+                                                } else {
+                                                    format!("No images found for “{query}”.")
+                                                }),
+                                            )
+                                        };
+                                    v_flex()
+                                        .size_full()
+                                        .items_center()
+                                        .justify_center()
+                                        .gap_3()
+                                        .child(
+                                            Icon::new(icon)
+                                                .with_size(px(40.))
+                                                .text_color(cx.theme().muted_foreground),
+                                        )
+                                        .child(
+                                            div()
+                                                .text_lg()
+                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                .text_color(cx.theme().foreground)
+                                                .child(title),
+                                        )
+                                        .children(sub.map(|s| {
+                                            div()
+                                                .text_sm()
+                                                .text_color(cx.theme().secondary_foreground)
+                                                .child(s)
+                                        }))
+                                        .children(self.ai_browser.retry_remaining.map(|secs| {
+                                            div()
+                                                .text_sm()
+                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                .text_color(cx.theme().foreground)
+                                                .child(format!("Retrying in {secs}s…"))
+                                        }))
+                                        .into_any_element()
+                                } else if vault_mode {
+                                    let results = self.ai_browser.results.clone();
+                                    if results.is_empty() {
+                                        let (icon, title, sub) =
+                                            if let Some(err) = &self.ai_browser.error {
+                                                (
+                                                    gpui_kit::assets::IconName::CircleAlert,
+                                                    "Search failed".to_string(),
+                                                    Some(err.clone()),
+                                                )
+                                            } else if self.ai_browser.loading {
+                                                (
+                                                    gpui_kit::assets::IconName::LoaderCircle,
+                                                    "Searching CivitAI…".to_string(),
+                                                    Some(format!(
+                                                        "Looking for “{}”.",
+                                                        self.ai_browser.search_query
+                                                    )),
+                                                )
+                                            } else {
+                                                (
+                                                    gpui_kit::assets::IconName::Search,
+                                                    "No results".to_string(),
+                                                    Some(format!(
+                                                        "No images found for “{}”.",
+                                                        self.ai_browser.search_query
+                                                    )),
+                                                )
+                                            };
+                                        v_flex()
+                                            .size_full()
+                                            .items_center()
+                                            .justify_center()
+                                            .gap_3()
+                                            .child(
+                                                Icon::new(icon)
+                                                    .with_size(px(40.))
+                                                    .text_color(cx.theme().muted_foreground),
+                                            )
+                                            .child(
+                                                div()
+                                                    .text_lg()
+                                                    .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                    .text_color(cx.theme().foreground)
+                                                    .child(title),
+                                            )
+                                            .children(sub.map(|s| {
+                                                div()
+                                                    .text_sm()
+                                                    .text_color(cx.theme().secondary_foreground)
+                                                    .child(s)
+                                            }))
+                                            .children(self.ai_browser.retry_remaining.map(|secs| {
+                                                div()
+                                                    .text_sm()
+                                                    .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                    .text_color(cx.theme().foreground)
+                                                    .child(format!("Retrying in {secs}s…"))
+                                            }))
+                                            .into_any_element()
+                                    } else {
+                                        let result_rows = results.len().div_ceil(grid_cols);
+                                        let sizes: Rc<Vec<gpui_kit::Size<gpui_kit::Pixels>>> =
+                                            Rc::new(vec![
+                                                size(px(cell), px(card_h + GAP));
+                                                result_rows
+                                            ]);
+                                        let results_rc = results;
+                                        let generation = self.ai_browser.search_generation;
+                                        let ai_grid = v_virtual_list(
+                                            cx.entity(),
+                                            "ai-results",
+                                            sizes,
+                                            move |app, visible_range, _, cx| {
+                                                let cols = app.grid_cols;
+                                                if generation == app.ai_browser.search_generation {
+                                                    app.prepare_ai_rows(visible_range.clone(), cols, cx);
+                                                }
+                                                visible_range
+                                                    .map(|row| {
+                                                        let start = row * cols;
+                                                        h_flex()
+                                                            .w_full()
+                                                            .h(row_h)
+                                                            .gap(px(GAP))
+                                                            .items_center()
+                                                            .children(
+                                                                (0..cols).filter_map(|col| {
+                                                                    let index = start + col;
+                                                                    let result = results_rc.get(index)?;
+                                                                    if models {
+                                                                        return Some(app.model_card(result,index,cell,card_h,cx));
+                                                                    }
+                                                                    let label = result.label.clone();
+                                                                    let hover_name = label.clone();
+                                                                    let is_selected = app
+                                                                        .ai_browser
+                                                                        .selected_result
+                                                                        == Some(index);
+                                                                    let image = app
+                                                                        .ai_browser
+                                                                        .thumbs
+                                                                        .get(&result.thumb_url)
+                                                                        .cloned();
+                                                                    let fit = app.thumbnail_fit();
+                                                                    let mut card = div()
+                                                                        .id(("ai-result", index))
+                                                                        .relative()
+                                                                        .w(px(cell))
+                                                                        .h(px(card_h))
+                                                                        .overflow_hidden()
+                                                                        .rounded(px(CARD_RADIUS))
+                                                                        .border_2()
+                                                                        .border_color(if is_selected {
+                                                                            cx.theme().blue
+                                                                        } else {
+                                                                            cx.theme().transparent
+                                                                        })
+                                                                        .cursor_pointer()
+                                                                        .hover(move |style| {
+                                                                            if is_selected {
+                                                                                style
+                                                                            } else {
+                                                                                style.border_color(gpui_kit::rgba(0x2563eb88))
+                                                                            }
+                                                                        })
+                                                                        .child(
+                                                                            div()
+                                                                                .relative()
+                                                                                .w_full()
+                                                                                .h(px(cell))
+                                                                                .rounded(px(CARD_RADIUS - 2.))
+                                                                                .overflow_hidden()
+                                                                                .bg(cx.theme().secondary)
+                                                                                .child(match image {
+                                                                                    Some(image) => img(image)
+                                                                                        .id(("ai-thumb", index))
+                                                                                        .absolute()
+                                                                                        .inset_0()
+                                                                                        .size_full()
+                                                                                        .object_fit(fit)
+                                                                                        .into_any_element(),
+                                                                                    None => div()
+                                                                                        .absolute()
+                                                                                        .inset_0()
+                                                                                        .flex()
+                                                                                        .items_center()
+                                                                                        .justify_center()
+                                                                                        .child(
+                                                                                            Icon::new(gpui_kit::assets::IconName::Sparkles)
+                                                                                                .with_size(px(26.))
+                                                                                                .text_color(cx.theme().muted_foreground),
+                                                                                        )
+                                                                                        .into_any_element(),
+                                                                                }),
+                                                                        )
+                                                                        .child(
+                                                                            div()
+                                                                                .w_full()
+                                                                                .h(px(label_h))
+                                                                                .px_1()
+                                                                                .flex()
+                                                                                .items_center()
+                                                                                .overflow_hidden()
+                                                                                .text_xs()
+                                                                                .font_weight(if is_selected {
+                                                                                    gpui_kit::FontWeight::BOLD
+                                                                                } else {
+                                                                                    gpui_kit::FontWeight::NORMAL
+                                                                                })
+                                                                                .text_color(cx.theme().foreground)
+                                                                                .child(
+                                                                                    div()
+                                                                                        .w_full()
+                                                                                        .overflow_hidden()
+                                                                                        .text_ellipsis()
+                                                                                        .text_center()
+                                                                                        .child(label),
+                                                                                ),
+                                                                        );
+                                                                    let hover_handle = cx.entity().downgrade();
+                                                                    card = card.on_hover(move |hovered: &bool, _, cx| {
+                                                                        let name = hover_name.clone();
+                                                                        hover_handle
+                                                                            .update(cx, |app, cx| {
+                                                                                let changed = if *hovered {
+                                                                                    if app.hovered_name.as_deref()
+                                                                                        != Some(name.as_str())
+                                                                                    {
+                                                                                        app.hovered_name = Some(name);
+                                                                                        true
+                                                                                    } else {
+                                                                                        false
+                                                                                    }
+                                                                                } else if app.hovered_name.as_deref()
+                                                                                    == Some(name.as_str())
+                                                                                {
+                                                                                    app.hovered_name = None;
+                                                                                    true
+                                                                                } else {
+                                                                                    false
+                                                                                };
+                                                                                if changed {
+                                                                                    cx.notify();
+                                                                                }
+                                                                            })
+                                                                            .ok();
+                                                                    });
+                                                                    card = card.on_click(cx.listener(
+                                                                        move |app, event: &gpui_kit::ClickEvent, window, cx| {
+                                                                            app.focus_handle.focus(window, cx);
+                                                                            app.ai_browser.selected_result = Some(index);
+                                                                            if event.click_count() == 2 { app.open_model_detail(cx); }
+                                                                            cx.notify();
+                                                                        },
+                                                                    ));
+                                                                    Some(card.into_any_element())
+                                                                }),
+                                                            )
+                                                    })
+                                                    .collect()
+                                            },
+                                        )
+                                        .track_scroll(&self.ai_browser.grid_scroll)
+                                        .gap_1()
+                                        .px(px(grid_inset))
+                                        .py_4();
+                                        v_flex()
+                                            .relative()
+                                            .size_full()
+                                            .child(ai_grid)
+                                            .scrollbar(&self.ai_browser.grid_scroll, ScrollbarAxis::Vertical)
+                                            .children(self.hovered_name.clone().map(hover_name_pill))
+                                            .into_any_element()
+                                    }
+                                } else if vault_mode && self.vaults.is_empty() {
+                                    // Empty page: no vaults open.
+                                    v_flex()
+                                        .size_full()
+                                        .items_center()
+                                        .justify_center()
+                                        .gap_3()
+                                        .child(
+                                            div()
+                                                .text_lg()
+                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                .text_color(cx.theme().foreground)
+                                                .child("No vaults open"),
+                                        )
+                                        .children((layout.grid_width >= 260.).then(|| {
+                                            div().text_sm()
+                                                .text_color(cx.theme().secondary_foreground)
+                                                .child("Open an encrypted vault to browse its contents.")
+                                        }))
+                                        .child(
+                                            Button::new("open-vault-empty")
+                                                .primary()
+                                                .label("Open Vault…")
+                                                .on_click(cx.listener(|app, _, _, cx| {
+                                                    app.open(cx)
+                                                })),
+                                        )
+                                        .into_any_element()
+                                } else if !vault_mode && self.folders.is_empty() && self.vaults.is_empty() {
                                     // Empty page: no folders open.
                                     v_flex()
                                         .size_full()
@@ -4678,6 +5183,25 @@ impl PhotosApp {
                                                 ),
                                         )
                                         .into_any_element()
+                                } else if vault_mode {
+                                    v_flex()
+                                        .size_full()
+                                        .items_center()
+                                        .justify_center()
+                                        .gap_3()
+                                        .child(
+                                            div()
+                                                .text_lg()
+                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                                .text_color(cx.theme().foreground)
+                                                .child("Select a vault"),
+                                        )
+                                        .children((layout.grid_width >= 260.).then(|| {
+                                            div().text_sm()
+                                                .text_color(cx.theme().secondary_foreground)
+                                                .child("Choose a vault from the left panel to view its contents.")
+                                        }))
+                                        .into_any_element()
                                 } else {
                                     let grid_content: gpui_kit::AnyElement =
                                         if self.files.is_empty() && !self.scanning {
@@ -4819,6 +5343,7 @@ impl PhotosApp {
                         ),
                 ),
             )
+            .children(self.activity_panel(window, cx))
             .child(bottom_bar);
         self.render_shell(main, cx)
     }
@@ -4836,6 +5361,7 @@ impl Render for PhotosApp {
         let vault_modal = self.render_vault_prompt(cx);
         let about_modal = self.render_about(cx);
         let settings_modal = self.render_settings(window_h.as_f32(), cx);
+        let filters_modal = self.render_ai_filters(window_h.as_f32(), cx);
         let guide_modal = self.render_user_guide(cx);
 
         div()
@@ -4851,12 +5377,24 @@ impl Render for PhotosApp {
                     app.dismiss_settings(window, cx);
                     return;
                 }
+                if app.filters_open() && !app.about_open && !app.guide_open {
+                    app.dismiss_filters(window, cx);
+                    return;
+                }
                 if app.about_open {
                     app.close_about(cx);
                 } else if app.guide_open {
                     app.close_guide(cx);
                 } else if app.map_overlay.is_some() {
                     app.close_map_overlay(cx);
+                } else if app.active_section == ai_browser::Section::AiBrowser && app.vault_prompt.is_none() {
+                    if app.ai_browser.show_downloads {
+                        app.ai_browser.show_downloads=false;
+                        app.refresh_ai_if_visible(cx);
+                    }
+                    else if app.ai_browser.detail.open { app.model_back(cx); }
+                    else {app.ai_browser.selected_result=None;}
+                    cx.notify();
                 } else if app.grid_shortcuts_active(window, cx) {
                     app.selected = None;
                     app.selected_vault_item = None;
@@ -4880,8 +5418,16 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &RestoreLayout, _, cx| app.restore_layout(cx)))
             .on_action(cx.listener(|app, _: &ToggleMetadata, window, cx| app.toggle_inspector(window, cx)))
             .on_action(cx.listener(|app, _: &FocusSearch, window, cx| {
-                if app.settings_open || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
+                if app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
                     || app.guide_open || app.about_open { return; }
+                if app.active_section == ai_browser::Section::AiBrowser {
+                    if app.ai_browser.show_downloads {return;}
+                    if app.ai_browser.detail.open {app.model_back(cx);}
+                    app.ai_browser
+                        .search_input
+                        .update(cx, |state, cx| state.focus(window, cx));
+                    return;
+                }
                 if let Some(search) = app.active_search() {
                     search.update(cx, |state, cx| state.focus(window, cx));
                 }
@@ -4890,6 +5436,10 @@ impl Render for PhotosApp {
                 |app, event: &gpui_kit::KeyDownEvent, window, cx| {
                     if app.gallery_open() {
                         app.gallery_key(event, window, cx);
+                        return;
+                    }
+                    if app.active_section == ai_browser::Section::AiBrowser {
+                        if !app.filters_open() { app.model_key(event, window, cx); }
                         return;
                     }
                     if !app.grid_shortcuts_active(window, cx) {
@@ -4915,6 +5465,7 @@ impl Render for PhotosApp {
                 window.zoom_window()
             }))
             .child(workspace)
+            .children(filters_modal)
             .children(overlay)
             .children(vault_modal)
             .children(about_modal)

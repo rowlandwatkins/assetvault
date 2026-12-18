@@ -90,6 +90,51 @@ Click the sort button (e.g. **Name ↑**) to choose **Date**, **Name**, **Size**
 or **File type**, and **Reverse order**. Defaults: Name/Type ascending,
 Date/Size descending (newest/largest first).
 
+## AI Browser — online discovery
+
+Select **AI Browser** in the activity bar to contact Civitai. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
+
+- **Models:** model text, tag or creator username.
+- **Images / Videos:** uploader username (letters, digits and underscores). This is not a prompt search. Choose base models in **Filters**, not in the search box.
+
+**Filters** sits beside Sort. Choose a time period for ranking metrics (not a publication date), then use the base model search to narrow the chips. Click one or more chips to select them. Models, Images and Videos each remember their own filters for this session. Models also offers model types, on-site generation, made on-site and inclusion of early access. These choices are remembered but inactive on Images and Videos.
+
+For example, select **LoRA**, type `krea` in the panel, select **Krea 2**, then **Apply filters**. The toolbar shows **Filters · 2**. Switch to Images to choose a different base model or browse without filters. Returning to Models restores LoRA and Krea 2. **Reset** restores the last applied choices, **Cancel** discards edits and **Clear all filters** immediately removes the current tab’s filters without clearing your main search, sort or ratings.
+
+**Settings → AI Browser** (⌘, or Ctrl+,) controls the catalogue site and shared Images/Videos ratings. Select one or more of PG, PG-13, R, X and XXX. **PG only** is the default. **NSFW only** selects R, X and XXX; adult ratings are for adults only. To browse by rating alone, clear the search box and active filters. Do not type `NSFW` as a username. Civitai may restrict results for anonymous callers or by region. Model listings and their previews remain PG-filtered. These settings do not control the separate folder downloader.
+
+Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local thumbnail settings.
+
+Choose a sort order beside the search field. The next page loads automatically near the end of the grid or image filmstrip. **Retry page** appears only if paging fails or stalls and keeps earlier results. The count is the number loaded, not the full catalogue. HTTP 451 means the service is unavailable in your region.
+
+### Download a model file
+
+Select a model and version. For eligible `.safetensors` weights, **Download model file…** lists filenames and sizes. Choose one, then confirm a destination folder to start or queue the download. Cancel the picker to do nothing. The folder is **not encrypted**. Starting from the gallery returns to the grid and opens Activity.
+
+Activity shows bytes transferred, percentage and average speed. AssetVault checks space and refuses to replace existing files. It publishes the file only if its size and SHA-256 match the listing. This checks integrity, not safety or licensing. **Retry** starts over in the same folder. If a file already exists, choose a different folder from the model menu instead. This saves just the file, not an offline archive.
+
+**Download version media…** opens a review form for images and videos, not model weights. Nothing transfers until **Start Download**. The separate downloader can include mature content and saves unencrypted files, metadata and tracking information. This is not a vault archive.
+
+### Image and model gallery
+
+In **Images**, double-click a card or select **Open gallery**. The same gallery used for models now shows the image results in their current order. Navigate with ← / → or the filmstrip. Esc returns with the current image selected. Videos still show posters, not a player.
+
+**Copy all metadata** at the top of the inspector copies its available fields as grouped text, including multiline prompts and repeated file entries. For local assets the scope is the current inspector tab. This writes to the system clipboard, including when viewing an unlocked vault. Individual copy actions remain available.
+
+Single-click for the inspector. Double-click a card or use **Open model**, Enter or Space to see the selected version's still previews. Use **← / →** or click a filmstrip thumbnail. **Details** (`I`) shows or hides the version selector, files and metadata. Changing version resets the preview to the first still. If no still is available you can still inspect the model and version.
+
+The **Generation** section follows the current still. Copy buttons put the exact displayed field (such as a prompt, seed, trigger words or file hash) on the system clipboard. When the listing advertises metadata without including it, keeping Details visible sends the selected preview’s public image ID to Civitai to fetch its generation fields. Not every preview has a prompt. Drag the inspector's left edge or the filmstrip's top edge to resize; double-click either divider to reset it. These sizes persist independently of the Image Browser Gallery.
+
+**Esc**, Space, the back arrow or `⌘[` (`Ctrl+[` on Linux) returns to the results. **Forward →** or `⌘]` (`Ctrl+]`) reopens the last model, version and preview. Starting a new query, changing the sort, switching tabs or refreshing replaces this history. The download review returns to the model when opened there.
+
+### Activity and media transfers
+
+Open **Activity** in either browser’s status bar or in the media download form. The panel starts collapsed and opens when you start a transfer. Drag its top divider to resize it; double-click to reset to 176 px. Hiding it or switching workspaces does not stop downloads.
+
+The folder downloader uses **civitai.com** independently of the catalogue selector. Check the destination and limits before starting. During a transfer, **Add to queue** saves the form’s current settings for the next job. One transfer runs at a time. Activity shows counts, average files per second when available, and Cancel or Retry controls. Cancel requests a stop; it does not remove files already written. Retry starts another run with the same settings, not a byte-range resume.
+
+The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished rows, not downloaded files, the transfer log or the downloader’s tracking database.
+
 ## Gallery
 
 Double-click an item or press **Space** or **Enter** on a selection. The gallery
@@ -219,7 +264,7 @@ dark palette in dark mode).
 | Toggle activity bar | ⌥⌘A |
 | Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |
 | Toggle Metadata Panel | ⌥⌘I |
-| Image Browser settings | ⌘, |
+| Settings (Image Browser / AI Browser) | ⌘, |
 | Toggle light/dark appearance | moon/sun in title bar / View → Appearance |
 | Move selection (grid) | ← ↑ → ↓ |
 | Resize grid cards | − / + keys or status-bar slider; click the pixel value to reset |
