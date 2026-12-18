@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install libmpv (Homebrew mpv)
-        run: brew install mpv
+      - name: Install libmpv and dylibbundler
+        run: brew install mpv dylibbundler
 
       - uses: Swatinem/rust-cache@v2
 
@@ -40,6 +40,15 @@ jobs:
 
       - name: Build .app bundle
         run: bash build-app.sh release
+
+      - name: Verify bundled libraries
+        run: |
+          set -euo pipefail
+          if otool -L target/AssetVault.app/Contents/MacOS/assetvault target/AssetVault.app/Contents/Frameworks/*.dylib | grep -E '/opt/homebrew/|/usr/local/'; then
+            echo "::error title=Unbundled libraries::The app still references Homebrew libraries"
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 target/AssetVault.app
 
       - name: Package .app
         run: |

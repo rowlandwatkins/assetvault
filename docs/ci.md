@@ -5,7 +5,7 @@
 Runs on GitHub Actions for `rowlandwatkins/assetvault` (branch `master`,
 pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 
-0. `brew install mpv` (provides libmpv for native video playback)
+0. `brew install mpv dylibbundler` (libmpv for native video playback; dylibbundler copies its dylibs into the .app)
 1. `cargo test`
 2. `bash build-app.sh release`
 3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
@@ -23,7 +23,7 @@ Pushing a `v*` tag builds and publishes a GitHub Release with two platform jobs
 plus a single publish job:
 
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
-2. **macOS arm64** (`macos-15`): `brew install mpv`, `cargo test --locked`,
+2. **macOS arm64** (`macos-15`): `brew install mpv dylibbundler`, `cargo test --locked`,
    `build-app.sh release` (version from `Cargo.toml`),
    `AssetVault-<version>-macOS-arm64.zip` + sha256
 3. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages
@@ -69,10 +69,13 @@ HEIC/AVIF conversion uses macOS `sips` and is not available in the Linux
 build; JPEG/PNG/WebP/TIFF viewing, vaults, AI browser (including native
 libmpv video playback), model library and downloads are included.
 
-On macOS, native video playback links to the Homebrew `mpv`/libmpv dylib
-(`brew install mpv` for local builds and CI). The release app is currently not
-self-contained for libmpv; end users need Homebrew `mpv` installed until the
-dylibs are bundled/notarized.
+On macOS, `build-app.sh` bundles libmpv and its Homebrew dependencies into
+`AssetVault.app/Contents/Frameworks` with `dylibbundler`, rewrites references to
+`@executable_path/../Frameworks`, and verifies no `/opt/homebrew` or
+`/usr/local` paths remain before signing. Release builds require
+`dylibbundler` (`brew install mpv dylibbundler`); the resulting app is
+self-contained for playback (still ad-hoc signed unless a Developer ID /
+notarization step is added).
 
 ### Signing and Gatekeeper
 

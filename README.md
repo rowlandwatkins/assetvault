@@ -59,9 +59,11 @@ bash build-app.sh release         # -> target/AssetVault.app
 open target/AssetVault.app
 ```
 
-Native Civitai video playback links against **libmpv**: install `mpv` with
-Homebrew on macOS (`brew install mpv`) or `libmpv-dev` on Linux. The Linux
-release archive needs the `libmpv2` runtime package (or full `mpv`).
+Native Civitai video playback links against **libmpv**: source builds on macOS
+need `brew install mpv`, and release builds also need `dylibbundler` to copy
+libmpv and its Homebrew dependencies into `AssetVault.app/Contents/Frameworks`
+(the macOS release app is self-contained). Linux builds need `libmpv-dev`; the
+Linux release archive needs the `libmpv2` runtime package (or full `mpv`).
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on
