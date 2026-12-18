@@ -1,79 +1,58 @@
-# CI — macOS builds
+# CI and releases
 
-`.github/workflows/macos.yml` runs on GitHub Actions for `rowlandwatkins/assetvault`
-(branch `master`):
+## Continuous integration — `.github/workflows/macos.yml`
+
+Runs on GitHub Actions for `rowlandwatkins/assetvault` (branch `master`,
+pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 
 1. `cargo test`
 2. `bash build-app.sh release`
-3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-<runner>.app.zip`
+3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
 4. upload the zip as a workflow artifact (14-day retention)
 
-## Status: parked — hosted macOS runners unavailable
+`actions/checkout@v7` is required: AssetVault uses **SHA-256 Git object format**,
+which `actions/checkout@v4` cannot fetch (it initialises a SHA-1 repository and
+fails seeing a 64-character commit id). `actions/upload-artifact@v7` is used for
+the same Node runtime generation. `macos-14` is no longer available; use
+`macos-15` (or newer).
 
-As of 2026-12-16 the workflow's `runs-on: macos-14` jobs were **cancelled
-immediately with no runner assigned** (on both `push` and `workflow_dispatch`),
-even though `assetvault` is a public repository. The workflow now targets
-`macos-15`, the current GitHub-hosted Apple silicon image. An `ubuntu-latest` probe job
-with the same workflow setup completes normally, so Actions itself is enabled;
-the `rowlandwatkins` account has no GitHub-hosted macOS minutes (macOS runners
-are billed at 10× and the account's plan/spending limit does not cover them).
-The same behaviour was seen in `ambalek/views`.
+## Release — `.github/workflows/release.yml`
 
-Local builds on the Mac (`ssh 192.168.1.180`, `bash build-app.sh release`) are
-the working path in the meantime.
+Pushing a `v*` tag builds and publishes a GitHub Release:
 
-## Option A — self-hosted runner on the Mac (planned)
+1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
+2. `cargo test --locked`
+3. `bash build-app.sh release` (version comes from `Cargo.toml`, no duplicate constant)
+4. package `AssetVault-<version>-macOS-arm64.zip` and its SHA-256 checksum
+5. create the GitHub Release (or update its assets on a re-run) with generated release notes
 
-The Mac is Apple silicon (arm64), macOS 27, already has the beta Rust toolchain
-and Xcode CLT. Register a repo-scoped runner:
+### Cutting a release
 
-```bash
-# Registration token: GitHub → repo Settings → Actions → Runners → New self-hosted runner
-# (or POST https://api.github.com/repos/rowlandwatkins/assetvault/actions/runners/registration-token with an admin token; valid 1 hour)
+```shell
+# 1. Bump the version in Cargo.toml and Cargo.lock (and update docs/TASKS).
+#    build-app.sh reads the version from Cargo.toml automatically.
+git add Cargo.toml Cargo.lock README.md TASKS.md docs/ci.md
+git commit -m "Release vX.Y.Z"
+git push origin master
 
-mkdir -p ~/actions-runner-assetvault && cd ~/actions-runner-assetvault
-curl -fsSL -O https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-osx-arm64-2.339.1.tar.gz
-tar xzf actions-runner-osx-arm64-2.339.1.tar.gz
-
-./config.sh \
-  --url https://github.com/rowlandwatkins/assetvault \
-  --token <TOKEN> \
-  --name m1max-assetvault \
-  --labels self-hosted,macOS,arm64,assetvault \
-  --work _work \
-  --unattended --replace
-
-./svc.sh install     # launchd agent, starts at login (no sudo when run as the user)
-./svc.sh start
-./svc.sh status
+# 2. Tag and push — this triggers the release workflow.
+git tag -a vX.Y.Z -m "AssetVault vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
-Then change the workflow to:
+The workflow publishes `AssetVault-<version>-macOS-arm64.zip` and
+`AssetVault-<version>-macOS-arm64.zip.sha256` on the GitHub Release.
 
-```yaml
-on:
-  push:
-    branches: [master]
-  workflow_dispatch:
-  # do NOT add pull_request: a self-hosted runner would execute untrusted PR code on the Mac
+### Signing and Gatekeeper
 
-jobs:
-  build:
-    runs-on: [self-hosted, macOS, arm64, assetvault]
+`build-app.sh` currently ad-hoc codesigns the app (`codesign --sign -`). It runs
+on Apple silicon Macs, but other machines may show a Gatekeeper warning until
+the user right-clicks → **Open** or clears the quarantine attribute:
+
+```shell
+xattr -dr com.apple.quarantine AssetVault.app
 ```
 
-Notes:
-
-- The Mac must be awake and online; queued jobs wait for it.
-- `_work` under the runner directory keeps the cargo target cache between runs
-  (first GPUI build ~5–8 min, later builds fast).
-- The runner is scoped to this repository only and lives outside
-  `~/development/assetvault`.
-- The rest of the workflow is unchanged: `rust-toolchain.toml` selects beta,
-  `build-app.sh` uses `codesign`/`plutil`, `ditto` packs the bundle.
-
-## Option B — GitHub-hosted runners later
-
-If the account gets macOS minutes (Pro/Team plan, spending limit, or a
-public-repo allowance) the existing `macos-15` workflow works as-is; a
-`macos-13` matrix entry can be added for Intel builds.
+Proper distribution would need an Apple Developer ID Application certificate and
+notarization (`xcrun notarytool`), stored as GitHub Actions secrets; the
+release workflow can be extended for that later.

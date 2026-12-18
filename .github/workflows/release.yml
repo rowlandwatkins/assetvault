@@ -1,0 +1,65 @@
+name: Release AssetVault
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Verify tag matches Cargo.toml version
+        run: |
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ -z "$VERSION" ]; then
+            echo "::error title=Version missing::Could not read version from Cargo.toml"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error title=Version mismatch::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${VERSION}"
+            exit 1
+          fi
+
+      - name: Show toolchain
+        run: |
+          rustup show
+          cargo --version
+          xcodebuild -version | head -1
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build .app bundle
+        run: bash build-app.sh release
+
+      - name: Package .app
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          ZIP="AssetVault-${VERSION}-macOS-arm64.zip"
+          ditto -c -k --keepParent target/AssetVault.app "$ZIP"
+          shasum -a 256 "$ZIP" | tee "${ZIP}.sha256"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          ZIP="AssetVault-${VERSION}-macOS-arm64.zip"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "$ZIP" "${ZIP}.sha256" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "$ZIP" "${ZIP}.sha256" \
+              --title "AssetVault ${VERSION}" \
+              --generate-notes
+          fi

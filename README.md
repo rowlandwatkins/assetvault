@@ -59,6 +59,10 @@ bash build-app.sh release         # -> target/AssetVault.app
 open target/AssetVault.app
 ```
 
+Prebuilt Apple silicon releases are attached to GitHub Releases
+(`AssetVault-<version>-macOS-arm64.zip` with a SHA-256 checksum; the app is
+ad-hoc signed, so right-click → Open on first launch).
+
 Development driving (debug builds only):
 
 ```shell

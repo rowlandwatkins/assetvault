@@ -15,7 +15,11 @@ cd "$SCRIPT_DIR"
 
 APP_NAME="AssetVault"
 BUNDLE_ID="com.cydeas.assetvault"
-VERSION="0.1.0"
+VERSION="${ASSETVAULT_VERSION:-$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
+if [[ -z "$VERSION" ]]; then
+    echo "✗ Could not determine version from Cargo.toml" >&2
+    exit 1
+fi
 
 # Parse flags
 PROFILE="debug"
