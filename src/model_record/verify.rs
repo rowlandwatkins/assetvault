@@ -23,7 +23,7 @@ pub(crate) struct Check {
 }
 
 impl ListedFile {
-    pub(super) fn inspect(&self, folder: &Path) -> Result<Check, &'static str> {
+    pub(super) fn local_file(&self, folder: &Path) -> Result<(PathBuf, Metadata), &'static str> {
         let name = &self.name;
         if name.is_empty()
             || name.starts_with('.')
@@ -47,6 +47,10 @@ impl ListedFile {
         if self.bytes.is_some_and(|n| n != original.len()) {
             return Err("Size mismatch");
         }
+        Ok((path, original))
+    }
+    pub(super) fn inspect(&self, folder: &Path) -> Result<Check, &'static str> {
+        let (path, original) = self.local_file(folder)?;
         let expected = self
             .sha256
             .as_deref()
@@ -84,7 +88,7 @@ impl Check {
         }
         Ok(())
     }
-    fn check_path(&self) -> Result<(), Failure> {
+    pub(super) fn check_path(&self) -> Result<(), Failure> {
         let meta = self.path.symlink_metadata().map_err(|e| {
             Failure::error(if e.kind() == std::io::ErrorKind::NotFound {
                 MISSING
@@ -136,7 +140,7 @@ fn hash(mut input: impl Read, len: u64, progress: &Progress) -> Result<[u8; 32],
             .map_err(|_| Failure::error("File changed or could not be read"))?;
         hasher.update(&buf[..n]);
         done += n as u64;
-        progress.received.store(done, Relaxed);
+        progress.received.fetch_add(n as u64, Relaxed);
     }
     progress.check()?;
     Ok(hasher.finalize().into())

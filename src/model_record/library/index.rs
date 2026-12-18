@@ -1,7 +1,8 @@
 //! Session-only catalogue. Keep searchable summaries, never full records or encoded images.
 use super::super::{Record, is_record};
 use std::{
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeSet, HashMap, HashSet},
+    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering::Relaxed},
 };
@@ -12,6 +13,8 @@ pub(super) struct Index {
     pub bases: BTreeSet<String>,
     pub skipped: usize,
     pub limited: bool,
+    pub file_count: usize,
+    pub file_bytes: u64,
 }
 pub(super) struct Item {
     pub path: PathBuf,
@@ -21,12 +24,13 @@ pub(super) struct Item {
     pub kind: String,
     pub base: String,
     pub preview: bool,
+    pub local_bytes: u64,
     identity: (u64, u64),
     saved: i64,
     search: String,
 }
 impl Item {
-    fn from_record(path: PathBuf, record: Record) -> Self {
+    fn from_record(path: PathBuf, record: Record, local_bytes: u64) -> Self {
         let mut search = format!(
             "{} {} {} {} {} {} {}",
             record.title,
@@ -57,9 +61,39 @@ impl Item {
             kind: record.model_type,
             base: record.base_model.unwrap_or_default(),
             preview: record.preview.is_some(),
+            local_bytes,
             identity: (record.model_id, record.version_id),
             saved,
             search: search.to_lowercase(),
+        }
+    }
+}
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Availability {
+    #[default]
+    All,
+    Local,
+    PreviewOnly,
+    MetadataOnly,
+}
+impl Availability {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => "All records",
+            Self::Local => "Local weights",
+            Self::PreviewOnly => "Preview only",
+            Self::MetadataOnly => "Metadata only",
+        }
+    }
+}
+impl Item {
+    pub fn availability(&self) -> Availability {
+        if self.local_bytes > 0 {
+            Availability::Local
+        } else if self.preview {
+            Availability::PreviewOnly
+        } else {
+            Availability::MetadataOnly
         }
     }
 }
@@ -68,6 +102,7 @@ pub(super) struct Filter {
     pub query: String,
     pub base: Option<String>,
     pub previews: bool,
+    pub availability: Availability,
     pub newest: bool,
 }
 impl Index {
@@ -75,6 +110,7 @@ impl Index {
         let mut index = Self::default();
         let mut pending = vec![(root.to_owned(), 0)];
         let mut seen = 0;
+        let mut files = HashSet::new();
         let mut budget: usize = 32 * 1024 * 1024;
         'walk: while let Some((folder, depth)) = pending.pop() {
             if cancel.load(Relaxed) {
@@ -120,7 +156,27 @@ impl Index {
                         index.skipped += 1;
                         continue;
                     };
-                    let item = Item::from_record(path, record);
+                    // Scan metadata only. Never trust a reported hash as proof of
+                    // deduplication: count hard links and repeated snapshots by inode.
+                    let mut local = HashMap::new();
+                    for listed in &record.files {
+                        if cancel.load(Relaxed) {
+                            break 'walk;
+                        }
+                        if !Path::new(&listed.name)
+                            .extension()
+                            .is_some_and(|ext| ext.eq_ignore_ascii_case("safetensors"))
+                        {
+                            continue;
+                        }
+                        if let Ok((_, meta)) = listed.local_file(&folder)
+                            && meta.len() > 0
+                        {
+                            local.insert((meta.dev(), meta.ino()), meta.len());
+                        }
+                    }
+                    let bytes = local.values().copied().fold(0u64, u64::saturating_add);
+                    let item = Item::from_record(path, record, bytes);
                     let cost = item.search.len()
                         + item.path.as_os_str().len()
                         + item.title.len()
@@ -133,6 +189,11 @@ impl Index {
                         break 'walk;
                     }
                     budget -= cost;
+                    for (id, size) in local {
+                        if files.insert(id) {
+                            index.file_bytes = index.file_bytes.saturating_add(size);
+                        }
+                    }
                     if !item.base.is_empty() {
                         index.bases.insert(item.base.clone());
                     }
@@ -140,6 +201,7 @@ impl Index {
                 }
             }
         }
+        index.file_count = files.len();
         // Each version opens on the newest matching preview, then metadata-only copies.
         index.items.sort_by(|a, b| {
             b.preview
@@ -153,7 +215,9 @@ impl Index {
         let words: Vec<_> = filter.query.split_whitespace().collect();
         let mut groups: HashMap<_, Vec<_>> = HashMap::new();
         for (index, item) in self.items.iter().enumerate() {
-            if filter.previews && !item.preview
+            if (filter.availability != Availability::All
+                && item.availability() != filter.availability)
+                || filter.previews && !item.preview
                 || filter.base.as_ref().is_some_and(|b| b != &item.base)
                 || !words.iter().all(|word| item.search.contains(word))
             {

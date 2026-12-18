@@ -1,7 +1,8 @@
-//! One reviewed version per job. Publish the complete directory, never partial records.
+//! One reviewed version per job. Stage all content before publishing.
 mod review;
 #[cfg(test)]
 mod tests;
+mod update;
 use super::{Record, SelectedStill};
 use crate::{
     ai_browser, ai_search,
@@ -25,6 +26,7 @@ struct Still {
 pub(crate) struct Archive {
     record: Record,
     pub root: PathBuf,
+    update: bool,
     files: Vec<Source>,
     stills: Vec<Still>,
 }
@@ -33,7 +35,12 @@ fn folder_name(model: u64, version: u64) -> String {
 }
 impl Archive {
     pub fn label(&self) -> String {
-        format!("Archive · {} · {}", self.record.title, self.record.version)
+        format!(
+            "{} · {} · {}",
+            if self.update { "Update" } else { "Archive" },
+            self.record.title,
+            self.record.version
+        )
     }
     pub fn bytes(&self) -> u64 {
         self.files
@@ -43,12 +50,20 @@ impl Archive {
     pub fn previews(&self) -> usize {
         self.stills.len()
     }
-    pub fn summary(&self) -> String {
-        let mut s = format!(
-            "Saved {}",
-            folder_name(self.record.model_id, self.record.version_id)
-        );
-        if !self.stills.is_empty() {
+    pub fn summary(&self, progress: &Progress) -> String {
+        let mut s = if self.update {
+            match progress.archive_additions.load(Relaxed) {
+                0 => "Already up to date".into(),
+                1 => "Added 1 item".into(),
+                n => format!("Added {n} items"),
+            }
+        } else {
+            format!(
+                "Saved {}",
+                folder_name(self.record.model_id, self.record.version_id)
+            )
+        };
+        if !self.update && !self.stills.is_empty() {
             s.push_str(&format!(
                 " · {} preview{}",
                 self.previews(),
@@ -99,21 +114,30 @@ impl Archive {
         let target = self
             .root
             .join(folder_name(self.record.model_id, self.record.version_id));
-        match target.symlink_metadata() {
-            Ok(_) => {
-                return Err(Failure::error(
-                    "Archive already exists · choose another folder",
-                ));
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(_) => return Err(Failure::error("Cannot inspect archive destination")),
-        }
-        let record_budget = if self.stills.is_empty() {
+        let plan = update::Plan::prepare(self, &target, progress)?;
+        let record_budget = if plan.metadata {
             super::METADATA_LIMIT
         } else {
-            super::LIMIT.saturating_mul(self.stills.len() as u64)
+            super::LIMIT.saturating_mul(plan.stills.len() as u64)
         };
-        weights::check_space(&self.root, self.bytes().saturating_add(record_budget))?;
+        let needed = plan
+            .files
+            .iter()
+            .fold(record_budget, |n, file| n.saturating_add(file.bytes));
+        if needed > 0 {
+            weights::check_space(&self.root, needed)?;
+        }
+        progress
+            .checking_existing
+            .store(!plan.checks.is_empty(), Relaxed);
+        for check in &plan.checks {
+            check.run(progress)?;
+        }
+        progress.checking_existing.store(false, Relaxed);
+        progress.check()?;
+        if needed == 0 {
+            return plan.validate(&target);
+        }
         let stage = tempfile::Builder::new()
             .prefix(".assetvault-archive-")
             .permissions(std::fs::Permissions::from_mode(0o700))
@@ -121,10 +145,10 @@ impl Archive {
             .map_err(|_| Failure::error("Cannot create archive in this folder"))?;
         let mut record = self.record.clone();
         record.saved_at = chrono::Utc::now().to_rfc3339();
-        if self.stills.is_empty() {
+        if plan.metadata {
             record.save(stage.path()).map_err(Failure::error)?;
         }
-        for still in &self.stills {
+        for &still in &plan.stills {
             progress.check()?;
             let selected = fetch(still)?;
             progress.check()?;
@@ -132,7 +156,7 @@ impl Archive {
             record.save(stage.path()).map_err(Failure::error)?;
             progress.previews_done.fetch_add(1, Relaxed);
         }
-        for source in &self.files {
+        for &source in &plan.files {
             progress.check()?;
             download(Download {
                 source: source.clone(),
@@ -140,7 +164,10 @@ impl Archive {
             })?;
         }
         progress.check()?;
-        publish(stage, &target)
+        let added = plan.stills.len() + plan.files.len() + usize::from(plan.metadata);
+        plan.publish(stage, &target)?;
+        progress.archive_additions.store(added, Relaxed);
+        Ok(())
     }
 }
 fn publish(stage: tempfile::TempDir, target: &Path) -> Result<(), Failure> {

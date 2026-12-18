@@ -74,11 +74,23 @@ Filter snapshots before grouping by Civitai model and version IDs, not filenames
 
 `src/model_record/archive.rs` executes a single immutable Activity job. It checks for a conflicting destination and available space for selected weights, record size ceilings and a 64 MiB reserve. A private hidden folder within the library receives one schema 2 record per selected still, or one schema 1 record for a version without selected stills. Files stream sequentially via the same size and SHA-256 checks as individual downloads. Activity tracks preview count and cumulative weight bytes. No downloader tracking database, vault, sidecar or separate archive format is involved.
 
-After all items succeed and cancellation is checked, `renameat_with(NOREPLACE)` publishes the directory `civitai-<model ID>-<version ID>` in one step. Filesystems without exclusive rename support fail rather than falling back to an overwrite. Normal errors and cancellation drop the temporary directory. This is not power-loss recovery: abrupt termination may leave hidden staging directories. Published archives are not merged. Completion rescans only the library that is still open at that destination; it never silently switches back from a different folder. Retry is a full restart.
+After all items succeed and cancellation is checked, `renameat_with(NOREPLACE)` publishes the directory `civitai-<model ID>-<version ID>` in one step. Filesystems without exclusive rename support fail rather than falling back to an overwrite. Normal errors and cancellation drop the temporary directory. This is not power-loss recovery: abrupt termination may leave hidden staging directories. Ordinary creation always refuses an existing archive. Completion rescans only the library that is still open at that destination; it never silently switches back from a different folder. Retry is a full restart.
+
+## Stage 9 — additive archive updates (review)
+
+The opt-in update planner requires an existing non-symlink directory with at least one readable record and no conflicting model/version identities. It skips existing preview IDs without rewriting generation data. It hashes selected existing weights against the **current listing**, not the saved record. Unrelated files are left alone. Progress includes bytes checked locally; the free-space budget excludes reused items.
+
+New content is staged first. The worker rechecks directory identity and verified files, checks destination names, then publishes weights before records using exclusive renames relative to the open directory descriptor. This is atomic per file, not for the whole update. Concurrent edits or interruption can leave some complete additions. Refresh and retry; an ID-less preview collision requires manual review. No cross-folder deduplication, deletion, metadata refresh or automatic repair.
+
+## Stage 10 — local availability and storage (review)
+
+The cancellable Library scan shares `ListedFile::local_file` with verification. For listed `.safetensors` only, it checks safe filenames, non-link regular files, positive lengths and recorded sizes when available. No digest is required for presence; no file contents are hashed or sent to Discover. Availability applies to snapshots before grouping. Selecting metadata only clears the incompatible preview constraint and vice versa.
+
+The scanner totals logical bytes per record and separately across the scanned collection by device/inode. It discards file identities after scanning. This avoids double counting snapshots or hard links without treating equal hashes as shared storage. No duplicate deletion, allocated-space estimate or automatic refresh of external changes.
 
 ## Next stages (proposed, not implemented)
 
 1. **Provider and navigation.** Consider deeper history and media-specific viewers. Keep local searches local.
 2. **Activity and transfers.** Verify a small authorised live transfer and design interrupted-transfer recovery. Keep bulk media download distinct from preserving a selected model version.
-3. **Portable archives.** Define explicit updates to existing versions, deduplication and interrupted-job recovery. Keep schemas 1 and 2 readable. Do not silently bundle media or treat all listed files as downloaded.
+3. **Portable archives.** Explore metadata refresh, cross-version deduplication and interrupted-job recovery. Keep schemas 1 and 2 readable. Do not silently bundle media or treat all listed files as downloaded.
 4. **Shared vault destination.** A vault is storage, not another archive format. Share a single unlock session per vault. Authenticate and encrypt manifests and references to stable item IDs inside the vault. Define deletion, shared-file ownership, compaction, older-reader compatibility and recovery before modifying `.pvlib`. Test bounded-memory authenticated streaming and encrypted staging before multi-GB imports. Locking must revoke access across workspaces, cancel work, reject late completions and drop decrypted previews, indexes and membership. Never feed private vault data to the folder downloader, its database or provider search.

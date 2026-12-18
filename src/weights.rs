@@ -20,7 +20,7 @@ pub(crate) struct Source {
     pub name: String,
     pub bytes: u64,
     url: Url,
-    sha256: [u8; 32],
+    pub(crate) sha256: [u8; 32],
 }
 #[derive(Clone)]
 pub(crate) struct Download {
@@ -32,6 +32,8 @@ pub(crate) struct Progress {
     pub cancel: AtomicBool,
     pub received: AtomicU64,
     pub previews_done: std::sync::atomic::AtomicUsize,
+    pub checking_existing: AtomicBool,
+    pub archive_additions: std::sync::atomic::AtomicUsize,
 }
 
 fn trusted(url: &Url, host: &str) -> bool {

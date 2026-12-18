@@ -56,6 +56,73 @@ fn versions_group_by_identity_and_keep_individual_snapshots() {
     assert_eq!(filtered[0].len(), 1);
 }
 #[test]
+fn storage_counts_distinct_files_not_snapshots_or_claimed_hashes() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let file = root.join("blue.safetensors");
+    fs::write(&file, [0; 1024]).unwrap();
+    let mut r = sample();
+    let path = r.save(root).unwrap();
+    fs::copy(&path, root.join("copy.assetvault.json")).unwrap();
+    for name in ["linked", "duplicate", "empty"] {
+        let sub = root.join(name);
+        fs::create_dir(&sub).unwrap();
+        r.save(&sub).unwrap();
+        let other = sub.join("blue.safetensors");
+        match name {
+            "linked" => fs::hard_link(&file, other).unwrap(),
+            "duplicate" => {
+                fs::copy(&file, other).unwrap();
+            }
+            _ => {}
+        }
+    }
+    r.attach(SelectedStill {
+        number: 1,
+        image_id: Some(12),
+        image: render_image_from_rgba(1, 1, vec![1, 2, 3, 255]).unwrap(),
+        fields: vec![],
+    })
+    .unwrap();
+    r.save(&root.join("empty")).unwrap();
+    let index = Index::scan(root, &AtomicBool::new(false));
+    assert_eq!((index.file_count, index.file_bytes), (2, 2048));
+    for (availability, count) in [
+        (Availability::Local, 4),
+        (Availability::MetadataOnly, 1),
+        (Availability::PreviewOnly, 1),
+        (Availability::All, 6),
+    ] {
+        let groups = index.groups(&Filter {
+            availability,
+            ..Default::default()
+        });
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].len(), count);
+    }
+}
+#[test]
+fn local_status_rejects_unsafe_wrong_size_and_non_weight_files() {
+    let d = tempfile::tempdir().unwrap();
+    let folder = d.path().join("nested");
+    fs::create_dir(&folder).unwrap();
+    let outside = d.path().join("blue.safetensors");
+    fs::write(&outside, [0; 1024]).unwrap();
+    std::os::unix::fs::symlink(&outside, folder.join("blue.safetensors")).unwrap();
+    let mut r = sample();
+    for name in ["../blue.safetensors", "short.safetensors", "notes.txt"] {
+        let mut f = r.files[0].clone();
+        f.name = name.into();
+        r.files.push(f);
+    }
+    fs::write(folder.join("short.safetensors"), [1]).unwrap();
+    fs::write(folder.join("notes.txt"), [1; 1024]).unwrap();
+    r.save(&folder).unwrap();
+    let index = Index::scan(&folder, &AtomicBool::new(false));
+    assert_eq!(index.file_count, 0);
+    assert_eq!(index.items[0].local_bytes, 0);
+}
+#[test]
 fn local_terms_base_and_order_are_independent_of_provider() {
     let d = tempfile::tempdir().unwrap();
     let mut record = sample();

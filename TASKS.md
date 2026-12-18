@@ -4,6 +4,10 @@
 
 ## In Progress
 
+- [ ] Review Stage 10 Library status, availability menu and storage footer on macOS, including narrow windows.
+
+- [ ] Review Stage 9 additive updates on Mac: add a preview, repeat for a no-op and confirm existing snapshots remain unchanged.
+
 - [ ] Review Stage 8 Archive model… on Mac. Check metadata-only and preview-only archives in a disposable library, existing-folder refusal and automatic refresh. Obtain explicit approval before a live model file transfer.
 
 - [ ] Review Stage 7 Model Library on Mac: start offline with ⇧⌘L, choose a folder, cycle snapshots, check searches, Refresh and Close folder. Check narrow windows and capture new guide screenshots after approval.
@@ -42,10 +46,13 @@
 
 ## Next
 
+- [ ] Design folder-local favourites and named collections, with explicit persistence and privacy controls. Keep organisation separate from portable model snapshots.
+- [ ] Plan opt-in duplicate detection using verified file contents, not reported hashes alone.
+
 - [ ] Verify a small, explicitly limited folder transfer separately from preview browsing; check transient provider errors and retry UX.
 - [ ] Extend Activity beyond folder media jobs and design portable manifests before adding a vault destination. Review streaming, lock revocation and `.pvlib` compatibility first.
 
-- [ ] **CI: self-hosted macOS runner** — GitHub-hosted `macos-14` jobs are
+- [ ] **CI: self-hosted macOS runner** — GitHub-hosted `macos-15` jobs are
       cancelled instantly (no macOS minutes on the account, even though the
       repo is public). Parked with setup steps in [docs/ci.md](docs/ci.md):
       register an arm64 runner on the Mac, switch the workflow to
@@ -274,7 +281,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **219 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **223 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

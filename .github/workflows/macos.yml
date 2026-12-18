@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-14]          # Apple silicon; add macos-13 for Intel if needed
+        runner: [macos-15]          # Apple silicon; add macos-13 for Intel if needed
     steps:
       - uses: actions/checkout@v4
 

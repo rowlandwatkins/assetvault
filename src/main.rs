@@ -516,7 +516,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: discovery",
-        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
+        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. All records filters by local weights, preview only or metadata only. Local means at least one listed SafeTensor is present, not checksum verified. The footer counts distinct files across the scanned library. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
         image: include_bytes!("../assets/guide/15-ai-models.jpg"),
     },
     GuideSection {
@@ -536,7 +536,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
