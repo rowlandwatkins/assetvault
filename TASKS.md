@@ -4,9 +4,15 @@
 
 ## In Progress
 
+- [ ] Review Stage 8 Archive model… on Mac. Check metadata-only and preview-only archives in a disposable library, existing-folder refusal and automatic refresh. Obtain explicit approval before a live model file transfer.
+
+- [ ] Review Stage 7 Model Library on Mac: start offline with ⇧⌘L, choose a folder, cycle snapshots, check searches, Refresh and Close folder. Check narrow windows and capture new guide screenshots after approval.
+
+- [ ] Review Stage 6 on Mac: save metadata only and a selected preview, reopen both via Image Browser offline, check companion status, prompt copying and aspect ratio. Check Verify local file, progress, cancellation and Activity history against a disposable companion file.
+
 - [ ] Review independent Filters on Mac. Try LoRA + Krea 2 on Models, choose different families on Images and Videos, and check that Reset and Clear affect only the current tab.
 
-- [ ] Review Stage 5 SafeTensor file menu and native folder selection on Mac. Verify a small public download only after approval; check cancellation and SHA-256. Plan portable offline manifests separately.
+- [ ] Review Stage 5 SafeTensor file menu and native folder selection on Mac. Verify a small public download only after approval; check cancellation and SHA-256.
 
 - [ ] Review Settings → AI Browser on Mac, including rating filters, site selection and field-specific search errors.
 
@@ -86,6 +92,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] Implement [Stages 6–8](docs/ai-browser-design.md): portable model records, optional embedded previews, local verification, offline Library and coordinated folder archives. Native review and live transfer checks remain above.
 
 - [x] Integrate the Civitai folder downloader as `src/civitai_download/` (no external checkout or path dependency) and refresh all documentation. Recaptured every `assets/guide/*.jpg` screenshot with the GPUI driver on macOS and added five AI Browser sections (discovery, filters/sorting, details/gallery, settings, downloads/Activity) to the in-app User Guide and `docs/user-guide.md`. Linux `cargo test`: 203 passed, 0 failed, 3 ignored.
 
@@ -266,7 +274,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **203 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **219 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

@@ -13,6 +13,7 @@ mod shell;
 mod vault;
 mod vault_search;
 mod weights;
+mod model_record;
 use vault_search::{Change as VaultChange, VaultView};
 
 use display::{DEFAULT_SIZE, DisplayOptions, MAX_SIZE, MIN_SIZE};
@@ -52,6 +53,7 @@ gpui_kit::actions!(
         Quit,
         CloseViewer,
         OpenFolder,
+        OpenModelLibrary,
         NewVault,
         NewFolder,
         About,
@@ -173,6 +175,7 @@ fn build_app_menus(cx: &App) -> Vec<Menu> {
             name: "File".into(),
             items: vec![
                 MenuItem::action("Open…", OpenFolder),
+                MenuItem::action("Model Library", OpenModelLibrary),
                 MenuItem::separator(),
                 MenuItem::action("New Vault…", NewVault),
                 MenuItem::action("New Folder…", NewFolder),
@@ -278,6 +281,10 @@ fn main() {
             KeyBinding::new("ctrl-,", OpenSettings, None),
             #[cfg(target_os = "macos")]
             KeyBinding::new("cmd-o", OpenFolder, None),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-shift-l", OpenModelLibrary, None),
+            #[cfg(not(target_os = "macos"))]
+            KeyBinding::new("ctrl-shift-l", OpenModelLibrary, None),
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("ctrl-o", OpenFolder, None),
             #[cfg(target_os = "macos")]
@@ -478,6 +485,8 @@ struct PhotosApp {
     /// AI Browser (CivitAI downloader) state.
     ai_browser: ai_browser::AiBrowserState,
     activity: activity::Activity,
+    model_record: Option<model_record::View>,
+    archive_review: Option<model_record::archive::Review>,
 }
 
 /// One section of the in-app User Guide.
@@ -507,7 +516,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: discovery",
-        body: "Select AI Browser in the activity bar to contact Civitai. The Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Browsing sends the text you type to Civitai; HTTP 451 means the service is unavailable in your region.",
+        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
         image: include_bytes!("../assets/guide/15-ai-models.jpg"),
     },
     GuideSection {
@@ -517,7 +526,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: model details & gallery",
-        body: "Double-click a model or select Open model to inspect its versions and still previews. The filmstrip and ←/→ change previews; Details (I) shows or hides the version selector, files and Generation metadata. Copy individual fields or Copy all metadata; missing generation data is fetched by public image ID. Back and Forward (⌘[ / ⌘]) step through one entry; Esc returns to the grid. Image results use the same gallery.",
+        body: "Double-click a model or select Open model to inspect its versions and still previews. The filmstrip and ←/→ change previews; Details (I) shows or hides the version selector, files and Generation metadata. Copy individual fields or Copy all metadata; missing generation data is fetched by public image ID. Back and Forward (⌘[ / ⌘]) step through one entry; Esc returns to the grid. Image results use the same gallery. Save model record… writes metadata only. Save with preview… includes the selected still and available generation fields, including prompts. Both write unencrypted JSON without weights. Reopen via Image Browser → Open or AI Browser → Open record… and use Verify local file to compare a companion file with its listed SHA-256.",
         image: include_bytes!("../assets/guide/17-ai-details.jpg"),
     },
     GuideSection {
@@ -527,7 +536,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Download model file… on a model version queues an individual SafeTensor after choosing a folder; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
@@ -621,6 +630,7 @@ fn zoomed_image_rect(
 
 /// One entry in the metadata panel: a group heading, a label/value row, or a
 /// status message.
+#[derive(Clone)]
 enum MetaEntry {
     Heading(String),
     Row(String, String),
@@ -1367,6 +1377,8 @@ impl PhotosApp {
             active_section: ai_browser::Section::Images,
             ai_browser: ai_browser::AiBrowserState::new(window, cx, display.model_size),
             activity: Default::default(),
+            model_record: None,
+            archive_review: None,
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -2017,7 +2029,7 @@ impl PhotosApp {
             files: true,
             directories: true,
             multiple: false,
-            prompt: Some("Open a folder or vault".into()),
+            prompt: Some("Open a folder, vault or model record".into()),
         };
         let rx = cx.prompt_for_paths(options);
         cx.spawn(async move |this, cx| {
@@ -2053,6 +2065,8 @@ impl PhotosApp {
                             .is_some_and(|e| e.eq_ignore_ascii_case("pvlib"))
                         {
                             app.open_vault(path, cx);
+                        } else if model_record::is_record(&path) {
+                            app.open_model_record(path, cx);
                         }
                     }
                     cx.notify();
@@ -2956,7 +2970,7 @@ impl PhotosApp {
 
     fn grid_zoom_controls(&self, compact: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
         use ai_browser::catalogue::{MODEL_MIN, MODEL_MAX, MODEL_WIDTH};
-        let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && self.ai_browser.models_visible();
+        let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && (self.ai_browser.library.active || self.ai_browser.models_visible());
         let (slider, value, min, max, default) = if models {
             (&self.ai_browser.model_slider, self.display.model_size, MODEL_MIN, MODEL_MAX, MODEL_WIDTH)
         } else {
@@ -3238,6 +3252,9 @@ impl PhotosApp {
             }
         }
         let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
+        if vault_mode && self.ai_browser.library.active {
+            return self.render_model_library(window, cx);
+        }
         if vault_mode && self.ai_browser.show_downloads {
             let downloads = self.render_ai_downloads(window, cx);
             return self.render_shell(downloads, cx);
@@ -3452,9 +3469,13 @@ impl PhotosApp {
                     .primary()
                     .icon(Icon::new(IconName::FolderOpen))
                     .label(if compact { "" } else { "Open" })
-                    .tooltip_with_action("Open folder or vault", &OpenFolder, None)
+                    .tooltip_with_action("Open folder, vault or model record", &OpenFolder, None)
                     .on_click(cx.listener(|app, _, _, cx| app.open(cx)))
             })
+            .children(vault_mode.then(|| Button::new("open-record").small().ghost()
+                .icon(Icon::new(IconName::FolderOpen)).label(if compact {""} else {"Open record…"})
+                .tooltip("Open an offline .assetvault.json model record")
+                .on_click(cx.listener(|app,_,_,cx|app.pick_model_record(cx)))))
             .content(if vault_mode {
                 if self.ai_browser.detail.forward.is_some() {
                     Button::new("model-forward").small().ghost().label("Forward →")
@@ -3488,8 +3509,10 @@ impl PhotosApp {
                     })
                     .into_any_element()
             })
-            .content(div().flex_1().min_w_0().overflow_hidden().text_ellipsis()
-                .text_center().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(source_title.clone()))
+            .content(if vault_mode { self.ai_mode_tabs(cx) } else {
+                div().flex_1().min_w_0().overflow_hidden().text_ellipsis()
+                    .text_center().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(source_title.clone()).into_any_element()
+            })
             .content(h_flex().items_center().children(search_controls))
             .content({
                 let weak = cx.entity().downgrade();
@@ -5388,6 +5411,7 @@ impl Render for PhotosApp {
         let about_modal = self.render_about(cx);
         let settings_modal = self.render_settings(window_h.as_f32(), cx);
         let filters_modal = self.render_ai_filters(window_h.as_f32(), cx);
+        let archive_modal = self.render_archive_review(window_h.as_f32(), cx);
         let guide_modal = self.render_user_guide(cx);
 
         div()
@@ -5401,6 +5425,15 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &CloseViewer, window, cx| {
                 if app.settings_open {
                     app.dismiss_settings(window, cx);
+                    return;
+                }
+                if app.model_record.is_some() && !app.about_open && !app.guide_open && app.vault_prompt.is_none() {
+                    app.dismiss_record(window, cx);
+                    return;
+                }
+                if app.archive_review.is_some() && !app.about_open && !app.guide_open && app.vault_prompt.is_none() {
+                    app.archive_review = None;
+                    cx.notify();
                     return;
                 }
                 if app.filters_open() && !app.about_open && !app.guide_open {
@@ -5418,6 +5451,7 @@ impl Render for PhotosApp {
                         app.ai_browser.show_downloads=false;
                         app.refresh_ai_if_visible(cx);
                     }
+                    else if app.ai_browser.library.active { app.focus_handle.focus(window,cx); }
                     else if app.ai_browser.detail.open { app.model_back(cx); }
                     else {app.ai_browser.selected_result=None;}
                     cx.notify();
@@ -5432,6 +5466,7 @@ impl Render for PhotosApp {
                 app.focus_handle.focus(window, cx);
             }))
             .on_action(cx.listener(|app, _: &OpenFolder, _, cx| app.open(cx)))
+            .on_action(cx.listener(|app, _: &OpenModelLibrary, window, cx| app.enter_model_library(window,cx)))
             .on_action(cx.listener(|app, _: &NewVault, _, cx| app.begin_new_vault(cx)))
             .on_action(cx.listener(|app, _: &NewFolder, _, cx| app.new_folder(cx)))
             .on_action(cx.listener(|app, _: &About, _, cx| {
@@ -5444,9 +5479,13 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &RestoreLayout, _, cx| app.restore_layout(cx)))
             .on_action(cx.listener(|app, _: &ToggleMetadata, window, cx| app.toggle_inspector(window, cx)))
             .on_action(cx.listener(|app, _: &FocusSearch, window, cx| {
-                if app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
+                if app.archive_review.is_some() || app.model_record.is_some() || app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
                     || app.guide_open || app.about_open { return; }
                 if app.active_section == ai_browser::Section::AiBrowser {
+                    if app.ai_browser.library.active {
+                        app.ai_browser.library.search.update(cx, |state,cx|state.focus(window,cx));
+                        return;
+                    }
                     if app.ai_browser.show_downloads {return;}
                     if app.ai_browser.detail.open {app.model_back(cx);}
                     app.ai_browser
@@ -5460,12 +5499,13 @@ impl Render for PhotosApp {
             }))
             .on_key_down(cx.listener(
                 |app, event: &gpui_kit::KeyDownEvent, window, cx| {
+                    if app.model_record.is_some() || app.archive_review.is_some() { return; }
                     if app.gallery_open() {
                         app.gallery_key(event, window, cx);
                         return;
                     }
                     if app.active_section == ai_browser::Section::AiBrowser {
-                        if !app.filters_open() { app.model_key(event, window, cx); }
+                        if !app.ai_browser.library.active && !app.filters_open() { app.model_key(event, window, cx); }
                         return;
                     }
                     if !app.grid_shortcuts_active(window, cx) {
@@ -5492,6 +5532,8 @@ impl Render for PhotosApp {
             }))
             .child(workspace)
             .children(filters_modal)
+            .children(archive_modal)
+            .children(self.render_model_record(window_h.as_f32(), cx))
             .children(overlay)
             .children(vault_modal)
             .children(about_modal)

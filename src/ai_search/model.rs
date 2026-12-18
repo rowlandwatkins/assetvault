@@ -9,6 +9,7 @@ pub(crate) struct Model {
     pub downloads: Option<u64>,
     pub description: Option<String>,
     pub versions: Vec<Version>,
+    pub permissions: crate::model_record::Permissions,
 }
 
 #[derive(Debug)]
@@ -23,6 +24,7 @@ pub(crate) struct Version {
 
 #[derive(Debug)]
 pub(crate) struct Preview {
+    pub image_id: Option<u64>,
     pub thumb: String,
     pub large: String,
     pub generation: Generation,
@@ -47,6 +49,7 @@ pub(super) fn media_preview(image: &Value) -> Option<Preview> {
         None
     };
     Some(Preview {
+        image_id: id(image),
         thumb: preview_url(&url),
         large: url.replace("original=true", "width=1600"),
         generation,
@@ -167,6 +170,7 @@ pub(super) fn parse_for_site(data: &Value, site: super::Site) -> Vec<AiResult> {
                 .unwrap_or_default();
             let model = Model {
                 id: model_id,
+                permissions: crate::model_record::Permissions::from_listing(item),
                 kind: opt_str(item, "type").unwrap_or_else(|| "Model".into()),
                 downloads: item["stats"]["downloadCount"].as_u64(),
                 description: opt_str(item, "description")
