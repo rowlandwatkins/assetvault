@@ -52,13 +52,6 @@
 - [ ] Verify a small, explicitly limited folder transfer separately from preview browsing; check transient provider errors and retry UX.
 - [ ] Extend Activity beyond folder media jobs and design portable manifests before adding a vault destination. Review streaming, lock revocation and `.pvlib` compatibility first.
 
-- [ ] **CI: self-hosted macOS runner** — GitHub-hosted `macos-15` jobs are
-      cancelled instantly (no macOS minutes on the account, even though the
-      repo is public). Parked with setup steps in [docs/ci.md](docs/ci.md):
-      register an arm64 runner on the Mac, switch the workflow to
-      `runs-on: [self-hosted, macOS, arm64, assetvault]` and drop
-      `pull_request` from the triggers.
-
 - [ ] **Vault management UI** — remove items from a vault, change password,
       export/decrypt a file back out (format/compaction APIs exist in
       `src/vault/`).
@@ -99,6 +92,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **CI and release automation** (2026-12-18) — CI now runs green on `macos-15` with `actions/checkout@v7` (SHA-256 repository support) and `upload-artifact@v7`; added tag-triggered `.github/workflows/release.yml`, bumped version to **0.2.0**, and made `build-app.sh` derive its bundle version from `Cargo.toml`. See [docs/ci.md](docs/ci.md).
 
 - [x] Implement [Stages 6–8](docs/ai-browser-design.md): portable model records, optional embedded previews, local verification, offline Library and coordinated folder archives. Native review and live transfer checks remain above.
 
