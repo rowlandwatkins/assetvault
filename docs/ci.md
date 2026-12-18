@@ -18,13 +18,18 @@ the same Node runtime generation. `macos-14` is no longer available; use
 
 ## Release — `.github/workflows/release.yml`
 
-Pushing a `v*` tag builds and publishes a GitHub Release:
+Pushing a `v*` tag builds and publishes a GitHub Release with two platform jobs
+plus a single publish job:
 
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
-2. `cargo test --locked`
-3. `bash build-app.sh release` (version comes from `Cargo.toml`, no duplicate constant)
-4. package `AssetVault-<version>-macOS-arm64.zip` and its SHA-256 checksum
-5. create the GitHub Release (or update its assets on a re-run) with generated release notes
+2. **macOS arm64** (`macos-15`): `cargo test --locked`, `build-app.sh release`
+   (version from `Cargo.toml`), `AssetVault-<version>-macOS-arm64.zip` + sha256
+3. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages,
+   `cargo test --locked`, `cargo build --release --locked`, package
+   `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
+   `AssetVault.desktop`, PNG icon) + sha256
+4. **publish** (after both builds): download both artifacts and create or
+   update the GitHub Release with generated notes
 
 ### Cutting a release
 
@@ -40,8 +45,26 @@ git tag -a vX.Y.Z -m "AssetVault vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-The workflow publishes `AssetVault-<version>-macOS-arm64.zip` and
-`AssetVault-<version>-macOS-arm64.zip.sha256` on the GitHub Release.
+The workflow publishes these assets on the GitHub Release:
+
+- `AssetVault-<version>-macOS-arm64.zip` and `.sha256`
+- `AssetVault-<version>-linux-x86_64.tar.gz` and `.sha256`
+
+### Linux notes
+
+The Linux archive is a portable folder containing the `assetvault` binary,
+`AssetVault.desktop`, `assetvault.png`, README and LICENSE. Users need:
+
+- an X11 or XWayland session with a Vulkan-capable GPU (or Mesa software
+  Vulkan `llvmpipe`);
+- runtime packages such as `libxcb`, `libxkbcommon-x11`, `libfontconfig`,
+  `libvulkan1`, and a file-picker backend (`xdg-desktop-portal` or `zenity`);
+- a distribution with a glibc at least as new as Ubuntu 24.04 (or rebuild
+  from source on an older distro).
+
+HEIC/AVIF conversion uses macOS `sips` and is not available in the Linux
+build; JPEG/PNG/WebP/TIFF viewing, vaults, AI browser, model library and
+downloads are included.
 
 ### Signing and Gatekeeper
 
