@@ -16,6 +16,7 @@ pub(crate) struct Review {
     pub(super) files: BTreeSet<usize>,
     pub(super) previews: BTreeSet<usize>,
     pub(super) generation: bool,
+    pub(super) update: bool,
     page: usize,
     token: Arc<()>,
 }
@@ -34,6 +35,7 @@ impl Review {
             files: BTreeSet::new(),
             previews: BTreeSet::new(),
             generation: false,
+            update: false,
             page: 0,
             token: Arc::new(()),
         }
@@ -45,6 +47,7 @@ impl Review {
             self.previews.clear();
             self.page = 0;
             self.generation = false;
+            self.update = false;
         }
     }
     pub(super) fn plan(&self) -> Option<Archive> {
@@ -78,6 +81,7 @@ impl Review {
         Some(Archive {
             record: Record::capture(&self.row, self.version, self.site)?,
             root: self.root.clone()?,
+            update: self.update,
             files,
             stills,
         })
@@ -368,7 +372,11 @@ impl PhotosApp {
             parts.push(format!("{n} preview{}", if n == 1 { "" } else { "s" }));
         }
         let size = if parts.is_empty() {
-            "Metadata only".to_owned()
+            if review.update {
+                "Select items to add or check".to_owned()
+            } else {
+                "Metadata only".to_owned()
+            }
         } else {
             parts.join(" + ")
         };
@@ -379,10 +387,11 @@ impl PhotosApp {
             .child(v_flex().flex_shrink_0().gap_2().pt_2().border_t_1().border_color(cx.theme().border)
                 .child(h_flex().gap_2().items_center().child(heading("Library folder")).child(div().flex_1()).child(Button::new("archive-folder").small().outline().label("Choose folder…").on_click(cx.listener(|app,_,_,cx|app.choose_archive_root(cx)))))
                 .child(div().text_sm().child(target))
-                .child(div().text_xs().text_color(muted).child("This folder becomes your Library. Archives are unencrypted and never replace an existing folder. Selected files and previews require network access."))
+                .child(Checkbox::new("archive-update").label("Add missing items to an existing archive").checked(review.update).on_click(cx.listener(|app,_,_,cx|if let Some(r)=&mut app.archive_review{r.update^=true;cx.notify();})))
+                .child(div().text_xs().text_color(muted).child(if review.update{"Unencrypted Library. Existing previews are kept by image ID. Selected local weights must match SHA-256. Only missing items download; nothing is replaced."}else{"This folder becomes your Library. Archives are unencrypted and never replace an existing folder. Selected files and previews require network access."}))
                 .child(h_flex().items_center().gap_2().child(div().flex_1().text_sm().child(size))
                     .child(Button::new("cancel-archive").small().outline().label("Cancel").on_click(cx.listener(|app,_,_,cx|{app.archive_review=None;cx.notify();})))
-                    .child(Button::new("confirm-archive").small().primary().label("Start archive").disabled(review.root.is_none()).on_click(cx.listener(|app,_,window,cx|app.confirm_archive(window,cx))))));
+                    .child(Button::new("confirm-archive").small().primary().label(if review.update{"Start update"}else{"Start archive"}).disabled(review.root.is_none()||(review.update&&review.files.is_empty()&&review.previews.is_empty())).on_click(cx.listener(|app,_,window,cx|app.confirm_archive(window,cx))))));
         Some(
             div()
                 .id("archive-backdrop")

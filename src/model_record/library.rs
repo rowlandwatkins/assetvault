@@ -4,7 +4,7 @@ mod index;
 mod tests;
 use super::Record;
 use crate::*;
-use index::{Filter, Index};
+use index::{Availability, Filter, Index};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 type Thumb = Arc<gpui_kit::RenderImage>;
@@ -83,6 +83,14 @@ impl Library {
             if versions == 1 { "" } else { "s" },
             if records == 1 { "" } else { "s" }
         );
+        if self.index.file_count > 0 {
+            text.push_str(&format!(
+                " · Library: {} SafeTensor{} · {}",
+                self.index.file_count,
+                if self.index.file_count == 1 { "" } else { "s" },
+                format_size(self.index.file_bytes)
+            ));
+        }
         if self.index.skipped > 0 {
             text.push_str(&format!(" · {} unreadable", self.index.skipped));
         }
@@ -137,6 +145,7 @@ impl PhotosApp {
                     lib.root = Some(root);
                     lib.filter.base = None;
                     lib.filter.previews = false;
+                    lib.filter.availability = Availability::All;
                     app.scan_library(cx);
                 })
                 .ok();
@@ -270,6 +279,7 @@ impl PhotosApp {
             ),
             Some(None) => cover.child("Preview unavailable"),
             None if item.preview => cover.child("Loading preview…"),
+            None if item.local_bytes > 0 => cover.child("No preview"),
             None => cover.child("Metadata only"),
         };
         let kind = if item.base.is_empty() {
@@ -308,6 +318,17 @@ impl PhotosApp {
                             .truncate()
                             .text_color(cx.theme().muted_foreground)
                             .child(kind),
+                    )
+                    .child(
+                        div()
+                            .truncate()
+                            .text_xs()
+                            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                            .child(if item.local_bytes > 0 {
+                                format!("Local · {}", format_size(item.local_bytes))
+                            } else {
+                                item.availability().label().to_owned()
+                            }),
                     ),
             )
             .on_click(cx.listener(move |app, _, window, cx| {
@@ -376,7 +397,7 @@ impl PhotosApp {
                 .into_any_element();
         }
         let cell = self.display.model_size.min((width - 24.).max(120.));
-        let height = (cell * 4. / 3.).round() + 108.;
+        let height = (cell * 4. / 3.).round() + 128.;
         let cols = (((width - 24. + GAP) / (cell + GAP)).floor() as usize).clamp(1, 64);
         let inset = ((width + GAP - (cell + GAP) * cols as f32) / 2.)
             .floor()
@@ -496,12 +517,50 @@ impl PhotosApp {
                 }
                 menu
             });
+        let selected = lib.filter.availability;
+        let weak = cx.entity().downgrade();
+        let availability = Button::new("library-availability")
+            .small()
+            .outline()
+            .label(selected.label())
+            .dropdown_caret(true)
+            .tooltip("Local means listed SafeTensors are present, not hash verified")
+            .dropdown_menu(move |mut menu, _, _| {
+                for option in [
+                    Availability::All,
+                    Availability::Local,
+                    Availability::PreviewOnly,
+                    Availability::MetadataOnly,
+                ] {
+                    let weak = weak.clone();
+                    menu = menu.item(
+                        PopupMenuItem::new(option.label())
+                            .checked(option == selected)
+                            .on_click(move |_, _, cx| {
+                                weak.update(cx, |app, cx| {
+                                    let lib = &mut app.ai_browser.library;
+                                    lib.filter.availability = option;
+                                    if option == Availability::MetadataOnly {
+                                        lib.filter.previews = false;
+                                    }
+                                    lib.apply();
+                                    cx.notify();
+                                })
+                                .ok();
+                            }),
+                    );
+                }
+                menu
+            });
         let previews = Button::new("library-preview")
             .small()
             .label("With preview")
             .on_click(cx.listener(|app, _, _, cx| {
                 let lib = &mut app.ai_browser.library;
                 lib.filter.previews ^= true;
+                if lib.filter.availability == Availability::MetadataOnly {
+                    lib.filter.availability = Availability::All;
+                }
                 lib.apply();
                 cx.notify();
             }));
@@ -518,10 +577,11 @@ impl PhotosApp {
                 .child(div().flex_1().min_w_0().truncate().text_sm().child(name))
                 .child(
                     div()
-                        .w(px((width - 570.).clamp(185., 400.)))
+                        .w(px((width - 704.).clamp(185., 400.)))
                         .child(Input::new(&lib.search).cleanable(true)),
                 )
                 .child(bases)
+                .child(availability)
                 .child(if lib.filter.previews {
                     previews.primary()
                 } else {

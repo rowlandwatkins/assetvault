@@ -118,10 +118,18 @@ Choose a sort order beside the search field. The next page loads automatically n
 
 ### Offline model library
 
+Open **All records** to filter by what is available beside each saved snapshot:
+
+- **Local weights** means at least one listed `.safetensors` file is present, nonempty and matches the recorded size if known. The card shows their combined size. This does **not** mean all files are present or verified. Open a record and use **Verify local file** for SHA-256.
+- **Preview only** means an embedded preview but no matching local weights. **Metadata only** means neither. Unlisted files, links, unsafe names and wrong-size files do not count. Check the record for individual file details.
+- **With preview** can narrow local weights to records with a still. Filters apply to individual snapshots before grouping. Another snapshot of the same version in a different folder may have different files.
+
+The footer’s **Library** total covers listed SafeTensors across the scan, even while you filter. It counts hard links and shared files once, but separate copies individually. It excludes the JSON records themselves and reports file lengths, not disk blocks. Use **Refresh** after changing files outside AssetVault.
+
 Choose **File → Model Library** (⇧⌘L on macOS, Ctrl+Shift+L on Linux) to enter Library directly, or switch from **Discover** to **Library** in AI Browser. Click **Choose folder…** and select a folder containing saved `.assetvault.json` records. Subfolders are included. Hidden entries and symbolic links are skipped. Weights alone do not create cards. The status bar counts matching versions and records, and warns about unreadable records or scan limits.
 
 - **One card per model version.** If several records describe the same version, the newest matching preview appears first. Use the numbered arrow at the bottom of the card to cycle through the other snapshots, including metadata-only records. Click the card to open the displayed record. Esc returns to the grid.
-- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model or **With preview**, and toggle **Name A–Z** / **Newest**. The size slider uses the same preference as Discover’s model cards.
+- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The size slider uses the same preference as Discover’s model cards.
 - **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by AssetVault.
 
 Library does not send queries or paths to the provider. Switching modes does not cancel transfers you already started or recall requests already sent. Discover retains its own separate search and filters.
@@ -136,7 +144,15 @@ Library does not send queries or paths to the provider. Switching modes does not
 
 The Library automatically rescans after success if the destination is still open. If you cannot see the new card, check local search and filters. Use the numbered arrow to view additional snapshots. File size and SHA-256 are verified during acquisition; **Verify local file** checks again on demand. A matching hash does not establish execution safety or licensing rights.
 
-An existing version folder is never merged or overwritten. Choose a different destination to archive it again. A failed preview, generation request, file download or checksum check prevents publication. **Cancel** stops between blocking operations; **Retry** restarts the same choices. An abrupt quit may leave a hidden `.assetvault-archive-*` staging folder. The Library ignores hidden folders.
+**Start archive** refuses existing version folders. To create a separate copy, choose a different destination. A failed preview, generation request, file download or checksum check prevents publication. **Cancel** stops between blocking operations; **Retry** restarts the same choices. An abrupt quit may leave a hidden `.assetvault-archive-*` staging folder. The Library ignores hidden folders.
+
+### Add to an existing archive
+
+Open **Archive model…** for the same version, choose the original **library folder** (not the `civitai-…` subfolder), and enable **Add missing items to an existing archive**. Select the files and stills you want, then click **Start update**.
+
+AssetVault checks selected existing files against the current listing before downloading anything missing. A mismatch stops the update. Previews already present by image ID are skipped, even if you now request prompts. Existing records and personal files stay untouched. A preview without a stable ID cannot be matched reliably; a filename conflict stops publication rather than replacing it.
+
+Activity reports additions or **Already up to date**. Updates stage all transfers first, then add complete files individually. If publication is interrupted, refresh Library and retry to check what is already there and complete missing items. This is not a way to replace damaged files or refresh existing metadata.
 
 ### Save and open a model record
 

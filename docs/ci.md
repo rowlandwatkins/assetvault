@@ -10,9 +10,10 @@
 
 ## Status: parked — hosted macOS runners unavailable
 
-As of 2026-12-16 the workflow's `runs-on: macos-14` jobs are **cancelled
+As of 2026-12-16 the workflow's `runs-on: macos-14` jobs were **cancelled
 immediately with no runner assigned** (on both `push` and `workflow_dispatch`),
-even though `assetvault` is a public repository. An `ubuntu-latest` probe job
+even though `assetvault` is a public repository. The workflow now targets
+`macos-15`, the current GitHub-hosted Apple silicon image. An `ubuntu-latest` probe job
 with the same workflow setup completes normally, so Actions itself is enabled;
 the `rowlandwatkins` account has no GitHub-hosted macOS minutes (macOS runners
 are billed at 10× and the account's plan/spending limit does not cover them).
@@ -74,5 +75,5 @@ Notes:
 ## Option B — GitHub-hosted runners later
 
 If the account gets macOS minutes (Pro/Team plan, spending limit, or a
-public-repo allowance) the existing `macos-14` workflow works as-is; a
+public-repo allowance) the existing `macos-15` workflow works as-is; a
 `macos-13` matrix entry can be added for Intel builds.

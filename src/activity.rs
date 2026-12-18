@@ -232,7 +232,8 @@ impl PhotosApp {
         };
         let progress = Arc::new(weights::Progress::default());
         self.activity.file_progress = Some(progress.clone());
-        let worker = std::thread::spawn(move || job.run(&progress));
+        let shared = progress.clone();
+        let worker = std::thread::spawn(move || job.run(&shared));
         cx.spawn(async move |this, cx| {
             while !worker.is_finished() {
                 cx.background_executor()
@@ -255,7 +256,7 @@ impl PhotosApp {
                     Outcome::Completed,
                     archive
                         .as_ref()
-                        .map(|a| a.summary())
+                        .map(|a| a.summary(&progress))
                         .unwrap_or_else(|| "SHA-256 verified".into()),
                 ),
                 Ok(Err(weights::Failure::Cancelled)) if archive.is_some() => {
@@ -394,6 +395,14 @@ impl PhotosApp {
                 let stopping = progress.cancel.load(Relaxed);
                 let saved = progress.previews_done.load(Relaxed);
                 let status = match task {
+                    FileTask::Archive(_)
+                        if !stopping && progress.checking_existing.load(Relaxed) =>
+                    {
+                        format!(
+                            "Checking existing files · {}",
+                            file_progress(task.bytes(), progress, elapsed)
+                        )
+                    }
                     FileTask::Archive(archive) if !stopping && saved < archive.previews() => {
                         format!("Saving preview {} of {}", saved + 1, archive.previews())
                     }
