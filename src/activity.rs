@@ -2,7 +2,9 @@
 //! so run one immutable transfer at a time, even across workspaces.
 use super::*;
 use crate::civitai_download::Config;
+use crate::model_record::{Check, archive::Archive};
 use std::collections::VecDeque;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Instant;
 
 pub const DEFAULT_HEIGHT: f32 = 176.;
@@ -21,7 +23,53 @@ pub enum Outcome {
 #[derive(Clone)]
 enum Transfer {
     Media(Config),
-    Weights(weights::Download),
+    File(FileTask),
+}
+#[derive(Clone)]
+enum FileTask {
+    Download(weights::Download),
+    Verify(Arc<Check>),
+    Archive(Arc<Archive>),
+}
+impl FileTask {
+    fn bytes(&self) -> u64 {
+        match self {
+            Self::Download(job) => job.source.bytes,
+            Self::Verify(job) => job.bytes(),
+            Self::Archive(job) => job.bytes(),
+        }
+    }
+    fn run(&self, progress: &weights::Progress) -> Result<(), weights::Failure> {
+        match self {
+            Self::Download(job) => job.run(progress),
+            Self::Verify(job) => job.run(progress),
+            Self::Archive(job) => job.run(progress),
+        }
+    }
+}
+fn file_progress(total: u64, progress: &weights::Progress, elapsed: f64) -> String {
+    if progress.cancel.load(Relaxed) {
+        return "Cancelling…".into();
+    }
+    let done = progress.received.load(Relaxed);
+    format!(
+        "{:.1}% · {} / {} · {}/s",
+        done as f64 * 100. / total.max(1) as f64,
+        format_size(done),
+        format_size(total),
+        format_size((done as f64 / elapsed.max(0.1)) as u64)
+    )
+}
+
+pub(crate) enum CheckAction {
+    Verify,
+    CancelQueued(usize),
+    Cancel(Arc<weights::Progress>),
+}
+impl Job {
+    fn checks(&self, check: &Arc<Check>) -> bool {
+        matches!(&self.config,Transfer::File(FileTask::Verify(active)) if Arc::ptr_eq(check,active))
+    }
 }
 impl Transfer {
     fn label(&self) -> String {
@@ -29,7 +77,9 @@ impl Transfer {
             Self::Media(config) => {
                 format!("{} · {}", config.mode.key(), config.identifiers.join(", "))
             }
-            Self::Weights(job) => job.source.name.clone(),
+            Self::File(FileTask::Download(job)) => job.source.name.clone(),
+            Self::File(FileTask::Verify(job)) => format!("Verify · {}", job.name()),
+            Self::File(FileTask::Archive(job)) => job.label(),
         }
     }
 }
@@ -49,9 +99,34 @@ pub struct Activity {
     queued: VecDeque<Job>,
     current: Option<(Job, Instant)>,
     history: VecDeque<Finished>,
-    weights: Option<Arc<weights::Progress>>,
+    file_progress: Option<Arc<weights::Progress>>,
 }
 impl Activity {
+    // Check identity belongs to one opened record, not a reusable filename.
+    pub(crate) fn check_state(&self, check: &Arc<Check>) -> (String, CheckAction) {
+        if let Some((job, start)) = &self.current
+            && job.checks(check)
+            && let Some(p) = &self.file_progress
+        {
+            return (
+                file_progress(check.bytes(), p, start.elapsed().as_secs_f64()),
+                CheckAction::Cancel(p.clone()),
+            );
+        }
+        if let Some(job) = self.queued.iter().find(|job| job.checks(check)) {
+            return (
+                "Queued for verification".into(),
+                CheckAction::CancelQueued(job.id),
+            );
+        }
+        let status = self
+            .history
+            .iter()
+            .find(|f| f.job.checks(check))
+            .map(|f| format!("{:?} · {}", f.state, f.message))
+            .unwrap_or_else(|| "Present · hash not verified".into());
+        (status, CheckAction::Verify)
+    }
     fn enqueue(&mut self, config: Transfer) {
         self.sequence += 1;
         self.queued.push_back(Job {
@@ -86,6 +161,30 @@ impl Activity {
     }
 }
 impl PhotosApp {
+    pub(crate) fn check_action(
+        &mut self,
+        check: Arc<Check>,
+        action: &CheckAction,
+        cx: &mut Context<Self>,
+    ) {
+        match action {
+            CheckAction::Verify => {
+                if matches!(self.activity.check_state(&check).1, CheckAction::Verify) {
+                    self.activity
+                        .enqueue(Transfer::File(FileTask::Verify(check)));
+                    self.start_next_download(cx);
+                }
+            }
+            CheckAction::CancelQueued(id) => self.activity.remove(*id),
+            CheckAction::Cancel(flag) => flag.cancel.store(true, Relaxed),
+        }
+        cx.notify();
+    }
+    pub(crate) fn enqueue_archive(&mut self, job: Archive, cx: &mut Context<Self>) {
+        self.activity
+            .enqueue(Transfer::File(FileTask::Archive(Arc::new(job))));
+        self.start_next_download(cx);
+    }
     pub(crate) fn enqueue_download(&mut self, config: Config, cx: &mut Context<Self>) {
         self.activity.enqueue(Transfer::Media(config));
         self.start_next_download(cx);
@@ -103,7 +202,10 @@ impl PhotosApp {
             {
                 this.update(cx, |app, cx| {
                     app.activity
-                        .enqueue(Transfer::Weights(weights::Download { source, folder }));
+                        .enqueue(Transfer::File(FileTask::Download(weights::Download {
+                            source,
+                            folder,
+                        })));
                     if app.ai_browser.detail.open {
                         app.model_back(cx);
                     }
@@ -117,14 +219,19 @@ impl PhotosApp {
     fn start_next_download(&mut self, cx: &mut Context<Self>) {
         match self.activity.start_next() {
             Some(Transfer::Media(config)) => self.run_download(config, cx),
-            Some(Transfer::Weights(job)) => self.run_weights(job, cx),
+            Some(Transfer::File(job)) => self.run_file_task(job, cx),
             None => {}
         }
         cx.notify();
     }
-    fn run_weights(&mut self, job: weights::Download, cx: &mut Context<Self>) {
+    fn run_file_task(&mut self, job: FileTask, cx: &mut Context<Self>) {
+        let verifying = matches!(job, FileTask::Verify(_));
+        let archive = match &job {
+            FileTask::Archive(a) => Some(a.clone()),
+            _ => None,
+        };
         let progress = Arc::new(weights::Progress::default());
-        self.activity.weights = Some(progress.clone());
+        self.activity.file_progress = Some(progress.clone());
         let worker = std::thread::spawn(move || job.run(&progress));
         cx.spawn(async move |this, cx| {
             while !worker.is_finished() {
@@ -133,7 +240,7 @@ impl PhotosApp {
                     .await;
                 if this
                     .update(cx, |app, cx| {
-                        if app.activity.open {
+                        if app.activity.open || (verifying && app.model_record.is_some()) {
                             cx.notify();
                         }
                     })
@@ -143,15 +250,33 @@ impl PhotosApp {
                 }
             }
             let (outcome, message) = match worker.join() {
-                Ok(Ok(())) => (Outcome::Completed, "SHA-256 verified".into()),
+                Ok(Ok(())) if verifying => (Outcome::Completed, "SHA-256 matches record".into()),
+                Ok(Ok(())) => (
+                    Outcome::Completed,
+                    archive
+                        .as_ref()
+                        .map(|a| a.summary())
+                        .unwrap_or_else(|| "SHA-256 verified".into()),
+                ),
+                Ok(Err(weights::Failure::Cancelled)) if archive.is_some() => {
+                    (Outcome::Cancelled, "Archive not published".into())
+                }
+                Ok(Err(weights::Failure::Cancelled)) if verifying => {
+                    (Outcome::Cancelled, "Verification stopped".into())
+                }
                 Ok(Err(weights::Failure::Cancelled)) => {
                     (Outcome::Cancelled, "Partial file discarded".into())
                 }
                 Ok(Err(weights::Failure::Error(reason))) => (Outcome::Failed, reason),
-                Err(_) => (Outcome::Failed, "Download worker stopped".into()),
+                Err(_) => (Outcome::Failed, "File worker stopped".into()),
             };
             this.update(cx, |app, cx| {
-                app.activity.weights = None;
+                app.activity.file_progress = None;
+                if outcome == Outcome::Completed
+                    && let Some(archive) = &archive
+                {
+                    app.refresh_archive_library(&archive.root, cx);
+                }
                 if let Some((job, _)) = app.activity.current.take() {
                     app.activity.record(job, outcome, message);
                 }
@@ -265,21 +390,17 @@ impl PhotosApp {
         let mut rows = v_flex().w_full();
         if let Some((job, started)) = &a.current {
             let elapsed = started.elapsed().as_secs_f64();
-            if let (Transfer::Weights(download), Some(progress)) = (&job.config, &a.weights) {
-                use std::sync::atomic::Ordering::Relaxed;
-                let done = progress.received.load(Relaxed);
-                let total = download.source.bytes;
+            if let (Transfer::File(task), Some(progress)) = (&job.config, &a.file_progress) {
                 let stopping = progress.cancel.load(Relaxed);
-                let status = if stopping {
-                    "Cancelling…".into()
-                } else {
-                    format!(
-                        "{:.1}% · {} / {} · {}/s",
-                        done as f64 * 100. / total as f64,
-                        format_size(done),
-                        format_size(total),
-                        format_size((done as f64 / elapsed.max(0.1)) as u64)
-                    )
+                let saved = progress.previews_done.load(Relaxed);
+                let status = match task {
+                    FileTask::Archive(archive) if !stopping && saved < archive.previews() => {
+                        format!("Saving preview {} of {}", saved + 1, archive.previews())
+                    }
+                    FileTask::Archive(_) if !stopping && task.bytes() == 0 => {
+                        "Saving record…".into()
+                    }
+                    _ => file_progress(task.bytes(), progress, elapsed),
                 };
                 let progress = progress.clone();
                 rows = rows.child(row(
@@ -378,7 +499,9 @@ impl PhotosApp {
                     .py_2()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
-                    .child("No transfers. Start a download in AI Browser to see it here."),
+                    .child(
+                        "No activity. Start a download or verify a local file from a model record.",
+                    ),
             );
         }
         Some(

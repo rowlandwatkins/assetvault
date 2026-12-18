@@ -171,6 +171,26 @@ impl PhotosApp {
                     }
                     menu
                 }));
+            let archive_row = result.clone();
+            controls = controls.child(
+                Button::new("archive-model")
+                    .small()
+                    .primary()
+                    .w_full()
+                    .label("Archive model…")
+                    .tooltip(
+                        "Review metadata, previews and verified model files for a local library",
+                    )
+                    .on_click(cx.listener(move |app, _, window, cx| {
+                        app.review_archive(archive_row.clone(), index, window, cx)
+                    })),
+            );
+            let selected = result.clone();
+            let site = self.display.ai_site;
+            controls = controls.child(Button::new("save-model-record").small().outline().w_full()
+                .label("Save model record…")
+                .tooltip("Save this version’s metadata as unencrypted JSON in a folder. No weights or images are downloaded.")
+                .on_click(cx.listener(move |app, _, _, cx| app.save_model_record(&selected, index, site, None, cx))));
             let files: Vec<_> = current
                 .files
                 .iter()
@@ -178,7 +198,7 @@ impl PhotosApp {
                 .collect();
             if !files.is_empty() {
                 let weak = cx.entity().downgrade();
-                controls=controls.child(Button::new("ai-weights").small().primary().w_full()
+                controls=controls.child(Button::new("ai-weights").small().outline().w_full()
                     .label("Download model file…").dropdown_caret(true)
                     .tooltip("Choose a SafeTensor file and destination folder. The file is not encrypted. Existing files are never replaced.")
                     .dropdown_menu(move |mut menu,_,_|{

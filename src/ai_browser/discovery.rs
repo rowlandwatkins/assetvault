@@ -11,7 +11,7 @@ fn preview_order(rows: Range<usize>, cols: usize, len: usize) -> impl Iterator<I
         .chain(end..(end + cols).min(len))
         .chain(start.saturating_sub(cols)..start)
 }
-pub(super) fn preview(url: &str, edge: u32) -> Option<Arc<gpui_kit::RenderImage>> {
+pub(crate) fn preview(url: &str, edge: u32) -> Option<Arc<gpui_kit::RenderImage>> {
     let bytes = ai_search::fetch_thumbnail_bytes(url)?;
     let (w, h) = media::thumb::memory_dimensions(&bytes)?;
     if u64::from(w) * u64::from(h) > 12_000_000 {
@@ -29,6 +29,9 @@ pub(super) fn preview(url: &str, edge: u32) -> Option<Arc<gpui_kit::RenderImage>
 impl PhotosApp {
     pub(super) fn request_ai_page(&mut self, delay: u64, cx: &mut Context<Self>) {
         let ai = &mut self.ai_browser;
+        if ai.library.active {
+            return;
+        }
         let generation = ai.search_generation;
         let scope = ai_search::Discovery {
             filters: ai.filters.applied.get(ai.browse).clone(),
@@ -133,6 +136,7 @@ impl PhotosApp {
     ) {
         if rows.is_empty()
             || self.active_section != Section::AiBrowser
+            || self.ai_browser.library.active
             || self.ai_browser.show_downloads
         {
             return;
@@ -160,6 +164,7 @@ impl PhotosApp {
                 weak.update(cx, |app, cx| {
                     if app.active_section == Section::AiBrowser
                         && !app.ai_browser.show_downloads
+                        && !app.ai_browser.library.active
                         && app.ai_browser.search_generation == generation
                     {
                         app.load_more_ai_results(cx);
@@ -169,7 +174,7 @@ impl PhotosApp {
             });
         }
     }
-    pub(super) fn schedule_previews(&mut self, wanted: Vec<String>, cx: &mut Context<Self>) {
+    pub(crate) fn schedule_previews(&mut self, wanted: Vec<String>, cx: &mut Context<Self>) {
         let ai = &mut self.ai_browser;
         let generation = ai.search_generation;
         if ai.thumbs.len() > CACHE_TARGET {

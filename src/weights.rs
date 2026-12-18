@@ -31,6 +31,7 @@ pub(crate) struct Download {
 pub(crate) struct Progress {
     pub cancel: AtomicBool,
     pub received: AtomicU64,
+    pub previews_done: std::sync::atomic::AtomicUsize,
 }
 
 fn trusted(url: &Url, host: &str) -> bool {
@@ -40,6 +41,16 @@ fn trusted(url: &Url, host: &str) -> bool {
         && url.username().is_empty()
         && url.password().is_none()
         && url.fragment().is_none()
+}
+pub(crate) fn parse_sha256(hash: &str) -> Option<[u8; 32]> {
+    if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let mut bytes = [0; 32];
+    for (i, byte) in bytes.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&hash[2 * i..2 * i + 2], 16).ok()?;
+    }
+    Some(bytes)
 }
 impl Source {
     pub fn from_listing(file: &Value, version: u64, site: Site) -> Option<Self> {
@@ -63,14 +74,7 @@ impl Source {
         {
             return None;
         }
-        let hash = file["hashes"]["SHA256"].as_str()?;
-        if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return None;
-        }
-        let mut sha256 = [0; 32];
-        for (i, byte) in sha256.iter_mut().enumerate() {
-            *byte = u8::from_str_radix(&hash[i * 2..i * 2 + 2], 16).ok()?;
-        }
+        let sha256 = parse_sha256(file["hashes"]["SHA256"].as_str()?)?;
         let bytes = (file["sizeKB"].as_f64()? * 1024.).round() as u64;
         if bytes == 0 {
             return None;
@@ -89,12 +93,12 @@ pub(crate) enum Failure {
     Error(String),
 }
 impl Failure {
-    fn error(message: impl Into<String>) -> Self {
+    pub(crate) fn error(message: impl Into<String>) -> Self {
         Self::Error(message.into())
     }
 }
 impl Progress {
-    fn check(&self) -> Result<(), Failure> {
+    pub(crate) fn check(&self) -> Result<(), Failure> {
         if self.cancel.load(Relaxed) {
             Err(Failure::Cancelled)
         } else {
@@ -161,18 +165,9 @@ impl Download {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(_) => return Err(Failure::error("Cannot inspect destination")),
         }
-        let fs = rustix::fs::statvfs(&self.folder)
-            .map_err(|_| Failure::error("Cannot check free space"))?;
-        let available = fs.f_bavail.saturating_mul(fs.f_frsize);
-        if available.saturating_sub(RESERVE) < self.source.bytes {
-            return Err(Failure::error(format!(
-                "Not enough space for {} plus 64 MB reserve",
-                format_size(self.source.bytes)
-            )));
-        }
-        Ok(())
+        check_space(&self.folder, self.source.bytes)
     }
-    fn receive(&self, mut input: impl Read, progress: &Progress) -> Result<(), Failure> {
+    pub(crate) fn receive(&self, mut input: impl Read, progress: &Progress) -> Result<(), Failure> {
         let mut temp = tempfile::Builder::new()
             .prefix(".assetvault-")
             .suffix(".part")
@@ -196,7 +191,7 @@ impl Download {
             temp.write_all(&buf[..n])
                 .map_err(|_| Failure::error("Cannot write to destination"))?;
             digest.update(&buf[..n]);
-            progress.received.store(total, Relaxed);
+            progress.received.fetch_add(n as u64, Relaxed);
         }
         progress.check()?;
         if total != self.source.bytes {
@@ -213,6 +208,18 @@ impl Download {
             .map_err(|_| Failure::error("Cannot save file without overwriting"))?;
         Ok(())
     }
+}
+
+pub(crate) fn check_space(folder: &std::path::Path, bytes: u64) -> Result<(), Failure> {
+    let fs = rustix::fs::statvfs(folder).map_err(|_| Failure::error("Cannot check free space"))?;
+    let available = fs.f_bavail.saturating_mul(fs.f_frsize);
+    if available.saturating_sub(RESERVE) < bytes {
+        return Err(Failure::error(format!(
+            "Not enough space for {} plus 64 MB reserve",
+            format_size(bytes)
+        )));
+    }
+    Ok(())
 }
 
 #[cfg(test)]

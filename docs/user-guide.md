@@ -18,7 +18,7 @@ Civitai. This guide covers the current feature set.
 ![AssetVault main window](../assets/guide/01-overview.jpg)
 
 - **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches. Click the highlighted Image Browser icon to show or hide the source list (⌘1 on Mac, Ctrl+1 on Linux), or the sparkles icon to open **AI Browser**. Settings and User Guide stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
-- **Toolbar** — **Open** (⌘O) opens a folder or a `.pvlib` vault; **+ New**
+- **Toolbar** — **Open** (⌘O) opens a folder, a `.pvlib` vault or a model record; **+ New**
   creates a new vault (⌘N) or folder (⇧⌘N).
 - **Left pane** — *Folders* and *Vaults* lists. Click a folder or unlocked vault
   to show it in the grid; click a locked vault to unlock it. Close a row with
@@ -97,7 +97,7 @@ Date/Size descending (newest/largest first).
 
 ![AI Browser — Models](../assets/guide/15-ai-models.jpg)
 
-Select **AI Browser** in the activity bar to contact Civitai. The Models, Images and Videos tabs browse each feed. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
+Select **AI Browser → Discover** to contact Civitai. To browse offline without starting Discover, use **File → Model Library** (⇧⌘L). The Models, Images and Videos tabs in Discover browse each feed. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
 
 - **Models:** model text, tag or creator username.
 - **Images / Videos:** uploader username (letters, digits and underscores). This is not a prompt search. Choose base models in **Filters**, not in the search box.
@@ -115,6 +115,48 @@ For example, select **LoRA**, type `krea` in the panel, select **Krea 2**, then 
 Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local thumbnail settings.
 
 Choose a sort order beside the search field. The next page loads automatically near the end of the grid or image filmstrip. **Retry page** appears only if paging fails or stalls and keeps earlier results. The count is the number loaded, not the full catalogue. HTTP 451 means the service is unavailable in your region.
+
+### Offline model library
+
+Choose **File → Model Library** (⇧⌘L on macOS, Ctrl+Shift+L on Linux) to enter Library directly, or switch from **Discover** to **Library** in AI Browser. Click **Choose folder…** and select a folder containing saved `.assetvault.json` records. Subfolders are included. Hidden entries and symbolic links are skipped. Weights alone do not create cards. The status bar counts matching versions and records, and warns about unreadable records or scan limits.
+
+- **One card per model version.** If several records describe the same version, the newest matching preview appears first. Use the numbered arrow at the bottom of the card to cycle through the other snapshots, including metadata-only records. Click the card to open the displayed record. Esc returns to the grid.
+- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model or **With preview**, and toggle **Name A–Z** / **Newest**. The size slider uses the same preference as Discover’s model cards.
+- **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by AssetVault.
+
+Library does not send queries or paths to the provider. Switching modes does not cancel transfers you already started or recall requests already sent. Discover retains its own separate search and filters.
+
+### Archive a model version
+
+1. In **Discover → Models**, select a model or open its gallery. Choose **Archive model…** in the inspector. Review the version and base model. Changing version clears previous file and preview choices.
+2. Version metadata is always included. By default, no weights, previews or generation fields are selected. For a small first archive, leave all options unchecked. The review panel can load catalogue thumbnails, but starting a metadata-only job requires no additional network request.
+3. Select any eligible SafeTensor files and click the stills you want. **Previous** and **Next** page through six stills at a time without losing selections. **Include available generation fields and prompts** is optional. A provider may not supply generation data for every example. The displayed file size total covers weights, not preview records.
+4. Confirm the current Library folder or choose another one. **Start archive** sets that folder as the current Library and submits a single job to Activity. **Archives are unencrypted.** The operation does not import into a vault or run model files.
+5. Check Activity for completion, cancellation or errors. A successful job creates `civitai-<model ID>-<version ID>/` beneath the library folder. It contains selected weights and one portable JSON record per selected preview, or one metadata-only record if no preview was chosen. All listed files remain visible in the record, even when only some were downloaded.
+
+The Library automatically rescans after success if the destination is still open. If you cannot see the new card, check local search and filters. Use the numbered arrow to view additional snapshots. File size and SHA-256 are verified during acquisition; **Verify local file** checks again on demand. A matching hash does not establish execution safety or licensing rights.
+
+An existing version folder is never merged or overwritten. Choose a different destination to archive it again. A failed preview, generation request, file download or checksum check prevents publication. **Cancel** stops between blocking operations; **Retry** restarts the same choices. An abrupt quit may leave a hidden `.assetvault-archive-*` staging folder. The Library ignores hidden folders.
+
+### Save and open a model record
+
+Select a model version in the grid inspector or gallery. **Save model record…** writes one unencrypted `civitai-<model ID>-<version ID>.assetvault.json` file in the folder you choose. It does not overwrite a previous record, download anything, or store a vault reference. To keep multiple snapshots of the same version, use different folders or rename the earlier record, keeping the `.assetvault.json` suffix.
+
+To include a picture, open a model in the gallery and select a still. With **Details** visible, wait for the large preview and any generation lookup, then choose **Save with preview…**. The record includes a JPEG of the displayed still (up to 1,600 pixels on its longest edge, not the original image) and any available generation fields such as prompt, negative prompt, sampler and seed. **The picture and prompts are unencrypted.** Use the metadata-only option if you do not want to preserve them. Saving does not request another image or fetch other examples.
+
+Each preview gets its own `-image-<ID>` or, if the ID is unavailable, `-preview-<position>` suffix before `.assetvault.json`. You can save several examples alongside the metadata-only record. If a name already exists, choose another folder or rename the earlier file. Move just the JSON to take that example and its metadata with you.
+
+To inspect it without going online, use **Image Browser → Open** (⌘O) and choose the record. **Open record…** in either AI Browser mode opens the same viewer. In Discover the online catalogue can still load in the background. Use **Copy all metadata** or the individual copy buttons. Press Esc to close.
+
+The record preserves the selected version’s creator, source IDs, base model, trigger words, tags, description, listed files and available permission flags. Neither option embeds weights. If the embedded JPEG cannot be displayed, the viewer shows a warning and retains the readable metadata. Keep separately downloaded files beside the record to see whether their names and sizes match. **Present** does not mean the file was authenticated: opening a record never hashes or executes the weights. Permission flags are a snapshot, not a replacement for the original licence.
+
+### Verify a local file
+
+Open the record and find **Listed files → Local copy**. Choose **Verify local file** to compare a neighbouring file with the SHA-256 in the record. The action is available for regular files with a valid recorded hash and no known size mismatch. Missing files, symbolic links, unsafe names and unavailable checksums are reported without reading the file contents.
+
+The record and **Activity** show progress, bytes and average speed. Cancel from either place. Closing the record leaves the check running; the outcome stays in Activity until cleared or dropped from its 30-job session history. Reopening a record starts fresh rather than trusting an old result. If a file changed while waiting or being checked, reopen the record before trying again.
+
+**SHA-256 matches record** means the file matched the saved checksum at check time. It does not authenticate the record or guarantee that the model is safe. A mismatch never deletes or replaces the file. Verification does not contact Civitai, download data or modify the record.
 
 ### Download a model file
 
@@ -277,6 +319,7 @@ dark palette in dark mode).
 | Toggle activity bar | ⌥⌘A |
 | Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |
 | Toggle Metadata Panel | ⌥⌘I |
+| Offline Model Library | ⇧⌘L |
 | Settings (Image Browser / AI Browser) | ⌘, |
 | Toggle light/dark appearance | moon/sun in title bar / View → Appearance |
 | Move selection (grid) | ← ↑ → ↓ |

@@ -10,7 +10,7 @@ pub(crate) struct Detail {
     pub open: bool,
     pub forward: Option<usize>,
     version: usize,
-    example: usize,
+    pub(crate) example: usize,
     hide_info: bool,
     loading: Option<String>,
     pending_metadata: Option<u64>,
@@ -433,6 +433,7 @@ impl PhotosApp {
         body = body.child(canvas);
         if info_width > 0. {
             let mut entries = vec![];
+            let mut save_preview = None;
             if let Some(p) = active {
                 let mut fields = &p.generation;
                 if let Some(id) = p.lookup_id {
@@ -446,6 +447,32 @@ impl PhotosApp {
                             entries.push(MetaEntry::Message("Loading generation details…".into()))
                         }
                     }
+                }
+                if !images {
+                    // Never archive a filmstrip fallback or the previous still during navigation.
+                    let detail = &self.ai_browser.detail;
+                    let image = detail
+                        .loaded
+                        .as_ref()
+                        .filter(|(url, _)| url == &p.large)
+                        .and_then(|(_, image)| image.clone());
+                    let pending = p
+                        .lookup_id
+                        .is_some_and(|id| !detail.metadata.contains_key(&id));
+                    let row = row.clone();
+                    let site = self.display.ai_site;
+                    let fields = fields.clone();
+                    let image_id = p.image_id;
+                    save_preview = Some(Button::new("save-with-preview").small().outline().w_full()
+                        .label("Save with preview…")
+                        .disabled(image.is_none() || pending)
+                        .tooltip("Save this model record with the displayed still and available generation fields, including prompts, as unencrypted JSON.")
+                        .on_click(cx.listener(move|app,_,_,cx|{
+                            if let Some(image)=image.clone(){
+                                let still=crate::model_record::SelectedStill{image,image_id,number:index+1,fields:fields.clone()};
+                                app.save_model_record(&row,version,site,Some(still),cx);
+                            }
+                        })));
                 }
                 if !fields.is_empty() && (!images || p.generation.is_empty()) {
                     entries.push(MetaEntry::Heading("Generation".into()));
@@ -526,7 +553,8 @@ impl PhotosApp {
                             .border_color(cx.theme().border)
                             .gap_2()
                             .children(copy)
-                            .children(self.model_controls(row, cx)),
+                            .children(self.model_controls(row, cx))
+                            .children(save_preview),
                     )
                     .child(
                         div()

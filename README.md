@@ -9,6 +9,9 @@ shows metadata with an offline mini-map.
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, Settings and Help
 - [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and video posters, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy and AI Browser settings (site, ratings)
+- [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder.
+- [Model Library](docs/user-guide.md#offline-model-library) (⇧⌘L) for browsing saved records in a folder and its subfolders. Search locally, filter by base model or preview and cycle snapshots of a version.
+- [Offline model records](docs/user-guide.md#save-and-open-a-model-record): save version metadata as portable plaintext JSON, optionally with one gallery preview and its generation fields. Inspect it offline and verify local files against recorded SHA-256 hashes without contacting the provider.
 - Media downloads and individual SafeTensor downloads via [Activity](docs/ai-browser-design.md): unencrypted folder transfers with progress, cancel, retry and SHA-256 verification for model files. Nothing is written to vaults.
 
 - Responsive virtualized grid with optional format badges, persistent GIF/3D
@@ -74,6 +77,8 @@ src/
 ├── civitai_download/# Integrated Civitai media downloader (SQLite tracking, retries, sorting)
 ├── activity.rs      # Session transfer queue and history
 ├── weights.rs       # Streaming model downloads and SHA-256 checks
+├── model_record.rs  # Versioned offline model records and companion file status
+├── model_record/    # Library, previews, coordinated archives and file verification
 ├── media/
 │   ├── scan.rs      # Non-recursive folder scan
 │   ├── metadata.rs  # EXIF/PNG metadata, UserComment decode, AI detection

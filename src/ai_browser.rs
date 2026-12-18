@@ -2,6 +2,7 @@
 pub(crate) mod catalogue;
 mod detail;
 mod discovery;
+pub(crate) use discovery::preview as fetch_preview;
 mod filters;
 use super::*;
 use crate::ai_search::{self, AiResult, BrowseTab, SearchType};
@@ -26,6 +27,7 @@ pub(super) enum RetryAction {
 
 pub(super) struct AiBrowserState {
     pub(super) browse: BrowseTab,
+    pub(crate) library: model_record::library::Library,
     pub(super) version_index: usize,
     pub(super) detail: detail::Detail,
     pub(super) grid_scroll: VirtualListScrollHandle,
@@ -66,7 +68,7 @@ pub(super) struct AiBrowserState {
     auto_page: bool,
     refresh_pending: bool,
     empty_pages: u8,
-    failed_previews: HashSet<String>,
+    pub(crate) failed_previews: HashSet<String>,
     pub(super) selected_result: Option<usize>,
     pub(super) thumbs: HashMap<String, Arc<gpui_kit::RenderImage>>,
     pub(super) thumb_pending: HashSet<String>,
@@ -199,6 +201,7 @@ impl AiBrowserState {
             version_index: 0,
             detail: detail::Detail::default(),
             grid_scroll: VirtualListScrollHandle::new(),
+            library: model_record::library::Library::new(window, cx),
             show_downloads: false,
             model_slider,
             mode: Mode::Username,
@@ -259,6 +262,10 @@ impl PhotosApp {
         self.active_section = Section::AiBrowser;
         self.ai_browser.show_downloads = false;
         self.hovered_name = None;
+        if self.ai_browser.library.active {
+            cx.notify();
+            return;
+        }
         if self.ai_browser.refresh_pending
             || self.ai_browser.search_query.trim().is_empty()
                 && self.ai_browser.results.is_empty()
@@ -360,6 +367,7 @@ impl PhotosApp {
             && !self.settings_open
             && self.active_section == Section::AiBrowser
             && !self.ai_browser.show_downloads
+            && !self.ai_browser.library.active
         {
             self.start_ai_search_now(cx);
         }
@@ -383,7 +391,40 @@ impl PhotosApp {
         ai.failed_previews.clear();
     }
 
+    pub(crate) fn enter_model_library(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.archive_review.is_some()
+            || self.model_record.is_some()
+            || self.settings_open
+            || self.vault_prompt.is_some()
+            || self.map_overlay.is_some()
+            || self.about_open
+            || self.guide_open
+            || self.filters_open()
+        {
+            return;
+        }
+        if self.gallery_open() {
+            self.close_viewer(cx);
+        }
+        let ai = &mut self.ai_browser;
+        // Invalidate pending searches, paging and retries. No local query ever
+        // enters the Discover editor, including when switching back.
+        if ai.loading || ai.loading_more || ai.retry_remaining.is_some() || ai.detail.open {
+            self.clear_ai_results();
+            self.ai_browser.refresh_pending = true;
+        }
+        self.active_section = Section::AiBrowser;
+        self.ai_browser.show_downloads = false;
+        self.ai_browser.library.active = true;
+        self.hovered_name = None;
+        self.focus_handle.focus(window, cx);
+        cx.notify();
+    }
     fn begin_ai_search(&mut self, cx: &mut Context<Self>, debounce_ms: u64) {
+        if self.ai_browser.library.active {
+            self.ai_browser.refresh_pending = true;
+            return;
+        }
         self.clear_ai_results();
         self.ai_browser.refresh_pending = false;
         self.request_ai_page(debounce_ms, cx);
