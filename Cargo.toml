@@ -24,9 +24,15 @@ arboard = "3"
 dirs = "6"
 zip = { version = "3", default-features = false, features = ["deflate-flate2"] }
 chrono = "0.4"
-civitaidownloader = { path = "../civitaidownloader" }
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "gzip", "brotli", "deflate"] }
-tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+futures = "0.3"
+indicatif = "0.18"
+regex = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+url = "2"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "stream", "rustls-tls", "gzip", "brotli", "deflate"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "sync", "time", "io-util"] }
 
 [lints.rust]
 unused = "warn"

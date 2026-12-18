@@ -1,6 +1,7 @@
 mod activity;
 mod ai_browser;
 mod ai_search;
+mod civitai_download;
 mod display;
 mod gallery;
 mod inspector;
@@ -491,7 +492,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders and encrypted vaults. Toggle the activity bar with the button beside the window controls (⌥⌘A). Click Image Browser on the far-left activity bar (⌘1) to show or hide sources. Settings and Help are at the bottom. Drag a side panel divider to resize it, or double-click to reset its width. View → Restore Default Layout restores both panels and the single toolbar without changing thumbnail preferences. The left pane lists folders and vaults, the middle grid shows thumbnails, the right pane shows metadata (File / EXIF tabs) and a location mini-map, and the status bar shows the item count and background processing progress. Hovering a card shows its full name and expands the pin badge with coordinates; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open; the grid adapts its column count to the window width.",
+        body: "AssetVault browses image folders and encrypted vaults, and includes an AI Browser for Civitai. Toggle the activity bar with the button beside the window controls (⌥⌘A). Click Image Browser (⌘1) to show or hide sources, or AI Browser to discover Civitai models, images and videos. Settings and Help are at the bottom. Drag a side panel divider to resize it, or double-click to reset its width. View → Restore Default Layout restores both panels and the single toolbar without changing thumbnail preferences. The left pane lists folders and vaults, the middle grid shows thumbnails, the right pane shows metadata (File / EXIF tabs) and a location mini-map, and the status bar shows the item count, background processing progress and Activity (open transfers). Hovering a card shows its full name and expands the pin badge with coordinates; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open; the grid adapts its column count to the window width.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -503,6 +504,31 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
         title: "Searching",
         body: "Press ⌘F to search the current folder or unlocked vault by filename, including its extension. The count shows N of M items. The gallery follows the results and sort order. Clear with × or Clear search. Each unlocked vault keeps its own search and sort in memory until you close it.",
         image: include_bytes!("../assets/guide/03-search.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: discovery",
+        body: "Select AI Browser in the activity bar to contact Civitai. The Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Browsing sends the text you type to Civitai; HTTP 451 means the service is unavailable in your region.",
+        image: include_bytes!("../assets/guide/15-ai-models.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: filters & sorting",
+        body: "Filters beside Sort narrows the current tab by time period, base model, model type and on-site generation flags. Choose chips, then Apply filters; Reset restores the last applied choices and Clear all filters immediately removes this tab's filters. Models, Images and Videos remember independent filter snapshots for the session. Use the sort menu beside the search box to choose each tab's order.",
+        image: include_bytes!("../assets/guide/16-ai-filters.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: model details & gallery",
+        body: "Double-click a model or select Open model to inspect its versions and still previews. The filmstrip and ←/→ change previews; Details (I) shows or hides the version selector, files and Generation metadata. Copy individual fields or Copy all metadata; missing generation data is fetched by public image ID. Back and Forward (⌘[ / ⌘]) step through one entry; Esc returns to the grid. Image results use the same gallery.",
+        image: include_bytes!("../assets/guide/17-ai-details.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: settings",
+        body: "Settings → AI Browser (⌘,) chooses the catalogue site and shared Images/Videos ratings (PG, PG-13, R, X, XXX; PG only by default; NSFW only selects R, X and XXX for adults). Model previews remain PG-filtered. Changing the site or applicable ratings clears results and reloads when the AI Browser is visible. These settings do not change the folder downloader, which uses civitai.com.",
+        image: include_bytes!("../assets/guide/18-ai-settings.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: downloads & Activity",
+        body: "Download model file… on a model version queues an individual SafeTensor after choosing a folder; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
+        image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
         title: "Gallery",

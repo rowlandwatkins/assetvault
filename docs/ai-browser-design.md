@@ -8,13 +8,13 @@ Select a card and choose a version in the inspector. The card remains a model su
 
 **Download version media…** fills in the version ID, not the model or preview ID. When no valid version is listed, **Download model media…** targets the whole model instead. Review the scope, destination and limits before **Start Download**. Blank limits mean unlimited. **Browse** returns to the catalogue; leaving the form does not cancel a running job. Use **Media downloads** to return to progress and cancellation.
 
-The existing `../civitaidownloader` Rust library must be checked out beside AssetVault. Its `run_with_observer` handles media retrieval, progress and cooperative cancellation. This is a **plaintext folder operation**: images/videos, metadata sidecars and a separate `assetvault/civitai-tracking.sqlite` in the configuration directory. It does not fetch model weights, archive a model or write to a vault. Do not point it at a vault as a staging area. The tracking database is not the AssetVault catalogue.
+The folder downloader is integrated in `src/civitai_download/` (no external checkout). Its `run_with_observer` handles media retrieval, progress and cooperative cancellation. This is a **plaintext folder operation**: images/videos, metadata sidecars and a separate `assetvault/civitai-tracking.sqlite` in the configuration directory. It does not fetch model weights, archive a model or write to a vault. Do not point it at a vault as a staging area. The tracking database is not the AssetVault catalogue.
 
 ### Verification and limits
 
 - Synthetic catalogue tests cover duplicate listings, multiple versions and previews, missing covers, malformed IDs, version targeting and pagination link validation. A Linux GPUI smoke test switched versions 101 → 201 and inspected the prefilled form without starting a transfer.
-- Folder transfers remain unverified. The separate downloader can include mature content.
-- The browser rejects off-origin page links, skips unrecognised thumbnail hosts and allows only a single checked preview redirect to Civitai’s public object store. API redirects are disabled. Verify provider routes and CDN changes before widening allowances. These checks do not change the separate downloader HTTP client.
+- Folder transfers remain unverified. The folder downloader can include mature content.
+- The browser rejects off-origin page links, skips unrecognised thumbnail hosts and allows only a single checked preview redirect to Civitai’s public object store. API redirects are disabled. Verify provider routes and CDN changes before widening allowances. These checks do not change the folder downloader HTTP client.
 
 ## Stage 2 — discovery review
 
@@ -28,7 +28,7 @@ Version previews retain the generation fields that Civitai supplies per still. I
 
 ## Stage 4 — shared gallery and Activity review
 
-The search prefix selects a fixed HTTPS host (`civitai.red` by default or `civitai.com`). Switching site invalidates the previous generation and reloads the query. Cursor requests, model links and generation lookups use the selected host; CDN addresses still come from the provider. The sibling downloader retains its own `.com` endpoints. There is no automatic failover between sites.
+The search prefix selects a fixed HTTPS host (`civitai.red` by default or `civitai.com`). Switching site invalidates the previous generation and reloads the query. Cursor requests, model links and generation lookups use the selected host; CDN addresses still come from the provider. The integrated folder downloader retains its own `.com` endpoints. There is no automatic failover between sites.
 
 Image results and model stills share the gallery in `src/ai_browser/detail.rs`. Images index the current result list directly, with automatic cursor paging. Gallery navigation synchronizes the selected grid item and forward entry. Copy all metadata uses the same ordered rows as the inspector, excluding transient messages. Generation lookup must finish before bulk copy is enabled.
 
@@ -40,11 +40,11 @@ Image results and model stills share the gallery in `src/ai_browser/detail.rs`. 
 
 ## AI Browser settings
 
-Settings opens on the active workspace tab. The site selector and the search prefix share one preference. The Images/Videos rating mask is opt-in beyond PG and independent of the local browser and bulk downloader. A scope change invalidates pending results, preview state and forward history. Reload waits until the AI catalogue is visible and Settings is dismissed, so changing preferences from Image Browser does not initiate online discovery. See [rating semantics and validation](civitai-api-capabilities.md).
+Settings opens on the active workspace tab. The site selector and the search prefix share one preference. The Images/Videos rating mask is opt-in beyond PG and independent of the local browser and folder downloader. A scope change invalidates pending results, preview state and forward history. Reload waits until the AI catalogue is visible and Settings is dismissed, so changing preferences from Image Browser does not initiate online discovery. See [rating semantics and validation](civitai-api-capabilities.md).
 
 ## Stage 5 — individual file acquisition (review)
 
-The grid and detail inspectors share the selected version’s SafeTensor file menu. A native folder confirmation queues one immutable source, expected byte count, SHA-256 and destination. The separate media configuration, observer and tracking database are not used. `src/weights.rs` accepts only a single safe filename with a matching HTTPS site and version endpoint. It allows one checked delivery redirect, without storing signed links in history. Transfer failures report controlled messages, not URLs.
+The grid and detail inspectors share the selected version’s SafeTensor file menu. A native folder confirmation queues one immutable source, expected byte count, SHA-256 and destination. The folder media configuration, observer and tracking database are not used. `src/weights.rs` accepts only a single safe filename with a matching HTTPS site and version endpoint. It allows one checked delivery redirect, without storing signed links in history. Transfer failures report controlled messages, not URLs.
 
 Before requesting data the worker checks for conflicts and free space with 64 MiB headroom. It hashes while streaming through a 256 KiB buffer into a private same-folder temporary file. It checks length and digest, syncs, and publishes without replacing existing files. Cancellation is cooperative between blocking operations. Normal failure drops the temporary file; abrupt termination may strand hidden `.assetvault-*.part` files. There is no byte-range resume or archive manifest yet.
 

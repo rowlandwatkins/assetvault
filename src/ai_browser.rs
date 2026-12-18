@@ -5,7 +5,7 @@ mod discovery;
 mod filters;
 use super::*;
 use crate::ai_search::{self, AiResult, BrowseTab, SearchType};
-use civitaidownloader::{Config, Event, Mode, Quality};
+use crate::civitai_download::{Config, Event, Mode, Quality};
 use gpui_kit::component::checkbox::Checkbox;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -658,7 +658,7 @@ impl PhotosApp {
         let (tx, rx) = mpsc::channel::<Event>();
         let thread_tx = tx.clone();
         let worker = std::thread::spawn(move || {
-            let observer: civitaidownloader::EventSink = Arc::new(move |event: Event| {
+            let observer: crate::civitai_download::EventSink = Arc::new(move |event: Event| {
                 let _ = thread_tx.send(event);
             });
             match tokio::runtime::Builder::new_multi_thread()
@@ -666,7 +666,7 @@ impl PhotosApp {
                 .build()
             {
                 Ok(runtime) => runtime
-                    .block_on(civitaidownloader::run_with_observer(
+                    .block_on(crate::civitai_download::run_with_observer(
                         config, observer, cancel,
                     ))
                     .map(|summary| summary.success)

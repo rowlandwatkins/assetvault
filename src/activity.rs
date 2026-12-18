@@ -1,7 +1,7 @@
 //! Session-only activity. The downloader has a shared observer and database,
 //! so run one immutable transfer at a time, even across workspaces.
 use super::*;
-use civitaidownloader::Config;
+use crate::civitai_download::Config;
 use std::collections::VecDeque;
 use std::time::Instant;
 
@@ -417,7 +417,7 @@ mod tests {
         let mut a = Activity::default();
         for id in 1..=3 {
             a.enqueue(Transfer::Media(Config::new(
-                civitaidownloader::Mode::ModelVersion,
+                crate::civitai_download::Mode::ModelVersion,
                 vec![id.to_string()],
             )));
         }

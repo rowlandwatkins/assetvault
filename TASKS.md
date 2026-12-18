@@ -87,6 +87,8 @@
 
 ## Done (recent)
 
+- [x] Integrate the Civitai folder downloader as `src/civitai_download/` (no external checkout or path dependency) and refresh all documentation. Recaptured every `assets/guide/*.jpg` screenshot with the GPUI driver on macOS and added five AI Browser sections (discovery, filters/sorting, details/gallery, settings, downloads/Activity) to the in-app User Guide and `docs/user-guide.md`. Linux `cargo test`: 203 passed, 0 failed, 3 ignored.
+
 - [x] Implement [AI Browser](docs/ai-browser-design.md) discovery, per-tab filters, gallery, metadata copying, settings and Activity with verified-file download support. Live transfer checks and Mac UI review remain above.
 
 - [x] **User Guide screenshots refreshed for the current UI** (2026-12-16) —

@@ -1,9 +1,11 @@
 # AssetVault — Design
 
-A native macOS photo viewer built with Rust + [gpui-kit](https://github.com/longbridge/gpui-kit)
+A native macOS digital asset manager built with Rust + [gpui-kit](https://github.com/longbridge/gpui-kit)
 (GPUI, Zed's GPU UI framework). **AssetVault**. It browses image folders and encrypted `.pvlib`
 vaults, renders 3D models (STL/OBJ/3MF), detects AI-generated imagery and GPS
-location data, and shows metadata in a right-hand panel with an offline mini-map.
+location data, shows metadata in a right-hand panel with an offline mini-map,
+and provides an AI Browser for discovering Civitai models, images and videos,
+with an Activity queue for media and model-file downloads.
 
 Polished GPUI-based native macOS photo viewer.
 
@@ -20,13 +22,17 @@ Polished GPUI-based native macOS photo viewer.
 - **Encrypted vaults** (`.pvlib`): Argon2id + XChaCha20-Poly1305, compatible with
   the original `.pvlib` vault format. Vault content must never leak into
   plaintext disk caches.
-- Offline operation: no network required; maps are rendered locally.
+- Offline operation for local folders and vaults: no network required; maps are
+  rendered locally. AI Browser and downloads contact Civitai only when used.
+- AI Browser discovery: Models, Images and Videos tabs with per-tab filters,
+  sorts, search, galleries, generation metadata copy and settings.
 
 **Non-goals** (for now)
 
-- Cloud sync / sharing, editing, video.
+- Cloud sync / sharing, editing, video playback.
 - Semantic search / embeddings (modules exist from the iced implementation but are
   not wired into the UI).
+- Uploading or writing downloaded Civitai media into vaults (folder downloads only).
 
 ---
 
@@ -40,6 +46,7 @@ Polished GPUI-based native macOS photo viewer.
 | EXIF / GPS | `kamadak-exif 0.5.5` (JPEG, TIFF, PNG eXIf, WebP, HEIC/HEIF via ISOBMFF) |
 | Vault crypto | `argon2 0.6`, `chacha20poly1305 0.11` (XChaCha20-Poly1305), `rand 0.9`, `zeroize`, `blake3` |
 | Misc | `serde`/`serde_json`, `png`, `zip` (3MF), `dirs`, `arboard` (clipboard), `notify` (unused) |
+| AI Browser & downloads | `reqwest` (blocking, rustls), `tokio`, `sha2`, `tempfile`, `rustix`, `chrono`, `anyhow`, `clap`, `futures`, `indicatif`, `regex`, `rusqlite` (bundled), `url` |
 | Packaging | `build-app.sh` → `target/AssetVault.app` (debug/release, Info.plist, `resources/AppIcon.icns` generated from `assets/icon.svg`) |
 
 Build/run:
@@ -64,12 +71,20 @@ assets/
 ├── icon-256.png        # PNG rendering of icon.svg (About dialog; GPUI svg() is mask-only)
 ├── AppIcon-legacy.icns # legacy icon (kept for reference)
 ├── guide/*.jpg         # User Guide screenshots (embedded in the in-app guide + docs;
-│                       #   captured from the synthetic sample set in ~/Documents/Examples)
+│                       #   Image Browser uses synthetic samples in ~/Documents/Examples,
+│                       #   AI Browser shows public PG-filtered Civitai listings)
 build.rs                # embeds ASSETVAULT_BUILD_HASH (env → git → .build-hash) for About
 resources/
 └── AppIcon.icns        # generated from assets/icon.svg (iconset → icns)
 src/
 ├── main.rs            # App shell: PhotosApp state, Render, overlays, background jobs, helpers
+├── ai_browser.rs      # AI Browser state, search controls, media download form
+├── ai_browser/        # Catalogue, detail/gallery, discovery and per-tab filters
+├── ai_search.rs       # Civitai requests and parsing
+├── ai_search/         # Ratings, filters and catalogue models
+├── civitai_download/  # Integrated folder media downloader (SQLite tracking, retries, sorting)
+├── activity.rs        # Session transfer queue/history drawer
+├── weights.rs         # Streaming SafeTensor downloads with SHA-256 verification
 ├── media/
 │   ├── mod.rs         # Re-exports of modules
 │   ├── scan.rs        # Directory scan (non-recursive): MediaFile { path, size, mtime, … }
@@ -94,8 +109,9 @@ src/
     └── platform.rs    # read_exact_at helper (unix/windows)
 ```
 
-Test counts at the time of writing: **138 unit tests** (`cargo test`), most in
-`vault::*` (~126) plus `media::geo`, `media::map`, `media::metadata`, `media::mesh`.
+Test counts at the time of writing: **203 unit tests** (`cargo test`), covering
+`vault::*`, `media::*`, AI Browser catalogue/filters/detail/paging/downloads,
+Activity, weights and settings (3 ignored performance measurements).
 
 ---
 
@@ -129,6 +145,9 @@ element tree each frame from its fields.
 | `scanning`, `scan_generation`, `processing`, `process_done`, `process_total`, `process_generation` | Background job bookkeeping (generations guard against stale results) |
 | `ai_cache`, `location_cache`, `thumb_ready`, `preview_pending` | Folder-mode caches (in memory; disk caches behind them) |
 | `meta_cache`, `meta_created` | Cached EXIF lines + birth time for selected folder file |
+| `active_section` | Workspace: `Images` or `AiBrowser` |
+| `ai_browser` | AI Browser state (tabs, query, filters, catalogue, detail/gallery, media form, ratings) |
+| `activity` | Session transfer queue, history and drawer |
 
 ### Vault state
 
@@ -476,8 +495,9 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 
 ## 10. Testing & verification
 
-- **Unit tests**: `cargo test` — vault crypto/format/catalogue/compaction (~126),
-  geo (synthetic TIFF GPS, XMP), map (land/water, marker), metadata, mesh.
+- **Unit tests**: `cargo test` — 203 passed, 0 failed, 3 ignored: vault
+  crypto/format/catalogue/compaction, geo, map, metadata, mesh, AI catalogue and
+  filters, ratings, detail/gallery navigation, Activity, weights and settings.
 - **GPUI driver** (debug builds only; `GPUI_KIT_DRIVER=stdin` or
   `socket:<path>`, `GPUI_KIT_DRIVER_FOREGROUND=1` for real activation):
   commands `screenshot <path>`, `click x y` / `click label:… [count=N]`,
@@ -488,7 +508,9 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 - **Native dialogs cannot be driven** by the driver. For testing vault creation/
   unlock flows, a temporary env-driven source bypass is applied to the Mac
   copy, then reverted before committing. Never delete files outside `/tmp` without asking.
-- On macOS `screencapture` over SSH is blocked (TCC); use driver screenshots.
+- On macOS `screencapture` over SSH is blocked (TCC); use driver `screenshot <path>`
+  (debug builds, Metal) with an isolated `HOME` and synthetic sample data. Guide
+  images are 900×600 JPEGs in `assets/guide/`.
 
 ---
 
@@ -529,7 +551,10 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
   in-memory ImageIO decode (objc2) would remove that window.
 - Vault item EXIF/AI/GPS caches are in-memory only (recomputed on unlock).
 - Vault has no item removal, password change, or export UI yet.
-- No multi-select, keyboard grid navigation, or context menus on cards/folders.
+- No multi-select or context menus on cards/folders; keyboard grid navigation is
+  supported in Image Browser. AI Browser discovery is online-only; downloaded
+  media/model files go to ordinary folders, not vaults, and the Activity queue is
+  session-only (no restart recovery).
 - Native dialogs cannot be automated by the driver; tests are unit tests plus
   manual driver verification.
 
