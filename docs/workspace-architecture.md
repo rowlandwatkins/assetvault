@@ -1,6 +1,6 @@
 # AssetVault workspace architecture
 
-**Decision:** use a hideable vertical activity bar, separate from the active workspace’s source list. Image Browser is the first workspace. Keep working features available throughout the migration; do not ship placeholders for future modules.
+**Decision:** use a hideable vertical activity bar, separate from the active workspace’s source list. Image Browser and AI Browser are the current workspaces. Keep working features available throughout the migration; do not ship placeholders for future modules.
 
 This record extends the [design review](design-review.md). The [Longbridge desktop reference](https://github.com/user-attachments/assets/e1ecb9c3-2dd3-431e-bd97-5a819c30e551) illustrates the hierarchy, not proof of specific docking behaviours. Borrow the separation of tools from Longbridge, asset workflows from Lightroom and ACDSee, and navigation conventions from Finder and Photos. Retain AssetVault’s light/dark appearance, generous image area and local-first behaviour rather than the density of a trading terminal.
 
@@ -34,7 +34,7 @@ This record extends the [design review](design-review.md). The [Longbridge deskt
 ### Proposed interactions as workspaces arrive
 
 - An inactive workspace button selects that workspace; clicking the active one toggles its sources. Use stable action IDs, accessible labels, shortcut hints and a visible selection cue. Keep Settings and Help fixed; consider hiding/reordering workspace buttons and a queue count badge later.
-- Reserve ⌘1 for Images. Candidates: ⌘2 Civitai, ⌘3 3D Assets, ⌘4 Favourites. Only bind shortcuts to real features. Favourites may be a collection rather than its own workspace. Downloads and Activity may be bottom-panel tools instead of separate destinations.
+- ⌘1 belongs to Images; AI Browser is opened from the activity bar. Future candidates: ⌘2 AI Browser, ⌘3 3D Assets, ⌘4 Favourites. Only bind shortcuts to real features. Favourites may be a collection rather than its own workspace. Activity is already a bottom drawer.
 - Keep the main bar for global navigation, back/forward, open/new and application commands. Add global search only once its scope is explicit. Workspace commands include local search, sorting, filters, display, selection, archive/export or 3D controls. Never send a folder query to a remote service implicitly.
 - Status communicates item counts and background work; avoid duplicating progress in toolbars. Keep the 400 ms progress delay. Open the optional bottom panel only when needed, collapsed by default for Images.
 

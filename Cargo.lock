@@ -496,27 +496,33 @@ dependencies = [
 name = "assetvault"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "arboard",
  "argon2",
  "blake3",
  "chacha20poly1305",
  "chrono",
- "civitaidownloader",
+ "clap",
  "dirs 6.0.0",
+ "futures",
  "gpui-kit",
  "image",
+ "indicatif",
  "kamadak-exif",
  "notify 7.0.0",
  "objc2 0.6.5",
  "png 0.17.16",
  "rand 0.9.5",
+ "regex",
  "reqwest",
+ "rusqlite",
  "rustix",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
  "tokio",
+ "url",
  "zeroize",
  "zip",
 ]
@@ -1226,24 +1232,6 @@ dependencies = [
  "crypto-common",
  "inout",
  "zeroize",
-]
-
-[[package]]
-name = "civitaidownloader"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "clap",
- "futures",
- "indicatif",
- "rand 0.9.5",
- "regex",
- "reqwest",
- "rusqlite",
- "serde_json",
- "tokio",
- "url",
 ]
 
 [[package]]

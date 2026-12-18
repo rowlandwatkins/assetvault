@@ -43,7 +43,7 @@ Use a short product description and links to help, privacy and licences. Make gu
 
 **Decision:** use the [vertical activity bar and workspace shell](workspace-architecture.md). That record distinguishes the current implementation from future docking, toolbar and workspace proposals.
 
-The Image Browser is the first workspace, not the whole product. The next candidates are a Civitai viewer/archive and a 3D printing asset manager. Use Lightroom and ACDSee as references for separating persistent application navigation from tools that only make sense in one workspace.
+The Image Browser and AI Browser are the implemented workspaces; the product is broader than either. Next candidates are an offline Civitai archive and a 3D printing asset manager. Use Lightroom and ACDSee as references for separating persistent application navigation from tools that only make sense in one workspace.
 
 Keep global source and workspace controls on the main bar. Test a second row for local commands using the Image Browser’s optional search/sort row. Keep the current search width and use an icon for quick display options. Before introducing movable toolbars, test which command groups users want to move. Store placements per workspace, offer a reset, and never carry vault search contents into online workspaces.
 

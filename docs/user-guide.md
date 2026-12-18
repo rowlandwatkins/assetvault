@@ -1,12 +1,15 @@
 # AssetVault — User Guide
 
-AssetVault is a native macOS photo viewer for image folders, 3D models and
-encrypted `.pvlib` vaults, with metadata, AI-generation detection, GPS location
-and offline maps. This guide covers the current feature set.
+AssetVault is a native macOS digital asset manager for image folders, 3D
+models and encrypted `.pvlib` vaults, with metadata, AI-generation detection,
+GPS location and offline maps, plus an AI Browser and download Activity for
+Civitai. This guide covers the current feature set.
 
 > The same guide is available inside the app: **Help → AssetVault User Guide**
-> (or ⌘?). The screenshots use a set of 20 synthetic sample files in
-> `~/Documents/Examples` (created with a sample generator — no personal data).
+> (or ⌘?). The Image Browser screenshots use a set of 20 synthetic sample files
+> in `~/Documents/Examples` and a synthetic demo vault (no personal data); the
+> AI Browser screenshots show public Civitai listings with the default PG
+> filter.
 
 ![The in-app User Guide](../assets/guide/13-user-guide.jpg)
 
@@ -14,7 +17,7 @@ and offline maps. This guide covers the current feature set.
 
 ![AssetVault main window](../assets/guide/01-overview.jpg)
 
-- **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches. Click the highlighted Image Browser icon to show or hide the source list (⌘1 on Mac, Ctrl+1 on Linux). Settings and User Guide stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
+- **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches. Click the highlighted Image Browser icon to show or hide the source list (⌘1 on Mac, Ctrl+1 on Linux), or the sparkles icon to open **AI Browser**. Settings and User Guide stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
 - **Toolbar** — **Open** (⌘O) opens a folder or a `.pvlib` vault; **+ New**
   creates a new vault (⌘N) or folder (⇧⌘N).
 - **Left pane** — *Folders* and *Vaults* lists. Click a folder or unlocked vault
@@ -92,16 +95,22 @@ Date/Size descending (newest/largest first).
 
 ## AI Browser — online discovery
 
-Select **AI Browser** in the activity bar to contact Civitai. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
+![AI Browser — Models](../assets/guide/15-ai-models.jpg)
+
+Select **AI Browser** in the activity bar to contact Civitai. The Models, Images and Videos tabs browse each feed. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
 
 - **Models:** model text, tag or creator username.
 - **Images / Videos:** uploader username (letters, digits and underscores). This is not a prompt search. Choose base models in **Filters**, not in the search box.
+
+![AI Browser — Filters](../assets/guide/16-ai-filters.jpg)
 
 **Filters** sits beside Sort. Choose a time period for ranking metrics (not a publication date), then use the base model search to narrow the chips. Click one or more chips to select them. Models, Images and Videos each remember their own filters for this session. Models also offers model types, on-site generation, made on-site and inclusion of early access. These choices are remembered but inactive on Images and Videos.
 
 For example, select **LoRA**, type `krea` in the panel, select **Krea 2**, then **Apply filters**. The toolbar shows **Filters · 2**. Switch to Images to choose a different base model or browse without filters. Returning to Models restores LoRA and Krea 2. **Reset** restores the last applied choices, **Cancel** discards edits and **Clear all filters** immediately removes the current tab’s filters without clearing your main search, sort or ratings.
 
-**Settings → AI Browser** (⌘, or Ctrl+,) controls the catalogue site and shared Images/Videos ratings. Select one or more of PG, PG-13, R, X and XXX. **PG only** is the default. **NSFW only** selects R, X and XXX; adult ratings are for adults only. To browse by rating alone, clear the search box and active filters. Do not type `NSFW` as a username. Civitai may restrict results for anonymous callers or by region. Model listings and their previews remain PG-filtered. These settings do not control the separate folder downloader.
+![AI Browser settings](../assets/guide/18-ai-settings.jpg)
+
+**Settings → AI Browser** (⌘, or Ctrl+,) controls the catalogue site and shared Images/Videos ratings. Select one or more of PG, PG-13, R, X and XXX. **PG only** is the default. **NSFW only** selects R, X and XXX; adult ratings are for adults only. To browse by rating alone, clear the search box and active filters. Do not type `NSFW` as a username. Civitai may restrict results for anonymous callers or by region. Model listings and their previews remain PG-filtered. These settings do not control the folder downloader.
 
 Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local thumbnail settings.
 
@@ -113,9 +122,11 @@ Select a model and version. For eligible `.safetensors` weights, **Download mode
 
 Activity shows bytes transferred, percentage and average speed. AssetVault checks space and refuses to replace existing files. It publishes the file only if its size and SHA-256 match the listing. This checks integrity, not safety or licensing. **Retry** starts over in the same folder. If a file already exists, choose a different folder from the model menu instead. This saves just the file, not an offline archive.
 
-**Download version media…** opens a review form for images and videos, not model weights. Nothing transfers until **Start Download**. The separate downloader can include mature content and saves unencrypted files, metadata and tracking information. This is not a vault archive.
+**Download version media…** opens a review form for images and videos, not model weights. Nothing transfers until **Start Download**. The folder downloader can include mature content and saves unencrypted files, metadata and tracking information. This is not a vault archive.
 
 ### Image and model gallery
+
+![Model details and gallery](../assets/guide/17-ai-details.jpg)
 
 In **Images**, double-click a card or select **Open gallery**. The same gallery used for models now shows the image results in their current order. Navigate with ← / → or the filmstrip. Esc returns with the current image selected. Videos still show posters, not a player.
 
@@ -129,9 +140,11 @@ The **Generation** section follows the current still. Copy buttons put the exact
 
 ### Activity and media transfers
 
+![Media download review](../assets/guide/19-ai-downloads.jpg)
+
 Open **Activity** in either browser’s status bar or in the media download form. The panel starts collapsed and opens when you start a transfer. Drag its top divider to resize it; double-click to reset to 176 px. Hiding it or switching workspaces does not stop downloads.
 
-The folder downloader uses **civitai.com** independently of the catalogue selector. Check the destination and limits before starting. During a transfer, **Add to queue** saves the form’s current settings for the next job. One transfer runs at a time. Activity shows counts, average files per second when available, and Cancel or Retry controls. Cancel requests a stop; it does not remove files already written. Retry starts another run with the same settings, not a byte-range resume.
+The integrated folder downloader uses **civitai.com** independently of the catalogue selector. Check the destination and limits before starting. During a transfer, **Add to queue** saves the form’s current settings for the next job. One transfer runs at a time. Activity shows counts, average files per second when available, and Cancel or Retry controls. Cancel requests a stop; it does not remove files already written. Retry starts another run with the same settings, not a byte-range resume.
 
 The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished rows, not downloaded files, the transfer log or the downloader’s tracking database.
 

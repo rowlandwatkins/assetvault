@@ -8,8 +8,8 @@ shows metadata with an offline mini-map.
 ## Features
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, Settings and Help
-- [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and video posters. Each tab remembers its own filters during the session. Inspect versions, browse examples and copy generation metadata.
-- [Activity](docs/ai-browser-design.md) queues media downloads and individual SafeTensor files. Model files are checked against the listed size and SHA-256. Downloads go to ordinary, **unencrypted folders**, not vaults.
+- [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and video posters, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy and AI Browser settings (site, ratings)
+- Media downloads and individual SafeTensor downloads via [Activity](docs/ai-browser-design.md): unencrypted folder transfers with progress, cancel, retry and SHA-256 verification for model files. Nothing is written to vaults.
 
 - Responsive virtualized grid with optional format badges, persistent GIF/3D
   cues, AI indicators, location pins and hover/selection states
@@ -43,11 +43,9 @@ shows metadata with an offline mini-map.
 
 ## Building
 
-Requires **Rust beta** and the [civitaidownloader](https://github.com/rowlandwatkins/civitaidownloader) library checked out alongside AssetVault. Cargo resolves it at `../civitaidownloader` (tested with `bc335a8`). From the AssetVault root, if the sibling checkout is missing:
-
-```shell
-git clone https://github.com/rowlandwatkins/civitaidownloader.git ../civitaidownloader
-```
+Requires **Rust beta** (see `rust-toolchain.toml`). All dependencies, including the
+integrated Civitai folder downloader in `src/civitai_download/`, are contained in
+this repository.
 
 Build and test:
 
@@ -69,8 +67,11 @@ GPUI_KIT_DRIVER=stdin ./target/debug/assetvault
 ```
 src/
 ├── main.rs          # App shell: PhotosApp state, Render, overlays, background jobs
+├── ai_browser.rs    # AI Browser state, tabs, downloads and search controls
 ├── ai_browser/      # Catalogue, gallery, discovery and per-tab filter UI
-├── ai_search/       # Civitai resource parsing, ratings and query filters
+├── ai_search.rs     # Civitai API requests and result parsing
+├── ai_search/       # Ratings, filters and catalogue models
+├── civitai_download/# Integrated Civitai media downloader (SQLite tracking, retries, sorting)
 ├── activity.rs      # Session transfer queue and history
 ├── weights.rs       # Streaming model downloads and SHA-256 checks
 ├── media/
@@ -86,5 +87,6 @@ src/
 └── vault/           # Encrypted .pvlib library (Argon2id + XChaCha20-Poly1305)
 ```
 
-See [design.md](design.md) for the full design and [TASKS.md](TASKS.md) for the
-task list.
+See [design.md](design.md) for the core design, [docs/ai-browser-design.md](docs/ai-browser-design.md)
+and [docs/civitai-api-capabilities.md](docs/civitai-api-capabilities.md) for the
+AI Browser and Civitai integration, and [TASKS.md](TASKS.md) for the task list.

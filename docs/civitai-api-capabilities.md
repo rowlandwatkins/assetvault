@@ -18,7 +18,7 @@ Anonymous Mac checks on both sites returned 125 base choices and 23 types at the
 - Use opaque `metadata.nextCursor`, falling back to the cursor parameter of a same-origin, same-path `nextPage`. Rebuild the request from the existing scope, never follow arbitrary links. Do not mix `query` and `page` on models. Page numbers can repeat the first media page. Stop on absent or repeated cursors; duplicate-only or fully filtered pages advance automatically when a cursor exists, pausing at three consecutive empty pages for explicit retry.
 - A new query, tab or sort invalidates previous work. Delay typing by 350 ms. Page errors retain the current cards and cursor. HTTP 429 uses the retry countdown. HTTP 451 reports regional unavailability without an automatic retry.
 - Prioritise the virtual list's row range, then one adjacent row in each direction. Up to six in-flight previews, 8 MiB per response, 12 million pixels per decode, 512 px maximum cached edge. Above 96 cached previews retain only the current window. This is not a bound on loaded catalogue metadata or GPU memory. JSON pages are limited to 16 MiB.
-- Model previews stay PG. Images and Videos send a `browsingLevel` bitmask (PG 1, PG-13 2, R 4, X 8, XXX 16) and filter returned records against the same selection. NSFW only is 28. Check the numeric level before the legacy rating, which cannot distinguish X from XXX. Unknown or invalid saved masks revert to PG. Missing ratings depend on provider filtering; this is not a guarantee about returned content. A video without a poster does not cause a full video download. The separate folder downloader has its own content and network behaviour.
+- Model previews stay PG. Images and Videos send a `browsingLevel` bitmask (PG 1, PG-13 2, R 4, X 8, XXX 16) and filter returned records against the same selection. NSFW only is 28. Check the numeric level before the legacy rating, which cannot distinguish X from XXX. Unknown or invalid saved masks revert to PG. Missing ratings depend on provider filtering; this is not a guarantee about returned content. A video without a poster does not cause a full video download. The integrated folder downloader has its own content and network behaviour.
 
 ## HTTP 400 and search scope
 
@@ -26,7 +26,7 @@ Live Mac probes on both hosts reproduced HTTP 400 for `baseModels=NSFW` (validat
 
 ## Site selection
 
-The search prefix selects `civitai.red` (default) or `civitai.com` for catalogue and generation requests. A change repeats the query against the new site. Content settings and origin checks apply to both. The `.red` service also returns `image.civitai.com` CDN links. The separate bulk downloader is not switched by this control.
+The search prefix selects `civitai.red` (default) or `civitai.com` for catalogue and generation requests. A change repeats the query against the new site. Content settings and origin checks apply to both. The `.red` service also returns `image.civitai.com` CDN links. The integrated folder downloader is not switched by this control.
 
 ## Verification
 
