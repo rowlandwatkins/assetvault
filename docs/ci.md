@@ -5,6 +5,7 @@
 Runs on GitHub Actions for `rowlandwatkins/assetvault` (branch `master`,
 pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 
+0. `brew install mpv` (provides libmpv for native video playback)
 1. `cargo test`
 2. `bash build-app.sh release`
 3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
@@ -22,10 +23,11 @@ Pushing a `v*` tag builds and publishes a GitHub Release with two platform jobs
 plus a single publish job:
 
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
-2. **macOS arm64** (`macos-15`): `cargo test --locked`, `build-app.sh release`
-   (version from `Cargo.toml`), `AssetVault-<version>-macOS-arm64.zip` + sha256
-3. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages,
-   `cargo test --locked`, `cargo build --release --locked`, package
+2. **macOS arm64** (`macos-15`): `brew install mpv`, `cargo test --locked`,
+   `build-app.sh release` (version from `Cargo.toml`),
+   `AssetVault-<version>-macOS-arm64.zip` + sha256
+3. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages
+   and `libmpv-dev`, `cargo test --locked`, `cargo build --release --locked`, package
    `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
    `AssetVault.desktop`, PNG icon) + sha256
 4. **publish** (after both builds): download both artifacts and create or
@@ -58,13 +60,19 @@ The Linux archive is a portable folder containing the `assetvault` binary,
 - an X11 or XWayland session with a Vulkan-capable GPU (or Mesa software
   Vulkan `llvmpipe`);
 - runtime packages such as `libxcb`, `libxkbcommon-x11`, `libfontconfig`,
-  `libvulkan1`, and a file-picker backend (`xdg-desktop-portal` or `zenity`);
+  `libvulkan1`, **`libmpv2`** (or `mpv`), and a file-picker backend
+  (`xdg-desktop-portal` or `zenity`);
 - a distribution with a glibc at least as new as Ubuntu 24.04 (or rebuild
   from source on an older distro).
 
 HEIC/AVIF conversion uses macOS `sips` and is not available in the Linux
-build; JPEG/PNG/WebP/TIFF viewing, vaults, AI browser, model library and
-downloads are included.
+build; JPEG/PNG/WebP/TIFF viewing, vaults, AI browser (including native
+libmpv video playback), model library and downloads are included.
+
+On macOS, native video playback links to the Homebrew `mpv`/libmpv dylib
+(`brew install mpv` for local builds and CI). The release app is currently not
+self-contained for libmpv; end users need Homebrew `mpv` installed until the
+dylibs are bundled/notarized.
 
 ### Signing and Gatekeeper
 

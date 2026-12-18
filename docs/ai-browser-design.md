@@ -42,6 +42,12 @@ Image results and model stills share the gallery in `src/ai_browser/detail.rs`. 
 
 Settings opens on the active workspace tab. The site selector and the search prefix share one preference. The Images/Videos rating mask is opt-in beyond PG and independent of the local browser and folder downloader. A scope change invalidates pending results, preview state and forward history. Reload waits until the AI catalogue is visible and Settings is dismissed, so changing preferences from Image Browser does not initiate online discovery. See [rating semantics and validation](civitai-api-capabilities.md).
 
+## Video playback — native libmpv (review)
+
+The Videos tab's results open in a native viewer (`src/video.rs`, `render_video_detail` in `src/ai_browser/detail.rs`). A dedicated player thread owns a libmpv handle and uses the **software render API** (`MPV_RENDER_API_TYPE_SW`) to decode into a bounded BGRA buffer (max 960 px edge, aspect preserved from `dwidth`/`dheight`). Frames are sent to the GPUI UI as ordinary `RenderImage`s over an unbounded futures channel; mpv handles audio on its own thread. No GPU/window-handle embedding or WebView is involved, so playback works the same way on macOS and Linux/X11.
+
+Only HTTPS URLs on `civitai.com`/`civitai.red` (and their subdomains) with no credentials/port are accepted (`validate_video_url`). The player reads no user mpv config/scripts/OSD, holds the last frame at EOF, and exposes play/pause, ±5 s, a seek slider, mute/unmute and timeline display. Space toggles pause, ←/→ seek ±5 s, Esc/back stops the player. Libmpv is a runtime/build dependency (`brew install mpv` on macOS; `libmpv-dev`/`libmpv2` on Linux), and the unit test generates a tiny local Y4M clip to verify a frame renders through the native path. Playback closes when leaving the viewer/workspace; no clip is written to a vault or cache.
+
 ## Stage 5 — individual file acquisition (review)
 
 The grid and detail inspectors share the selected version’s SafeTensor file menu. A native folder confirmation queues one immutable source, expected byte count, SHA-256 and destination. The folder media configuration, observer and tracking database are not used. `src/weights.rs` accepts only a single safe filename with a matching HTTPS site and version endpoint. It allows one checked delivery redirect, without storing signed links in history. Transfer failures report controlled messages, not URLs.

@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install libmpv (Homebrew mpv)
+        run: brew install mpv
+
       - uses: Swatinem/rust-cache@v2
 
       - name: Show toolchain

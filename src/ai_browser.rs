@@ -251,6 +251,7 @@ impl AiBrowserState {
 impl PhotosApp {
     pub(super) fn switch_to_images(&mut self, cx: &mut Context<Self>) {
         if self.active_section != Section::Images {
+            self.stop_video();
             self.active_section = Section::Images;
             cx.notify();
         } else {

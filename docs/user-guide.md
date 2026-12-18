@@ -186,7 +186,9 @@ Activity shows bytes transferred, percentage and average speed. AssetVault check
 
 ![Model details and gallery](../assets/guide/17-ai-details.jpg)
 
-In **Images**, double-click a card or select **Open gallery**. The same gallery used for models now shows the image results in their current order. Navigate with ← / → or the filmstrip. Esc returns with the current image selected. Videos still show posters, not a player.
+In **Images**, double-click a card or select **Open gallery**. The same gallery used for models now shows the image results in their current order. Navigate with ← / → or the filmstrip. Esc returns with the current image selected. Videos open in the native player instead: double-click a video card or select **Play video** in the inspector.
+
+The video viewer uses libmpv for playback. Controls below the picture: **play/pause** (or click the picture / press Space), **−5s** / **+5s** (or ← / →), the **seek bar**, elapsed/total time, and **Mute/Unmute**. Esc or the back arrow closes the player and stops playback. The first launch needs `libmpv` installed (Homebrew `mpv` on macOS, `libmpv2`/`mpv` on Linux). Video playback is native and does not create a vault entry or save the clip.
 
 **Copy all metadata** at the top of the inspector copies its available fields as grouped text, including multiline prompts and repeated file entries. For local assets the scope is the current inspector tab. This writes to the system clipboard, including when viewing an unlocked vault. Individual copy actions remain available.
 

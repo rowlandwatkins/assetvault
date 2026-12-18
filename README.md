@@ -8,7 +8,7 @@ shows metadata with an offline mini-map.
 ## Features
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, Settings and Help
-- [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and video posters, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy and AI Browser settings (site, ratings)
+- [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and videos, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy, AI Browser settings (site, ratings) and native libmpv video playback for videos
 - [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder. [Add missing items](docs/user-guide.md#add-to-an-existing-archive) later without replacing existing files.
 - [Model Library](docs/user-guide.md#offline-model-library) (⇧⌘L) for browsing saved records in a folder and its subfolders. Search locally, filter by base model, preview or local weights, see listed SafeTensor storage and cycle snapshots of a version.
 - [Offline model records](docs/user-guide.md#save-and-open-a-model-record): save version metadata as portable plaintext JSON, optionally with one gallery preview and its generation fields. Inspect it offline and verify local files against recorded SHA-256 hashes without contacting the provider.
@@ -58,6 +58,10 @@ cargo test                        # unit tests
 bash build-app.sh release         # -> target/AssetVault.app
 open target/AssetVault.app
 ```
+
+Native Civitai video playback links against **libmpv**: install `mpv` with
+Homebrew on macOS (`brew install mpv`) or `libmpv-dev` on Linux. The Linux
+release archive needs the `libmpv2` runtime package (or full `mpv`).
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on

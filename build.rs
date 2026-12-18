@@ -23,6 +23,25 @@ fn main() {
     }
     println!("cargo:rerun-if-env-changed=ASSETVAULT_BUILD_HASH");
 
+    // libmpv is linked with `-lmpv`. On macOS, Homebrew's libmpv lives in
+    // /opt/homebrew/lib (Apple silicon) or /usr/local/lib (Intel); add the
+    // search path and rpath automatically when present so local and CI builds
+    // find it without extra environment variables.
+    #[cfg(target_os = "macos")]
+    {
+        for dir in [
+            "/opt/homebrew/lib",
+            "/opt/homebrew/opt/mpv/lib",
+            "/usr/local/lib",
+            "/usr/local/opt/mpv/lib",
+        ] {
+            if std::path::Path::new(dir).join("libmpv.dylib").exists() {
+                println!("cargo:rustc-link-search=native={dir}");
+                println!("cargo:rustc-link-arg-bins=-Wl,-rpath,{dir}");
+            }
+        }
+    }
+
     let hash = std::env::var("ASSETVAULT_BUILD_HASH")
         .ok()
         .filter(|s| !s.trim().is_empty())

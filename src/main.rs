@@ -14,6 +14,7 @@ mod vault;
 mod vault_search;
 mod weights;
 mod model_record;
+mod video;
 use vault_search::{Change as VaultChange, VaultView};
 
 use display::{DEFAULT_SIZE, DisplayOptions, MAX_SIZE, MIN_SIZE};
@@ -487,6 +488,10 @@ struct PhotosApp {
     activity: activity::Activity,
     model_record: Option<model_record::View>,
     archive_review: Option<model_record::archive::Review>,
+    /// Native libmpv player for the selected Civitai video (AI Browser).
+    video_player: Option<video::VideoPlayer>,
+    /// Seek bar for the video viewer.
+    video_slider: Entity<SliderState>,
 }
 
 /// One section of the in-app User Guide.
@@ -1257,6 +1262,26 @@ impl PhotosApp {
                 SliderEvent::Release(_) => app.display.save(),
             }
         }).detach();
+        let video_slider = cx.new(|_| {
+            SliderState::new().min(0.).max(1.).step(0.05).default_value(0.)
+        });
+        cx.subscribe(&video_slider, |app: &mut Self, _, event: &SliderEvent, cx| {
+            let Some(video) = app.video_player.as_mut() else { return; };
+            match event {
+                SliderEvent::Change(value) => {
+                    video.dragging = true;
+                    video.time = value.start() as f64;
+                    cx.notify();
+                }
+                SliderEvent::Release(value) => {
+                    let target = value.start() as f64;
+                    video.dragging = false;
+                    video.time = target;
+                    video.seek(target);
+                    cx.notify();
+                }
+            }
+        }).detach();
         let search_input = cx.new(|cx| {
             InputState::new(window, cx).placeholder("Search images…")
         });
@@ -1379,6 +1404,8 @@ impl PhotosApp {
             activity: Default::default(),
             model_record: None,
             archive_review: None,
+            video_player: None,
+            video_slider,
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -3260,8 +3287,19 @@ impl PhotosApp {
             return self.render_shell(downloads, cx);
         }
         if vault_mode && self.ai_browser.detail.open {
-            if let Some(detail) = self.render_model_detail(window, cx) { return detail; }
-            self.ai_browser.detail.open = false;
+            let is_video = self
+                .ai_browser
+                .selected_result
+                .and_then(|i| self.ai_browser.results.get(i))
+                .is_some_and(|r| matches!(r.resource, ai_search::Resource::Video));
+            if is_video {
+                if let Some(detail) = self.render_video_detail(window, cx) { return detail; }
+                self.ai_browser.detail.open = false;
+                self.stop_video();
+            } else {
+                if let Some(detail) = self.render_model_detail(window, cx) { return detail; }
+                self.ai_browser.detail.open = false;
+            }
         }
         let mut panel_prefs = self.display.panels;
         if vault_mode {

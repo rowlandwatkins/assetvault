@@ -112,6 +112,21 @@ impl PhotosApp {
         result: &AiResult,
         cx: &Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
+        if matches!(result.resource, Resource::Video) && !self.ai_browser.detail.open {
+            return Some(
+                Button::new("play-video")
+                    .small()
+                    .primary()
+                    .w_full()
+                    .icon(Icon::new(gpui_kit::assets::IconName::Play))
+                    .label("Play video")
+                    .on_click(cx.listener(|app, _, window, cx| {
+                        app.focus_handle.focus(window, cx);
+                        app.open_model_detail(cx);
+                    }))
+                    .into_any_element(),
+            );
+        }
         if matches!(result.resource, Resource::Image(_)) && !self.ai_browser.detail.open {
             return Some(
                 Button::new("open-image")
