@@ -143,9 +143,77 @@ else
     echo "  (no AppIcon.icns found, skipping icon)"
 fi
 
-# Ad-hoc codesign (required for macOS to run the app)
+# Bundle dynamic libraries (libmpv and its Homebrew dependencies) into the
+# app bundle so the release .app does not require Homebrew on the user's Mac.
+FRAMEWORKS_DIR="${APP_DIR}/Contents/Frameworks"
+DYLIBS_BUNDLER="${DYLIBS_BUNDLER:-}"
+if [[ -z "$DYLIBS_BUNDLER" ]]; then
+    for candidate in /opt/homebrew/bin/dylibbundler /usr/local/bin/dylibbundler "$(command -v dylibbundler 2>/dev/null || true)"; do
+        if [[ -n "$candidate" && -x "$candidate" ]]; then
+            DYLIBS_BUNDLER="$candidate"
+            break
+        fi
+    done
+fi
+
+if [[ -n "$DYLIBS_BUNDLER" ]]; then
+    echo "▸ Bundling dynamic libraries (libmpv and dependencies)…"
+    "$DYLIBS_BUNDLER" -od -b -ns \
+        -x "${MACOS_DIR}/${BIN_NAME}" \
+        -d "$FRAMEWORKS_DIR" \
+        -p "@executable_path/../Frameworks" \
+        -s /opt/homebrew/lib \
+        -s /usr/local/lib
+    if ! find "$FRAMEWORKS_DIR" -type f -name '*.dylib' | grep -q .; then
+        echo "✗ No dynamic libraries were bundled into ${FRAMEWORKS_DIR}" >&2
+        exit 1
+    fi
+    EXTERNAL_REFS=$(
+        {
+            otool -L "${MACOS_DIR}/${BIN_NAME}"
+            find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -exec otool -L {} +
+        } 2>/dev/null | grep -E '/opt/homebrew/|/usr/local/' || true
+    )
+    if [[ -n "$EXTERNAL_REFS" ]]; then
+        echo "✗ Bundle still references external Homebrew libraries:" >&2
+        echo "$EXTERNAL_REFS" >&2
+        exit 1
+    fi
+    # dylibbundler can add an LC_RPATH that Rust/ld already embedded (notably
+    # @executable_path/../Frameworks/), and dyld aborts on duplicate LC_RPATH
+    # entries. Remove any duplicate rpaths from the executable and dylibs.
+    dedupe_rpaths() {
+        local file="$1" dup
+        while :; do
+            dup="$(otool -l "$file" 2>/dev/null | awk '/cmd LC_RPATH/{getline; getline; sub(/^[ \t]*path /,""); sub(/ \(offset.*$/,""); print}' | sort | uniq -d | head -1)"
+            [[ -z "$dup" ]] && break
+            install_name_tool -delete_rpath "$dup" "$file"
+        done
+    }
+    echo "▸ Deduplicating library search paths…"
+    dedupe_rpaths "${MACOS_DIR}/${BIN_NAME}"
+    while IFS= read -r -d '' lib; do
+        dedupe_rpaths "$lib"
+    done < <(find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -print0)
+elif [[ "$PROFILE" == "release" ]]; then
+    echo "✗ dylibbundler is required for release builds (brew install dylibbundler)" >&2
+    exit 1
+else
+    echo "  (dylibbundler not found; skipping library bundling — brew install dylibbundler)"
+fi
+
+# Ad-hoc codesign (required for macOS to run the app). Sign the bundled
+# libraries first, then the bundle itself; --verify fails the build on any
+# signature problem.
 echo "▸ Codesigning (ad-hoc)…"
-codesign --force --deep --sign - "$APP_DIR" 2>/dev/null || echo "  (codesign skipped)"
+if [[ -d "$FRAMEWORKS_DIR" ]]; then
+    find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -exec codesign --force --sign - {} \;
+fi
+if ! codesign --force --deep --sign - "$APP_DIR" 2>/dev/null; then
+    echo "✗ codesign failed" >&2
+    exit 1
+fi
+codesign --verify --deep --strict "$APP_DIR"
 
 echo ""
 echo "✓ Built: ${APP_DIR}"
