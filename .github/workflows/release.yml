@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build and publish release
+  macos:
+    name: Build macOS arm64
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
@@ -19,12 +19,9 @@ jobs:
 
       - name: Verify tag matches Cargo.toml version
         run: |
+          set -euo pipefail
           VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          if [ -z "$VERSION" ]; then
-            echo "::error title=Version missing::Could not read version from Cargo.toml"
-            exit 1
-          fi
-          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+          if [ -z "$VERSION" ] || [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
             echo "::error title=Version mismatch::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${VERSION}"
             exit 1
           fi
@@ -49,17 +46,117 @@ jobs:
           ditto -c -k --keepParent target/AssetVault.app "$ZIP"
           shasum -a 256 "$ZIP" | tee "${ZIP}.sha256"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos-arm64
+          path: |
+            AssetVault-*-macOS-arm64.zip
+            AssetVault-*-macOS-arm64.zip.sha256
+          retention-days: 7
+
+  linux:
+    name: Build Linux x86-64
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc g++ clang pkg-config \
+            libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
+            libssl-dev libzstd-dev libasound2-dev \
+            libvulkan1 vulkan-validationlayers mesa-vulkan-drivers
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Verify tag matches Cargo.toml version
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ -z "$VERSION" ] || [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error title=Version mismatch::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${VERSION}"
+            exit 1
+          fi
+
+      - name: Show toolchain
+        run: |
+          rustup show
+          cargo --version
+          gcc --version | head -1
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package Linux archive
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          ARCHIVE="AssetVault-${VERSION}-linux-x86_64.tar.gz"
+          STAGE="AssetVault-linux-x86_64"
+          rm -rf staging
+          mkdir -p "staging/${STAGE}"
+          cp target/release/assetvault "staging/${STAGE}/assetvault"
+          cp README.md LICENSE "staging/${STAGE}/"
+          cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
+          printf '%s\n' \
+            '[Desktop Entry]' \
+            'Type=Application' \
+            'Name=AssetVault' \
+            'Exec=assetvault' \
+            'Icon=assetvault' \
+            'Terminal=false' \
+            'Categories=Graphics;Photography;Viewer;' \
+            > "staging/${STAGE}/AssetVault.desktop"
+          tar -czf "$ARCHIVE" -C staging "$STAGE"
+          sha256sum "$ARCHIVE" | tee "${ARCHIVE}.sha256"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-linux-x86_64
+          path: |
+            AssetVault-*-linux-x86_64.tar.gz
+            AssetVault-*-linux-x86_64.tar.gz.sha256
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub Release
+    needs: [macos, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify tag matches Cargo.toml version
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ -z "$VERSION" ] || [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error title=Version mismatch::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${VERSION}"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh dist
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          ZIP="AssetVault-${VERSION}-macOS-arm64.zip"
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "$ZIP" "${ZIP}.sha256" --clobber
+            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "$ZIP" "${ZIP}.sha256" \
+            gh release create "${GITHUB_REF_NAME}" dist/* \
               --title "AssetVault ${VERSION}" \
               --generate-notes
           fi
