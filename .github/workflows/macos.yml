@@ -19,7 +19,7 @@ jobs:
       matrix:
         runner: [macos-15]          # Apple silicon; add macos-13 for Intel if needed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: Swatinem/rust-cache@v2
 
@@ -40,7 +40,7 @@ jobs:
           ditto -c -k --keepParent target/AssetVault.app "AssetVault-${{ matrix.runner }}.app.zip"
           shasum -a 256 "AssetVault-${{ matrix.runner }}.app.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: AssetVault-${{ matrix.runner }}
           path: AssetVault-${{ matrix.runner }}.app.zip
