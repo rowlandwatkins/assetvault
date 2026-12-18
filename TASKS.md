@@ -95,6 +95,8 @@
 
 ## Done (recent)
 
+- [x] **Native libmpv video playback + bundled macOS dylibs** (2026-12-18) — Videos tab opens a native libmpv software-rendering player with play/pause, seek, ±5 s, mute, audio and keyboard controls; `build-app.sh` bundles libmpv and Homebrew dependencies into `AssetVault.app/Contents/Frameworks` with `dylibbundler`, deduplicates rpaths and verifies no `/opt/homebrew` references. CI/release workflows install `mpv dylibbundler` and verify the bundle; released as **0.3.0**.
+
 - [x] **CI and release automation** (2026-12-18) — CI now runs green on `macos-15` with `actions/checkout@v7` (SHA-256 repository support) and `upload-artifact@v7`; added tag-triggered `.github/workflows/release.yml`, bumped version to **0.2.0** (now **0.2.1** with the Linux x86-64 release job), and made `build-app.sh` derive its bundle version from `Cargo.toml`. Releases publish macOS arm64 zip and Linux x86-64 tar.gz plus SHA-256 checksums. See [docs/ci.md](docs/ci.md).
 
 - [x] Implement [Stages 6–8](docs/ai-browser-design.md): portable model records, optional embedded previews, local verification, offline Library and coordinated folder archives. Native review and live transfer checks remain above.
