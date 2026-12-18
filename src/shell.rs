@@ -158,11 +158,32 @@ impl PhotosApp {
             .border_r_1()
             .border_color(cx.theme().border)
             .child(
-                div().rounded(px(8.)).bg(cx.theme().secondary).child(
-                    button("workspace-images", IconName::Images, hint)
-                        .tooltip_with_action(hint, &ToggleSidebar, None)
-                        .on_click(cx.listener(|app, _, _, cx| app.toggle_sources(cx))),
-                ),
+                div()
+                    .rounded(px(8.))
+                    .bg(if self.active_section == super::ai_browser::Section::Images {
+                        cx.theme().secondary
+                    } else {
+                        cx.theme().transparent
+                    })
+                    .child(
+                        button("workspace-images", IconName::Images, hint)
+                            .tooltip_with_action(hint, &ToggleSidebar, None)
+                            .on_click(cx.listener(|app, _, _, cx| app.switch_to_images(cx))),
+                    ),
+            )
+            .child(
+                div()
+                    .rounded(px(8.))
+                    .bg(if self.active_section == super::ai_browser::Section::AiBrowser {
+                        cx.theme().secondary
+                    } else {
+                        cx.theme().transparent
+                    })
+                    .child(
+                        button("workspace-ai", IconName::Sparkles, "AI Browser")
+                            .tooltip("AI Browser — CivitAI downloads")
+                            .on_click(cx.listener(|app, _, _, cx| app.select_ai_browser(cx))),
+                    ),
             )
             .child(div().flex_1())
             .child(

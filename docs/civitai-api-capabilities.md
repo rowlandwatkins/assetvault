@@ -1,0 +1,47 @@
+# Civitai discovery: provider contract and evidence
+
+The old [REST wiki](https://github.com/civitai/civitai/wiki/REST-API-Reference) points to the [developer reference](https://developer.civitai.com/site/reference/). This implementation uses the documented anonymous REST API rather than the website's internal APIs.
+
+| Tab | Endpoint and inputs | Sort choices exposed |
+| --- | --- | --- |
+| Models | [GET /api/v1/models](https://developer.civitai.com/site/reference/models) — full-text `query`, `tag` or creator `username`. `nsfw=false`, 20 per request. | Most Downloaded, Highest Rated, Most Liked, Newest, Oldest |
+| Images, Videos | [GET /api/v1/images](https://developer.civitai.com/site/reference/images) — `type=image` or `video`, uploader `username` combined with optional `baseModels`. `browsingLevel` from Settings (default `1`, PG), `withMeta=true`, 24 per request. | Newest, Most Reactions, Most Comments, Most Collected, Oldest |
+
+**Filters.** `GET /api/v1/enums` supplies `BaseModel` and `ModelType`. Models repeats `baseModels` and `types` for multi-selection: a comma-separated `types` value produced HTTP 400 despite the reference. Images and Videos use one comma-separated `baseModels` parameter. All tabs support `period` for ranking metrics; Models additionally supports `supportsGeneration`, `fromPlatform` and `earlyAccess` (include, not exclusively early access). Paid status, price, licensing and arbitrary publication dates are not exposed by the reviewed public listing contract. Avoid filtering only the loaded page as a substitute.
+
+Anonymous Mac checks on both sites returned 125 base choices and 23 types at the time of testing. Each returned HTTP 200 with four items for LoRA + Krea 2, multiple types and bases + Month, Krea 2/SDXL images and Wan Video 2.7/3.0 videos.
+
+**Creator** scopes the current tab to a username. It does not search profiles or fan out into media from several similar usernames. The separate [creator listing](https://developer.civitai.com/site/reference/creators) supports username search with page-based pagination. There is no free-text image/video parameter in the reviewed listing contract. No collection, comic or music search is exposed pending a supported contract.
+
+## Paging and preview rules
+
+- Use opaque `metadata.nextCursor`, falling back to the cursor parameter of a same-origin, same-path `nextPage`. Rebuild the request from the existing scope, never follow arbitrary links. Do not mix `query` and `page` on models. Page numbers can repeat the first media page. Stop on absent or repeated cursors; duplicate-only or fully filtered pages advance automatically when a cursor exists, pausing at three consecutive empty pages for explicit retry.
+- A new query, tab or sort invalidates previous work. Delay typing by 350 ms. Page errors retain the current cards and cursor. HTTP 429 uses the retry countdown. HTTP 451 reports regional unavailability without an automatic retry.
+- Prioritise the virtual list's row range, then one adjacent row in each direction. Up to six in-flight previews, 8 MiB per response, 12 million pixels per decode, 512 px maximum cached edge. Above 96 cached previews retain only the current window. This is not a bound on loaded catalogue metadata or GPU memory. JSON pages are limited to 16 MiB.
+- Model previews stay PG. Images and Videos send a `browsingLevel` bitmask (PG 1, PG-13 2, R 4, X 8, XXX 16) and filter returned records against the same selection. NSFW only is 28. Check the numeric level before the legacy rating, which cannot distinguish X from XXX. Unknown or invalid saved masks revert to PG. Missing ratings depend on provider filtering; this is not a guarantee about returned content. A video without a poster does not cause a full video download. The separate folder downloader has its own content and network behaviour.
+
+## HTTP 400 and search scope
+
+Live Mac probes on both hosts reproduced HTTP 400 for `baseModels=NSFW` (validation path `baseModels[0]`) and usernames containing spaces. `username=NSFW` was accepted as a username, not a content filter. Both hosts accepted `browsingLevel=28` for images and videos with a test username; this validates the syntax, not availability of rated media. Use Settings for ratings. Only known validation paths are surfaced; do not echo raw response bodies or request URLs.
+
+## Site selection
+
+The search prefix selects `civitai.red` (default) or `civitai.com` for catalogue and generation requests. A change repeats the query against the new site. Content settings and origin checks apply to both. The `.red` service also returns `image.civitai.com` CDN links. The separate bulk downloader is not switched by this control.
+
+## Verification
+
+The Linux connection returned HTTP 451 (`REGION_BLOCKED`). On the Mac, anonymous catalogue requests succeeded. A temporary test exercised the actual Rust `Discovery::fetch`, `preview` and `fetch_generation` paths. These counts describe a sample, not fixed expectations:
+
+| Tab | Parsed first page | New on next cursor | Filter + sort tested | Decoded |
+| --- | ---: | ---: | --- | --- |
+| Models | 19 of 20 | 20 | `landscape`, Highest Rated | cover and large still |
+| Images | 24 | 24 | SDXL 1.0, Most Reactions | image |
+| Videos | 24 | 24 | SDXL 1.0, Most Reactions | poster, not video playback |
+
+- Stage 4 live check: both `.red` and `.com` returned 24 images, 23 with generation fields, and decoded a large still. `.red` passed cursor, filter, sort, preview and generation checks. Its filtered video request returned HTTP 503 twice; a later request succeeded. Do not interpret failed requests as empty pages.
+- The image service returned HTTP 301. Support exactly one HTTPS redirect to `blobs-b2.civitai.com/file/blobs-managed-public/` for previews only. No redirects for API requests.
+- The first parsed model page contained 299 versions, 403 file records with hashes and 2,081 stills without inline generation fields. With Details open, an active still advertising `hasMeta` can resolve through `GET /api/v1/images?limit=1&type=image&browsingLevel=1&withMeta=true&imageId=…`. A live lookup returned matching nested `meta.meta` data including a prompt. Check identity, media type and rating before using fields. Reported hashes were not verified against files.
+- Stage 5 Mac probes: both sites returned version-specific `files[].downloadUrl` links on the selected host (`/api/download/models/{versionId}`). Anonymous HEAD checks of sample SafeTensor links returned HTTP 307 to the same Civitai delivery bucket on R2. HEAD on the signed destination returned 403; this does not establish whether GET succeeds. AssetVault limits redirects to that exact HTTPS delivery host. No real file GET was attempted.
+- No credentials, vault contents, model weights, bulk media transfers or on-screen Mac UI interaction were needed. Folder downloader and video playback are not covered.
+
+A synthetic Linux GPUI run supplied four models followed by forty including the same four IDs. The browser requested the next cursor automatically, showed forty distinct cards and fetched twelve previews at 1200 × 800. Tests cover query escaping, cursor priority, scope retention, type/rating filters and viewport ordering.

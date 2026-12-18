@@ -5,6 +5,9 @@ description = "AssetVault — a GPU-accelerated photo viewer with encrypted vaul
 edition = "2024"
 
 [dependencies]
+sha2 = "0.11"
+tempfile = "3"
+rustix = { version = "1", features = ["fs"] }
 gpui-kit = { version = "1.0.0", features = ["component", "assets", "driver"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -20,6 +23,10 @@ notify = "7"
 arboard = "3"
 dirs = "6"
 zip = { version = "3", default-features = false, features = ["deflate-flate2"] }
+chrono = "0.4"
+civitaidownloader = { path = "../civitaidownloader" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "gzip", "brotli", "deflate"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 
 [lints.rust]
 unused = "warn"

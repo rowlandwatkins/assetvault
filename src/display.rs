@@ -10,6 +10,10 @@ pub const DEFAULT_SIZE: f32 = 120.;
 #[serde(default)]
 pub struct DisplayOptions {
     pub size: f32,
+    pub model_size: f32,
+    pub ai_site: crate::ai_search::Site,
+    pub ai_ratings: crate::ai_search::Ratings,
+    pub activity_height: f32,
     pub filenames: bool,
     pub extensions: bool,
     pub formats: bool,
@@ -20,6 +24,7 @@ pub struct DisplayOptions {
     pub gallery_strip: bool,
     pub gallery_inspector: bool,
     pub gallery_size: crate::panels::GallerySize,
+    pub model_detail_size: crate::panels::GallerySize,
     pub panels: crate::panels::PanelPreferences,
 }
 
@@ -27,6 +32,10 @@ impl Default for DisplayOptions {
     fn default() -> Self {
         Self {
             size: DEFAULT_SIZE,
+            model_size: crate::ai_browser::catalogue::MODEL_WIDTH,
+            ai_site: Default::default(),
+            ai_ratings: Default::default(),
+            activity_height: crate::activity::DEFAULT_HEIGHT,
             filenames: true,
             extensions: true,
             formats: true,
@@ -37,6 +46,7 @@ impl Default for DisplayOptions {
             gallery_strip: true,
             gallery_inspector: false,
             gallery_size: Default::default(),
+            model_detail_size: Default::default(),
             panels: Default::default(),
         }
     }
@@ -58,17 +68,23 @@ impl DisplayOptions {
     fn decode(data: &[u8]) -> Self {
         let mut options = serde_json::from_slice::<Self>(data).unwrap_or_default();
         options.size = options.size.round().clamp(MIN_SIZE, MAX_SIZE);
+        use crate::ai_browser::catalogue::{MODEL_MAX, MODEL_MIN};
+        options.model_size = options.model_size.round().clamp(MODEL_MIN, MODEL_MAX);
         options.panels.normalize();
+        options.activity_height = crate::activity::height(options.activity_height, f32::MAX);
         options.gallery_size.normalize();
+        options.model_detail_size.normalize();
         options
     }
 
     pub fn restore_layout(&mut self) {
+        self.activity_height = crate::activity::DEFAULT_HEIGHT;
         self.panels = Default::default();
         self.separate_search = false;
         self.gallery_strip = true;
         self.gallery_inspector = false;
         self.gallery_size = Default::default();
+        self.model_detail_size = Default::default();
     }
 
     pub fn save(&self) {
@@ -135,6 +151,36 @@ mod tests {
         assert_eq!(d.panels, DisplayOptions::default().panels);
         assert!(!d.separate_search && !d.formats);
         assert_eq!(d.size, 173.);
+    }
+
+    #[test]
+    fn site_persists_and_is_not_a_layout_preference() {
+        use crate::ai_search::Site;
+        let mut d = DisplayOptions::decode(b"{}");
+        assert_eq!(d.ai_site, Site::Red);
+        assert_eq!(d.ai_ratings, crate::ai_search::Ratings::PG);
+        d.ai_ratings = crate::ai_search::Ratings::NSFW;
+        d.ai_site = Site::Com;
+        d.activity_height = 250.;
+        let mut saved = DisplayOptions::decode(&serde_json::to_vec(&d).unwrap());
+        assert_eq!(saved.activity_height, 250.);
+        saved.restore_layout();
+        assert_eq!(saved.ai_site, Site::Com);
+        assert_eq!(saved.ai_ratings, crate::ai_search::Ratings::NSFW);
+        assert_eq!(saved.activity_height, crate::activity::DEFAULT_HEIGHT);
+    }
+
+    #[test]
+    fn model_detail_dimensions_are_independent_and_reset_with_layout() {
+        let mut d = DisplayOptions::default();
+        d.model_detail_size.thumbnail = 136.;
+        d.model_detail_size.inspector = 412.;
+        let saved: DisplayOptions =
+            serde_json::from_str(&serde_json::to_string(&d).unwrap()).unwrap();
+        assert_eq!(saved.model_detail_size, d.model_detail_size);
+        assert_eq!(saved.gallery_size, Default::default());
+        d.restore_layout();
+        assert_eq!(d.model_detail_size, Default::default());
     }
 
     #[test]

@@ -137,6 +137,9 @@ pub(super) enum Panel {
     Grid(Side),
     Gallery,
     Filmstrip,
+    ModelDetails,
+    ModelStrip,
+    Activity,
 }
 
 // GPUI moves this empty preview; the actual panel is resized in place.
@@ -160,9 +163,13 @@ impl PhotosApp {
             Panel::Grid(Side::Inspector) => ("resize-inspector", HandleEdge::Leading),
             Panel::Gallery => ("resize-gallery", HandleEdge::Leading),
             Panel::Filmstrip => ("resize-filmstrip", HandleEdge::Leading),
+            Panel::ModelDetails => ("resize-model-details", HandleEdge::Leading),
+            Panel::ModelStrip => ("resize-model-strip", HandleEdge::Leading),
+            Panel::Activity => ("resize-activity", HandleEdge::Leading),
         };
         let weak = cx.entity().downgrade();
-        let axis = if matches!(panel, Panel::Filmstrip) {
+        let reveal_grid = matches!(panel, Panel::Grid(_) | Panel::Gallery | Panel::Filmstrip);
+        let axis = if matches!(panel, Panel::Filmstrip | Panel::ModelStrip | Panel::Activity) {
             Axis::Vertical
         } else {
             Axis::Horizontal
@@ -171,15 +178,18 @@ impl PhotosApp {
             .inside(edge)
             .on_double_click(cx.listener(move |app, _, _, cx| {
                 match panel {
+                    Panel::Activity => app.display.activity_height = crate::activity::DEFAULT_HEIGHT,
                     Panel::Grid(Side::Sources) => app.display.panels.sources = SIDEBAR_WIDTH,
                     Panel::Grid(Side::Inspector) => app.display.panels.inspector = META_PANEL_WIDTH,
+                    Panel::ModelDetails => app.display.model_detail_size.inspector = META_PANEL_WIDTH,
+                    Panel::ModelStrip => app.display.model_detail_size.thumbnail = GallerySize::default().thumbnail,
                     Panel::Gallery => app.display.gallery_size.inspector = META_PANEL_WIDTH,
                     Panel::Filmstrip => {
                         app.display.gallery_size.thumbnail = GallerySize::default().thumbnail
                     }
                 }
                 app.display.save();
-                app.reveal_selection = true;
+                if reveal_grid { app.reveal_selection = true; }
                 cx.notify();
             }))
             .on_drag(panel, move |drag, _, _, cx| {
@@ -189,7 +199,7 @@ impl PhotosApp {
                     cx.on_release(move |_, cx| {
                         weak.update(cx, |app, cx| {
                             app.display.save();
-                            app.reveal_selection = true;
+                            if reveal_grid { app.reveal_selection = true; }
                             cx.notify();
                         })
                         .ok();
@@ -211,14 +221,23 @@ impl PhotosApp {
         let vp = window.viewport_size();
         let (w, h) = (vp.width.as_f32(), vp.height.as_f32());
         let p = event.event.position;
-        let size = &mut self.display.gallery_size;
-        match *event.drag(cx) {
+        let panel = *event.drag(cx);
+        let (size, w) = if matches!(panel, Panel::ModelDetails | Panel::ModelStrip) {
+            (&mut self.display.model_detail_size, w - self.display.panels.rail_width())
+        } else {
+            (&mut self.display.gallery_size, w)
+        };
+        match panel {
+            Panel::Activity => {
+                let offset = if self.ai_browser.show_downloads && self.active_section == crate::ai_browser::Section::AiBrowser {0.} else {32.};
+                self.display.activity_height = crate::activity::height(h - p.y.as_f32() - offset, h);
+            }
             Panel::Grid(side) => self.display.panels.drag(side, w, p.x.as_f32()),
-            Panel::Gallery => {
-                size.inspector = w - p.x.as_f32();
+            Panel::Gallery | Panel::ModelDetails => {
+                size.inspector = vp.width.as_f32() - p.x.as_f32();
                 size.inspector = size.constrained(w, h).inspector;
             }
-            Panel::Filmstrip => {
+            Panel::Filmstrip | Panel::ModelStrip => {
                 size.thumbnail = h - p.y.as_f32() - STRIP_PADDING;
                 size.thumbnail = size.constrained(w, h).thumbnail;
             }

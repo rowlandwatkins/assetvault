@@ -1,13 +1,15 @@
 # AssetVault
 
-A native macOS photo viewer built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit)
+A native macOS digital asset manager built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit)
 (GPUI). It browses image folders and encrypted `.pvlib` vaults, renders 3D
 models (STL/OBJ/3MF), checks for AI indicators and GPS location data, and
 shows metadata with an offline mini-map.
 
 ## Features
 
-- [Workspace shell](docs/workspace-architecture.md) with a vertical activity bar for Image Browser sources (⌘1), Settings and Help
+- [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, Settings and Help
+- [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and video posters. Each tab remembers its own filters during the session. Inspect versions, browse examples and copy generation metadata.
+- [Activity](docs/ai-browser-design.md) queues media downloads and individual SafeTensor files. Model files are checked against the listed size and SHA-256. Downloads go to ordinary, **unencrypted folders**, not vaults.
 
 - Responsive virtualized grid with optional format badges, persistent GIF/3D
   cues, AI indicators, location pins and hover/selection states
@@ -41,7 +43,13 @@ shows metadata with an offline mini-map.
 
 ## Building
 
-Requires **Rust beta** toolchain (GPUI uses `trim_prefix`, not yet stable):
+Requires **Rust beta** and the [civitaidownloader](https://github.com/rowlandwatkins/civitaidownloader) library checked out alongside AssetVault. Cargo resolves it at `../civitaidownloader` (tested with `bc335a8`). From the AssetVault root, if the sibling checkout is missing:
+
+```shell
+git clone https://github.com/rowlandwatkins/civitaidownloader.git ../civitaidownloader
+```
+
+Build and test:
 
 ```shell
 cargo build                       # debug binary: target/debug/assetvault
@@ -61,6 +69,10 @@ GPUI_KIT_DRIVER=stdin ./target/debug/assetvault
 ```
 src/
 ├── main.rs          # App shell: PhotosApp state, Render, overlays, background jobs
+├── ai_browser/      # Catalogue, gallery, discovery and per-tab filter UI
+├── ai_search/       # Civitai resource parsing, ratings and query filters
+├── activity.rs      # Session transfer queue and history
+├── weights.rs       # Streaming model downloads and SHA-256 checks
 ├── media/
 │   ├── scan.rs      # Non-recursive folder scan
 │   ├── metadata.rs  # EXIF/PNG metadata, UserComment decode, AI detection
