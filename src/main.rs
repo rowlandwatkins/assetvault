@@ -550,7 +550,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; on macOS the Dock tile shows a count badge while transfers are active or queued. The queue and last 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; its ML section lists face scans and tag computations with running/completed/failed status. On macOS the Dock tile shows a count badge while transfers are active or queued. The queue and last 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
@@ -2331,7 +2331,7 @@ impl PhotosApp {
                             app.people.filter = None;
                             app.people.loaded_vault = None;
                             app.people.summaries.clear();
-                            app.tags.clear();
+                            app.clear_tags();
                             app.kick_vault_ai_scan(index, cx);
                         }
                         Err(error) => {
@@ -2376,7 +2376,7 @@ impl PhotosApp {
         self.people.filter = None;
         self.people.loaded_vault = None;
         self.people.summaries.clear();
-        self.tags.clear();
+        self.clear_tags();
         self.vault_focus_pending = true;
         self.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
         self.current_folder = None;
@@ -2869,7 +2869,7 @@ impl PhotosApp {
     /// result is applied on the main thread when it completes; a newer load
     /// supersedes an older in-flight scan (see `scan_generation`).
     fn load_current_folder(&mut self, cx: &mut Context<Self>) {
-        self.tags.clear();
+        self.clear_tags();
         self.people.filter = None;
         self.people.loaded_folder = None;
         self.scan_generation = self.scan_generation.wrapping_add(1);
@@ -3797,7 +3797,7 @@ impl PhotosApp {
                                         .on_click(cx.listener(move |app, _, _, cx| {
                                             cx.stop_propagation();
                                             app.vaults.remove(i);
-                                            app.tags.clear();
+                                            app.clear_tags();
                                             if app.current_vault == Some(i) {
                                                 app.current_vault = None;
                                                 app.vault_focus_pending = true;

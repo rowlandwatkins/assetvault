@@ -3,6 +3,7 @@
 //! semantic tagging; inference runs in-process through the shared ONNX
 //! Runtime dynamic library (CPU with native EP fallback).
 use super::*;
+use crate::activity::{MlKind, MlState};
 use crate::faces;
 use crate::tags::labels::Vocabulary;
 use image::RgbImage;
@@ -50,14 +51,17 @@ pub(crate) struct PhotoTags {
 pub(crate) struct TagState {
     pub(crate) cache: HashMap<String, PhotoTags>,
     pub(crate) loading: HashSet<String>,
+    pub(crate) ml_jobs: HashMap<String, usize>,
     pub(crate) generation: u64,
 }
 
 impl TagState {
-    pub(crate) fn clear(&mut self) {
+    /// Clears the session cache and returns ML job ids that were still running.
+    pub(crate) fn clear(&mut self) -> Vec<usize> {
         self.cache.clear();
         self.loading.clear();
         self.generation = self.generation.wrapping_add(1);
+        self.ml_jobs.drain().map(|(_, id)| id).collect()
     }
 }
 
@@ -202,6 +206,13 @@ fn preprocess(image: &RgbImage) -> Vec<f32> {
 }
 
 impl PhotosApp {
+    /// Cancels in-flight tag jobs and clears the session tag cache.
+    pub(super) fn clear_tags(&mut self) {
+        for id in self.tags.clear() {
+            self.activity.ml_finish(id, MlState::Cancelled, "Cancelled");
+        }
+    }
+
     /// Starts off-thread semantic tagging for the selected image if the result
     /// is not cached yet.
     pub(super) fn ensure_tags_for(&mut self, source: TagSource, cx: &mut Context<Self>) {
@@ -221,7 +232,33 @@ impl PhotosApp {
         if matches!(source, TagSource::Vault(_)) && reader.is_none() {
             return;
         }
+        let item_label = match &source {
+            TagSource::File(path) => path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "image".into()),
+            TagSource::Vault(id) => self
+                .current_vault
+                .and_then(|vi| self.vaults.get(vi))
+                .and_then(|slot| slot.session.as_ref())
+                .and_then(|session| {
+                    session
+                        .items
+                        .all()
+                        .iter()
+                        .find(|item| item.id == *id)
+                        .map(|item| item.name.clone())
+                })
+                .unwrap_or_else(|| "vault item".into()),
+        };
+        let ml_job = self.ml_start(
+            MlKind::Tags,
+            format!("Tags · {item_label}"),
+            "Computing SigLIP + Danbooru tags…",
+        );
+        self.tags.ml_jobs.insert(key.clone(), ml_job);
         self.tags.loading.insert(key.clone());
+        cx.notify();
         cx.spawn(async move |this, cx| {
             let result: Result<PhotoTags, String> = cx
                 .background_executor()
@@ -245,6 +282,7 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.tags.generation == generation {
                     app.tags.loading.remove(&key);
+                    let ml_job = app.tags.ml_jobs.remove(&key);
                     let photo_tags = match result {
                         Ok(tags) => tags,
                         Err(error) => PhotoTags {
@@ -252,6 +290,23 @@ impl PhotosApp {
                             danbooru: Err(error),
                         },
                     };
+                    if let Some(job) = ml_job {
+                        let (state, detail) = match (&photo_tags.semantic, &photo_tags.danbooru) {
+                            (Ok(_), Ok(_)) => {
+                                (MlState::Completed, "SigLIP + Danbooru tags ready".into())
+                            }
+                            (Ok(_), Err(_)) => (
+                                MlState::Completed,
+                                "SigLIP tags ready · Danbooru unavailable".into(),
+                            ),
+                            (Err(_), Ok(_)) => (
+                                MlState::Completed,
+                                "Danbooru tags ready · SigLIP unavailable".into(),
+                            ),
+                            (Err(error), Err(_)) => (MlState::Failed, error.clone()),
+                        };
+                        app.ml_finish(job, state, detail);
+                    }
                     app.tags.cache.insert(key, photo_tags);
                     cx.notify();
                 }
