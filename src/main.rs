@@ -1448,6 +1448,12 @@ impl PhotosApp {
             app.load_current_folder(cx);
         }
         app.sync_dock_badge();
+        if let Some(version) = update::take_installed_marker() {
+            window.push_notification(
+                Notification::success(format!("Updated to AssetVault {version}")),
+                cx,
+            );
+        }
         app
     }
 

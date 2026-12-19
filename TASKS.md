@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Update notifications** (2026-12-19) — native GPUI toast notifications (same style as copied text): info on update available, success on update ready/restart, success on up-to-date check, error on check/download failure, and a one-time `Updated to AssetVault X.Y.Z` success toast after the update helper relaunches the app (marker file in config, consumed on startup). Docs updated; 261 tests green.
+
 - [x] **In-app update mechanism** (2026-12-19) — Settings → Updates and AssetVault → Check for Updates… check a signed GitHub Release `latest.json` (Ed25519 signature verified with embedded public key), compare versions, download a core archive (preserving existing tag ONNX models when hashes match) or full archive, verify SHA-256, stage/extract, verify codesign on macOS, and install via detached restart helper (sh on macOS/Linux, PowerShell on Windows). Release workflow packages core+full archives, generates/signs manifest using `ASSETVAULT_UPDATE_SIGNING_KEY` secret, and uploads it; private dev key kept outside repo at `~/.config/assetvault/update-signing-key.pem`; docs/updates.md added. Unit tests for version compare and signature rejection; 261 tests green.
 
 - [x] **Added date/time in file properties** (2026-12-19) — Inspector File → Dates now lists **Added** before Created/Modified. Vault items use the existing `.pvlib` `added_at` import timestamp; folder files use a persistent first-seen time recorded during folder scanning in the local cache (`<hash>.added.json`). Added time is preserved across relaunches; metadata files remain unencrypted local cache only. Test added for Dates row; suite 259 green.
