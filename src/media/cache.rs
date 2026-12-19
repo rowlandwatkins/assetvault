@@ -2,6 +2,7 @@ use blake3;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 fn cache_dir() -> PathBuf {
     dirs::cache_dir()
@@ -250,4 +251,41 @@ pub fn save_preview(path: &Path, jpeg: &[u8]) {
     let tmp = file.with_extension("jpg.tmp");
     let _ = fs::write(&tmp, jpeg);
     let _ = fs::rename(&tmp, file);
+}
+
+
+// ─── Added-time Cache ───────────────────────────────────────────────────────
+
+fn added_cache_file(path: &Path) -> PathBuf {
+    cache_dir().join(format!("{}.added.json", hash_path(path)))
+}
+
+/// First time AssetVault encountered this file during a folder scan.
+pub fn added_time(path: &Path) -> Option<SystemTime> {
+    let data = fs::read_to_string(added_cache_file(path)).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&data).ok()?;
+    let ms = value.get("added_ms")?.as_u64()?;
+    Some(UNIX_EPOCH + std::time::Duration::from_millis(ms))
+}
+
+/// Records and returns the first time this file was seen during scanning.
+/// Existing timestamps are preserved across relaunches.
+pub fn remember_added(path: &Path) -> Option<SystemTime> {
+    if let Some(existing) = added_time(path) {
+        return Some(existing);
+    }
+    let now = SystemTime::now();
+    let ms = now
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    let file = added_cache_file(path);
+    if let Some(parent) = file.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let tmp = file.with_extension("json.tmp");
+    if fs::write(&tmp, serde_json::json!({ "added_ms": ms }).to_string()).is_ok() {
+        let _ = fs::rename(&tmp, &file);
+    }
+    Some(now)
 }

@@ -70,6 +70,7 @@ pub(super) struct FileDetails<'a> {
     pub lines: &'a [String],
     pub ai: Option<bool>,
     pub point: Option<media::geo::GeoPoint>,
+    pub added: Option<SystemTime>,
     pub created: Option<SystemTime>,
     pub modified: SystemTime,
     pub storage: (&'static str, String),
@@ -132,6 +133,9 @@ impl FileDetails<'_> {
             }
         }
         rows.push(Heading("Dates".into()));
+        if let Some(time) = self.added {
+            rows.push(Row("Added".into(), format_time(time)));
+        }
         if let Some(time) = self.created {
             rows.push(Row("Created".into(), format_time(time)));
         }
@@ -159,5 +163,25 @@ mod tests {
         ];
         assert_eq!(recorded_size(&fields), Some((4000, 3000)));
         assert_eq!(recorded_size(&fields[1..]), None);
+    }
+
+    #[test]
+    fn added_date_is_listed_in_dates() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let now = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
+        let entries = FileDetails {
+            name: "a.jpg",
+            size: 1,
+            dimensions: Some((10, 10)),
+            lines: &[],
+            ai: None,
+            point: None,
+            added: Some(now),
+            created: None,
+            modified: now,
+            storage: ("Path", "/tmp/a.jpg".into()),
+        }
+        .entries();
+        assert!(entries.iter().any(|entry| matches!(entry, MetaEntry::Row(label, _) if label == "Added")));
     }
 }

@@ -38,7 +38,7 @@
 | Image orientation | Apply decoder orientation for generated thumbnails and in-memory viewing, and use oriented dimensions for zoom. A synthetic HEIC conversion on Mac preserved EXIF orientation 6 in the JPEG output. |
 | Status bar | Folder scanning, filtered counts and processing progress no longer duplicate toolbar content. The bar shows counts and percentage after 400 ms without delaying thumbnail generation. |
 | Navigation | Current source title, toolbar format toggle, folder icons and roomier sidebar rows. Vault header uses the same session state as its sidebar padlock. |
-| Inspector | `src/inspector.rs` shares File fields across both views and sources. Adds orientation-aware source dimensions and aspect ratio, or labelled EXIF pixel counts if the original decoder is unavailable. No preview-size substitution. |
+| Inspector | `src/inspector.rs` shares File fields across both views and sources. Dates includes Added (vault added_at / folder first-seen scan time). Adds orientation-aware source dimensions and aspect ratio, or labelled EXIF pixel counts if the original decoder is unavailable. No preview-size substitution. |
 
 | Integrated Civitai folder downloader and refreshed docs | `src/civitai_download/` vendored into the app; no external checkout or path dependency remains. README, user guide, AI Browser design/API docs, task list and progress notes updated. All `assets/guide/*.jpg` screenshots recaptured on macOS with the GPUI driver (Models, Filters, Details, Settings, Media downloads) and the in-app User Guide gained five AI Browser sections. |
 

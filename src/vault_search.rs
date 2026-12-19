@@ -204,6 +204,7 @@ mod tests {
             folded: name.to_lowercase(),
             size,
             mtime,
+            added_at: mtime,
         }
     }
     fn data() -> Vec<VaultItem> {
