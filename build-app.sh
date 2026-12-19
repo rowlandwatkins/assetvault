@@ -222,7 +222,9 @@ if [[ ! -f "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" ]]; then
     "$SCRIPT_DIR/scripts/fetch-tag-models.sh"
 fi
 mkdir -p "${RESOURCES_DIR}/tags"
-cp "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" "$SCRIPT_DIR/assets/tags/labels.bin" "$SCRIPT_DIR/assets/tags/labels.txt" "$SCRIPT_DIR/assets/tags/README.md" "${RESOURCES_DIR}/tags/"
+cp "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" "$SCRIPT_DIR/assets/tags/wd-vit-tagger-v3.onnx" "$SCRIPT_DIR/assets/tags/labels.bin" "$SCRIPT_DIR/assets/tags/labels.txt" "$SCRIPT_DIR/assets/tags/danbooru_tags.csv" "$SCRIPT_DIR/assets/tags/README.md" "${RESOURCES_DIR}/tags/"
+mkdir -p "${RESOURCES_DIR}/tags/licenses"
+cp "$SCRIPT_DIR/assets/tags/licenses/"* "${RESOURCES_DIR}/tags/licenses/"
 mkdir -p "$FRAMEWORKS_DIR"
 cp "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" "${FRAMEWORKS_DIR}/libonnxruntime.dylib"
 

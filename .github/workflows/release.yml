@@ -59,7 +59,9 @@ jobs:
           test -f target/AssetVault.app/Contents/Resources/faces/face_recognition_sface_2021dec_int8.onnx
           test -f target/AssetVault.app/Contents/Frameworks/libonnxruntime.dylib
           test -f target/AssetVault.app/Contents/Resources/tags/vision_model_fp16.onnx
+          test -f target/AssetVault.app/Contents/Resources/tags/wd-vit-tagger-v3.onnx
           test -f target/AssetVault.app/Contents/Resources/tags/labels.bin
+          test -f target/AssetVault.app/Contents/Resources/tags/danbooru_tags.csv
 
       - name: Package .app
         run: |
@@ -157,6 +159,12 @@ jobs:
             Invoke-WebRequest -Uri "https://huggingface.co/onnx-community/siglip2-base-patch16-256-ONNX/resolve/main/onnx/vision_model_fp16.onnx" -OutFile $out
             if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "checksum mismatch for vision_model_fp16.onnx" }
           }
+          $out = "assets\tags\wd-vit-tagger-v3.onnx"
+          $sha = "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6"
+          if (-not (Test-Path $out) -or (Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) {
+            Invoke-WebRequest -Uri "https://huggingface.co/SmilingWolf/wd-vit-tagger-v3/resolve/main/model.onnx" -OutFile $out
+            if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "checksum mismatch for wd-vit-tagger-v3.onnx" }
+          }
 
       - name: Package Windows archive
         shell: pwsh
@@ -174,7 +182,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$stage\faces\licenses" | Out-Null
           Copy-Item assets\faces\licenses\* "$stage\faces\licenses"
           New-Item -ItemType Directory -Force -Path "$stage\tags" | Out-Null
-          Copy-Item assets\tags\vision_model_fp16.onnx, assets\tags\labels.bin, assets\tags\labels.txt, assets\tags\README.md "$stage\tags"
+          Copy-Item assets\tags\vision_model_fp16.onnx, assets\tags\wd-vit-tagger-v3.onnx, assets\tags\labels.bin, assets\tags\labels.txt, assets\tags\danbooru_tags.csv, assets\tags\README.md "$stage\tags"
+          New-Item -ItemType Directory -Force -Path "$stage\tags\licenses" | Out-Null
+          Copy-Item assets\tags\licenses\* "$stage\tags\licenses"
           Copy-Item README.md, LICENSE $stage
           $zip = "AssetVault-$version-windows-x86_64.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
@@ -248,7 +258,9 @@ jobs:
           cp assets/faces/README.md assets/faces/NOTICES.md "staging/${STAGE}/faces/"
           cp assets/faces/licenses/* "staging/${STAGE}/faces/licenses/"
           mkdir -p "staging/${STAGE}/tags"
-          cp assets/tags/vision_model_fp16.onnx assets/tags/labels.bin assets/tags/labels.txt assets/tags/README.md "staging/${STAGE}/tags/"
+          cp assets/tags/vision_model_fp16.onnx assets/tags/wd-vit-tagger-v3.onnx assets/tags/labels.bin assets/tags/labels.txt assets/tags/danbooru_tags.csv assets/tags/README.md "staging/${STAGE}/tags/"
+          mkdir -p "staging/${STAGE}/tags/licenses"
+          cp assets/tags/licenses/* "staging/${STAGE}/tags/licenses/"
           cp README.md LICENSE "staging/${STAGE}/"
           cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
           printf '%s\n' \

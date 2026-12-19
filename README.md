@@ -8,7 +8,7 @@ shows metadata with an offline mini-map.
 ## Features
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, People, Settings and Help
-- **Semantic tags** (local, SigLIP 2): the Inspector **Tags** tab scores the selected folder photo or unlocked vault item against a local label vocabulary (top 5 “Search model tags” with scores); nothing is uploaded. Models are fetched with `scripts/fetch-tag-models.sh`, bundled in releases, and a script can rebuild `labels.bin` for a custom vocabulary (including Danbooru-style labels, though a dedicated WD14 tagger is more accurate for those).
+- **Semantic tags** (local): the Inspector **Tags** tab scores the selected folder photo or unlocked vault item with **SigLIP 2** (top 5 “Search model tags” with scores) and also predicts **Danbooru tags** with **WD ViT Tagger v3** (rating, character and general tags — especially useful for Civitai JPGs with no EXIF metadata). Nothing is uploaded; vault tags stay in memory. Models are fetched with `scripts/fetch-tag-models.sh` and bundled in releases; `scripts/make-tag-labels.py` can rebuild `labels.bin` for a custom SigLIP vocabulary.
 - **People** (local face recognition): YuNet detection + SFace embeddings via ONNX Runtime. Folder face data lives in a local SQLite index; unlocked vault face data is stored as encrypted embedding bundles inside `.pvlib` and loaded only in memory. Native face cards, cover crops, scan progress, click-to-edit naming, drag-and-drop/merging, right-click removal of false captures, person filter in the folder/vault grid and native face-box/name overlays in the viewer. Opt-in per folder or vault; no uploads. Native GPU execution providers: on macOS Auto uses CoreML (MLProgram) for the detector (SFace stays CPU); set `ASSETVAULT_FACE_BACKEND=gpu` or `ane` to run both through CoreML (GPU or CPU+Neural Engine), or `cpu` to force CPU. Windows/Linux auto-detect DirectML/OpenVINO when the loaded ONNX Runtime includes them; otherwise CPU fallback. Any native session that fails to initialize falls back to CPU automatically.
 - [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and videos, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy, AI Browser settings (site, ratings) and native libmpv video playback for videos
 - [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder. [Add missing items](docs/user-guide.md#add-to-an-existing-archive) later without replacing existing files.
@@ -77,10 +77,11 @@ bundle the models in `faces/` and the runtime (`libonnxruntime.dylib`,
 `Contents/Frameworks`. Models and runtime are git-ignored and SHA-256 pinned.
 
 Semantic image tags use **SigLIP 2** (`vision_model_fp16.onnx`, Apache-2.0) and
-a committed `assets/tags/labels.bin` vocabulary. Fetch the vision model with
-`./scripts/fetch-tag-models.sh`; release builds bundle it under `tags/`.
-Regenerate `labels.bin` for a custom vocabulary with
-`scripts/make-tag-labels.py` (see `assets/tags/README.md`).
+a committed `assets/tags/labels.bin` vocabulary; Danbooru tags use **WD ViT
+Tagger v3** (`wd-vit-tagger-v3.onnx`, Apache-2.0) with the committed
+`danbooru_tags.csv`. Fetch the models with `./scripts/fetch-tag-models.sh`;
+release builds bundle them under `tags/`. Regenerate `labels.bin` for a custom
+vocabulary with `scripts/make-tag-labels.py` (see `assets/tags/README.md`).
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on

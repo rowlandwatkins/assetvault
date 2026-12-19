@@ -569,7 +569,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, created/modified dates, location and path (plus AI indicators and, for vault items, Vault). The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging and lists the five closest model labels under Search model tags with scores; vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, created/modified dates, location and path (plus AI indicators and, for vault items, Vault). The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {

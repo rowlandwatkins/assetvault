@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
+pub(crate) mod danbooru;
 pub(crate) mod labels;
 
 pub(crate) const VISION_MODEL_FILE: &str = "vision_model_fp16.onnx";
@@ -39,9 +40,15 @@ impl TagSource {
     }
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct PhotoTags {
+    pub(crate) semantic: Result<Vec<(String, f32)>, String>,
+    pub(crate) danbooru: Result<danbooru::DanbooruTags, String>,
+}
+
 #[derive(Default)]
 pub(crate) struct TagState {
-    pub(crate) cache: HashMap<String, Result<Vec<(String, f32)>, String>>,
+    pub(crate) cache: HashMap<String, PhotoTags>,
     pub(crate) loading: HashSet<String>,
     pub(crate) generation: u64,
 }
@@ -155,6 +162,21 @@ pub(crate) fn describe_encoded(bytes: &[u8]) -> Result<Vec<(String, f32)>, Strin
     describe_rgb(&decoded.to_rgb8())
 }
 
+pub(crate) fn describe_photo_encoded(bytes: &[u8]) -> PhotoTags {
+    let Some(decoded) = crate::media::thumb::decode_oriented(bytes) else {
+        let error = "Could not decode image for tagging.".to_string();
+        return PhotoTags {
+            semantic: Err(error.clone()),
+            danbooru: Err(error),
+        };
+    };
+    let rgb = decoded.to_rgb8();
+    PhotoTags {
+        semantic: describe_rgb(&rgb),
+        danbooru: danbooru::describe_rgb(&rgb),
+    }
+}
+
 fn preprocess(image: &RgbImage) -> Vec<f32> {
     let scaled = image::imageops::resize(
         image,
@@ -196,21 +218,21 @@ impl PhotosApp {
         }
         self.tags.loading.insert(key.clone());
         cx.spawn(async move |this, cx| {
-            let result = cx
+            let result: Result<PhotoTags, String> = cx
                 .background_executor()
                 .spawn(async move {
                     match source {
                         TagSource::File(path) => {
                             let bytes = std::fs::read(&path)
                                 .map_err(|e| format!("Could not read image for tagging: {e}"))?;
-                            describe_encoded(&bytes)
+                            Ok(describe_photo_encoded(&bytes))
                         }
                         TagSource::Vault(id) => {
                             let reader = reader.expect("checked above");
                             let bytes = reader
                                 .bytes(&id)
                                 .map_err(|e| format!("Could not decrypt image for tagging: {e}"))?;
-                            describe_encoded(&bytes)
+                            Ok(describe_photo_encoded(&bytes))
                         }
                     }
                 })
@@ -218,7 +240,14 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.tags.generation == generation {
                     app.tags.loading.remove(&key);
-                    app.tags.cache.insert(key, result);
+                    let photo_tags = match result {
+                        Ok(tags) => tags,
+                        Err(error) => PhotoTags {
+                            semantic: Err(error.clone()),
+                            danbooru: Err(error),
+                        },
+                    };
+                    app.tags.cache.insert(key, photo_tags);
                     cx.notify();
                 }
             })
@@ -233,25 +262,61 @@ impl PhotosApp {
         if self.tags.loading.contains(&key) && !self.tags.cache.contains_key(&key) {
             return vec![MetaEntry::Message("Computing model tags…".into())];
         }
-        match self.tags.cache.get(&key) {
-            Some(Ok(tags)) if !tags.is_empty() => {
-                let mut entries = vec![MetaEntry::Heading("Search model tags".into())];
+        let Some(photo) = self.tags.cache.get(&key) else {
+            return vec![MetaEntry::Message(
+                "Open the Tags tab to describe this photo.".into(),
+            )];
+        };
+        let mut entries = Vec::new();
+        match &photo.semantic {
+            Ok(tags) if !tags.is_empty() => {
+                entries.push(MetaEntry::Heading("Search model tags".into()));
                 for (label, score) in tags {
                     entries.push(MetaEntry::Row(label.clone(), format!("{score:.3}")));
                 }
                 entries.push(MetaEntry::Message(
                     "Local SigLIP 2 tag scores; higher is closer to the label.".into(),
                 ));
-                entries
             }
-            Some(Ok(_)) => vec![MetaEntry::Message(
-                "This photo could not be described.".into(),
-            )],
-            Some(Err(error)) => vec![MetaEntry::Message(error.clone())],
-            None => vec![MetaEntry::Message(
-                "Open the Tags tab to describe this photo.".into(),
-            )],
+            Ok(_) => entries.push(MetaEntry::Message(
+                "This photo could not be described by the semantic model.".into(),
+            )),
+            Err(error) => entries.push(MetaEntry::Message(error.clone())),
         }
+        match &photo.danbooru {
+            Ok(tags) => {
+                entries.push(MetaEntry::Heading("Danbooru tags".into()));
+                entries.push(MetaEntry::Row(
+                    "Rating".into(),
+                    format!("{} ({:.3})", tags.rating, tags.rating_score),
+                ));
+                if !tags.characters.is_empty() {
+                    entries.push(MetaEntry::Heading("Characters".into()));
+                    for (label, score) in &tags.characters {
+                        entries.push(MetaEntry::Row(label.clone(), format!("{score:.3}")));
+                    }
+                }
+                if !tags.general.is_empty() {
+                    entries.push(MetaEntry::Heading("General tags".into()));
+                    for (label, score) in &tags.general {
+                        entries.push(MetaEntry::Row(label.clone(), format!("{score:.3}")));
+                    }
+                } else {
+                    entries.push(MetaEntry::Message(
+                        "No Danbooru general tags above the confidence threshold.".into(),
+                    ));
+                }
+                entries.push(MetaEntry::Message(
+                    "Local WD ViT Tagger v3 (Danbooru) tags; useful when EXIF metadata is missing."
+                        .into(),
+                ));
+            }
+            Err(error) => {
+                entries.push(MetaEntry::Heading("Danbooru tags".into()));
+                entries.push(MetaEntry::Message(error.clone()));
+            }
+        }
+        entries
     }
 }
 
