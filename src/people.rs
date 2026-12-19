@@ -8,7 +8,7 @@ use crate::faces::{face_crop_rgba, models_dir, scan};
 use crate::vault::ItemId;
 use crate::vault_search::Change as VaultChange;
 use gpui_kit::component::{
-    Icon, Sizable as _,
+    ActiveTheme as _, Icon, Sizable as _,
     button::{Button, ButtonVariants as _},
     h_flex, v_flex,
 };
@@ -46,6 +46,32 @@ pub(crate) struct PersonFilter {
     pub(crate) paths: HashSet<String>,
     /// Vault filter: matching vault item ids.
     pub(crate) vault_items: HashSet<ItemId>,
+}
+
+#[derive(Clone)]
+struct DraggedPerson {
+    key: PersonKey,
+    label: String,
+}
+
+struct PersonDragPreview {
+    label: String,
+}
+
+impl Render for PersonDragPreview {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        h_flex()
+            .px(px(12.))
+            .py(px(8.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(cx.theme().border)
+            .bg(cx.theme().background)
+            .text_color(cx.theme().foreground)
+            .text_sm()
+            .font_weight(gpui_kit::FontWeight::MEDIUM)
+            .child(self.label.clone())
+    }
 }
 
 pub(crate) struct PeopleState {
@@ -973,6 +999,7 @@ impl PhotosApp {
         let scan_notes = self.people.scan_notes.clone();
         let error = self.people.error.clone();
         let summaries = self.people.summaries.clone();
+        let person_count = summaries.len();
         let dark = cx.theme().mode.is_dark();
 
         let top_bar = h_flex()
@@ -1187,7 +1214,7 @@ impl PhotosApp {
                                     .text_sm()
                                     .font_weight(gpui_kit::FontWeight::MEDIUM)
                                     .text_ellipsis()
-                                    .child(label),
+                                    .child(label.clone()),
                             )
                             .child(
                                 div()
@@ -1196,6 +1223,29 @@ impl PhotosApp {
                                     .child(subtitle),
                             ),
                     )
+                    .on_drag(
+                        DraggedPerson {
+                            key,
+                            label: label.clone(),
+                        },
+                        |dragged: &DraggedPerson, _, _, cx| {
+                            cx.new(|_| PersonDragPreview {
+                                label: dragged.label.clone(),
+                            })
+                        },
+                    )
+                    .drag_over::<DraggedPerson>(move |style, dragged, _, cx| {
+                        if dragged.key != key {
+                            style
+                                .border_color(cx.theme().blue)
+                                .bg(cx.theme().secondary)
+                        } else {
+                            style
+                        }
+                    })
+                    .on_drop(cx.listener(move |app, dragged: &DraggedPerson, _, cx| {
+                        app.merge_people_into(dragged.key, key, cx);
+                    }))
                     .on_click(cx.listener(move |app, _, _, cx| {
                         app.open_person_filter(key, filter_label.clone(), cx)
                     }))
@@ -1216,7 +1266,22 @@ impl PhotosApp {
         {
             main = main.child(self.app_title_bar(cx));
         }
-        let main = main.child(top_bar).children(status).child(body);
+        let merge_hint = (person_count > 1 && !scanning).then(|| {
+            div()
+                .px_3()
+                .py_1()
+                .border_b_1()
+                .border_color(cx.theme().border)
+                .text_xs()
+                .text_color(cx.theme().muted_foreground)
+                .child("Drag a person card onto another card to merge them into one person.")
+                .into_any_element()
+        });
+        let main = main
+            .child(top_bar)
+            .children(merge_hint)
+            .children(status)
+            .child(body);
         self.render_shell(main, cx)
     }
 }

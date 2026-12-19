@@ -395,6 +395,12 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
     today reports unavailable so those platforms currently run CPU until an
     EP-enabled runtime is bundled (DIRECTML/WinML and Linux GPU runtime
     packaging remain).
+  - Native People cards support **drag-and-drop merging**: dragging one
+    cluster card onto another calls the same folder/vault merge paths (target
+    name preserved, dragged name carried over if the target is unnamed), with a
+    native drag preview, drop-target highlight and a workspace hint. Verified
+    end-to-end with the GPUI driver on Linux (7 clusters → 6, face counts
+    combined).
   - Settings → Image Browser → Face recognition now displays the raw
     `ASSETVAULT_FACE_BACKEND` value (or not set / auto), requested mode,
     effective Detector/Embedder backends, ONNX Runtime library/error, and a
