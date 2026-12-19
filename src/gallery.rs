@@ -870,8 +870,8 @@ fn face_overlay_elements(
                 // Keep the label on one line and centred over the face box:
                 // the box can be much narrower than the name, so a shrink-to-fit
                 // absolute label would wrap vertically. The full-width wrapper
-                // centres the pill above the box (raised 5 px) without clipping.
-                let label_top = if top >= 25.0 { -23.0 } else { 2.0 };
+                // centres the pill above the box (raised a further 10 px) without clipping.
+                let label_top = if top >= 35.0 { -33.0 } else { 2.0 };
                 el = el.child(
                     div()
                         .absolute()
