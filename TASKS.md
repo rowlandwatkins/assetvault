@@ -49,6 +49,8 @@
 
 ## Next
 
+- [ ] Review [face recognition research and design](docs/face-recognition-research.md) and decide scope (opt-in People browser, model bundling, Linux GPU expectations). Then spike `ort` native EPs with YuNet + SFace.
+
 - [ ] Design folder-local favourites and named collections, with explicit persistence and privacy controls. Keep organisation separate from portable model snapshots.
 - [ ] Plan opt-in duplicate detection using verified file contents, not reported hashes alone.
 
