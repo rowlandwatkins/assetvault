@@ -315,6 +315,58 @@ Open decisions for the product owner:
   with a pinned checksum? (Recommend bundled for offline/privacy; int8 option
   if size matters.)
 
+## 6. Phase 1 status (CPU engine foundation)
+
+Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
+
+- `src/faces/`: ONNX Runtime CPU engine via `ort` 2.0.0-rc.15 with the
+  `load-dynamic` feature (no wgpu features, no compile-time native link).
+  - `yunet.rs`: OpenCV-compatible padding, BGR NCHW input, stride 8/16/32
+    decoding, score threshold 0.6, NMS 0.3, 5 landmarks.
+  - `align.rs`: closed-form proper-rotation 5-point similarity transform and
+    112×112 bilinear RGB warp with black border.
+  - `sface.rs`: RGB 112×112 raw 0–255 input, 128-d output, L2 normalisation,
+    cosine threshold `0.363`.
+  - `mod.rs`: `FaceEngine::load_from_dir`, `detect`, `analyze` (resizes previews
+    to max edge 1600 and maps coordinates back), runtime dylib discovery via
+    `ASSETVAULT_ORT_DYLIB`/`ORT_DYLIB_PATH` or bundled locations.
+- Initial CPU models: pinned YuNet `face_detection_yunet_2026may.onnx` (MIT,
+  225 KB) and SFace `face_recognition_sface_2021dec_int8.onnx` (Apache-2.0,
+  9.5 MB int8, chosen for the CPU phase). `scripts/fetch-face-models.sh`
+  downloads and SHA-256-verifies them into `assets/faces/`; `.onnx` files are
+  git-ignored. The manifest and licences note are in `assets/faces/README.md`.
+- CPU execution uses ONNX Runtime 1.32.0 loaded dynamically; no ORT binary is
+  bundled in the repo yet. On the Linux dev host, tests pass (238 total
+  including 12 new face tests); local parity check against OpenCV 5.1 on
+  `lena.jpg`: detection box within ~0.2 px and embedding cosine `0.9934`.
+- Not yet wired: SQLite index, background face scan job, People UI, vault
+  encrypted face records, release bundling of ORT + models, CI face test step.
+- Next: People index/UI on CPU; then native EPs (CoreML/ANE on macOS,
+  DirectML/WinML on Windows, Linux CUDA/OpenVINO), keeping CPU fallback.
+
+### macOS Neural Engine answer
+
+Yes — but only through **Core ML** (Apple does not expose raw ANE APIs).
+ONNX Runtime's **CoreML execution provider** runs the graph through Core ML;
+Core ML then schedules supported ops on the Neural Engine, GPU and/or CPU.
+For the ANE-oriented path:
+
+- Use `ModelFormat = MLProgram` (not legacy `NeuralNetwork`) and set compute
+  units to `CPUAndNeuralEngine` (or `ALL`). `ort` exposes
+  `ep::CoreML::default().with_compute_units(...)`; the ORT CoreML dylib must be
+  the macOS build with CoreML EP enabled.
+- Whether ops actually land on ANE is decided by Core ML; `PReLU`, unusual
+  dynamic shapes or unsupported ops can force GPU/CPU partitions. Validate with
+  `coremltools`/Xcode Core ML tools and Instruments (Core ML template) rather
+  than assuming. Direct `coremltools` conversion of SFace to `.mlpackage` can
+  give the compiler more ANE freedom than an ONNX graph partition, but adds a
+  second model format and is a later GPU-phase option.
+- Our earlier M1 Max ORT 1.32 check: CoreML sped up YuNet (`4.3 ms` vs
+  `10.4 ms` CPU at 640×640), but SFace was still faster on CPU (`5.8 ms`)
+  than default CoreML (`20.1 ms`) or `MLProgram` CPUAndGPU (`7.8 ms`). ANE
+  may help throughput on larger batches or after direct conversion; keep the
+  CPU fallback and benchmark both before enabling it by default.
+
 ## References
 
 - rvFACE: https://github.com/ruvnet/rvFACE (MIT code; README, ADR-0003, benchmarks checked 2026-12-19)

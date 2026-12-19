@@ -1,0 +1,317 @@
+//! Local face detection and recognition engine (CPU via ONNX Runtime).
+//!
+//! Stages:
+//! 1. **YuNet** (OpenCV Zoo) detects faces and five landmarks.
+//! 2. Five-point ArcFace alignment warps each face to a 112×112 RGB crop.
+//! 3. **SFace** (OpenCV Zoo) produces a 128-d L2-normalised embedding.
+//!
+//! All inference runs locally through ONNX Runtime loaded dynamically
+//! (`ort` `load-dynamic` feature), so the app can bundle `libonnxruntime`
+//! per platform. The initial backend is CPU; native execution providers
+//! (CoreML on macOS, DirectML on Windows, CUDA/OpenVINO on Linux) are the
+//! next step and can be selected in this module without changing the UI or
+//! model pipeline.
+//!
+//! Models are fetched into `assets/faces/` by `scripts/fetch-face-models.sh`
+//! and are not committed.
+
+#![allow(
+    dead_code,
+    unused_imports,
+    reason = "CPU face engine foundation; UI and index wiring follow"
+)]
+
+pub mod align;
+pub mod sface;
+pub mod yunet;
+
+use std::borrow::Cow;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+use image::RgbImage;
+use ort::environment::Environment;
+use ort::session::Session;
+use ort::session::builder::GraphOptimizationLevel;
+
+pub use align::{ALIGNED_SIZE, ARCFACE_DST, align_face};
+pub use sface::{EMBEDDING_DIM, SFACE_MATCH_THRESHOLD, cosine, is_match};
+pub use yunet::{Detection, YUNET_NMS_THRESHOLD, YUNET_SCORE_THRESHOLD};
+
+pub const YUNET_MODEL_FILE: &str = "face_detection_yunet_2026may.onnx";
+pub const SFACE_MODEL_FILE: &str = "face_recognition_sface_2021dec_int8.onnx";
+pub const DEFAULT_MAX_EDGE: u32 = 1600;
+
+/// A detected, aligned and embedded face in source-image coordinates.
+#[derive(Debug, Clone)]
+pub struct Face {
+    /// Box in source-image pixels: `[x, y, w, h]`.
+    pub bbox: [f32; 4],
+    /// Five landmarks in source-image pixels.
+    pub landmarks: [[f32; 2]; 5],
+    pub score: f32,
+    /// L2-normalised 128-d SFace embedding.
+    pub embedding: Vec<f32>,
+}
+
+impl Face {
+    pub fn bbox_center(&self) -> [f32; 2] {
+        [
+            self.bbox[0] + self.bbox[2] / 2.0,
+            self.bbox[1] + self.bbox[3] / 2.0,
+        ]
+    }
+}
+
+/// Loaded YuNet + SFace sessions running on the CPU execution provider.
+pub struct FaceEngine {
+    environment: Environment,
+    detector: Session,
+    embedder: Session,
+    max_edge: u32,
+}
+
+static SHARED_ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
+
+fn platform_dylib_name() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "onnxruntime.dll"
+    } else if cfg!(target_os = "macos") {
+        "libonnxruntime.dylib"
+    } else {
+        "libonnxruntime.so"
+    }
+}
+
+/// Finds the ONNX Runtime dynamic library in the usual bundled locations.
+///
+/// Order: explicit path, `ASSETVAULT_ORT_DYLIB`, `ORT_DYLIB_PATH`, next to the
+/// executable, macOS `Contents/Frameworks`, and the working directory.
+fn find_ort_dylib(explicit: Option<&Path>) -> Option<PathBuf> {
+    if let Some(path) = explicit {
+        if path.is_file() {
+            return Some(path.to_path_buf());
+        }
+    }
+    for key in ["ASSETVAULT_ORT_DYLIB", "ORT_DYLIB_PATH"] {
+        if let Ok(value) = std::env::var(key) {
+            if !value.is_empty() {
+                let path = PathBuf::from(value);
+                if path.is_file() {
+                    return Some(path);
+                }
+            }
+        }
+    }
+    let name = platform_dylib_name();
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join(name));
+            candidates.push(dir.join("lib").join(name));
+            #[cfg(target_os = "macos")]
+            candidates.push(dir.join("../Frameworks").join(name));
+        }
+    }
+    candidates.push(PathBuf::from(name));
+    candidates.push(PathBuf::from("assets/faces").join(name));
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+fn shared_environment(dylib: Option<&Path>) -> Result<Environment, String> {
+    SHARED_ENV
+        .get_or_init(|| {
+            let path = find_ort_dylib(dylib).ok_or_else(|| {
+                format!(
+                    "ONNX Runtime library not found. Set ASSETVAULT_ORT_DYLIB or ORT_DYLIB_PATH, \
+                     or place {} next to the executable (and on macOS in Contents/Frameworks).",
+                    platform_dylib_name()
+                )
+            })?;
+            let builder =
+                ort::init_from(&path).map_err(|e| format!("load {}: {e}", path.display()))?;
+            builder
+                .build()
+                .map_err(|e| format!("initialise ONNX Runtime: {e}"))
+        })
+        .clone()
+}
+
+fn build_session(
+    environment: &Environment,
+    path: &Path,
+    threads: usize,
+) -> Result<Session, String> {
+    Session::builder(environment)
+        .map_err(|e| format!("ORT session builder: {e}"))?
+        .with_optimization_level(GraphOptimizationLevel::All)
+        .map_err(|e| format!("ORT optimisation level: {e}"))?
+        .with_intra_threads(threads.max(1))
+        .map_err(|e| format!("ORT threads: {e}"))?
+        .commit_from_file(path)
+        .map_err(|e| format!("load model {}: {e}", path.display()))
+}
+
+impl FaceEngine {
+    /// Loads the models from `models_dir` using the default CPU threading.
+    pub fn load_from_dir(models_dir: &Path) -> Result<Self, String> {
+        Self::load_from_paths(
+            &models_dir.join(YUNET_MODEL_FILE),
+            &models_dir.join(SFACE_MODEL_FILE),
+            None,
+            None,
+        )
+    }
+
+    /// Loads explicit model files, optionally overriding the ORT library and
+    /// thread count (used by tests and by future EP configuration).
+    pub fn load_from_paths(
+        yunet_path: &Path,
+        sface_path: &Path,
+        dylib: Option<&Path>,
+        threads: Option<usize>,
+    ) -> Result<Self, String> {
+        let environment = shared_environment(dylib)?;
+        let threads = threads.unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(|n| n.get().min(8))
+                .unwrap_or(4)
+        });
+        let detector = build_session(&environment, yunet_path, threads)?;
+        let embedder = build_session(&environment, sface_path, threads)?;
+        Ok(Self {
+            environment,
+            detector,
+            embedder,
+            max_edge: DEFAULT_MAX_EDGE,
+        })
+    }
+
+    pub fn with_max_edge(mut self, max_edge: u32) -> Self {
+        self.max_edge = max_edge.max(32);
+        self
+    }
+
+    /// Detects faces in `image` (in source-image coordinates), without
+    /// embedding them.
+    pub fn detect(&mut self, image: &RgbImage) -> Result<Vec<Detection>, String> {
+        let (work, scale_x, scale_y) = prepare_for_detection(image, self.max_edge);
+        let raw = yunet::detect(&mut self.detector, &work)?;
+        Ok(raw
+            .into_iter()
+            .map(|mut det| {
+                det.bbox[0] *= scale_x;
+                det.bbox[1] *= scale_y;
+                det.bbox[2] *= scale_x;
+                det.bbox[3] *= scale_y;
+                for point in &mut det.landmarks {
+                    point[0] *= scale_x;
+                    point[1] *= scale_y;
+                }
+                det
+            })
+            .collect())
+    }
+
+    /// Detects, aligns and embeds every face in `image`.
+    pub fn analyze(&mut self, image: &RgbImage) -> Result<Vec<Face>, String> {
+        let detections = self.detect(image)?;
+        let mut faces = Vec::with_capacity(detections.len());
+        for detection in detections {
+            let aligned = align_face(image, &detection.landmarks);
+            let embedding = sface::embed(&mut self.embedder, &aligned)?;
+            faces.push(Face {
+                bbox: detection.bbox,
+                landmarks: detection.landmarks,
+                score: detection.score,
+                embedding,
+            });
+        }
+        Ok(faces)
+    }
+}
+
+fn prepare_for_detection<'a>(image: &'a RgbImage, max_edge: u32) -> (Cow<'a, RgbImage>, f32, f32) {
+    let width = image.width();
+    let height = image.height();
+    let longest = width.max(height);
+    if longest <= max_edge || longest == 0 {
+        return (Cow::Borrowed(image), 1.0, 1.0);
+    }
+    let scale = max_edge as f32 / longest as f32;
+    let new_w = (width as f32 * scale).round().max(1.0) as u32;
+    let new_h = (height as f32 * scale).round().max(1.0) as u32;
+    let resized =
+        image::imageops::resize(image, new_w, new_h, image::imageops::FilterType::Triangle);
+    (
+        Cow::Owned(resized),
+        width as f32 / new_w as f32,
+        height as f32 / new_h as f32,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assets_dir() -> Option<PathBuf> {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/faces");
+        if dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file() {
+            Some(dir)
+        } else {
+            None
+        }
+    }
+
+    fn runtime_available() -> bool {
+        find_ort_dylib(None).is_some()
+            || std::env::var("ASSETVAULT_ORT_DYLIB").is_ok()
+            || std::env::var("ORT_DYLIB_PATH").is_ok()
+    }
+
+    #[test]
+    fn synthetic_blank_image_has_no_faces() {
+        let (Some(dir), true) = (assets_dir(), runtime_available()) else {
+            eprintln!(
+                "skipping: fetch models with scripts/fetch-face-models.sh and provide ONNX Runtime"
+            );
+            return;
+        };
+        let mut engine = FaceEngine::load_from_dir(&dir).expect("load face engine");
+        let image = RgbImage::from_pixel(128, 128, image::Rgb([200, 200, 200]));
+        let faces = engine.detect(&image).expect("detect");
+        assert!(
+            faces.is_empty(),
+            "blank image produced {} faces",
+            faces.len()
+        );
+    }
+
+    #[test]
+    fn reference_image_is_detected_and_embedded() {
+        let (Some(dir), true, Ok(path)) = (
+            assets_dir(),
+            runtime_available(),
+            std::env::var("ASSETVAULT_FACE_TEST_IMAGE"),
+        ) else {
+            eprintln!("skipping: set ASSETVAULT_FACE_TEST_IMAGE to a test photo");
+            return;
+        };
+        let mut engine = FaceEngine::load_from_dir(&dir).expect("load face engine");
+        let image = image::open(&path).expect("open test image").to_rgb8();
+        let faces = engine.analyze(&image).expect("analyze");
+        assert!(!faces.is_empty(), "no faces detected in {path}");
+        for face in &faces {
+            assert_eq!(face.embedding.len(), EMBEDDING_DIM);
+            let norm: f32 = face.embedding.iter().map(|x| x * x).sum::<f32>().sqrt();
+            assert!((norm - 1.0).abs() < 1e-4, "embedding norm {norm}");
+        }
+        eprintln!(
+            "detected {} face(s) in {}; first box {:?}, score {:.3}",
+            faces.len(),
+            path,
+            faces[0].bbox,
+            faces[0].score
+        );
+    }
+}
