@@ -249,6 +249,9 @@ returns to the grid with the current item selected.
   photo to switch between fit and actual pixels. For converted formats such as
   HEIC/AVIF, 100% refers to the decoded preview, not necessarily the original.
 
+Face boxes in the Gallery can be toggled off/on with **B**, the eye button in the gallery bar, or **Settings → Image Browser**. Named faces show their label only while hovering over the box.
+
+
 ## 3D models (STL, OBJ, 3MF)
 
 ![3D viewer](../assets/guide/05-3d-viewer.jpg)
