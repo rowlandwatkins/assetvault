@@ -380,6 +380,27 @@ impl PhotosApp {
             ))
             .size_full()
             .object_fit(ObjectFit::Contain);
+        // Plaintext folder photos: load indexed face boxes for the current
+        // viewer image (vault items stay out of the plaintext index).
+        if self.vault_viewer.is_none() {
+            if let Some(file) = self.viewer.and_then(|i| self.files.get(i)) {
+                let path = file.path.clone();
+                let needs_load = self
+                    .people
+                    .overlay_cache
+                    .as_ref()
+                    .is_none_or(|(cached, _)| cached != &path);
+                if needs_load {
+                    let key = crate::faces::index::path_key(&path);
+                    let faces = crate::faces::index::FaceIndex::open_default()
+                        .and_then(|index| index.named_faces_for_path(&key))
+                        .unwrap_or_default();
+                    self.people.overlay_cache = Some((path.clone(), faces));
+                }
+            } else {
+                self.people.overlay_cache = None;
+            }
+        }
         if let Some((nw, nh)) = dims {
             let (nw, nh) = (nw as f32, nh as f32);
             let native = 1. / (scale * (w / nw).min(h / nh));
@@ -389,9 +410,28 @@ impl PhotosApp {
             if self.gallery.actual_pixels {
                 self.img_zoom = native;
             }
-            if let Some((left, top, dw, dh)) =
-                zoomed_image_rect(nw, nh, w, h, self.img_zoom, self.img_pan)
-            {
+            let zoomed = zoomed_image_rect(nw, nh, w, h, self.img_zoom, self.img_pan);
+            let (left, top, dw, dh) = zoomed.unwrap_or_else(|| {
+                let fit = (w / nw).min(h / nh);
+                let dw = nw * fit;
+                let dh = nh * fit;
+                ((w - dw) / 2.0, (h - dh) / 2.0, dw, dh)
+            });
+            let boxes = if self.vault_viewer.is_none() {
+                self.people
+                    .overlay_cache
+                    .as_ref()
+                    .filter(|(path, _)| {
+                        self.viewer
+                            .and_then(|i| self.files.get(i))
+                            .is_some_and(|f| &f.path == path)
+                    })
+                    .map(|(_, faces)| face_overlay_elements(faces, nw, nh, dw, dh))
+                    .unwrap_or_default()
+            } else {
+                Vec::new()
+            };
+            if zoomed.is_some() || !boxes.is_empty() {
                 return div()
                     .absolute()
                     .left(px(left))
@@ -399,6 +439,7 @@ impl PhotosApp {
                     .w(px(dw))
                     .h(px(dh))
                     .child(image)
+                    .children(boxes)
                     .into_any_element();
             }
         }
@@ -718,6 +759,55 @@ impl PhotosApp {
             }))
             .into_any_element()
     }
+}
+
+/// Builds native GPUI face boxes/labels positioned over the displayed image.
+fn face_overlay_elements(
+    faces: &[crate::faces::index::NamedFace],
+    nw: f32,
+    nh: f32,
+    dw: f32,
+    dh: f32,
+) -> Vec<gpui_kit::AnyElement> {
+    if nw <= 0.0 || nh <= 0.0 {
+        return Vec::new();
+    }
+    faces
+        .iter()
+        .filter(|face| face.score >= 0.6)
+        .map(|face| {
+            let sx = dw / nw;
+            let sy = dh / nh;
+            let left = (face.bbox[0] * sx).max(0.0);
+            let top = (face.bbox[1] * sy).max(0.0);
+            let width = (face.bbox[2] * sx).max(1.0).min(dw - left);
+            let height = (face.bbox[3] * sy).max(1.0).min(dh - top);
+            let mut el = div()
+                .absolute()
+                .left(px(left))
+                .top(px(top))
+                .w(px(width))
+                .h(px(height))
+                .border_2()
+                .border_color(rgb(0x38bdf8))
+                .rounded(px(3.));
+            if let Some(name) = face.name.as_deref().filter(|n| !n.trim().is_empty()) {
+                el = el.child(
+                    div()
+                        .absolute()
+                        .left(px(0.))
+                        .top(px(-18.))
+                        .px_1()
+                        .rounded(px(3.))
+                        .bg(gpui_kit::rgba(0x000000cc))
+                        .text_color(rgb(0xffffff))
+                        .text_xs()
+                        .child(name.to_string()),
+                );
+            }
+            el.into_any_element()
+        })
+        .collect()
 }
 
 #[cfg(test)]

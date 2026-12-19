@@ -7,7 +7,8 @@ shows metadata with an offline mini-map.
 
 ## Features
 
-- [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, Settings and Help
+- [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, People, Settings and Help
+- **People** (local face recognition, CPU): YuNet detection + SFace embeddings via ONNX Runtime, local SQLite face index for folders, native face cards, naming, merging, person filter in the gallery grid, and native face-box overlays in the viewer. Opt-in per folder scan; no uploads. (Vault face records/encryption and GPU execution providers are next steps.)
 - [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and videos, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy, AI Browser settings (site, ratings) and native libmpv video playback for videos
 - [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder. [Add missing items](docs/user-guide.md#add-to-an-existing-archive) later without replacing existing files.
 - [Model Library](docs/user-guide.md#offline-model-library) (⇧⌘L) for browsing saved records in a folder and its subfolders. Search locally, filter by base model, preview or local weights, see listed SafeTensor storage and cycle snapshots of a version.
@@ -66,6 +67,13 @@ libmpv and its Homebrew dependencies into `AssetVault.app/Contents/Frameworks`
 Linux release archive needs the `libmpv2` runtime package (or full `mpv`).
 Windows builds use the Rust `x86_64-pc-windows-gnu` target, MinGW, and the
 shinchiro `mpv-dev` `libmpv.dll.a`; the release zip bundles `libmpv-2.dll`.
+
+Face recognition uses **ONNX Runtime** loaded dynamically plus two OpenCV Zoo
+models (YuNet MIT, SFace Apache-2.0). Fetch them for local development with
+`./scripts/fetch-face-models.sh && ./scripts/fetch-ort.sh`; release builds
+bundle the models in `faces/` and the runtime (`libonnxruntime.dylib`,
+`onnxruntime.dll` or `libonnxruntime.so`) next to the binary / in
+`Contents/Frameworks`. Models and runtime are git-ignored and SHA-256 pinned.
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on

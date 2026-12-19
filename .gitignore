@@ -2,3 +2,4 @@
 .build-hash
 .DS_Store
 assets/faces/*.onnx
+assets/ort/

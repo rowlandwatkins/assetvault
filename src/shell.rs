@@ -185,6 +185,20 @@ impl PhotosApp {
                             .on_click(cx.listener(|app, _, _, cx| app.select_ai_browser(cx))),
                     ),
             )
+            .child(
+                div()
+                    .rounded(px(8.))
+                    .bg(if self.active_section == super::ai_browser::Section::People {
+                        cx.theme().secondary
+                    } else {
+                        cx.theme().transparent
+                    })
+                    .child(
+                        button("workspace-people", IconName::User, "People")
+                            .tooltip("People — local face recognition")
+                            .on_click(cx.listener(|app, _, window, cx| app.select_people(window, cx))),
+                    ),
+            )
             .child(div().flex_1())
             .child(
                 button("activity-settings", IconName::Settings, "Settings")

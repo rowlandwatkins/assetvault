@@ -1,0 +1,683 @@
+//! Local SQLite index for faces and people (plaintext folders).
+//!
+//! Vault face records will use the encrypted `.pvlib` container instead; this
+//! index stores only folder paths, boxes, 128-d embeddings and user labels.
+
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use super::Face;
+use super::sface::{EMBEDDING_DIM, cosine, l2_normalize};
+
+/// Cosine similarity needed to attach a new face to an existing cluster.
+/// SFace's verification threshold is 0.363; clustering is slightly stricter to
+/// keep different people apart (false splits can be merged by hand, while
+/// false merges are harder to notice).
+pub const CLUSTER_COSINE_THRESHOLD: f32 = 0.42;
+
+/// Model revision recorded with each scanned image; bump when the model or
+/// preprocessing changes so old scans are refreshed.
+pub const FACE_MODEL_REVISION: &str = "yunet-2026may+sface-int8-2021dec";
+
+#[derive(Debug, Clone)]
+pub struct PersonSummary {
+    pub id: i64,
+    pub name: Option<String>,
+    /// Faces of this person in the queried folder.
+    pub face_count: usize,
+    /// Distinct photos containing this person in the queried folder.
+    pub photo_count: usize,
+    /// A representative face crop `(path, [x, y, w, h])`.
+    pub cover: Option<(PathBuf, [f32; 4])>,
+}
+
+#[derive(Debug, Clone)]
+pub struct StoredFace {
+    pub id: i64,
+    pub path: PathBuf,
+    pub bbox: [f32; 4],
+    pub score: f32,
+    pub person_id: Option<i64>,
+    pub embedding: Vec<f32>,
+}
+
+#[derive(Debug, Clone)]
+pub struct NamedFace {
+    pub bbox: [f32; 4],
+    pub score: f32,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct StoredPerson {
+    pub id: i64,
+    pub name: Option<String>,
+    pub centroid: Vec<f32>,
+    pub face_count: usize,
+}
+
+pub struct FaceIndex {
+    conn: Connection,
+}
+
+pub fn default_index_path() -> PathBuf {
+    dirs::data_local_dir()
+        .or_else(dirs::cache_dir)
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("assetvault")
+        .join("faces.sqlite")
+}
+
+/// Canonical string key for a photo path (best effort; falls back to the path
+/// as given when canonicalisation fails).
+pub fn path_key(path: &Path) -> String {
+    std::fs::canonicalize(path)
+        .unwrap_or_else(|_| path.to_path_buf())
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn unix_now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+fn embedding_to_bytes(embedding: &[f32]) -> Vec<u8> {
+    let mut bytes = Vec::with_capacity(embedding.len() * 4);
+    for value in embedding {
+        bytes.extend_from_slice(&value.to_le_bytes());
+    }
+    bytes
+}
+
+fn embedding_from_bytes(bytes: &[u8]) -> Vec<f32> {
+    bytes
+        .chunks_exact(4)
+        .map(|chunk| f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
+        .collect()
+}
+
+fn map_err(context: &str) -> impl FnOnce(rusqlite::Error) -> String + '_ {
+    move |e| format!("{context}: {e}")
+}
+
+impl FaceIndex {
+    pub fn open_default() -> Result<Self, String> {
+        Self::open(&default_index_path())
+    }
+
+    pub fn open(path: &Path) -> Result<Self, String> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("create face index dir: {e}"))?;
+        }
+        let conn = Connection::open(path).map_err(map_err("open face index"))?;
+        conn.execute_batch(
+            "PRAGMA journal_mode = WAL;
+             PRAGMA synchronous = NORMAL;
+             CREATE TABLE IF NOT EXISTS face_images (
+                 path TEXT PRIMARY KEY,
+                 mtime INTEGER NOT NULL,
+                 size INTEGER NOT NULL,
+                 model TEXT NOT NULL,
+                 scanned_at INTEGER NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS people (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 name TEXT,
+                 centroid BLOB NOT NULL,
+                 face_count INTEGER NOT NULL DEFAULT 0,
+                 created_at INTEGER NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS faces (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 path TEXT NOT NULL,
+                 face_index INTEGER NOT NULL,
+                 x REAL NOT NULL,
+                 y REAL NOT NULL,
+                 w REAL NOT NULL,
+                 h REAL NOT NULL,
+                 score REAL NOT NULL,
+                 embedding BLOB NOT NULL,
+                 person_id INTEGER,
+                 UNIQUE(path, face_index)
+             );
+             CREATE INDEX IF NOT EXISTS idx_faces_path ON faces(path);
+             CREATE INDEX IF NOT EXISTS idx_faces_person ON faces(person_id);",
+        )
+        .map_err(map_err("initialise face index"))?;
+        Ok(Self { conn })
+    }
+
+    /// Returns true when `path` is already scanned with this model and the
+    /// recorded mtime/size still match.
+    pub fn is_file_current(&self, path_key: &str, mtime: i64, size: i64) -> Result<bool, String> {
+        let row: Option<(i64, i64, String)> = self
+            .conn
+            .query_row(
+                "SELECT mtime, size, model FROM face_images WHERE path = ?1",
+                params![path_key],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()
+            .map_err(map_err("read face image entry"))?;
+        Ok(
+            matches!(row, Some((m, s, model)) if m == mtime && s == size && model == FACE_MODEL_REVISION),
+        )
+    }
+
+    /// Stores (or replaces) the faces of one image and updates clusters.
+    /// Returns the number of faces stored.
+    pub fn store_file_faces(
+        &mut self,
+        path_key: &str,
+        mtime: i64,
+        size: i64,
+        faces: &[Face],
+    ) -> Result<usize, String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin face index transaction"))?;
+
+        // Remove previous faces for this image and refresh any affected people.
+        let old_people: Vec<i64> = {
+            let mut stmt = tx
+                .prepare("SELECT DISTINCT person_id FROM faces WHERE path = ?1 AND person_id IS NOT NULL")
+                .map_err(map_err("prepare old face query"))?;
+            let rows = stmt
+                .query_map(params![path_key], |row| row.get::<_, i64>(0))
+                .map_err(map_err("query old face people"))?;
+            rows.filter_map(Result::ok).collect()
+        };
+        tx.execute("DELETE FROM faces WHERE path = ?1", params![path_key])
+            .map_err(map_err("delete old faces"))?;
+        for person_id in old_people {
+            recompute_person(&tx, person_id)?;
+        }
+
+        let mut people: Vec<(i64, Vec<f32>, i64)> = {
+            let mut stmt = tx
+                .prepare("SELECT id, centroid, face_count FROM people")
+                .map_err(map_err("prepare people query"))?;
+            let rows = stmt
+                .query_map([], |row| {
+                    let id: i64 = row.get(0)?;
+                    let centroid: Vec<u8> = row.get(1)?;
+                    let count: i64 = row.get(2)?;
+                    Ok((id, embedding_from_bytes(&centroid), count))
+                })
+                .map_err(map_err("query people"))?;
+            rows.filter_map(Result::ok).collect()
+        };
+
+        for (face_index, face) in faces.iter().enumerate() {
+            let mut embedding = face.embedding.clone();
+            if embedding.len() != EMBEDDING_DIM {
+                return Err(format!(
+                    "face embedding has {} values, expected {EMBEDDING_DIM}",
+                    embedding.len()
+                ));
+            }
+            l2_normalize(&mut embedding);
+
+            let mut best: Option<(usize, f32)> = None;
+            for (idx, (_, centroid, _)) in people.iter().enumerate() {
+                if centroid.len() != embedding.len() {
+                    continue;
+                }
+                let score = cosine(centroid, &embedding);
+                if score >= CLUSTER_COSINE_THRESHOLD
+                    && best.is_none_or(|(_, best_score)| score > best_score)
+                {
+                    best = Some((idx, score));
+                }
+            }
+
+            let person_id = match best {
+                Some((idx, _)) => {
+                    let (id, old_centroid, old_count) = &mut people[idx];
+                    let count = (*old_count).max(0) as f32;
+                    let mut sum = vec![0.0f32; embedding.len()];
+                    for (s, (c, e)) in sum.iter_mut().zip(old_centroid.iter().zip(&embedding)) {
+                        *s = c * count + e;
+                    }
+                    l2_normalize(&mut sum);
+                    *old_centroid = sum;
+                    *old_count += 1;
+                    tx.execute(
+                        "UPDATE people SET centroid = ?1, face_count = ?2 WHERE id = ?3",
+                        params![embedding_to_bytes(old_centroid), *old_count, *id],
+                    )
+                    .map_err(map_err("update person centroid"))?;
+                    *id
+                }
+                None => {
+                    tx.execute(
+                        "INSERT INTO people (name, centroid, face_count, created_at) VALUES (NULL, ?1, 1, ?2)",
+                        params![embedding_to_bytes(&embedding), unix_now()],
+                    )
+                    .map_err(map_err("insert person"))?;
+                    let id = tx.last_insert_rowid();
+                    people.push((id, embedding.clone(), 1));
+                    id
+                }
+            };
+
+            let bbox = face.bbox;
+            tx.execute(
+                "INSERT INTO faces (path, face_index, x, y, w, h, score, embedding, person_id)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    path_key,
+                    face_index as i64,
+                    bbox[0],
+                    bbox[1],
+                    bbox[2],
+                    bbox[3],
+                    face.score,
+                    embedding_to_bytes(&embedding),
+                    person_id
+                ],
+            )
+            .map_err(map_err("insert face"))?;
+        }
+
+        tx.execute(
+            "INSERT INTO face_images (path, mtime, size, model, scanned_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(path) DO UPDATE SET
+                 mtime = excluded.mtime,
+                 size = excluded.size,
+                 model = excluded.model,
+                 scanned_at = excluded.scanned_at",
+            params![path_key, mtime, size, FACE_MODEL_REVISION, unix_now()],
+        )
+        .map_err(map_err("record scanned image"))?;
+        tx.commit().map_err(map_err("commit face index"))?;
+        Ok(faces.len())
+    }
+
+    pub fn rename_person(&self, id: i64, name: Option<&str>) -> Result<(), String> {
+        let name = name.map(|n| n.trim()).filter(|n| !n.is_empty());
+        self.conn
+            .execute(
+                "UPDATE people SET name = ?1 WHERE id = ?2",
+                params![name, id],
+            )
+            .map_err(map_err("rename person"))?;
+        Ok(())
+    }
+
+    /// Merge `from` into `to`, moving all faces and removing `from`.
+    pub fn merge_people(&mut self, from: i64, to: i64) -> Result<(), String> {
+        if from == to {
+            return Ok(());
+        }
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin merge transaction"))?;
+        tx.execute(
+            "UPDATE faces SET person_id = ?1 WHERE person_id = ?2",
+            params![to, from],
+        )
+        .map_err(map_err("move merged faces"))?;
+        tx.execute("DELETE FROM people WHERE id = ?1", params![from])
+            .map_err(map_err("delete merged person"))?;
+        recompute_person(&tx, to)?;
+        tx.commit().map_err(map_err("commit merge"))?;
+        Ok(())
+    }
+
+    pub fn people(&self) -> Result<Vec<StoredPerson>, String> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, name, centroid, face_count FROM people ORDER BY id")
+            .map_err(map_err("prepare people list"))?;
+        let rows = stmt
+            .query_map([], |row| {
+                let centroid: Vec<u8> = row.get(2)?;
+                Ok(StoredPerson {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    centroid: embedding_from_bytes(&centroid),
+                    face_count: row.get::<_, i64>(3)?.max(0) as usize,
+                })
+            })
+            .map_err(map_err("list people"))?;
+        Ok(rows.filter_map(Result::ok).collect())
+    }
+
+    /// Summaries of people present in the supplied folder paths (pass `None`
+    /// for all indexed faces).
+    pub fn summaries(
+        &self,
+        folder_paths: Option<&HashSet<String>>,
+    ) -> Result<Vec<PersonSummary>, String> {
+        let mut names: HashMap<i64, Option<String>> = HashMap::new();
+        {
+            let mut stmt = self
+                .conn
+                .prepare("SELECT id, name FROM people")
+                .map_err(map_err("prepare person names"))?;
+            let rows = stmt
+                .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get(1)?)))
+                .map_err(map_err("query person names"))?;
+            for row in rows.filter_map(Result::ok) {
+                names.insert(row.0, row.1);
+            }
+        }
+
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT person_id, path, x, y, w, h, score, embedding
+                 FROM faces
+                 WHERE person_id IS NOT NULL
+                 ORDER BY score DESC",
+            )
+            .map_err(map_err("prepare face summaries"))?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, String>(1)?,
+                    [
+                        row.get::<_, f32>(2)?,
+                        row.get::<_, f32>(3)?,
+                        row.get::<_, f32>(4)?,
+                        row.get::<_, f32>(5)?,
+                    ],
+                    row.get::<_, f32>(6)?,
+                    row.get::<_, Vec<u8>>(7)?,
+                ))
+            })
+            .map_err(map_err("query face summaries"))?;
+
+        struct Acc {
+            face_count: usize,
+            photos: HashSet<String>,
+            cover: Option<(PathBuf, [f32; 4])>,
+        }
+        let mut acc: HashMap<i64, Acc> = HashMap::new();
+        for row in rows.filter_map(Result::ok) {
+            let (person_id, path, bbox, _score, _embedding) = row;
+            if let Some(folder) = folder_paths {
+                if !folder.contains(&path) {
+                    continue;
+                }
+            }
+            let entry = acc.entry(person_id).or_insert_with(|| Acc {
+                face_count: 0,
+                photos: HashSet::new(),
+                cover: None,
+            });
+            entry.face_count += 1;
+            entry.photos.insert(path.clone());
+            if entry.cover.is_none() {
+                entry.cover = Some((PathBuf::from(&path), bbox));
+            }
+        }
+
+        let mut out: Vec<PersonSummary> = acc
+            .into_iter()
+            .filter_map(|(id, acc)| {
+                names.get(&id).map(|name| PersonSummary {
+                    id,
+                    name: name.clone(),
+                    face_count: acc.face_count,
+                    photo_count: acc.photos.len(),
+                    cover: acc.cover,
+                })
+            })
+            .collect();
+        out.sort_by(|a, b| {
+            let an = a.name.as_deref().unwrap_or("");
+            let bn = b.name.as_deref().unwrap_or("");
+            let empty_a = an.is_empty();
+            let empty_b = bn.is_empty();
+            empty_a
+                .cmp(&empty_b)
+                .then_with(|| {
+                    if empty_a {
+                        b.photo_count.cmp(&a.photo_count)
+                    } else {
+                        an.to_lowercase().cmp(&bn.to_lowercase())
+                    }
+                })
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        Ok(out)
+    }
+
+    pub fn photo_paths_for_person(&self, person_id: i64) -> Result<HashSet<String>, String> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT DISTINCT path FROM faces WHERE person_id = ?1")
+            .map_err(map_err("prepare person photos"))?;
+        let rows = stmt
+            .query_map(params![person_id], |row| row.get::<_, String>(0))
+            .map_err(map_err("query person photos"))?;
+        Ok(rows.filter_map(Result::ok).collect())
+    }
+
+    pub fn faces_for_path(&self, path_key: &str) -> Result<Vec<StoredFace>, String> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT id, path, x, y, w, h, score, person_id, embedding
+                 FROM faces WHERE path = ?1 ORDER BY face_index",
+            )
+            .map_err(map_err("prepare faces for path"))?;
+        let rows = stmt
+            .query_map(params![path_key], |row| {
+                let embedding: Vec<u8> = row.get(8)?;
+                Ok(StoredFace {
+                    id: row.get(0)?,
+                    path: PathBuf::from(row.get::<_, String>(1)?),
+                    bbox: [row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?],
+                    score: row.get(6)?,
+                    person_id: row.get(7)?,
+                    embedding: embedding_from_bytes(&embedding),
+                })
+            })
+            .map_err(map_err("query faces for path"))?;
+        Ok(rows.filter_map(Result::ok).collect())
+    }
+
+    /// Faces for a photo with their current person names (for viewer boxes).
+    pub fn named_faces_for_path(&self, path_key: &str) -> Result<Vec<NamedFace>, String> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT f.x, f.y, f.w, f.h, f.score, p.name
+                 FROM faces f
+                 LEFT JOIN people p ON p.id = f.person_id
+                 WHERE f.path = ?1
+                 ORDER BY f.face_index",
+            )
+            .map_err(map_err("prepare named faces"))?;
+        let rows = stmt
+            .query_map(params![path_key], |row| {
+                Ok(NamedFace {
+                    bbox: [row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?],
+                    score: row.get(4)?,
+                    name: row.get(5)?,
+                })
+            })
+            .map_err(map_err("query named faces"))?;
+        Ok(rows.filter_map(Result::ok).collect())
+    }
+
+    pub fn remove_path(&mut self, path_key: &str) -> Result<(), String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin remove path"))?;
+        let old_people: Vec<i64> = {
+            let mut stmt = tx
+                .prepare("SELECT DISTINCT person_id FROM faces WHERE path = ?1 AND person_id IS NOT NULL")
+                .map_err(map_err("prepare old people"))?;
+            let rows = stmt
+                .query_map(params![path_key], |row| row.get::<_, i64>(0))
+                .map_err(map_err("query old people"))?;
+            rows.filter_map(Result::ok).collect()
+        };
+        tx.execute("DELETE FROM faces WHERE path = ?1", params![path_key])
+            .map_err(map_err("delete faces"))?;
+        tx.execute("DELETE FROM face_images WHERE path = ?1", params![path_key])
+            .map_err(map_err("delete face image"))?;
+        for id in old_people {
+            recompute_person(&tx, id)?;
+        }
+        tx.commit().map_err(map_err("commit remove path"))?;
+        Ok(())
+    }
+
+    /// Removes every face/person record, keeping the tables.
+    pub fn clear(&mut self) -> Result<(), String> {
+        self.conn
+            .execute_batch("DELETE FROM faces; DELETE FROM people; DELETE FROM face_images;")
+            .map_err(map_err("clear face index"))?;
+        Ok(())
+    }
+}
+
+fn recompute_person(conn: &Connection, person_id: i64) -> Result<(), String> {
+    let mut stmt = conn
+        .prepare("SELECT embedding FROM faces WHERE person_id = ?1")
+        .map_err(map_err("prepare recompute person"))?;
+    let rows = stmt
+        .query_map(params![person_id], |row| row.get::<_, Vec<u8>>(0))
+        .map_err(map_err("query person embeddings"))?;
+    let mut sum: Option<Vec<f32>> = None;
+    let mut count = 0usize;
+    for bytes in rows.filter_map(Result::ok) {
+        let embedding = embedding_from_bytes(&bytes);
+        if embedding.is_empty() {
+            continue;
+        }
+        match &mut sum {
+            Some(acc) => {
+                if acc.len() != embedding.len() {
+                    continue;
+                }
+                for (a, b) in acc.iter_mut().zip(&embedding) {
+                    *a += *b;
+                }
+            }
+            None => sum = Some(embedding),
+        }
+        count += 1;
+    }
+    match sum {
+        Some(mut centroid) if count > 0 => {
+            l2_normalize(&mut centroid);
+            conn.execute(
+                "UPDATE people SET centroid = ?1, face_count = ?2 WHERE id = ?3",
+                params![embedding_to_bytes(&centroid), count as i64, person_id],
+            )
+            .map_err(map_err("update recomputed person"))?;
+        }
+        _ => {
+            conn.execute("DELETE FROM people WHERE id = ?1", params![person_id])
+                .map_err(map_err("delete empty person"))?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn face(embedding: [f32; 4], x: f32) -> Face {
+        let mut embedding = embedding.to_vec();
+        embedding.resize(EMBEDDING_DIM, 0.0);
+        l2_normalize(&mut embedding);
+        Face {
+            bbox: [x, 10.0, 50.0, 60.0],
+            landmarks: [[0.0; 2]; 5],
+            score: 0.9,
+            embedding,
+        }
+    }
+
+    fn test_index() -> (FaceIndex, tempfile::TempDir) {
+        let dir = tempfile::tempdir().unwrap();
+        let index = FaceIndex::open(&dir.path().join("faces.sqlite")).unwrap();
+        (index, dir)
+    }
+
+    #[test]
+    fn clusters_similar_faces_and_keeps_others_separate() {
+        let (mut index, _dir) = test_index();
+        let a = face([1.0, 0.0, 0.0, 0.0], 0.0);
+        let a2 = face([0.98, 0.2, 0.0, 0.0], 10.0);
+        let b = face([0.0, 1.0, 0.0, 0.0], 20.0);
+        index
+            .store_file_faces("/photos/a.jpg", 1, 10, &[a, b])
+            .unwrap();
+        index
+            .store_file_faces("/photos/b.jpg", 1, 10, &[a2])
+            .unwrap();
+        let people = index.people().unwrap();
+        assert_eq!(people.len(), 2);
+        let mut counts: Vec<usize> = people.iter().map(|p| p.face_count).collect();
+        counts.sort();
+        assert_eq!(counts, vec![1, 2]);
+
+        let ids = {
+            let mut ids: Vec<i64> = people.iter().map(|p| p.id).collect();
+            ids.sort();
+            ids
+        };
+        let b_id = ids[1];
+        index.rename_person(b_id, Some("Ada")).unwrap();
+        let summaries = index.summaries(None).unwrap();
+        assert_eq!(summaries.len(), 2);
+        assert!(summaries.iter().any(|s| s.name.as_deref() == Some("Ada")));
+
+        let summaries = index
+            .summaries(Some(&HashSet::from(["/photos/b.jpg".to_string()])))
+            .unwrap();
+        assert_eq!(summaries.len(), 1);
+        assert_eq!(summaries[0].photo_count, 1);
+
+        index.merge_people(ids[0], b_id).unwrap();
+        let people = index.people().unwrap();
+        assert_eq!(people.len(), 1);
+        assert_eq!(people[0].face_count, 3);
+        assert_eq!(people[0].name.as_deref(), Some("Ada"));
+    }
+
+    #[test]
+    fn rescanning_a_file_replaces_its_faces_and_prunes_empty_people() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces("/photos/a.jpg", 1, 10, &[face([1.0, 0.0, 0.0, 0.0], 0.0)])
+            .unwrap();
+        assert_eq!(index.people().unwrap().len(), 1);
+        index.store_file_faces("/photos/a.jpg", 2, 10, &[]).unwrap();
+        assert!(index.people().unwrap().is_empty());
+        assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
+        assert!(index.is_file_current("/photos/a.jpg", 2, 10).unwrap());
+        assert!(!index.is_file_current("/photos/a.jpg", 1, 10).unwrap());
+    }
+
+    #[test]
+    fn remove_path_clears_faces_and_people() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces("/photos/a.jpg", 1, 10, &[face([1.0, 0.0, 0.0, 0.0], 0.0)])
+            .unwrap();
+        index.remove_path("/photos/a.jpg").unwrap();
+        assert!(index.people().unwrap().is_empty());
+        assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
+    }
+}

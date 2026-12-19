@@ -38,6 +38,19 @@ The portable Windows filesystem helpers (`src/fsutil.rs`) use
 `GetFileInformationByHandle`, `MoveFileExW` without replace, and no-follow
 checks instead of the Unix `rustix` primitives.
 
+## Face models and ONNX Runtime
+
+Both macOS and Windows CI fetch the pinned OpenCV Zoo models and the official
+ONNX Runtime 1.32.0 CPU runtime before testing and packaging
+(`scripts/fetch-face-models.sh`, `scripts/fetch-ort.sh`, plus PowerShell steps
+on Windows). The macOS `.app` bundle stores models in `Contents/Resources/faces`
+and `libonnxruntime.dylib` in `Contents/Frameworks`; Linux archives carry
+`faces/` and `libonnxruntime.so` beside `assetvault`; the Windows zip carries
+`faces/` and `onnxruntime.dll` beside `assetvault.exe`. Windows also needs the
+Microsoft Visual C++ runtime for the official ONNX Runtime DLL (the official
+ORT docs require the VC++ 2019 runtime; on typical systems it is already
+installed).
+
 ## Release — `.github/workflows/release.yml`
 
 Pushing a `v*` tag builds and publishes a GitHub Release with three platform jobs

@@ -22,6 +22,8 @@
 )]
 
 pub mod align;
+pub mod index;
+pub mod scan;
 pub mod sface;
 pub mod yunet;
 
@@ -115,7 +117,84 @@ fn find_ort_dylib(explicit: Option<&Path>) -> Option<PathBuf> {
     }
     candidates.push(PathBuf::from(name));
     candidates.push(PathBuf::from("assets/faces").join(name));
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for platform in ["macos-arm64", "macos-x64", "linux-x64", "windows-x64"] {
+        candidates.push(
+            manifest_dir
+                .join("assets")
+                .join("ort")
+                .join(platform)
+                .join(name),
+        );
+    }
     candidates.into_iter().find(|path| path.is_file())
+}
+
+/// Finds the directory containing the fetched/bundled face ONNX models.
+///
+/// Order: `ASSETVAULT_FACE_MODELS`, next to the executable (`faces/`,
+/// `models/faces/`, macOS `../Resources/faces`), working directory
+/// `assets/faces`, then the compile-time source tree `assets/faces`.
+pub fn models_dir() -> Option<PathBuf> {
+    if let Ok(value) = std::env::var("ASSETVAULT_FACE_MODELS") {
+        if !value.is_empty() {
+            let dir = PathBuf::from(value);
+            if dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file() {
+                return Some(dir);
+            }
+        }
+    }
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("faces"));
+            candidates.push(dir.join("models").join("faces"));
+            #[cfg(target_os = "macos")]
+            candidates.push(dir.join("../Resources/faces"));
+        }
+    }
+    candidates.push(PathBuf::from("assets/faces"));
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/faces"));
+    candidates
+        .into_iter()
+        .find(|dir| dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file())
+}
+
+/// Crops a face from a plaintext image and resizes it to a square RGBA
+/// thumbnail (for the native People cards). Best effort; unsupported images
+/// return `None`.
+pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::RgbaImage> {
+    let bytes = std::fs::read(path).ok()?;
+    let decoded = crate::media::thumb::decode_oriented(&bytes)?.to_rgb8();
+    let x = bbox[0].floor().max(0.0) as u32;
+    let y = bbox[1].floor().max(0.0) as u32;
+    let w = bbox[2].ceil().max(1.0) as u32;
+    let h = bbox[3].ceil().max(1.0) as u32;
+    if x >= decoded.width() || y >= decoded.height() {
+        return None;
+    }
+    // Add a little breathing room around the detected box when possible.
+    let pad = (w.max(h) as f32 * 0.15) as u32;
+    let x0 = x.saturating_sub(pad);
+    let y0 = y.saturating_sub(pad);
+    let x1 = (x + w + pad).min(decoded.width());
+    let y1 = (y + h + pad).min(decoded.height());
+    if x1 <= x0 || y1 <= y0 {
+        return None;
+    }
+    let crop = image::imageops::crop_imm(&decoded, x0, y0, x1 - x0, y1 - y0).to_image();
+    let side = crop.width().max(crop.height()).max(1);
+    let mut square = image::RgbImage::from_pixel(side, side, image::Rgb([0, 0, 0]));
+    let ox = (side - crop.width()) / 2;
+    let oy = (side - crop.height()) / 2;
+    image::imageops::overlay(&mut square, &crop, ox as i64, oy as i64);
+    let resized = image::imageops::resize(
+        &square,
+        size.max(1),
+        size.max(1),
+        image::imageops::FilterType::Triangle,
+    );
+    Some(image::DynamicImage::ImageRgb8(resized).to_rgba8())
 }
 
 fn shared_environment(dylib: Option<&Path>) -> Result<Environment, String> {
@@ -153,6 +232,15 @@ fn build_session(
 }
 
 impl FaceEngine {
+    /// Loads the models from the bundled/fetched models directory.
+    pub fn load_default() -> Result<Self, String> {
+        let dir = models_dir().ok_or_else(|| {
+            "Face models not found. Run scripts/fetch-face-models.sh or bundle assets/faces."
+                .to_string()
+        })?;
+        Self::load_from_dir(&dir)
+    }
+
     /// Loads the models from `models_dir` using the default CPU threading.
     pub fn load_from_dir(models_dir: &Path) -> Result<Self, String> {
         Self::load_from_paths(

@@ -49,7 +49,8 @@
 
 ## Next
 
-- [ ] **Face recognition phase 2** — wire the CPU engine (`src/faces/`) into a local SQLite face index, background scan/Activity job, native GPUI People view/cards, viewer face overlays, naming/merge/split, and Settings. Then bundle ORT runtime + models in release builds/CI. GPU execution providers (macOS CoreML/ANE, Windows DirectML/WinML, Linux CUDA/OpenVINO) are phase 3. Decisions: opt-in defaults, vault scan trigger, model bundling.
+- [ ] **Face recognition phase 2b — vault support** — add encrypted face records/crops inside `.pvlib` with unlock-only scanning, keep plaintext DB vault-free, and review `.pvlib` format compatibility/migration. Then review bundling on mac/Windows/Linux and add face scans to Activity/logging.
+- [ ] **Face recognition phase 3 — native GPU execution providers** — macOS CoreML EP (ANE/GPU with benchmarked MLProgram compute units), Windows DirectML/WinML, Linux CUDA/TensorRT/OpenVINO where available; keep CPU fallback and settings/status for the active backend.
 
 - [ ] Design folder-local favourites and named collections, with explicit persistence and privacy controls. Keep organisation separate from portable model snapshots.
 - [ ] Plan opt-in duplicate detection using verified file contents, not reported hashes alone.
@@ -97,6 +98,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Face recognition phase 2a — folder People workspace** (2026-12-19) — local SQLite face index with incremental clustering/rename/merge (`src/faces/index.rs`), background chunk scanner (`src/faces/scan.rs`), native GPUI People workspace with face cards/crops, scan progress, person filter chip, rename/merge modal (`src/people.rs`), native viewer face-box/name overlays (`src/gallery.rs`), Settings shortcut, pinned model/runtime fetch scripts and release bundling (macOS `.app` resources/Frameworks, Windows zip, Linux tarball), CI fetch steps. 242 tests green locally; GPUI driver scan/rename/filter flow verified.
 
 - [x] **Face recognition phase 1 — CPU engine foundation** (2026-12-19) — `src/faces/` YuNet 5-landmark detector + 5-point ArcFace alignment + SFace 128-d embeddings via ONNX Runtime (`ort` dynamic loading, CPU EP, no wgpu); pinned model fetch script (`scripts/fetch-face-models.sh`, YuNet MIT + SFace Apache-2.0 int8) and `assets/faces/README.md`; 12 new unit/smoke tests (238 total Linux). UI/index/vault wiring and native EPs are next phases.
 

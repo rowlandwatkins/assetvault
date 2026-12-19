@@ -26,6 +26,11 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Fetch face models and ONNX Runtime
+        run: |
+          ./scripts/fetch-face-models.sh
+          ./scripts/fetch-ort.sh
+
       - name: Show toolchain
         run: |
           rustup show
@@ -33,7 +38,7 @@ jobs:
           xcodebuild -version | head -1
 
       - name: Test
-        run: cargo test
+        run: cargo test --locked
 
       - name: Build .app bundle
         run: bash build-app.sh release

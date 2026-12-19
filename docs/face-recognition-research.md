@@ -339,10 +339,32 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
   bundled in the repo yet. On the Linux dev host, tests pass (238 total
   including 12 new face tests); local parity check against OpenCV 5.1 on
   `lena.jpg`: detection box within ~0.2 px and embedding cosine `0.9934`.
-- Not yet wired: SQLite index, background face scan job, People UI, vault
-  encrypted face records, release bundling of ORT + models, CI face test step.
-- Next: People index/UI on CPU; then native EPs (CoreML/ANE on macOS,
-  DirectML/WinML on Windows, Linux CUDA/OpenVINO), keeping CPU fallback.
+- **Phase 2 (folder People workspace) implemented 2026-12-19:**
+  - `src/faces/index.rs`: local SQLite face index (`faces.sqlite` in app data)
+    with face boxes/embeddings, incremental clusters (cosine >= 0.42),
+    rename, merge, summary queries, per-photo face query for overlays.
+  - `src/faces/scan.rs`: background chunk scan with model/runtime loading,
+    decode via `media::thumb::decode_oriented`, skip unchanged files, and
+    encrypted-vault exclusion.
+  - `src/people.rs`: native GPUI People workspace (activity rail button, scan
+    with progress, face cards/crops, person filter chip in Image Browser,
+    rename/merge modal), using the same local SQLite index.
+  - `src/gallery.rs`: native face-box overlays (with names) over the displayed
+    image, aligned through fit/zoom/pan.
+  - Settings → Image Browser includes a Face recognition note and Open People
+    shortcut. Release workflows now fetch/bundle models + ORT runtime for
+    macOS, Windows and Linux; `.onnx` and ORT binaries remain git-ignored.
+  - Local verification: full Rust suite 242 passed, 0 failed, 3 ignored;
+    end-to-end GPUI driver test scanned a folder, created a person, renamed it
+    to Alice and applied the Person: Alice filter; Windows cross `cargo check`
+    passes. macOS `.app` build bundled models + `libonnxruntime.dylib`; GPUI
+    driver screenshots verified the People empty state, face-card grid,
+    person filter chip and native viewer face box alignment. Docs: README,
+    user guide, `docs/ci.md`.
+- Still pending: encrypted `.pvlib` face records/crops, face search syntax,
+  Activity-panel job integration, screenshots/user-guide images, and phase 3
+  native EPs (CoreML/ANE on macOS, DirectML/WinML on Windows, Linux
+  CUDA/OpenVINO), keeping CPU fallback.
 
 ### macOS Neural Engine answer
 
