@@ -361,10 +361,46 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
     driver screenshots verified the People empty state, face-card grid,
     person filter chip and native viewer face box alignment. Docs: README,
     user guide, `docs/ci.md`.
-- Still pending: encrypted `.pvlib` face records/crops, face search syntax,
-  Activity-panel job integration, screenshots/user-guide images, and phase 3
-  native EPs (CoreML/ANE on macOS, DirectML/WinML on Windows, Linux
-  CUDA/OpenVINO), keeping CPU fallback.
+- **Phase 2b (encrypted vault faces) implemented 2026-12-19:**
+  - `src/faces/vault.rs`: face bundles stored in the vault's existing
+    encrypted `EmbedEntry`/`Embed` records (model id `0xFA01`, schema 1), so
+    no `.pvlib` format change is needed and compaction preserves them. Bundles
+    carry boxes, scores, cluster ids, labels, 128-d embeddings and encrypted
+    96×96 JPEG cover crops. `VaultFaceIndex` clusters/renames/merges in memory
+    and persists affected bundles with `Library::set_embedding`; vault data is
+    never written to the plaintext SQLite index.
+  - Vault People workspace scans unlocked items in background chunks
+    (decrypt → decode → YuNet/SFace → crop), persists encrypted bundles and
+    shows encrypted face cards/covers. Vault person filtering uses
+    `VaultView`'s person filter; vault viewer boxes/labels load from the
+    in-memory index.
+  - Verified on the M1 Max `.app`: unlocked a demo `.pvlib`, scanned two photos
+    (8 faces / 7 clusters), persisted encrypted bundles, reloaded cards after
+    re-unlock. Unit tests cover bundle round-trip, encrypted persistence +
+    compaction + reload, clustering/rename/merge, and vault person filtering.
+  - Docs/guide updated with People screenshots (`assets/guide/20-people.jpg`,
+    `21-people-overlay.jpg`). Full suite 247 passed, 0 failed, 3 ignored.
+- **Phase 3a (native backend selection) implemented 2026-12-19:**
+  - `ort` features `coreml`, `directml`, `openvino` enabled with dynamic
+    loading; `FaceBackend` selected via `ASSETVAULT_FACE_BACKEND` (`auto`,
+    `cpu`, `gpu`, `ane`).
+  - macOS Auto picks CoreML (`MLProgram`, compute units `All`) for YuNet and
+    keeps SFace on CPU; `gpu`/`ane` sends both through CoreML (`ane` uses
+    `CPUAndNeuralEngine`). Core ML compiled models are cached under the app
+    cache directory, and any native session that fails to initialize retries
+    on CPU automatically (`detector`/`embedder` backend labels exposed on
+    `FaceEngine`).
+  - Windows Auto checks DirectML and Linux Auto checks OpenVINO via
+    `ExecutionProvider::is_available()`; the official CPU runtime bundled
+    today reports unavailable so those platforms currently run CPU until an
+    EP-enabled runtime is bundled (DIRECTML/WinML and Linux GPU runtime
+    packaging remain).
+  - Verified CPU path Linux (`cargo test`); macOS CI exercises the CoreML
+    detector path with the bundled official ONNX Runtime dylib. Direct NE/GPU
+    verification on Mac is still needed when hardware is available.
+- Still pending: face search syntax, Activity-panel job integration, Windows
+  DirectML/WinML and Linux GPU runtime packaging, on-device Mac GPU/ANE
+  benchmarking, and a native settings backend selector/status UI.
 
 ### macOS Neural Engine answer
 

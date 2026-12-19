@@ -1,7 +1,12 @@
-//! Native People workspace: local face clusters for plaintext folders.
+//! Native People workspace: local face clusters for folders and unlocked
+//! vaults. Folder data lives in the local SQLite index; vault data lives only
+//! in encrypted `.pvlib` embeddings loaded into memory while unlocked.
 use super::*;
-use crate::faces::index::{FaceIndex, NamedFace, PersonSummary, default_index_path, path_key};
+use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
+use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
 use crate::faces::{face_crop_rgba, models_dir, scan};
+use crate::vault::ItemId;
+use crate::vault_search::Change as VaultChange;
 use gpui_kit::component::{
     Icon, Sizable as _,
     button::{Button, ButtonVariants as _},
@@ -10,18 +15,43 @@ use gpui_kit::component::{
 use gpui_kit::{IntoElement, ParentElement, Styled, div, img, px};
 
 const PEOPLE_SCAN_CHUNK: usize = 6;
+const VAULT_SCAN_CHUNK: usize = 3;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub(crate) enum PersonKey {
+    Folder(i64),
+    Vault(u64),
+}
+
+#[derive(Clone)]
+pub(crate) enum PersonCover {
+    File(PathBuf, [f32; 4]),
+    Jpeg,
+    None,
+}
+
+#[derive(Clone)]
+pub(crate) struct PersonCard {
+    pub(crate) key: PersonKey,
+    pub(crate) name: Option<String>,
+    pub(crate) face_count: usize,
+    pub(crate) photo_count: usize,
+    pub(crate) cover: PersonCover,
+}
 
 #[derive(Clone)]
 pub(crate) struct PersonFilter {
-    pub(crate) person_id: i64,
     pub(crate) label: String,
-    /// Canonical path keys of photos containing this person.
+    /// Folder filter: canonical path keys of matching photos.
     pub(crate) paths: HashSet<String>,
+    /// Vault filter: matching vault item ids.
+    pub(crate) vault_items: HashSet<ItemId>,
 }
 
 pub(crate) struct PeopleState {
-    pub(crate) summaries: Vec<PersonSummary>,
+    pub(crate) summaries: Vec<PersonCard>,
     pub(crate) loaded_folder: Option<PathBuf>,
+    pub(crate) loaded_vault: Option<PathBuf>,
     pub(crate) scanning: bool,
     pub(crate) scan_generation: u64,
     pub(crate) scan_done: usize,
@@ -30,13 +60,15 @@ pub(crate) struct PeopleState {
     pub(crate) scan_error: Option<String>,
     pub(crate) scan_notes: Option<String>,
     pub(crate) error: Option<String>,
-    pub(crate) covers: HashMap<i64, Arc<gpui_kit::RenderImage>>,
-    pub(crate) cover_pending: HashSet<i64>,
-    pub(crate) rename_target: Option<i64>,
+    pub(crate) covers: HashMap<PersonKey, Arc<gpui_kit::RenderImage>>,
+    pub(crate) cover_pending: HashSet<PersonKey>,
+    pub(crate) rename_target: Option<PersonKey>,
     pub(crate) rename_input: Entity<InputState>,
     pub(crate) filter: Option<PersonFilter>,
     /// Cached face boxes for the image currently open in the plaintext viewer.
     pub(crate) overlay_cache: Option<(PathBuf, Vec<NamedFace>)>,
+    /// Cached face boxes for the vault item currently open in the vault viewer.
+    pub(crate) vault_overlay_cache: Option<(ItemId, Vec<NamedFace>)>,
 }
 
 impl PeopleState {
@@ -45,6 +77,7 @@ impl PeopleState {
         Self {
             summaries: Vec::new(),
             loaded_folder: None,
+            loaded_vault: None,
             scanning: false,
             scan_generation: 0,
             scan_done: 0,
@@ -59,8 +92,18 @@ impl PeopleState {
             rename_input,
             filter: None,
             overlay_cache: None,
+            vault_overlay_cache: None,
         }
     }
+}
+
+fn supported_image_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    let ext = lower.rsplit('.').next().unwrap_or_default();
+    matches!(
+        ext,
+        "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff"
+    )
 }
 
 impl PhotosApp {
@@ -72,6 +115,7 @@ impl PhotosApp {
         self.active_section = ai_browser::Section::People;
         self.hovered_name = None;
         self.people.loaded_folder = None;
+        self.people.loaded_vault = None;
         self.people.error = None;
         self.people.scan_error = None;
         self.focus_handle.focus(window, cx);
@@ -91,54 +135,106 @@ impl PhotosApp {
 
     pub(super) fn clear_people_filter(&mut self, cx: &mut Context<Self>) {
         if self.people.filter.take().is_some() {
-            self.apply_filter();
-            self.scroll_handle
-                .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+            if self.current_vault.is_some() {
+                self.change_vault_view(VaultChange::Person(None), cx);
+            } else {
+                self.apply_filter();
+                self.scroll_handle
+                    .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+            }
             cx.notify();
         }
     }
 
     pub(super) fn open_person_filter(
         &mut self,
-        person_id: i64,
+        key: PersonKey,
         label: String,
         cx: &mut Context<Self>,
     ) {
-        let paths = match FaceIndex::open_default() {
-            Ok(index) => match index.photo_paths_for_person(person_id) {
-                Ok(paths) => paths,
-                Err(e) => {
-                    self.people.error = Some(e);
-                    cx.notify();
+        match key {
+            PersonKey::Folder(person_id) => {
+                let paths = match FaceIndex::open_default() {
+                    Ok(index) => match index.photo_paths_for_person(person_id) {
+                        Ok(paths) => paths,
+                        Err(e) => {
+                            self.people.error = Some(e);
+                            cx.notify();
+                            return;
+                        }
+                    },
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                        return;
+                    }
+                };
+                if paths.is_empty() {
                     return;
                 }
-            },
-            Err(e) => {
-                self.people.error = Some(e);
-                cx.notify();
-                return;
+                self.people.filter = Some(PersonFilter {
+                    label: label.clone(),
+                    paths,
+                    vault_items: HashSet::new(),
+                });
+                self.active_section = ai_browser::Section::Images;
+                self.selected = None;
+                self.meta_cache = None;
+                self.apply_filter();
+                self.scroll_handle
+                    .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
             }
-        };
-        if paths.is_empty() {
-            return;
+            PersonKey::Vault(person_id) => {
+                let Some(vi) = self.current_vault else { return };
+                let item_ids = match self.vaults.get(vi).and_then(|slot| slot.session.as_ref()) {
+                    Some(session) => session.vault_faces.item_ids_for_person(person_id),
+                    None => return,
+                };
+                if item_ids.is_empty() {
+                    return;
+                }
+                self.people.filter = Some(PersonFilter {
+                    label: label.clone(),
+                    paths: HashSet::new(),
+                    vault_items: item_ids.clone(),
+                });
+                self.active_section = ai_browser::Section::Images;
+                self.selected_vault_item = None;
+                self.change_vault_view(VaultChange::Person(Some(item_ids)), cx);
+                self.scroll_handle
+                    .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+            }
         }
-        self.people.filter = Some(PersonFilter {
-            person_id,
-            label: label.clone(),
-            paths,
-        });
-        self.active_section = ai_browser::Section::Images;
-        self.selected = None;
-        self.meta_cache = None;
-        self.apply_filter();
-        self.scroll_handle
-            .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
         cx.notify();
     }
 
-    /// Loads people summaries for the current folder and lazily generates
-    /// cover crops in the background.
+    /// Loads people summaries for the current folder or unlocked vault and
+    /// lazily generates face cover crops.
     pub(super) fn ensure_people_loaded(&mut self, cx: &mut Context<Self>) {
+        if let Some(vi) = self.current_vault {
+            let Some(vault_path) = self.vaults.get(vi).map(|slot| slot.path.clone()) else {
+                return;
+            };
+            if self
+                .vaults
+                .get(vi)
+                .and_then(|slot| slot.session.as_ref())
+                .is_none()
+            {
+                self.people.summaries.clear();
+                self.people.loaded_vault = None;
+                return;
+            }
+            if self.people.loaded_vault.as_ref() != Some(&vault_path) {
+                self.people.loaded_vault = Some(vault_path);
+                self.people.loaded_folder = None;
+                self.people.summaries.clear();
+                self.people.covers.clear();
+                self.people.error = None;
+                self.refresh_people(cx);
+            }
+            return;
+        }
         let Some(folder) = self.current_folder_key() else {
             self.people.summaries.clear();
             self.people.loaded_folder = None;
@@ -149,62 +245,152 @@ impl PhotosApp {
             return;
         }
         self.people.loaded_folder = Some(folder);
+        self.people.loaded_vault = None;
         self.refresh_people(cx);
     }
 
-    pub(super) fn refresh_people(&mut self, cx: &mut Context<Self>) {
-        let keys = self.current_folder_path_keys();
-        match FaceIndex::open_default() {
-            Ok(index) => match index.summaries(Some(&keys)) {
-                Ok(summaries) => {
-                    self.people.summaries = summaries;
-                    self.people.error = None;
-                }
-                Err(e) => {
-                    self.people.summaries.clear();
-                    self.people.error = Some(e);
-                }
-            },
+    fn load_current_vault_faces(&mut self) -> bool {
+        let Some(vi) = self.current_vault else {
+            return false;
+        };
+        let result = {
+            let Some(session) = self
+                .vaults
+                .get_mut(vi)
+                .and_then(|slot| slot.session.as_mut())
+            else {
+                return false;
+            };
+            if session.vault_faces_loaded {
+                Ok(())
+            } else {
+                VaultFaceIndex::load(&session.library, &session.reader).map(|index| {
+                    session.vault_faces = index;
+                    session.vault_faces_loaded = true;
+                })
+            }
+        };
+        match result {
+            Ok(()) => true,
             Err(e) => {
-                self.people.summaries.clear();
                 self.people.error = Some(e);
+                false
             }
         }
+    }
+
+    pub(super) fn refresh_people(&mut self, cx: &mut Context<Self>) {
+        if self.current_vault.is_some() {
+            if !self.load_current_vault_faces() {
+                self.people.summaries.clear();
+                cx.notify();
+                return;
+            }
+            let (cards, covers) = {
+                let Some(session) = self
+                    .current_vault
+                    .and_then(|vi| self.vaults.get(vi))
+                    .and_then(|slot| slot.session.as_ref())
+                else {
+                    return;
+                };
+                let mut cards = Vec::new();
+                let mut covers = Vec::new();
+                for summary in session.vault_faces.summaries() {
+                    let key = PersonKey::Vault(summary.id);
+                    let (cover, image) = match summary.cover_jpeg {
+                        Some(bytes) => match decode_image(&bytes) {
+                            Some(image) => (PersonCover::Jpeg, Some((key, image))),
+                            None => (PersonCover::None, None),
+                        },
+                        None => (PersonCover::None, None),
+                    };
+                    if let Some(entry) = image {
+                        covers.push(entry);
+                    }
+                    cards.push(PersonCard {
+                        key,
+                        name: summary.name,
+                        face_count: summary.face_count,
+                        photo_count: summary.photo_count,
+                        cover,
+                    });
+                }
+                (cards, covers)
+            };
+            self.people.summaries = cards;
+            for (key, image) in covers {
+                self.people.covers.entry(key).or_insert(image);
+            }
+            self.people
+                .covers
+                .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
+            self.people.error = None;
+            cx.notify();
+            return;
+        }
+
+        let keys = self.current_folder_path_keys();
+        let cards = match FaceIndex::open_default().and_then(|index| index.summaries(Some(&keys))) {
+            Ok(summaries) => {
+                self.people.error = None;
+                summaries
+                    .into_iter()
+                    .map(|summary| PersonCard {
+                        key: PersonKey::Folder(summary.id),
+                        name: summary.name,
+                        face_count: summary.face_count,
+                        photo_count: summary.photo_count,
+                        cover: summary
+                            .cover
+                            .map(|(path, bbox)| PersonCover::File(path, bbox))
+                            .unwrap_or(PersonCover::None),
+                    })
+                    .collect()
+            }
+            Err(e) => {
+                self.people.error = Some(e);
+                Vec::new()
+            }
+        };
+        self.people.summaries = cards;
         self.people
             .covers
-            .retain(|id, _| self.people.summaries.iter().any(|s| s.id == *id));
+            .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
         self.ensure_people_covers(cx);
         cx.notify();
     }
 
     fn ensure_people_covers(&mut self, cx: &mut Context<Self>) {
-        let jobs: Vec<(i64, PathBuf, [f32; 4])> = self
+        let jobs: Vec<(PersonKey, PathBuf, [f32; 4])> = self
             .people
             .summaries
             .iter()
             .filter_map(|summary| {
-                let (path, bbox) = summary.cover.clone()?;
-                if self.people.covers.contains_key(&summary.id)
-                    || self.people.cover_pending.contains(&summary.id)
+                let PersonCover::File(path, bbox) = &summary.cover else {
+                    return None;
+                };
+                if self.people.covers.contains_key(&summary.key)
+                    || self.people.cover_pending.contains(&summary.key)
                 {
                     return None;
                 }
-                Some((summary.id, path, bbox))
+                Some((summary.key, path.clone(), *bbox))
             })
             .collect();
-        for (id, path, bbox) in jobs {
-            self.people.cover_pending.insert(id);
+        for (key, path, bbox) in jobs {
+            self.people.cover_pending.insert(key);
             cx.spawn(async move |this, cx| {
                 let crop = cx
                     .background_executor()
                     .spawn(async move { face_crop_rgba(&path, bbox, 192) })
                     .await;
                 this.update(cx, |app, cx| {
-                    app.people.cover_pending.remove(&id);
+                    app.people.cover_pending.remove(&key);
                     if let Some(crop) = crop {
                         let (w, h) = (crop.width(), crop.height());
                         if let Some(image) = render_image_from_rgba(w, h, crop.into_raw()) {
-                            app.people.covers.insert(id, image);
+                            app.people.covers.insert(key, image);
                         }
                     }
                     cx.notify();
@@ -215,15 +401,18 @@ impl PhotosApp {
         }
     }
 
-    /// Starts a background face scan of the current folder. Files already
-    /// indexed with the current model revision and unchanged mtime/size are
-    /// skipped. Progress is shown in the People workspace.
+    /// Starts a background face scan of the current folder or unlocked vault.
     pub(super) fn start_people_scan(&mut self, cx: &mut Context<Self>) {
         if self.people.scanning {
             return;
         }
+        if self.current_vault.is_some() {
+            self.start_vault_people_scan(cx);
+            return;
+        }
         let Some(_folder) = self.current_folder_key() else {
-            self.people.scan_error = Some("Open a folder before scanning for faces.".into());
+            self.people.scan_error =
+                Some("Open a folder or vault before scanning for faces.".into());
             cx.notify();
             return;
         };
@@ -238,13 +427,7 @@ impl PhotosApp {
         let paths: Vec<PathBuf> = self
             .all_files
             .iter()
-            .filter(|f| {
-                let ext = f.extension().unwrap_or_default().to_ascii_lowercase();
-                matches!(
-                    ext.as_str(),
-                    "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff"
-                )
-            })
+            .filter(|f| supported_image_name(&f.name()))
             .map(|f| f.path.clone())
             .collect();
         if paths.is_empty() {
@@ -325,9 +508,157 @@ impl PhotosApp {
         .detach();
     }
 
+    fn start_vault_people_scan(&mut self, cx: &mut Context<Self>) {
+        let Some(vi) = self.current_vault else { return };
+        if !self.load_current_vault_faces() {
+            cx.notify();
+            return;
+        }
+        let Some(models) = models_dir() else {
+            self.people.scan_error = Some(
+                "Face models are missing. Run scripts/fetch-face-models.sh to fetch YuNet and SFace."
+                    .into(),
+            );
+            cx.notify();
+            return;
+        };
+        let (todo, reader) = {
+            let Some(session) = self.vaults.get(vi).and_then(|slot| slot.session.as_ref()) else {
+                return;
+            };
+            let todo: Vec<ItemId> = session
+                .items
+                .all()
+                .iter()
+                .filter(|item| {
+                    supported_image_name(&item.name)
+                        && !session.vault_faces.scanned.contains(&item.id)
+                })
+                .map(|item| item.id)
+                .collect();
+            (todo, session.reader.clone())
+        };
+        if todo.is_empty() {
+            self.people.scan_notes =
+                Some("All supported photos in this vault are already scanned for faces.".into());
+            self.people.scan_error = None;
+            cx.notify();
+            return;
+        }
+        self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
+        let generation = self.people.scan_generation;
+        self.people.scanning = true;
+        self.people.scan_done = 0;
+        self.people.scan_total = todo.len();
+        self.people.scan_faces = 0;
+        self.people.scan_error = None;
+        self.people.scan_notes = None;
+        self.people.error = None;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let chunks: Vec<Vec<ItemId>> = todo
+                .chunks(VAULT_SCAN_CHUNK)
+                .map(|chunk| chunk.to_vec())
+                .collect();
+            let mut failed = false;
+            for chunk in chunks {
+                if failed {
+                    break;
+                }
+                let models = models.clone();
+                let chunk_reader = reader.clone();
+                let len = chunk.len();
+                let res: Result<VaultScanReport, String> = cx
+                    .background_executor()
+                    .spawn(async move { scan_vault_chunk(chunk_reader, chunk, Some(&models)) })
+                    .await;
+                let keep_going = this
+                    .update(cx, |app, cx| {
+                        if app.people.scan_generation != generation {
+                            return false;
+                        }
+                        let report = match res {
+                            Ok(report) => report,
+                            Err(e) => {
+                                app.people.scanning = false;
+                                app.people.scan_error = Some(e);
+                                failed = true;
+                                cx.notify();
+                                return false;
+                            }
+                        };
+                        let Some(vi) = app.vaults.iter().position(|slot| {
+                            slot.session
+                                .as_ref()
+                                .is_some_and(|session| Arc::ptr_eq(&session.reader, &reader))
+                        }) else {
+                            app.people.scanning = false;
+                            app.people.scan_error =
+                                Some("The vault was locked or closed during scanning.".into());
+                            return false;
+                        };
+                        let mut persist_error = None;
+                        {
+                            let session = app.vaults[vi].session.as_mut().unwrap();
+                            for item in &report.items {
+                                let records =
+                                    session.vault_faces.apply_scanned_item(item.id, &item.faces);
+                                if let Err(e) = persist_item(
+                                    &mut session.library,
+                                    &session.reader,
+                                    item.id,
+                                    &records,
+                                ) {
+                                    persist_error = Some(e);
+                                    break;
+                                }
+                            }
+                        }
+                        app.people.scan_done += len;
+                        app.people.scan_faces += report
+                            .items
+                            .iter()
+                            .map(|item| item.faces.len())
+                            .sum::<usize>();
+                        let mut notes = Vec::new();
+                        if report.errors > 0 {
+                            notes.push(format!(
+                                "{} vault photo(s) could not be decoded for face scanning.",
+                                report.errors
+                            ));
+                        }
+                        if let Some(e) = persist_error {
+                            app.people.scanning = false;
+                            app.people.scan_error = Some(e);
+                            failed = true;
+                        } else if !notes.is_empty() {
+                            app.people.scan_notes = Some(notes.join(" "));
+                        }
+                        cx.notify();
+                        !failed && app.people.scan_generation == generation
+                    })
+                    .unwrap_or(false);
+                if !keep_going {
+                    break;
+                }
+            }
+            this.update(cx, |app, cx| {
+                if app.people.scan_generation == generation {
+                    app.people.scanning = false;
+                    app.people.vault_overlay_cache = None;
+                    app.refresh_people(cx);
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
     pub(super) fn begin_people_rename(
         &mut self,
-        person_id: i64,
+        key: PersonKey,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -335,10 +666,10 @@ impl PhotosApp {
             .people
             .summaries
             .iter()
-            .find(|s| s.id == person_id)
+            .find(|s| s.key == key)
             .and_then(|s| s.name.clone())
             .unwrap_or_default();
-        self.people.rename_target = Some(person_id);
+        self.people.rename_target = Some(key);
         self.people.rename_input.update(cx, |state, cx| {
             state.set_value(name, window, cx);
             state.focus(window, cx);
@@ -352,48 +683,132 @@ impl PhotosApp {
         }
     }
 
+    fn persist_vault_people(&mut self, affected: &[ItemId]) -> Result<(), String> {
+        let Some(vi) = self.current_vault else {
+            return Ok(());
+        };
+        let Some(session) = self
+            .vaults
+            .get_mut(vi)
+            .and_then(|slot| slot.session.as_mut())
+        else {
+            return Ok(());
+        };
+        for item_id in affected {
+            let records = session.vault_faces.records_for_item(item_id).to_vec();
+            persist_item(&mut session.library, &session.reader, *item_id, &records)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn save_people_rename(&mut self, cx: &mut Context<Self>) {
-        let Some(id) = self.people.rename_target else {
+        let Some(key) = self.people.rename_target else {
             return;
         };
         let name = self.people.rename_input.read(cx).value().to_string();
-        match FaceIndex::open_default().and_then(|index| index.rename_person(id, Some(&name))) {
-            Ok(()) => {
-                self.people.rename_target = None;
-                self.people.loaded_folder = None;
-                self.people.overlay_cache = None;
-                self.refresh_people(cx);
+        match key {
+            PersonKey::Folder(id) => {
+                match FaceIndex::open_default()
+                    .and_then(|index| index.rename_person(id, Some(&name)))
+                {
+                    Ok(()) => {
+                        self.people.rename_target = None;
+                        self.people.loaded_folder = None;
+                        self.people.overlay_cache = None;
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
             }
-            Err(e) => {
-                self.people.error = Some(e);
-                cx.notify();
+            PersonKey::Vault(id) => {
+                let affected = {
+                    let Some(vi) = self.current_vault else { return };
+                    let Some(session) = self
+                        .vaults
+                        .get_mut(vi)
+                        .and_then(|slot| slot.session.as_mut())
+                    else {
+                        return;
+                    };
+                    session.vault_faces.rename_person(id, Some(&name))
+                };
+                match self.persist_vault_people(&affected) {
+                    Ok(()) => {
+                        self.people.rename_target = None;
+                        self.people.vault_overlay_cache = None;
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
             }
         }
     }
 
-    pub(super) fn merge_people_into(&mut self, from: i64, into: i64, cx: &mut Context<Self>) {
+    pub(super) fn merge_people_into(
+        &mut self,
+        from: PersonKey,
+        into: PersonKey,
+        cx: &mut Context<Self>,
+    ) {
         if from == into {
             return;
         }
-        match FaceIndex::open_default().and_then(|mut index| index.merge_people(from, into)) {
-            Ok(()) => {
+        match (from, into) {
+            (PersonKey::Folder(from_id), PersonKey::Folder(into_id)) => {
+                match FaceIndex::open_default()
+                    .and_then(|mut index| index.merge_people(from_id, into_id))
+                {
+                    Ok(()) => {
+                        self.people.rename_target = None;
+                        self.people.loaded_folder = None;
+                        self.people.overlay_cache = None;
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
+            }
+            (PersonKey::Vault(from_id), PersonKey::Vault(into_id)) => {
+                let affected = {
+                    let Some(vi) = self.current_vault else { return };
+                    let Some(session) = self
+                        .vaults
+                        .get_mut(vi)
+                        .and_then(|slot| slot.session.as_mut())
+                    else {
+                        return;
+                    };
+                    session.vault_faces.merge_people(from_id, into_id)
+                };
                 if self
                     .people
                     .filter
                     .as_ref()
-                    .is_some_and(|f| f.person_id == from || f.person_id == into)
+                    .is_some_and(|f| !f.vault_items.is_empty())
                 {
                     self.people.filter = None;
                 }
-                self.people.rename_target = None;
-                self.people.loaded_folder = None;
-                self.people.overlay_cache = None;
-                self.refresh_people(cx);
+                match self.persist_vault_people(&affected) {
+                    Ok(()) => {
+                        self.people.rename_target = None;
+                        self.people.vault_overlay_cache = None;
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
             }
-            Err(e) => {
-                self.people.error = Some(e);
-                cx.notify();
-            }
+            _ => {}
         }
     }
 
@@ -402,21 +817,22 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
         let target = self.people.rename_target?;
-        let current = self.people.summaries.iter().find(|s| s.id == target);
+        let current = self.people.summaries.iter().find(|s| s.key == target);
         let current_name = current
             .and_then(|s| s.name.clone())
             .unwrap_or_else(|| "Unnamed person".into());
-        let others: Vec<(i64, String)> = self
+        let others: Vec<(PersonKey, String)> = self
             .people
             .summaries
             .iter()
-            .filter(|s| s.id != target)
-            .map(|s| {
+            .filter(|s| s.key != target)
+            .enumerate()
+            .map(|(idx, s)| {
                 (
-                    s.id,
+                    s.key,
                     s.name
                         .clone()
-                        .unwrap_or_else(|| format!("Unnamed person {}", s.id)),
+                        .unwrap_or_else(|| format!("Unnamed person {}", idx + 1)),
                 )
             })
             .collect();
@@ -456,7 +872,11 @@ impl PhotosApp {
                                     div()
                                         .text_xs()
                                         .text_color(cx.theme().secondary_foreground)
-                                        .child("Names and merges stay on this computer in the local face index."),
+                                        .child(if self.current_vault.is_some() {
+                                            "Names and merges are stored encrypted inside this vault."
+                                        } else {
+                                            "Names and merges stay on this computer in the local face index."
+                                        }),
                                 )
                                 .child(Input::new(&self.people.rename_input))
                                 .children(error.map(|e| {
@@ -503,17 +923,23 @@ impl PhotosApp {
                                                 .child("Merge this person into another"),
                                         )
                                         .child(
-                                            h_flex().gap_2().flex_wrap().children(others.into_iter().map(
-                                                |(other_id, other_name)| {
-                                                    Button::new(("people-merge", other_id as usize))
-                                                        .outline()
-                                                        .xsmall()
-                                                        .label(other_name)
-                                                        .on_click(cx.listener(move |app, _, _, cx| {
-                                                            app.merge_people_into(target, other_id, cx);
-                                                        }))
-                                                },
-                                            )),
+                                            h_flex().gap_2().flex_wrap().children(
+                                                others.into_iter().enumerate().map(
+                                                    |(idx, (other_key, other_name))| {
+                                                        Button::new(("people-merge", idx))
+                                                            .outline()
+                                                            .xsmall()
+                                                            .label(other_name)
+                                                            .on_click(cx.listener(
+                                                                move |app, _, _, cx| {
+                                                                    app.merge_people_into(
+                                                                        target, other_key, cx,
+                                                                    );
+                                                                },
+                                                            ))
+                                                    },
+                                                ),
+                                            ),
                                         )
                                 })),
                         ),
@@ -528,10 +954,17 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
         self.ensure_people_loaded(cx);
-        let folder_name = self
-            .current_folder_key()
-            .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-            .unwrap_or_else(|| "No folder selected".into());
+        let in_vault = self.current_vault.is_some();
+        let source_name = if in_vault {
+            self.current_vault
+                .and_then(|vi| self.vaults.get(vi))
+                .map(|slot| slot.name.clone())
+                .unwrap_or_else(|| "Vault".into())
+        } else {
+            self.current_folder_key()
+                .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+                .unwrap_or_else(|| "No folder selected".into())
+        };
         let scanning = self.people.scanning;
         let scan_done = self.people.scan_done;
         let scan_total = self.people.scan_total;
@@ -556,7 +989,7 @@ impl PhotosApp {
                     .min_w_0()
                     .text_sm()
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                    .child(format!("People · {folder_name}")),
+                    .child(format!("People · {source_name}")),
             )
             .child(
                 Button::new("people-scan")
@@ -578,6 +1011,11 @@ impl PhotosApp {
             } else {
                 0
             };
+            let where_text = if in_vault {
+                "Scanning faces inside the unlocked vault on this computer"
+            } else {
+                "Scanning faces on this computer"
+            };
             Some(
                 div()
                     .px_3()
@@ -587,7 +1025,7 @@ impl PhotosApp {
                     .text_xs()
                     .text_color(cx.theme().secondary_foreground)
                     .child(format!(
-                        "Scanning faces on this computer · {scan_done}/{scan_total} photos · {scan_faces} face(s) · {pct}%"
+                        "{where_text} · {scan_done}/{scan_total} photos · {scan_faces} face(s) · {pct}%"
                     ))
                     .into_any_element(),
             )
@@ -656,15 +1094,19 @@ impl PhotosApp {
                         .child(if scanning {
                             "Looking for faces…"
                         } else {
-                            "No people indexed in this folder"
+                            "No people indexed here yet"
                         }),
                 )
                 .child(
                     div()
-                        .max_w(px(520.))
+                        .max_w(px(560.))
                         .text_sm()
                         .text_color(cx.theme().secondary_foreground)
-                        .child("Scan this folder to detect faces, group them into people and give them names. Everything runs locally on this computer; nothing is uploaded."),
+                        .child(if in_vault {
+                            "Scan this unlocked vault to detect faces and group them into people. Face boxes, embeddings, cover crops and names are stored encrypted inside the vault and loaded only in memory while unlocked; nothing is written to the plaintext face index."
+                        } else {
+                            "Scan this folder to detect faces, group them into people and give them names. Everything runs locally on this computer; nothing is uploaded."
+                        }),
                 )
                 .children((!scanning).then(|| {
                     Button::new("people-scan-empty")
@@ -674,8 +1116,8 @@ impl PhotosApp {
                 }))
                 .into_any_element()
         } else {
-            let cards = summaries.into_iter().map(|summary| {
-                let id = summary.id;
+            let cards = summaries.into_iter().enumerate().map(|(idx, summary)| {
+                let key = summary.key;
                 let label = summary
                     .name
                     .clone()
@@ -687,11 +1129,11 @@ impl PhotosApp {
                     summary.face_count,
                     if summary.face_count == 1 { "" } else { "s" }
                 );
-                let cover = self.people.covers.get(&id).cloned();
+                let cover = self.people.covers.get(&key).cloned();
                 let has_cover = cover.is_some();
                 let filter_label = label.clone();
                 v_flex()
-                    .id(("person-card", id as usize))
+                    .id(("person-card", idx))
                     .w(px(184.))
                     .rounded(px(10.))
                     .border_1()
@@ -724,14 +1166,14 @@ impl PhotosApp {
                             }))
                             .child(
                                 div().absolute().top(px(6.)).right(px(6.)).child(
-                                    Button::new(("person-edit", id as usize))
+                                    Button::new(("person-edit", idx))
                                         .outline()
                                         .xsmall()
                                         .icon(Icon::new(IconName::Ellipsis))
                                         .tooltip("Rename or merge")
                                         .on_click(cx.listener(move |app, _, window, cx| {
                                             cx.stop_propagation();
-                                            app.begin_people_rename(id, window, cx);
+                                            app.begin_people_rename(key, window, cx);
                                         })),
                                 ),
                             ),
@@ -755,7 +1197,7 @@ impl PhotosApp {
                             ),
                     )
                     .on_click(cx.listener(move |app, _, _, cx| {
-                        app.open_person_filter(id, filter_label.clone(), cx)
+                        app.open_person_filter(key, filter_label.clone(), cx)
                     }))
                     .into_any_element()
             });

@@ -94,14 +94,17 @@ or **File type**, and **Reverse order**. Defaults: Name/Type ascending,
 Date/Size descending (newest/largest first).
 ## People — local face recognition
 
-Click the **People** icon in the activity rail (between AI Browser and Settings) to open the native People workspace for the current folder. It runs entirely on this computer: YuNet detects faces with five landmarks and SFace creates 128-dimensional embeddings via ONNX Runtime on the CPU. Nothing is uploaded.
+Click the **People** icon in the activity rail (between AI Browser and Settings) to open the native People workspace for the current folder or unlocked vault. It runs entirely on this computer: YuNet detects faces with five landmarks and SFace creates 128-dimensional embeddings via ONNX Runtime on the CPU. Nothing is uploaded.
 
-Choose **Scan faces** to index the current folder (JPEG, PNG, WebP, BMP, TIFF). Progress shows the number of photos and faces found; unchanged files are skipped on later scans. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
+Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF). Progress shows the number of photos and faces found; unchanged folder files are skipped on later scans, and already-scanned vault items are skipped. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
+
+- Folder face data lives in the local SQLite index (`faces.sqlite` in the app data directory). Vault face boxes, embeddings, cover crops and names are stored encrypted inside `.pvlib` as face embedding bundles; they are loaded only in memory while the vault is unlocked and never written to the plaintext SQLite index. Renaming or merging in a vault rewrites the affected encrypted bundles.
+- Clicking a person card in a vault filters the unlocked vault grid to that person's items; the same filter chip clears it. Locked vaults show no face data.
 
 - Click a person card to switch back to the Image Browser filtered to that person's photos in the current folder. A **Person: Name** chip beside the search box clears the filter.
 - Click the **…** button on a person card to rename the cluster or merge it into another person cluster. Names and merges stay in the local face index (`faces.sqlite` in the app data directory).
 - In the Gallery, detected faces are outlined with native GPUI boxes; named people also show a name label. Zoom and pan keep the boxes aligned with the image.
-- Scanning is opt-in per folder. Vault face records (encrypted inside `.pvlib`) and native GPU execution providers (CoreML/ANE on macOS, DirectML on Windows) are planned next; vault images are not added to the plaintext face index.
+- Scanning is opt-in per folder/vault. The CPU backend works everywhere. On macOS the Auto backend uses CoreML (MLProgram) for YuNet detection while keeping the tiny SFace embedder on CPU (measured faster); set `ASSETVAULT_FACE_BACKEND=gpu` for CoreML on both or `ane` for Core ML CPU + Neural Engine, or `cpu` to force CPU. Native sessions fall back to CPU if they cannot initialize. Windows DirectML and Linux OpenVINO are detected when the bundled/loaded ONNX Runtime includes them; the current Windows/Linux bundles ship the CPU runtime, so they run CPU until an EP-enabled runtime is bundled.
 
 
 ## AI Browser — online discovery

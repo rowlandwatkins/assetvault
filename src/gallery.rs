@@ -400,6 +400,41 @@ impl PhotosApp {
             } else {
                 self.people.overlay_cache = None;
             }
+        } else if let Some((vi, index)) = self.vault_viewer {
+            let item_id = self
+                .vaults
+                .get(vi)
+                .and_then(|slot| slot.session.as_ref())
+                .and_then(|session| session.items.get(index))
+                .map(|item| item.id);
+            if let Some(item_id) = item_id {
+                let needs_load = self
+                    .people
+                    .vault_overlay_cache
+                    .as_ref()
+                    .is_none_or(|(cached, _)| *cached != item_id);
+                if needs_load {
+                    if let Some(session) = self
+                        .vaults
+                        .get_mut(vi)
+                        .and_then(|slot| slot.session.as_mut())
+                    {
+                        if !session.vault_faces_loaded {
+                            if let Ok(index) = crate::faces::vault::VaultFaceIndex::load(
+                                &session.library,
+                                &session.reader,
+                            ) {
+                                session.vault_faces = index;
+                                session.vault_faces_loaded = true;
+                            }
+                        }
+                        let faces = session.vault_faces.overlay_for_item(&item_id);
+                        self.people.vault_overlay_cache = Some((item_id, faces));
+                    } else {
+                        self.people.vault_overlay_cache = None;
+                    }
+                }
+            }
         }
         if let Some((nw, nh)) = dims {
             let (nw, nh) = (nw as f32, nh as f32);
@@ -429,7 +464,19 @@ impl PhotosApp {
                     .map(|(_, faces)| face_overlay_elements(faces, nw, nh, dw, dh))
                     .unwrap_or_default()
             } else {
-                Vec::new()
+                let current_id = self.vault_viewer.and_then(|(vi, index)| {
+                    self.vaults
+                        .get(vi)
+                        .and_then(|slot| slot.session.as_ref())
+                        .and_then(|session| session.items.get(index))
+                        .map(|item| item.id)
+                });
+                match (current_id, self.people.vault_overlay_cache.as_ref()) {
+                    (Some(id), Some((cached, faces))) if id == *cached => {
+                        face_overlay_elements(faces, nw, nh, dw, dh)
+                    }
+                    _ => Vec::new(),
+                }
             };
             if zoomed.is_some() || !boxes.is_empty() {
                 return div()
