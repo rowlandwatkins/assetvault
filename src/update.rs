@@ -231,6 +231,39 @@ fn cache_dir() -> PathBuf {
         .join("updates")
 }
 
+fn installed_marker_file() -> PathBuf {
+    dirs::config_dir()
+        .unwrap_or_else(|| std::env::temp_dir())
+        .join("assetvault")
+        .join("update-installed.json")
+}
+
+fn write_installed_marker(version: &str) {
+    let file = installed_marker_file();
+    if let Some(parent) = file.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let _ = std::fs::write(
+        file,
+        serde_json::json!({ "version": version }).to_string(),
+    );
+}
+
+/// Reads and removes the marker left when an update helper was launched, so
+/// the next launch can show a one-time success notification.
+pub(crate) fn take_installed_marker() -> Option<String> {
+    let file = installed_marker_file();
+    let data = std::fs::read_to_string(&file).ok()?;
+    let _ = std::fs::remove_file(&file);
+    let value: serde_json::Value = serde_json::from_str(&data).ok()?;
+    value
+        .get("version")?
+        .as_str()
+        .map(str::trim)
+        .filter(|version| !version.is_empty())
+        .map(str::to_string)
+}
+
 fn set_progress(
     shared: &Arc<Mutex<SharedProgress>>,
     phase: &str,
@@ -473,7 +506,7 @@ impl PhotosApp {
                 .background_executor()
                 .spawn(async move { fetch_manifest_blocking() })
                 .await;
-            this.update(cx, |app, cx| {
+            this.update_in(cx, |app, window, cx| {
                 app.update.busy = false;
                 match result {
                     Ok(manifest) => {
@@ -484,6 +517,13 @@ impl PhotosApp {
                                 manifest.version,
                                 env!("CARGO_PKG_VERSION")
                             );
+                            window.push_notification(
+                                Notification::info(format!(
+                                    "Update available: AssetVault {}",
+                                    manifest.version
+                                )),
+                                cx,
+                            );
                             app.update.manifest = Some(manifest);
                         } else {
                             app.update.phase = "uptodate".into();
@@ -491,9 +531,22 @@ impl PhotosApp {
                                 "AssetVault {} is up to date.",
                                 env!("CARGO_PKG_VERSION")
                             );
+                            window.push_notification(
+                                Notification::success(format!(
+                                    "AssetVault {} is up to date",
+                                    env!("CARGO_PKG_VERSION")
+                                )),
+                                cx,
+                            );
                         }
                     }
-                    Err(error) => app.update.error(error),
+                    Err(error) => {
+                        window.push_notification(
+                            Notification::error(format!("Update check failed: {error}")),
+                            cx,
+                        );
+                        app.update.error(error);
+                    }
                 }
                 cx.notify();
             })
@@ -569,7 +622,7 @@ impl PhotosApp {
                     }
                 }
                 let keep_going = this
-                    .update(cx, |app, cx| {
+                    .update_in(cx, |app, window, cx| {
                         if let Some(result) = result {
                             app.update.busy = false;
                             match result {
@@ -579,10 +632,23 @@ impl PhotosApp {
                                         "AssetVault {} downloaded and verified. Restart to install.",
                                         prepared.version
                                     );
+                                    window.push_notification(
+                                        Notification::success(format!(
+                                            "Update ready: AssetVault {} — restart to install",
+                                            prepared.version
+                                        )),
+                                        cx,
+                                    );
                                     app.update.downloaded = app.update.total;
                                     app.update.prepared = Some(prepared);
                                 }
-                                Err(error) => app.update.error(error),
+                                Err(error) => {
+                                    window.push_notification(
+                                        Notification::error(format!("Update failed: {error}")),
+                                        cx,
+                                    );
+                                    app.update.error(error);
+                                }
                             }
                             cx.notify();
                             false
@@ -615,6 +681,7 @@ impl PhotosApp {
         };
         match spawn_install_helper(&prepared) {
             Ok(()) => {
+                write_installed_marker(&prepared.version);
                 cx.quit();
             }
             Err(error) => {

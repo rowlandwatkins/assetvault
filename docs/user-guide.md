@@ -230,7 +230,7 @@ The Activity panel also includes an **ML** section listing face scans (folders a
 
 ## Updates
 
-**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and extracted, **Restart & Install** closes AssetVault and relaunches the new version.
+**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and extracted, **Restart & Install** closes AssetVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to AssetVault X.Y.Z” notification appears after the restarted app launches.
 
 Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation. See [docs/updates.md](updates.md) for the manifest schema, signing key and platform limitations.
 

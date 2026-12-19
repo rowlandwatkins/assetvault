@@ -12,6 +12,7 @@ GitHub Releases workflow.
   - the **full archive** when tag models are missing or differ.
 - The archive is verified against the SHA-256 in the signed manifest, extracted into the cache, and checked (`codesign --verify --deep --strict` on macOS). The UI then offers **Restart & Install**.
 - A detached helper waits for AssetVault to exit, replaces the app bundle/directory atomically where possible, and relaunches. The portable Windows folder uses a PowerShell helper; Linux uses `cp -a` after exit.
+- Native in-app notifications (the same toast style as “Copied: …”) announce **Update available**, **Update ready — restart to install**, **up to date**, errors, and a one-time **Updated to AssetVault X.Y.Z** success toast after the relaunched app starts.
 
 Full release archives remain self-contained for first installs/offline use. Core
 archives omit only the two large tag ONNX models; all other resources, face
