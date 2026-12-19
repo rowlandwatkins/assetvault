@@ -303,7 +303,7 @@ impl VaultFaceIndex {
 
     pub fn summaries(&self) -> Vec<VaultPersonSummary> {
         let mut photos: HashMap<u64, HashMap<ItemId, ()>> = HashMap::new();
-        let mut covers: HashMap<u64, Vec<u8>> = HashMap::new();
+        let mut covers: HashMap<u64, (f32, Vec<u8>)> = HashMap::new();
         for (item_id, records) in &self.faces {
             for record in records {
                 photos
@@ -311,9 +311,15 @@ impl VaultFaceIndex {
                     .or_default()
                     .insert(*item_id, ());
                 if !record.crop_jpeg.is_empty() {
-                    covers
-                        .entry(record.person_id)
-                        .or_insert_with(|| record.crop_jpeg.clone());
+                    let better = covers
+                        .get(&record.person_id)
+                        .is_none_or(|(score, _)| record.score > *score);
+                    if better {
+                        covers.insert(
+                            record.person_id,
+                            (record.score, record.crop_jpeg.clone()),
+                        );
+                    }
                 }
             }
         }
@@ -325,7 +331,7 @@ impl VaultFaceIndex {
                 name: person.name.clone(),
                 face_count: person.face_count,
                 photo_count: photos.get(&person.id).map_or(0, |m| m.len()),
-                cover_jpeg: covers.get(&person.id).cloned(),
+                cover_jpeg: covers.get(&person.id).map(|(_, bytes)| bytes.clone()),
             })
             .collect();
         out.sort_by(|a, b| {
@@ -517,6 +523,66 @@ impl VaultFaceIndex {
         if let Some(person) = self.people.get_mut(&into) {
             person.name = into_label;
         }
+        affected
+    }
+
+    /// Removes the cover face for a person (highest-scoring face with a
+    /// cover crop, matching `summaries()`), returning affected item ids.
+    pub fn remove_cover_face(&mut self, person_id: u64) -> Vec<ItemId> {
+        let mut best: Option<(ItemId, usize, f32, bool)> = None;
+        for (item_id, records) in &self.faces {
+            for (index, record) in records.iter().enumerate() {
+                if record.person_id != person_id {
+                    continue;
+                }
+                let has_crop = !record.crop_jpeg.is_empty();
+                let replace = match best {
+                    None => true,
+                    Some((_, _, best_score, best_crop)) => {
+                        (has_crop && !best_crop) || (has_crop == best_crop && record.score > best_score)
+                    }
+                };
+                if replace {
+                    best = Some((*item_id, index, record.score, has_crop));
+                }
+            }
+        }
+        let Some((item_id, index, _, _)) = best else {
+            return Vec::new();
+        };
+        if let Some(records) = self.faces.get_mut(&item_id) {
+            if index < records.len() {
+                records.remove(index);
+            }
+            if records.is_empty() {
+                self.faces.remove(&item_id);
+            }
+        }
+        self.rebuild_people();
+        vec![item_id]
+    }
+
+    /// Removes every face capture of a person across all vault items.
+    pub fn remove_person(&mut self, person_id: u64) -> Vec<ItemId> {
+        let mut affected = Vec::new();
+        for (item_id, records) in self.faces.iter_mut() {
+            let before = records.len();
+            records.retain(|record| record.person_id != person_id);
+            if records.len() != before {
+                affected.push(*item_id);
+            }
+        }
+        let empty: Vec<ItemId> = self
+            .faces
+            .iter()
+            .filter(|(_, records)| records.is_empty())
+            .map(|(id, _)| *id)
+            .collect();
+        for item_id in empty {
+            self.faces.remove(&item_id);
+        }
+        self.people.remove(&person_id);
+        self.rebuild_people();
         affected
     }
 
@@ -712,6 +778,32 @@ mod tests {
         assert_eq!(index.people.len(), 1);
         assert_eq!(index.people.get(&person_a).unwrap().face_count, 3);
         assert_eq!(index.faces.get(&item_a).unwrap()[0].person_id, person_a);
+    }
+
+    #[test]
+    fn vault_removes_cover_faces_and_persons_in_memory() {
+        let mut index = VaultFaceIndex::default();
+        let item_a = [1u8; 16];
+        let item_b = [2u8; 16];
+        let records = index.apply_scanned_item(
+            item_a,
+            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)],
+        );
+        let person = records[0].person_id;
+        assert_eq!(records.len(), 2);
+        assert_eq!(index.people.get(&person).unwrap().face_count, 2);
+
+        let affected = index.remove_cover_face(person);
+        assert_eq!(affected, vec![item_a]);
+        assert_eq!(index.people.get(&person).unwrap().face_count, 1);
+        let affected = index.remove_cover_face(person);
+        assert_eq!(affected, vec![item_a]);
+        assert!(index.people.get(&person).is_none());
+
+        let records = index.apply_scanned_item(item_b, &[scanned(0, 0.0, -1.0)]);
+        let other = records[0].person_id;
+        assert_eq!(index.remove_person(other), vec![item_b]);
+        assert!(index.people.is_empty());
     }
 
     #[test]

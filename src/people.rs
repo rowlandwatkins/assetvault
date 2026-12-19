@@ -10,7 +10,9 @@ use crate::vault_search::Change as VaultChange;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, Sizable as _,
     button::{Button, ButtonVariants as _},
-    h_flex, v_flex,
+    h_flex,
+    menu::{ContextMenuExt as _, PopupMenuItem},
+    v_flex,
 };
 use gpui_kit::{IntoElement, ParentElement, Styled, div, img, px};
 
@@ -685,6 +687,79 @@ impl PhotosApp {
         .detach();
     }
 
+    /// Removes the cover face capture shown on a person card (or every face
+    /// of the person when `all` is true). Original photos are untouched.
+    pub(super) fn remove_person_faces(
+        &mut self,
+        key: PersonKey,
+        all: bool,
+        cx: &mut Context<Self>,
+    ) {
+        match key {
+            PersonKey::Folder(id) => {
+                let result = FaceIndex::open_default().and_then(|mut index| {
+                    if all {
+                        index.remove_person(id)
+                    } else {
+                        index.remove_cover_face(id).map(|_| 1)
+                    }
+                });
+                match result {
+                    Ok(removed) => {
+                        self.people.rename_target = None;
+                        self.people.inline_rename = None;
+                        self.people.loaded_folder = None;
+                        self.people.overlay_cache = None;
+                        self.people.scan_notes = Some(if all {
+                            format!("Removed {removed} face capture(s) from People.")
+                        } else {
+                            "Removed this face capture from People.".into()
+                        });
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
+            }
+            PersonKey::Vault(id) => {
+                let Some(vi) = self.current_vault else { return };
+                let affected = {
+                    let Some(session) = self
+                        .vaults
+                        .get_mut(vi)
+                        .and_then(|slot| slot.session.as_mut())
+                    else {
+                        return;
+                    };
+                    if all {
+                        session.vault_faces.remove_person(id)
+                    } else {
+                        session.vault_faces.remove_cover_face(id)
+                    }
+                };
+                match self.persist_vault_people(&affected) {
+                    Ok(()) => {
+                        self.people.rename_target = None;
+                        self.people.inline_rename = None;
+                        self.people.vault_overlay_cache = None;
+                        self.people.scan_notes = Some(if all {
+                            "Removed all face captures for this person.".into()
+                        } else {
+                            "Removed this face capture from People.".into()
+                        });
+                        self.refresh_people(cx);
+                    }
+                    Err(e) => {
+                        self.people.error = Some(e);
+                        cx.notify();
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn begin_people_inline_rename(
         &mut self,
         key: PersonKey,
@@ -1175,6 +1250,7 @@ impl PhotosApp {
                 }))
                 .into_any_element()
         } else {
+            let weak_menu = cx.entity().downgrade();
             let cards = summaries.into_iter().enumerate().map(|(idx, summary)| {
                 let key = summary.key;
                 let label = summary
@@ -1193,6 +1269,7 @@ impl PhotosApp {
                 let filter_label = label.clone();
                 let editing = self.people.inline_rename == Some(key);
                 let unnamed = summary.name.is_none();
+                let face_count = summary.face_count;
                 let card = v_flex()
                     .id(("person-card", idx))
                     .w(px(184.))
@@ -1358,6 +1435,36 @@ impl PhotosApp {
                         app.open_person_filter(key, filter_label.clone(), cx)
                     }))
                 };
+                let weak_remove = weak_menu.clone();
+                let card = card.context_menu(move |menu, _, _| {
+                    let weak = weak_remove.clone();
+                    let mut menu = menu.item(
+                        PopupMenuItem::new("Remove this face capture")
+                            .danger()
+                            .on_click(move |_, _, cx| {
+                                weak.update(cx, |app, cx| {
+                                    app.remove_person_faces(key, false, cx)
+                                })
+                                .ok();
+                            }),
+                    );
+                    if face_count > 1 {
+                        let weak = weak_remove.clone();
+                        menu = menu.separator().item(
+                            PopupMenuItem::new(format!(
+                                "Remove all {face_count} faces in this person"
+                            ))
+                            .danger()
+                            .on_click(move |_, _, cx| {
+                                weak.update(cx, |app, cx| {
+                                    app.remove_person_faces(key, true, cx)
+                                })
+                                .ok();
+                            }),
+                        );
+                    }
+                    menu
+                });
                 card.into_any_element()
             });
             v_flex()
@@ -1383,7 +1490,7 @@ impl PhotosApp {
                 .border_color(cx.theme().border)
                 .text_xs()
                 .text_color(cx.theme().muted_foreground)
-                .child("Drag a person card onto another card to merge them into one person.")
+                .child("Drag a person card onto another card to merge them; right-click a card to remove a false capture.")
                 .into_any_element()
         });
         let main = main

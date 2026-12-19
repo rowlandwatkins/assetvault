@@ -539,6 +539,56 @@ impl FaceIndex {
         Ok(())
     }
 
+    /// Removes the representative/cover face shown for a person (highest
+    /// scoring face, matching the summary cover query). The person is deleted
+    /// if no faces remain. Returns the person's remaining face count.
+    pub fn remove_cover_face(&mut self, person_id: i64) -> Result<usize, String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin remove face transaction"))?;
+        let face_id: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM faces WHERE person_id = ?1 ORDER BY score DESC, id ASC LIMIT 1",
+                params![person_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(map_err("read cover face"))?;
+        if let Some(face_id) = face_id {
+            tx.execute("DELETE FROM faces WHERE id = ?1", params![face_id])
+                .map_err(map_err("delete face capture"))?;
+            recompute_person(&tx, person_id)?;
+        }
+        let remaining: i64 = tx
+            .query_row(
+                "SELECT face_count FROM people WHERE id = ?1",
+                params![person_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(map_err("read remaining people count"))?
+            .unwrap_or(0);
+        tx.commit().map_err(map_err("commit remove face"))?;
+        Ok(remaining.max(0) as usize)
+    }
+
+    /// Removes every face belonging to a person and deletes the person.
+    /// Returns the number of face captures removed.
+    pub fn remove_person(&mut self, person_id: i64) -> Result<usize, String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin remove person transaction"))?;
+        let count = tx
+            .execute("DELETE FROM faces WHERE person_id = ?1", params![person_id])
+            .map_err(map_err("delete person faces"))?;
+        tx.execute("DELETE FROM people WHERE id = ?1", params![person_id])
+            .map_err(map_err("delete person"))?;
+        tx.commit().map_err(map_err("commit remove person"))?;
+        Ok(count)
+    }
+
     /// Removes every face/person record, keeping the tables.
     pub fn clear(&mut self) -> Result<(), String> {
         self.conn
@@ -668,6 +718,50 @@ mod tests {
         assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
         assert!(index.is_file_current("/photos/a.jpg", 2, 10).unwrap());
         assert!(!index.is_file_current("/photos/a.jpg", 1, 10).unwrap());
+    }
+
+    #[test]
+    fn removing_a_capture_keeps_the_person_until_the_last_face_is_gone() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0), face([0.99, 0.1, 0.0, 0.0], 5.0)],
+            )
+            .unwrap();
+        let person = index.people().unwrap()[0].id;
+        assert_eq!(index.remove_cover_face(person).unwrap(), 1);
+        assert_eq!(index.people().unwrap()[0].face_count, 1);
+        assert_eq!(index.remove_cover_face(person).unwrap(), 0);
+        assert!(index.people().unwrap().is_empty());
+    }
+
+    #[test]
+    fn removing_a_person_removes_all_of_its_captures() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        index
+            .store_file_faces(
+                "/photos/b.jpg",
+                1,
+                10,
+                &[face([0.99, 0.1, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        let person = index.people().unwrap()[0].id;
+        assert_eq!(index.remove_person(person).unwrap(), 2);
+        assert!(index.people().unwrap().is_empty());
+        assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
+        assert!(index.faces_for_path("/photos/b.jpg").unwrap().is_empty());
     }
 
     #[test]

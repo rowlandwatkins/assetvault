@@ -101,6 +101,8 @@
 
 - [x] **Face recognition phase 3a — native CoreML/DirectML/OpenVINO backend selection** (2026-12-19) — `ort` native EP features + `ASSETVAULT_FACE_BACKEND` (`auto`/`cpu`/`gpu`/`ane`); macOS Auto uses CoreML MLProgram for YuNet (SFace CPU), `gpu`/`ane` both through CoreML with Core ML cache directory, automatic CPU fallback if native session init fails; Windows/Linux auto-detect DirectML/OpenVINO when runtime supports them. Full suite 247 passed locally.
 
+- [x] **Face recognition — right-click remove false captures** (2026-12-19) — native context menu on People cards: Remove this face capture (cover face; person disappears if empty), and Remove all N faces in this person for multi-face clusters; works for folder SQLite and encrypted vault bundles (rewrites affected bundles), original photos untouched. Verified with GPUI driver (3→2→cluster removed); 3 new unit tests (250 total).
+
 - [x] **Face recognition — inline name editing** (2026-12-19) — click a person card's name row (including "Unnamed person") to edit inline with Save/Cancel/Enter/Esc, pencil icon and hint; folder SQLite and encrypted vault bundle rename paths. Verified with GPUI driver (renamed first cluster to Bob).
 
 - [x] **Face recognition — drag-and-drop person merging** (2026-12-19) — drag a native person card onto another card to merge clusters (folder SQLite and encrypted vault bundles); native drag preview, drop-target highlight and hint; target keeps its name or adopts the dragged name if unnamed. Verified with GPUI driver (7→6 clusters, combined faces); tests added for name carry-over.
