@@ -421,6 +421,13 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
   - Verified CPU path Linux (`cargo test`); macOS CI exercises the CoreML
     detector path with the bundled official ONNX Runtime dylib. Direct NE/GPU
     verification on Mac is still needed when hardware is available.
+- **HEIC/HEIF/AVIF analysis** (2026-12-19): `media::thumb::decode_bytes_for_analysis`
+  falls back to macOS ImageIO/`sips` when the `image` crate can't decode, so
+  folder face scans, vault face scans, face crops and both tag models now work
+  on HEIC/HEIF/AVIF (private temp preview; vault bytes never persist). On
+  Windows/Linux the existing viewer limitation applies. Tag model sessions
+  deliberately run on CPU after Core ML's MLProgram compiler aborted the
+  process on the WD14 graph (SIGABRT).
 - Still pending: face search syntax, Activity-panel job integration, Windows
   DirectML/WinML and Linux GPU runtime packaging, on-device Mac GPU/ANE
   benchmarking, and a native settings backend selector/status UI.

@@ -60,12 +60,6 @@ pub fn scan_chunk(
             report.skipped += 1;
             continue;
         }
-        if crate::media::thumb::needs_preview(path) {
-            // HEIC/AVIF go through the macOS preview cache; skip for the
-            // initial CPU folder scan rather than requesting a preview here.
-            report.skipped += 1;
-            continue;
-        }
         let bytes = match std::fs::read(path) {
             Ok(bytes) => bytes,
             Err(_) => {
@@ -73,7 +67,7 @@ pub fn scan_chunk(
                 continue;
             }
         };
-        let Some(decoded) = crate::media::thumb::decode_oriented(&bytes) else {
+        let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1600) else {
             report.errors += 1;
             continue;
         };

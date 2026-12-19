@@ -98,6 +98,38 @@ pub fn decode_oriented(bytes: &[u8]) -> Option<DynamicImage> {
     Some(image)
 }
 
+/// Guesses an extension hint for `sips` from the ISOBMFF `ftyp` brand. Used
+/// for HEIC/HEIF/AVIF bytes from vault items or in-memory previews.
+pub fn image_extension_hint(bytes: &[u8]) -> &'static str {
+    if bytes.len() >= 12 && &bytes[4..8] == b"ftyp" {
+        match &bytes[8..12] {
+            b"avif" | b"avis" => return "avif",
+            b"heic" | b"heix" | b"hevc" | b"hevx" | b"mif1" | b"msf1" => return "heic",
+            _ => {}
+        }
+    }
+    "img"
+}
+
+/// Decodes an image for analysis (tagging / face detection). Uses the
+/// `image` crate first, then falls back to macOS ImageIO via `sips` for
+/// HEIC/HEIF/AVIF. `max_dim` bounds the generated preview for `sips`; the
+/// source is passed through a private temporary directory and removed
+/// immediately.
+pub fn decode_bytes_for_analysis(bytes: &[u8], max_dim: u32) -> Option<DynamicImage> {
+    if let Some(image) = decode_oriented(bytes) {
+        return Some(image);
+    }
+    let hint = image_extension_hint(bytes);
+    let jpeg = sips_jpeg_bytes(bytes, hint, max_dim)?;
+    decode_oriented(&jpeg)
+}
+
+pub fn decode_path_for_analysis(path: &Path, max_dim: u32) -> Option<DynamicImage> {
+    let bytes = std::fs::read(path).ok()?;
+    decode_bytes_for_analysis(&bytes, max_dim)
+}
+
 pub fn oriented_dimensions(path: &Path) -> Option<(u32, u32)> {
     decoder_dimensions(ImageReader::open(path).ok()?.into_decoder().ok()?)
 }
@@ -135,6 +167,13 @@ fn thumbnail_from_decoder(mut decoder: impl ImageDecoder) -> Option<Vec<u8>> {
 
 #[cfg(test)]
 mod orientation_tests {
+    #[test]
+    fn ftyp_brands_suggest_sips_extensions() {
+        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypheic\0\0\0\0"), "heic");
+        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypavif\0\0\0\0"), "avif");
+        assert_eq!(image_extension_hint(b"\xff\xd8\xff"), "img");
+    }
+
     use super::*;
 
     // Red left half, blue right half. A clockwise turn puts red at the top.
