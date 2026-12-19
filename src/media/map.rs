@@ -4,6 +4,7 @@
 //! and rasterises water, land, a graticule and a centre marker into RGBA
 //! pixels. No network access: coordinates never leave the machine.
 
+#[cfg(test)]
 use super::geo::GeoPoint;
 use std::sync::OnceLock;
 

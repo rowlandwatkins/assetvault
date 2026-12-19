@@ -17,20 +17,40 @@ fails seeing a 64-character commit id). `actions/upload-artifact@v7` is used for
 the same Node runtime generation. `macos-14` is no longer available; use
 `macos-15` (or newer).
 
+## Windows CI — `.github/workflows/windows.yml`
+
+Runs on `windows-latest` for pushes, pull requests and manual dispatch:
+
+1. install MinGW (`mingw-w64-x86_64-gcc`) from the runner's preinstalled MSYS2
+2. install the Rust beta `x86_64-pc-windows-gnu` target
+3. download the shinchiro `mpv-dev-x86_64` archive, extract `libmpv.dll.a` and
+   `libmpv-2.dll`, and expose the directory as `LIBMPV_LIB_DIR` (link) and on
+   `PATH` (runtime DLL)
+4. `cargo test --locked --target x86_64-pc-windows-gnu`
+5. `cargo build --release --locked --target x86_64-pc-windows-gnu`
+6. zip `assetvault.exe`, `libmpv-2.dll`, README and LICENSE with a SHA-256
+
+The portable Windows filesystem helpers (`src/fsutil.rs`) use
+`GetFileInformationByHandle`, `MoveFileExW` without replace, and no-follow
+checks instead of the Unix `rustix` primitives.
+
 ## Release — `.github/workflows/release.yml`
 
-Pushing a `v*` tag builds and publishes a GitHub Release with two platform jobs
+Pushing a `v*` tag builds and publishes a GitHub Release with three platform jobs
 plus a single publish job:
 
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
 2. **macOS arm64** (`macos-15`): `brew install mpv dylibbundler`, `cargo test --locked`,
    `build-app.sh release` (version from `Cargo.toml`),
    `AssetVault-<version>-macOS-arm64.zip` + sha256
-3. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages
+3. **Windows x86-64** (`windows-latest`): MinGW + `x86_64-pc-windows-gnu`,
+   shinchiro `mpv-dev` for libmpv, test, build and package `assetvault.exe` +
+   `libmpv-2.dll` as `AssetVault-<version>-windows-x86_64.zip` + sha256
+4. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages
    and `libmpv-dev`, `cargo test --locked`, `cargo build --release --locked`, package
    `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
    `AssetVault.desktop`, PNG icon) + sha256
-4. **publish** (after both builds): download both artifacts and create or
+5. **publish** (after all builds): download every artifact and create or
    update the GitHub Release with generated notes
 
 ### Cutting a release
@@ -50,6 +70,8 @@ git push origin vX.Y.Z
 The workflow publishes these assets on the GitHub Release:
 
 - `AssetVault-<version>-macOS-arm64.zip` and `.sha256`
+- `AssetVault-<version>-windows-x86_64.zip` and `.sha256` (contains
+  `assetvault.exe` + `libmpv-2.dll`; unsigned, so SmartScreen may warn)
 - `AssetVault-<version>-linux-x86_64.tar.gz` and `.sha256`
 
 ### Linux notes

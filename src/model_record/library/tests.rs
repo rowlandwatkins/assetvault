@@ -14,11 +14,16 @@ fn recursive_scan_skips_hidden_links_and_unrelated_files() {
     sample().save(&hidden).unwrap();
     fs::write(root.join("invalid.assetvault.json"), "not a record").unwrap();
     fs::write(root.join("unrelated.json"), "ignored").unwrap();
-    std::os::unix::fs::symlink(&file, root.join("alias.assetvault.json")).unwrap();
-    std::os::unix::fs::symlink(root, nested.join("loop")).unwrap();
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(&file, root.join("alias.assetvault.json")).unwrap();
+        std::os::unix::fs::symlink(root, nested.join("loop")).unwrap();
+    }
     let index = Index::scan(root, &AtomicBool::new(false));
     assert_eq!(index.items.len(), 1);
+    #[cfg(unix)]
     assert_eq!(index.skipped, 1);
+    let _ = &file;
     assert!(!index.limited);
     assert_eq!(index.items[0].path, file);
     assert!(Index::scan(root, &AtomicBool::new(true)).items.is_empty());
@@ -108,6 +113,7 @@ fn local_status_rejects_unsafe_wrong_size_and_non_weight_files() {
     fs::create_dir(&folder).unwrap();
     let outside = d.path().join("blue.safetensors");
     fs::write(&outside, [0; 1024]).unwrap();
+    #[cfg(unix)]
     std::os::unix::fs::symlink(&outside, folder.join("blue.safetensors")).unwrap();
     let mut r = sample();
     for name in ["../blue.safetensors", "short.safetensors", "notes.txt"] {

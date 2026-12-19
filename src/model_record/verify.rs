@@ -1,12 +1,10 @@
 //! Local-only checks. A record supplies a filename and reported digest, never a path.
 use super::ListedFile;
 use crate::weights::{Failure, Progress, parse_sha256};
-use rustix::fs::{Mode, OFlags, open};
 use sha2::{Digest, Sha256};
 use std::{
     fs::{File, Metadata},
     io::Read,
-    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::atomic::Ordering::Relaxed,
 };
@@ -19,6 +17,7 @@ const BLOCK: usize = 256 * 1024;
 pub(crate) struct Check {
     path: PathBuf,
     original: Metadata,
+    original_id: crate::fsutil::FileId,
     expected: [u8; 32],
 }
 
@@ -56,9 +55,12 @@ impl ListedFile {
             .as_deref()
             .and_then(parse_sha256)
             .ok_or("Present · no valid SHA-256 in record")?;
+        let original_id = crate::fsutil::file_id_of_path(&path)
+            .map_err(|_| "Cannot check file")?;
         Ok(Check {
             path,
             original,
+            original_id,
             expected,
         })
     }
@@ -73,17 +75,8 @@ impl Check {
     pub fn bytes(&self) -> u64 {
         self.original.len()
     }
-    fn unchanged(&self, now: &Metadata) -> Result<(), Failure> {
-        let old = &self.original;
-        if !now.is_file()
-            || now.dev() != old.dev()
-            || now.ino() != old.ino()
-            || now.len() != old.len()
-            || now.mtime() != old.mtime()
-            || now.mtime_nsec() != old.mtime_nsec()
-            || now.ctime() != old.ctime()
-            || now.ctime_nsec() != old.ctime_nsec()
-        {
+    fn unchanged(&self, now: &Metadata, now_id: crate::fsutil::FileId) -> Result<(), Failure> {
+        if !crate::fsutil::same_file_state(&self.original, self.original_id, now, now_id) {
             return Err(Failure::error(CHANGED));
         }
         Ok(())
@@ -96,24 +89,23 @@ impl Check {
                 "Cannot inspect file"
             })
         })?;
-        self.unchanged(&meta)
+        let id = crate::fsutil::file_id_of_path(&self.path)
+            .map_err(|_| Failure::error("Cannot inspect file"))?;
+        self.unchanged(&meta, id)
     }
     pub fn run(&self, progress: &Progress) -> Result<(), Failure> {
         progress.check()?;
         self.check_path()?;
         // Recheck the opened descriptor: a queued file might have become a link or FIFO.
-        let flags =
-            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::NOCTTY;
-        let mut file = File::from(
-            open(&self.path, flags, Mode::empty())
-                .map_err(|_| Failure::error("Cannot open local file for reading"))?,
-        );
+        let mut file = crate::fsutil::open_nofollow_read(&self.path)
+            .map_err(|_| Failure::error("Cannot open local file for reading"))?;
         let check_file = |file: &File| {
-            self.unchanged(
-                &file
-                    .metadata()
-                    .map_err(|_| Failure::error("Cannot inspect open file"))?,
-            )
+            let meta = file
+                .metadata()
+                .map_err(|_| Failure::error("Cannot inspect open file"))?;
+            let id = crate::fsutil::file_id_of_file(file)
+                .map_err(|_| Failure::error("Cannot inspect open file"))?;
+            self.unchanged(&meta, id)
         };
         check_file(&file)?;
         let digest = hash(&mut file, self.bytes(), progress)?;
@@ -191,9 +183,14 @@ mod tests {
         fs::rename(&path, &backup).unwrap();
         let p = Progress::default();
         assert!(matches!(check.run(&p),Err(Failure::Error(msg)) if msg==MISSING));
-        std::os::unix::fs::symlink(&backup, &path).unwrap();
-        assert!(check.run(&p).is_err());
-        fs::remove_file(&path).unwrap();
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&backup, &path).unwrap();
+            assert!(check.run(&p).is_err());
+            fs::remove_file(&path).unwrap();
+        }
+        #[cfg(not(unix))]
+        let _ = &backup;
         fs::write(&path, b"abc").unwrap();
         assert!(check.run(&p).is_err());
         assert_eq!(p.received.load(Relaxed), 0);

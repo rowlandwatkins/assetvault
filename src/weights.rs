@@ -213,8 +213,8 @@ impl Download {
 }
 
 pub(crate) fn check_space(folder: &std::path::Path, bytes: u64) -> Result<(), Failure> {
-    let fs = rustix::fs::statvfs(folder).map_err(|_| Failure::error("Cannot check free space"))?;
-    let available = fs.f_bavail.saturating_mul(fs.f_frsize);
+    let available = crate::fsutil::available_space(folder)
+        .map_err(|_| Failure::error("Cannot check free space"))?;
     if available.saturating_sub(RESERVE) < bytes {
         return Err(Failure::error(format!(
             "Not enough space for {} plus 64 MB reserve",

@@ -9,8 +9,6 @@ use crate::{
     weights::{self, Download, Failure, Progress, Source},
 };
 pub(crate) use review::Review;
-use rustix::fs::{CWD, RenameFlags, renameat_with};
-use std::os::unix::fs::PermissionsExt;
 use std::{
     path::{Path, PathBuf},
     sync::atomic::Ordering::Relaxed,
@@ -138,9 +136,14 @@ impl Archive {
         if needed == 0 {
             return plan.validate(&target);
         }
-        let stage = tempfile::Builder::new()
-            .prefix(".assetvault-archive-")
-            .permissions(std::fs::Permissions::from_mode(0o700))
+        let mut stage_builder = tempfile::Builder::new();
+        stage_builder.prefix(".assetvault-archive-");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            stage_builder.permissions(std::fs::Permissions::from_mode(0o700));
+        }
+        let stage = stage_builder
             .tempdir_in(&self.root)
             .map_err(|_| Failure::error("Cannot create archive in this folder"))?;
         let mut record = self.record.clone();
@@ -172,7 +175,7 @@ impl Archive {
 }
 fn publish(stage: tempfile::TempDir, target: &Path) -> Result<(), Failure> {
     // An ordinary rename could replace a directory created after preflight.
-    renameat_with(CWD, stage.path(), CWD, target, RenameFlags::NOREPLACE)
+    crate::fsutil::rename_noreplace(stage.path(), target)
         .map_err(|_| Failure::error("Cannot publish archive without replacing existing data"))?;
     let _ = stage.keep();
     Ok(())
