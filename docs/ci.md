@@ -22,7 +22,11 @@ the same Node runtime generation. `macos-14` is no longer available; use
 Runs on `windows-latest` for pushes, pull requests and manual dispatch:
 
 1. install MinGW (`mingw-w64-x86_64-gcc`) from the runner's preinstalled MSYS2
-2. install the Rust beta `x86_64-pc-windows-gnu` target
+2. install the Rust beta **GNU-host** toolchain
+   (`beta-x86_64-pc-windows-gnu`) and set `RUSTUP_TOOLCHAIN` to it. A GNU host
+   matters: with the default MSVC-host toolchain, build scripts (notably
+   `embed-resource` in `gpui`) compile as MSVC and emit a resource `.lib`
+   that MinGW's `ld` rejects with `file format not recognized`
 3. download the shinchiro `mpv-dev-x86_64` archive, extract `libmpv.dll.a` and
    `libmpv-2.dll`, and expose the directory as `LIBMPV_LIB_DIR` (link) and on
    `PATH` (runtime DLL)
