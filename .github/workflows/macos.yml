@@ -26,10 +26,11 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Fetch face models and ONNX Runtime
+      - name: Fetch face/tag models and ONNX Runtime
         run: |
           ./scripts/fetch-face-models.sh
           ./scripts/fetch-ort.sh
+          ./scripts/fetch-tag-models.sh
 
       - name: Show toolchain
         run: |

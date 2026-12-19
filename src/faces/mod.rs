@@ -96,6 +96,28 @@ fn coreml_cache_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
+/// Builds an ONNX Runtime session for an auxiliary model (e.g. SigLIP 2
+/// semantic tagging), using the shared runtime/environment and the same
+/// backend preference with automatic CPU fallback.
+pub(crate) fn build_auxiliary_session(
+    path: &Path,
+    threads: usize,
+) -> Result<Session, String> {
+    let environment = shared_environment(None)?;
+    let requested = FaceBackend::from_env();
+    let (ep, label) = choose_ep(requested);
+    if ep == EpKind::Cpu {
+        return build_session(&environment, path, threads, EpKind::Cpu);
+    }
+    match build_session(&environment, path, threads, ep) {
+        Ok(session) => Ok(session),
+        Err(error) => {
+            eprintln!("{label} for {} failed ({error}); falling back to CPU", path.display());
+            build_session(&environment, path, threads, EpKind::Cpu)
+        }
+    }
+}
+
 /// Picks the native EP for this OS/backend preference, checking whether the
 /// loaded ONNX Runtime actually includes it. Returns the EP and a short label.
 fn choose_ep(backend: FaceBackend) -> (EpKind, &'static str) {

@@ -217,6 +217,12 @@ cp "$SCRIPT_DIR/assets/faces/"*.onnx "${RESOURCES_DIR}/faces/"
 cp "$SCRIPT_DIR/assets/faces/README.md" "$SCRIPT_DIR/assets/faces/NOTICES.md" "${RESOURCES_DIR}/faces/"
 mkdir -p "${RESOURCES_DIR}/faces/licenses"
 cp "$SCRIPT_DIR/assets/faces/licenses/"* "${RESOURCES_DIR}/faces/licenses/"
+if [[ ! -f "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" ]]; then
+    echo "▸ Fetching semantic tag model…"
+    "$SCRIPT_DIR/scripts/fetch-tag-models.sh"
+fi
+mkdir -p "${RESOURCES_DIR}/tags"
+cp "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" "$SCRIPT_DIR/assets/tags/labels.bin" "$SCRIPT_DIR/assets/tags/labels.txt" "$SCRIPT_DIR/assets/tags/README.md" "${RESOURCES_DIR}/tags/"
 mkdir -p "$FRAMEWORKS_DIR"
 cp "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" "${FRAMEWORKS_DIR}/libonnxruntime.dylib"
 

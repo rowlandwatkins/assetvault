@@ -51,6 +51,14 @@ Microsoft Visual C++ runtime for the official ONNX Runtime DLL (the official
 ORT docs require the VC++ 2019 runtime; on typical systems it is already
 installed).
 
+## Semantic tag model
+
+macOS/Linux CI and release jobs run `scripts/fetch-tag-models.sh` for the
+pinned SigLIP 2 vision model (`vision_model_fp16.onnx`); Windows release jobs
+download the same SHA-256-pinned model in PowerShell. Releases bundle
+`tags/vision_model_fp16.onnx`, `labels.bin`, `labels.txt` and the model README
+alongside `faces/`. `labels.bin` is committed under `assets/tags/`.
+
 ## Release — `.github/workflows/release.yml`
 
 Pushing a `v*` tag builds and publishes a GitHub Release with three platform jobs
