@@ -395,6 +395,10 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
     today reports unavailable so those platforms currently run CPU until an
     EP-enabled runtime is bundled (DIRECTML/WinML and Linux GPU runtime
     packaging remain).
+  - Native People cards now have **click-to-edit names**: clicking the name
+    row (including "Unnamed person") opens an inline input with Save/Cancel;
+    Enter commits, Esc/Cancel closes; the name row has a pencil icon and an
+    unnamed hint. Works for folder SQLite and encrypted vault bundles.
   - Native People cards support **drag-and-drop merging**: dragging one
     cluster card onto another calls the same folder/vault merge paths (target
     name preserved, dragged name carried over if the target is unnamed), with a

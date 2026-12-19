@@ -16,6 +16,7 @@ use gpui_kit::{IntoElement, ParentElement, Styled, div, img, px};
 
 const PEOPLE_SCAN_CHUNK: usize = 6;
 const VAULT_SCAN_CHUNK: usize = 3;
+const ICON_PENCIL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>"#;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum PersonKey {
@@ -89,6 +90,7 @@ pub(crate) struct PeopleState {
     pub(crate) covers: HashMap<PersonKey, Arc<gpui_kit::RenderImage>>,
     pub(crate) cover_pending: HashSet<PersonKey>,
     pub(crate) rename_target: Option<PersonKey>,
+    pub(crate) inline_rename: Option<PersonKey>,
     pub(crate) rename_input: Entity<InputState>,
     pub(crate) filter: Option<PersonFilter>,
     /// Cached face boxes for the image currently open in the plaintext viewer.
@@ -115,6 +117,7 @@ impl PeopleState {
             covers: HashMap::new(),
             cover_pending: HashSet::new(),
             rename_target: None,
+            inline_rename: None,
             rename_input,
             filter: None,
             overlay_cache: None,
@@ -682,6 +685,28 @@ impl PhotosApp {
         .detach();
     }
 
+    pub(super) fn begin_people_inline_rename(
+        &mut self,
+        key: PersonKey,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let name = self
+            .people
+            .summaries
+            .iter()
+            .find(|s| s.key == key)
+            .and_then(|s| s.name.clone())
+            .unwrap_or_default();
+        self.people.rename_target = None;
+        self.people.inline_rename = Some(key);
+        self.people.rename_input.update(cx, |state, cx| {
+            state.set_value(name, window, cx);
+            state.focus(window, cx);
+        });
+        cx.notify();
+    }
+
     pub(super) fn begin_people_rename(
         &mut self,
         key: PersonKey,
@@ -695,6 +720,7 @@ impl PhotosApp {
             .find(|s| s.key == key)
             .and_then(|s| s.name.clone())
             .unwrap_or_default();
+        self.people.inline_rename = None;
         self.people.rename_target = Some(key);
         self.people.rename_input.update(cx, |state, cx| {
             state.set_value(name, window, cx);
@@ -704,7 +730,9 @@ impl PhotosApp {
     }
 
     pub(super) fn close_people_rename(&mut self, cx: &mut Context<Self>) {
-        if self.people.rename_target.take().is_some() {
+        let had = self.people.rename_target.take().is_some()
+            | self.people.inline_rename.take().is_some();
+        if had {
             cx.notify();
         }
     }
@@ -728,7 +756,7 @@ impl PhotosApp {
     }
 
     pub(super) fn save_people_rename(&mut self, cx: &mut Context<Self>) {
-        let Some(key) = self.people.rename_target else {
+        let Some(key) = self.people.rename_target.or(self.people.inline_rename) else {
             return;
         };
         let name = self.people.rename_input.read(cx).value().to_string();
@@ -739,6 +767,7 @@ impl PhotosApp {
                 {
                     Ok(()) => {
                         self.people.rename_target = None;
+                        self.people.inline_rename = None;
                         self.people.loaded_folder = None;
                         self.people.overlay_cache = None;
                         self.refresh_people(cx);
@@ -764,6 +793,7 @@ impl PhotosApp {
                 match self.persist_vault_people(&affected) {
                     Ok(()) => {
                         self.people.rename_target = None;
+                        self.people.inline_rename = None;
                         self.people.vault_overlay_cache = None;
                         self.refresh_people(cx);
                     }
@@ -792,6 +822,7 @@ impl PhotosApp {
                 {
                     Ok(()) => {
                         self.people.rename_target = None;
+                        self.people.inline_rename = None;
                         self.people.loaded_folder = None;
                         self.people.overlay_cache = None;
                         self.refresh_people(cx);
@@ -825,6 +856,7 @@ impl PhotosApp {
                 match self.persist_vault_people(&affected) {
                     Ok(()) => {
                         self.people.rename_target = None;
+                        self.people.inline_rename = None;
                         self.people.vault_overlay_cache = None;
                         self.refresh_people(cx);
                     }
@@ -1159,7 +1191,9 @@ impl PhotosApp {
                 let cover = self.people.covers.get(&key).cloned();
                 let has_cover = cover.is_some();
                 let filter_label = label.clone();
-                v_flex()
+                let editing = self.people.inline_rename == Some(key);
+                let unnamed = summary.name.is_none();
+                let card = v_flex()
                     .id(("person-card", idx))
                     .w(px(184.))
                     .rounded(px(10.))
@@ -1205,35 +1239,94 @@ impl PhotosApp {
                                 ),
                             ),
                     )
-                    .child(
+                    .child(if editing {
+                        v_flex()
+                            .id(("person-inline-form", idx))
+                            .p_2()
+                            .gap_1()
+                            .on_click(|_, _, cx| cx.stop_propagation())
+                            .child(Input::new(&self.people.rename_input))
+                            .child(
+                                h_flex()
+                                    .justify_end()
+                                    .gap_1()
+                                    .child(
+                                        Button::new(("person-inline-cancel", idx))
+                                            .ghost()
+                                            .xsmall()
+                                            .label("Cancel")
+                                            .on_click(cx.listener(|app, _, window, cx| {
+                                                cx.stop_propagation();
+                                                app.close_people_rename(cx);
+                                                app.focus_handle.focus(window, cx);
+                                            })),
+                                    )
+                                    .child(
+                                        Button::new(("person-inline-save", idx))
+                                            .primary()
+                                            .xsmall()
+                                            .label("Save")
+                                            .on_click(cx.listener(|app, _, _, cx| {
+                                                cx.stop_propagation();
+                                                app.save_people_rename(cx);
+                                            })),
+                                    ),
+                            )
+                            .into_any_element()
+                    } else {
                         v_flex()
                             .p_2()
                             .gap_1()
                             .child(
-                                div()
-                                    .text_sm()
-                                    .font_weight(gpui_kit::FontWeight::MEDIUM)
-                                    .text_ellipsis()
-                                    .child(label.clone()),
+                                h_flex()
+                                    .id(("person-name", idx))
+                                    .w_full()
+                                    .items_center()
+                                    .gap_1()
+                                    .rounded(px(4.))
+                                    .px(px(4.))
+                                    .py(px(2.))
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(cx.theme().secondary))
+                                    .on_click(cx.listener(
+                                        move |app, _, window, cx| {
+                                            cx.stop_propagation();
+                                            app.begin_people_inline_rename(key, window, cx);
+                                        },
+                                    ))
+                                    .child(
+                                        div()
+                                            .flex_1()
+                                            .min_w_0()
+                                            .text_sm()
+                                            .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                            .text_ellipsis()
+                                            .text_color(if unnamed {
+                                                cx.theme().muted_foreground
+                                            } else {
+                                                cx.theme().foreground
+                                            })
+                                            .child(label.clone()),
+                                    )
+                                    .child(svg_icon(
+                                        ICON_PENCIL,
+                                        13.,
+                                        cx.theme().muted_foreground,
+                                    )),
                             )
                             .child(
                                 div()
+                                    .px(px(4.))
                                     .text_xs()
                                     .text_color(cx.theme().muted_foreground)
-                                    .child(subtitle),
-                            ),
-                    )
-                    .on_drag(
-                        DraggedPerson {
-                            key,
-                            label: label.clone(),
-                        },
-                        |dragged: &DraggedPerson, _, _, cx| {
-                            cx.new(|_| PersonDragPreview {
-                                label: dragged.label.clone(),
-                            })
-                        },
-                    )
+                                    .child(if unnamed {
+                                        format!("{subtitle} · click the name to edit")
+                                    } else {
+                                        subtitle.clone()
+                                    }),
+                            )
+                            .into_any_element()
+                    })
                     .drag_over::<DraggedPerson>(move |style, dragged, _, cx| {
                         if dragged.key != key {
                             style
@@ -1246,10 +1339,26 @@ impl PhotosApp {
                     .on_drop(cx.listener(move |app, dragged: &DraggedPerson, _, cx| {
                         app.merge_people_into(dragged.key, key, cx);
                     }))
+                    ;
+                let card = if editing {
+                    card
+                } else {
+                    card.on_drag(
+                        DraggedPerson {
+                            key,
+                            label: label.clone(),
+                        },
+                        |dragged: &DraggedPerson, _, _, cx| {
+                            cx.new(|_| PersonDragPreview {
+                                label: dragged.label.clone(),
+                            })
+                        },
+                    )
                     .on_click(cx.listener(move |app, _, _, cx| {
                         app.open_person_filter(key, filter_label.clone(), cx)
                     }))
-                    .into_any_element()
+                };
+                card.into_any_element()
             });
             v_flex()
                 .id("people-scroll")
