@@ -216,6 +216,8 @@ impl PhotosApp {
                             app.select_people(window, cx);
                         })),
                 )
+                .child(heading("Updates"))
+                .child(self.update_settings_ui(cx))
         };
         let card = v_flex()
             .id("browser-settings-card")

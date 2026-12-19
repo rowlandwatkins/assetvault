@@ -228,6 +228,12 @@ The queue and last 30 finished jobs are in memory for this session only. **Clear
 
 The Activity panel also includes an **ML** section listing face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 face(s)`), completed summaries, failures and cancellations. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
 
+## Updates
+
+**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and extracted, **Restart & Install** closes AssetVault and relaunches the new version.
+
+Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation. See [docs/updates.md](updates.md) for the manifest schema, signing key and platform limitations.
+
 ## Gallery
 
 Double-click an item or press **Space** or **Enter** on a selection. The gallery
