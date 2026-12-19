@@ -54,10 +54,12 @@ installed).
 ## Semantic tag model
 
 macOS/Linux CI and release jobs run `scripts/fetch-tag-models.sh` for the
-pinned SigLIP 2 vision model (`vision_model_fp16.onnx`); Windows release jobs
-download the same SHA-256-pinned model in PowerShell. Releases bundle
-`tags/vision_model_fp16.onnx`, `labels.bin`, `labels.txt` and the model README
-alongside `faces/`. `labels.bin` is committed under `assets/tags/`.
+pinned SigLIP 2 vision model (`vision_model_fp16.onnx`) and WD ViT Tagger v3
+(`wd-vit-tagger-v3.onnx`); Windows release jobs download the same
+SHA-256-pinned models in PowerShell. Releases bundle both ONNX models,
+`labels.bin`, `labels.txt`, `danbooru_tags.csv`, the licence notice and the
+model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
+committed under `assets/tags/`.
 
 ## Release — `.github/workflows/release.yml`
 
