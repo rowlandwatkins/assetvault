@@ -70,6 +70,13 @@ jobs:
           ZIP="AssetVault-${VERSION}-macOS-arm64.zip"
           ditto -c -k --keepParent target/AssetVault.app "$ZIP"
           shasum -a 256 "$ZIP" | tee "${ZIP}.sha256"
+          # Core archive for updater (large tag ONNX models are preserved from the installed app)
+          CORE="AssetVault-${VERSION}-core-macOS-arm64.zip"
+          rm -rf staging-core && mkdir -p staging-core
+          ditto target/AssetVault.app staging-core/AssetVault.app
+          rm -f staging-core/AssetVault.app/Contents/Resources/tags/vision_model_fp16.onnx                 staging-core/AssetVault.app/Contents/Resources/tags/wd-vit-tagger-v3.onnx
+          ditto -c -k --keepParent staging-core/AssetVault.app "$CORE"
+          shasum -a 256 "$CORE" | tee "${CORE}.sha256"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -77,6 +84,8 @@ jobs:
           path: |
             AssetVault-*-macOS-arm64.zip
             AssetVault-*-macOS-arm64.zip.sha256
+            AssetVault-*-core-macOS-arm64.zip
+            AssetVault-*-core-macOS-arm64.zip.sha256
           retention-days: 7
 
   windows:
@@ -190,6 +199,16 @@ jobs:
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash
           "{0}  {1}" -f $hash.ToLower(), $zip | Set-Content "$zip.sha256"
+          # Core archive for updater (tag ONNX models preserved from installed app)
+          $coreStage = "staging-core\AssetVault-windows-x86_64"
+          Remove-Item -Recurse -Force staging-core -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $coreStage | Out-Null
+          Copy-Item -Path "$stage\*" -Destination $coreStage -Recurse
+          Remove-Item -Force "$coreStage\tags\vision_model_fp16.onnx", "$coreStage\tags\wd-vit-tagger-v3.onnx"
+          $coreZip = "AssetVault-$version-core-windows-x86_64.zip"
+          Compress-Archive -Path "$coreStage\*" -DestinationPath $coreZip -Force
+          $coreHash = (Get-FileHash -Algorithm SHA256 $coreZip).Hash
+          "{0}  {1}" -f $coreHash.ToLower(), $coreZip | Set-Content "$coreZip.sha256"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -197,6 +216,8 @@ jobs:
           path: |
             AssetVault-*-windows-x86_64.zip
             AssetVault-*-windows-x86_64.zip.sha256
+            AssetVault-*-core-windows-x86_64.zip
+            AssetVault-*-core-windows-x86_64.zip.sha256
           retention-days: 7
 
   linux:
@@ -274,6 +295,12 @@ jobs:
             > "staging/${STAGE}/AssetVault.desktop"
           tar -czf "$ARCHIVE" -C staging "$STAGE"
           sha256sum "$ARCHIVE" | tee "${ARCHIVE}.sha256"
+          CORE="AssetVault-${VERSION}-core-linux-x86_64.tar.gz"
+          rm -rf staging-core && mkdir -p "staging-core/${STAGE}"
+          cp -a "staging/${STAGE}/." "staging-core/${STAGE}/"
+          rm -f "staging-core/${STAGE}/tags/vision_model_fp16.onnx"                 "staging-core/${STAGE}/tags/wd-vit-tagger-v3.onnx"
+          tar -czf "$CORE" -C staging-core "$STAGE"
+          sha256sum "$CORE" | tee "${CORE}.sha256"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -281,6 +308,8 @@ jobs:
           path: |
             AssetVault-*-linux-x86_64.tar.gz
             AssetVault-*-linux-x86_64.tar.gz.sha256
+            AssetVault-*-core-linux-x86_64.tar.gz
+            AssetVault-*-core-linux-x86_64.tar.gz.sha256
           retention-days: 7
 
   publish:
@@ -303,6 +332,53 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Generate signed update manifest
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          python3 - "$VERSION" <<'PY'
+          import hashlib, json, pathlib, sys
+          version = sys.argv[1]
+          dist = pathlib.Path("dist")
+          def entry(platform):
+              core = f"AssetVault-{version}-core-{platform}"
+              full = f"AssetVault-{version}-{platform}"
+              if platform in ("macOS-arm64", "windows-x86_64"):
+                  core += ".zip"; full += ".zip"
+              else:
+                  core += ".tar.gz"; full += ".tar.gz"
+              def info(name):
+                  p = dist / name
+                  data = p.read_bytes()
+                  return name, hashlib.sha256(data).hexdigest(), len(data)
+              cf, csh, csz = info(core)
+              ff, fsh, fsz = info(full)
+              return {
+                  "core_file": cf, "core_sha256": csh, "core_size": csz,
+                  "full_file": ff, "full_sha256": fsh, "full_size": fsz,
+              }
+          manifest = {
+              "version": version,
+              "platforms": {
+                  "macos-arm64": entry("macOS-arm64"),
+                  "windows-x86_64": entry("windows-x86_64"),
+                  "linux-x86_64": entry("linux-x86_64"),
+              },
+              "tag_models": [
+                  {"file": "vision_model_fp16.onnx", "sha256": "fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db"},
+                  {"file": "wd-vit-tagger-v3.onnx", "sha256": "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6"},
+              ],
+          }
+          (dist / "latest.json").write_text(json.dumps(manifest, separators=(",", ":")))
+          PY
+          umask 077
+          printf '%s\n' "$ASSETVAULT_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
+          openssl pkeyutl -sign -inkey "$RUNNER_TEMP/update-key.pem" -rawin -in dist/latest.json -out "$RUNNER_TEMP/latest.sig"
+          base64 -w0 "$RUNNER_TEMP/latest.sig" > dist/latest.json.sig
+          rm -f "$RUNNER_TEMP/update-key.pem" "$RUNNER_TEMP/latest.sig"
+        env:
+          ASSETVAULT_UPDATE_SIGNING_KEY: ${{ secrets.ASSETVAULT_UPDATE_SIGNING_KEY }}
 
       - name: List release assets
         run: ls -lh dist

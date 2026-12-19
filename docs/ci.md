@@ -61,6 +61,16 @@ SHA-256-pinned models in PowerShell. Releases bundle both ONNX models,
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
 committed under `assets/tags/`.
 
+## Updates — core/full archives and signed manifest
+
+Each platform release job also packages a `*-core-*` archive without the two
+large tag ONNX models (`AssetVault-<version>-core-<platform>...`) alongside the
+full offline archive. The `publish` job generates `latest.json` with archive
+names, sizes, SHA-256 hashes and tag-model pins, signs it with OpenSSL Ed25519
+using the repository secret `ASSETVAULT_UPDATE_SIGNING_KEY`, and uploads
+`latest.json` + `latest.json.sig` to the GitHub Release. The public key is
+embedded in `src/update.rs`. See [updates.md](updates.md).
+
 ## Release — `.github/workflows/release.yml`
 
 Pushing a `v*` tag builds and publishes a GitHub Release with three platform jobs

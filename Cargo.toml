@@ -1,6 +1,6 @@
 [package]
 name = "assetvault"
-version = "0.4.0"
+version = "0.5.0"
 description = "AssetVault — a GPU-accelerated photo viewer with encrypted vaults, 3D models and offline maps"
 edition = "2024"
 
@@ -35,6 +35,7 @@ url = "2"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "stream", "rustls-tls", "gzip", "brotli", "deflate"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "sync", "time", "io-util"] }
 libmpv-sys = "3.1.0"
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-24", "coreml", "directml", "openvino"] }
 
 [lints.rust]

@@ -13,6 +13,7 @@ mod panels;
 mod settings;
 mod shell;
 mod tags;
+mod update;
 mod vault;
 mod vault_search;
 mod weights;
@@ -64,6 +65,7 @@ gpui_kit::actions!(
         NewFolder,
         About,
         OpenSettings,
+        CheckForUpdates,
         HideApp,
         HideOthers,
         ShowAll,
@@ -164,6 +166,7 @@ fn build_app_menus(cx: &App) -> Vec<Menu> {
             name: APP_NAME.into(),
             items: vec![
                 MenuItem::action(format!("About {APP_NAME}"), About),
+                MenuItem::action("Check for Updates…", CheckForUpdates),
                 MenuItem::separator(),
                 MenuItem::action("Settings…", OpenSettings),
                 MenuItem::separator(),
@@ -501,6 +504,8 @@ struct PhotosApp {
     people: people::PeopleState,
     /// In-memory semantic tag cache (model labels, never written to disk).
     tags: tags::TagState,
+    /// Update manifest / download state.
+    update: update::UpdateState,
     /// Seek bar for the video viewer.
     video_slider: Entity<SliderState>,
 }
@@ -607,7 +612,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Menus & About",
-        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide.",
+        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, downloads a verified core or full update and offers Restart & Install. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide.",
         image: include_bytes!("../assets/guide/12-about.jpg"),
     },
 ];
@@ -1437,6 +1442,7 @@ impl PhotosApp {
             video_slider,
             people,
             tags: Default::default(),
+            update: Default::default(),
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -5576,6 +5582,7 @@ impl Render for PhotosApp {
             .track_focus(&self.focus_handle)
             .key_context(if self.gallery_open() { "Gallery" } else { "Browser" })
             .on_action(cx.listener(|app, _: &OpenSettings, window, cx| app.show_settings(window, cx)))
+            .on_action(cx.listener(|app, _: &CheckForUpdates, _, cx| app.check_for_updates(cx)))
             .on_action(cx.listener(|app, _: &CloseViewer, window, cx| {
                 if app.settings_open {
                     app.dismiss_settings(window, cx);
