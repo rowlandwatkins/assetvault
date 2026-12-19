@@ -551,7 +551,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "People — local face recognition",
-        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); drag a person card onto another card to merge them, or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
+        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click a person's name (including Unnamed person) to edit it inline, drag a person card onto another card to merge them, or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
         image: include_bytes!("../assets/guide/20-people.jpg"),
     },
     GuideSection {
@@ -5524,7 +5524,7 @@ impl Render for PhotosApp {
                     app.dismiss_settings(window, cx);
                     return;
                 }
-                if app.people.rename_target.is_some() {
+                if app.people.rename_target.is_some() || app.people.inline_rename.is_some() {
                     app.close_people_rename(cx);
                     app.focus_handle.focus(window, cx);
                     return;
