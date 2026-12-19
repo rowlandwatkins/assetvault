@@ -287,6 +287,8 @@ Selecting a folder photo or an unlocked vault item shows a **Tags** tab beside *
 
 Tags are computed off the UI thread and cached in memory for the session; vault tags are never written to disk and are cleared when the vault is locked or closed. The models and vocabulary are local; if a model is missing, its section shows instructions to run `scripts/fetch-tag-models.sh`. Release builds include both models and the tag tables. `labels.txt` → `labels.bin` is replaceable via `scripts/make-tag-labels.py` (text tower required) for a custom SigLIP vocabulary.
 
+**HEIC / HEIF / AVIF:** on macOS, tagging (and face scans) decode these through macOS ImageIO (`sips`) into a temporary preview first, using the same private temporary-directory path as the viewer; no plaintext vault image persists. Folder photos and unlocked vault items are both supported. On Windows/Linux, HEIC/HEIF/AVIF analysis is unavailable unless the image has a cached JPEG preview (the same limitation as the viewer).
+
 
 ## Location and maps
 

@@ -76,6 +76,9 @@ bundle the models in `faces/` and the runtime (`libonnxruntime.dylib`,
 `onnxruntime.dll` or `libonnxruntime.so`) next to the binary / in
 `Contents/Frameworks`. Models and runtime are git-ignored and SHA-256 pinned.
 
+HEIC/HEIF/AVIF photos are supported for tagging and face scans on macOS via
+ImageIO/`sips` (private temp preview), including unlocked vault items.
+
 Semantic image tags use **SigLIP 2** (`vision_model_fp16.onnx`, Apache-2.0) and
 a committed `assets/tags/labels.bin` vocabulary; Danbooru tags use **WD ViT
 Tagger v3** (`wd-vit-tagger-v3.onnx`, Apache-2.0) with the committed

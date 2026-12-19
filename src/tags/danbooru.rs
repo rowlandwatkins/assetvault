@@ -309,7 +309,7 @@ mod tests {
             return;
         }
         let bytes = std::fs::read(&path).unwrap();
-        let decoded = crate::media::thumb::decode_oriented(&bytes)
+        let decoded = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1024)
             .unwrap()
             .to_rgb8();
         let tags = describe_rgb(&decoded).expect("describe danbooru");

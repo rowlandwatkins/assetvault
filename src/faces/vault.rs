@@ -639,7 +639,7 @@ pub fn scan_vault_chunk(
                 continue;
             }
         };
-        let Some(decoded) = crate::media::thumb::decode_oriented(&bytes) else {
+        let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1600) else {
             report.errors += 1;
             continue;
         };

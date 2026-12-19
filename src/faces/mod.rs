@@ -96,26 +96,19 @@ fn coreml_cache_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
-/// Builds an ONNX Runtime session for an auxiliary model (e.g. SigLIP 2
-/// semantic tagging), using the shared runtime/environment and the same
-/// backend preference with automatic CPU fallback.
+/// Builds an ONNX Runtime session for an auxiliary model (SigLIP 2 / WD14
+/// taggers) on the shared runtime/environment CPU provider.
+///
+/// Tag models stay on CPU deliberately: Core ML's MLProgram compiler aborts
+/// the process on the WD ViT Tagger v3 graph (SIGABRT) and its partition
+/// overhead is high for these one-shot classifiers, so CPU is the reliable
+/// cross-platform path.
 pub(crate) fn build_auxiliary_session(
     path: &Path,
     threads: usize,
 ) -> Result<Session, String> {
     let environment = shared_environment(None)?;
-    let requested = FaceBackend::from_env();
-    let (ep, label) = choose_ep(requested);
-    if ep == EpKind::Cpu {
-        return build_session(&environment, path, threads, EpKind::Cpu);
-    }
-    match build_session(&environment, path, threads, ep) {
-        Ok(session) => Ok(session),
-        Err(error) => {
-            eprintln!("{label} for {} failed ({error}); falling back to CPU", path.display());
-            build_session(&environment, path, threads, EpKind::Cpu)
-        }
-    }
+    build_session(&environment, path, threads, EpKind::Cpu)
 }
 
 /// Picks the native EP for this OS/backend preference, checking whether the
@@ -455,8 +448,7 @@ pub fn encode_jpeg(image: &image::RgbImage, quality: u8) -> Option<Vec<u8>> {
 /// thumbnail (for the native People cards). Best effort; unsupported images
 /// return `None`.
 pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::RgbaImage> {
-    let bytes = std::fs::read(path).ok()?;
-    let decoded = crate::media::thumb::decode_oriented(&bytes)?.to_rgb8();
+    let decoded = crate::media::thumb::decode_path_for_analysis(path, 1024)?.to_rgb8();
     let rgb = face_crop_rgb(&decoded, bbox, size)?;
     Some(image::DynamicImage::ImageRgb8(rgb).to_rgba8())
 }
