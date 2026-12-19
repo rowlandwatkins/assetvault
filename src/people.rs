@@ -1378,6 +1378,7 @@ impl PhotosApp {
                                             .text_sm()
                                             .font_weight(gpui_kit::FontWeight::MEDIUM)
                                             .text_ellipsis()
+                                            .whitespace_nowrap()
                                             .text_color(if unnamed {
                                                 cx.theme().muted_foreground
                                             } else {
