@@ -867,16 +867,23 @@ fn face_overlay_elements(
                 .rounded(px(3.))
                 .hover(|style| style.border_color(rgb(0x7dd3fc)));
             if let Some(name) = face.name.as_deref().filter(|n| !n.trim().is_empty()) {
+                // Keep the label on one line: the face box can be much narrower
+                // than the name, and an absolute shrink-to-fit label would
+                // otherwise wrap vertically inside the box width. Place it
+                // inside the box near the top edge if there is no room above.
+                let label_top = if top >= 20.0 { -18.0 } else { 2.0 };
                 el = el.child(
                     div()
                         .absolute()
                         .left(px(0.))
-                        .top(px(-18.))
-                        .px_1()
+                        .top(px(label_top))
+                        .px(px(5.))
+                        .py(px(2.))
                         .rounded(px(3.))
                         .bg(gpui_kit::rgba(0x000000cc))
                         .text_color(rgb(0xffffff))
                         .text_xs()
+                        .whitespace_nowrap()
                         .opacity(0.0)
                         .group_hover("face-box", |style| style.opacity(1.0))
                         .child(name.to_string()),
