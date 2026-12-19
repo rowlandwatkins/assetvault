@@ -60,8 +60,11 @@ fn publishes_only_a_complete_set_and_keeps_existing_archive() {
     );
     assert_eq!(p.received.load(Relaxed), 6);
     assert_eq!(p.previews_done.load(Relaxed), 2);
-    use std::os::unix::fs::PermissionsExt;
-    assert_eq!(target.metadata().unwrap().permissions().mode() & 0o077, 0);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(target.metadata().unwrap().permissions().mode() & 0o077, 0);
+    }
     assert_eq!(target.read_dir().unwrap().count(), 4);
     for id in [61, 62] {
         let path = target.join(format!("civitai-5-42-image-{id}.assetvault.json"));
@@ -179,9 +182,15 @@ fn update_rejects_unknown_archive_and_conflicting_file_before_download() {
     assert!(matches!(attempt(),Err(Failure::Error(msg)) if msg.contains("mismatch")));
     assert_eq!(fs::read(&file).unwrap(), b"bad");
     fs::remove_file(&file).unwrap();
-    std::os::unix::fs::symlink("outside", &file).unwrap();
-    assert!(attempt().is_err());
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink("outside", &file).unwrap();
+        assert!(attempt().is_err());
+    }
+    #[cfg(unix)]
     assert_eq!(folder.read_dir().unwrap().count(), 2);
+    #[cfg(not(unix))]
+    assert_eq!(folder.read_dir().unwrap().count(), 1);
 }
 #[test]
 fn refuses_a_directory_created_during_publication() {

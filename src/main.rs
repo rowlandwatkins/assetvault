@@ -15,6 +15,7 @@ mod vault_search;
 mod weights;
 mod model_record;
 mod video;
+mod fsutil;
 use vault_search::{Change as VaultChange, VaultView};
 
 use display::{DEFAULT_SIZE, DisplayOptions, MAX_SIZE, MIN_SIZE};
@@ -2601,7 +2602,11 @@ impl PhotosApp {
         );
         #[cfg(target_os = "macos")]
         let _ = std::process::Command::new("open").arg(&url).spawn();
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(target_os = "windows")]
+        let _ = std::process::Command::new("cmd")
+            .args(["/C", "start", "", &url])
+            .spawn();
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
     }
 

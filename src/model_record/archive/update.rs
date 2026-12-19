@@ -4,11 +4,7 @@ use crate::{
     model_record::{Check, is_record},
     weights::{Source, parse_sha256},
 };
-use rustix::fs::{CWD, Mode, OFlags, RenameFlags, open, renameat_with};
-use std::{
-    collections::HashSet, fs::File, os::unix::fs::MetadataExt, path::Path,
-    sync::atomic::Ordering::Relaxed,
-};
+use std::{collections::HashSet, path::Path, sync::atomic::Ordering::Relaxed};
 
 const CHANGED: &str = "Archive folder changed · review the destination again";
 const CONFLICT: &str = "Archive does not match this model and version";
@@ -18,7 +14,7 @@ pub(super) struct Plan<'a> {
     pub stills: Vec<&'a Still>,
     pub metadata: bool,
     pub checks: Vec<Check>,
-    folder: Option<File>,
+    folder: Option<crate::fsutil::DirGuard>,
 }
 impl<'a> Plan<'a> {
     pub fn prepare(job: &'a Archive, target: &Path, progress: &Progress) -> Result<Self, Failure> {
@@ -40,11 +36,9 @@ impl<'a> Plan<'a> {
                 Err(_) => return Err(Failure::error("Cannot inspect archive destination")),
             }
         }
-        let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC | OFlags::NOFOLLOW;
-        let folder =
-            File::from(open(target, flags, Mode::empty()).map_err(|_| {
-                Failure::error("Select the library containing the existing archive")
-            })?);
+        let folder = crate::fsutil::DirGuard::open(target).map_err(|_| {
+            Failure::error("Select the library containing the existing archive")
+        })?;
         let mut found = false;
         let mut images = HashSet::new();
         let entries = target.read_dir().map_err(|_| Failure::error(CHANGED))?;
@@ -106,15 +100,10 @@ impl<'a> Plan<'a> {
         Ok(plan)
     }
     pub fn validate(&self, target: &Path) -> Result<(), Failure> {
-        if let Some(folder) = &self.folder {
-            let initial = folder.metadata().map_err(|_| Failure::error(CHANGED))?;
-            let current = target
-                .symlink_metadata()
-                .map_err(|_| Failure::error(CHANGED))?;
-            if !current.is_dir() || current.dev() != initial.dev() || current.ino() != initial.ino()
-            {
-                return Err(Failure::error(CHANGED));
-            }
+        if let Some(folder) = &self.folder
+            && !folder.matches(target)
+        {
+            return Err(Failure::error(CHANGED));
         }
         for check in &self.checks {
             check.check_path()?;
@@ -123,9 +112,9 @@ impl<'a> Plan<'a> {
     }
     pub fn publish(self, stage: tempfile::TempDir, target: &Path) -> Result<(), Failure> {
         self.validate(target)?;
-        let Some(folder) = self.folder else {
+        if self.folder.is_none() {
             return super::publish(stage, target);
-        };
+        }
         // All verification and transfers have finished. Publish each complete file
         // exclusively. If interrupted here, a retry can safely fill the gaps.
         let mut paths = stage
@@ -140,8 +129,8 @@ impl<'a> Plan<'a> {
         for path in &paths {
             let name = path.file_name().ok_or_else(|| Failure::error(CHANGED))?;
             if !matches!(
-                rustix::fs::statat(&folder, name, rustix::fs::AtFlags::SYMLINK_NOFOLLOW),
-                Err(rustix::io::Errno::NOENT)
+                target.join(name).symlink_metadata(),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound
             ) {
                 return Err(Failure::error(
                     "Update conflict · an item with this name already exists",
@@ -151,7 +140,7 @@ impl<'a> Plan<'a> {
         paths.sort_by_key(|path| is_record(path));
         for path in paths {
             let name = path.file_name().ok_or_else(|| Failure::error(CHANGED))?;
-            renameat_with(CWD, &path, &folder, name, RenameFlags::NOREPLACE).map_err(|_| {
+            crate::fsutil::rename_noreplace(&path, &target.join(name)).map_err(|_| {
                 Failure::error("Update interrupted · refresh Library and review existing files")
             })?;
         }

@@ -185,12 +185,8 @@ impl Record {
         }
         // Library scans also open records automatically. Don't follow a symlink or
         // block on a FIFO if a directory entry changed since enumeration.
-        use rustix::fs::{Mode, OFlags, open};
-        let flags =
-            OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK | OFlags::NOCTTY;
-        let file = std::fs::File::from(
-            open(path, flags, Mode::empty()).map_err(|_| "Cannot open the selected record.")?,
-        );
+        let file = crate::fsutil::open_nofollow_read(path)
+            .map_err(|_| "Cannot open the selected record.")?;
         let meta = file.metadata().map_err(|_| INVALID)?;
         if !meta.is_file() {
             return Err(INVALID);

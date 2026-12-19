@@ -64,12 +64,16 @@ need `brew install mpv`, and release builds also need `dylibbundler` to copy
 libmpv and its Homebrew dependencies into `AssetVault.app/Contents/Frameworks`
 (the macOS release app is self-contained). Linux builds need `libmpv-dev`; the
 Linux release archive needs the `libmpv2` runtime package (or full `mpv`).
+Windows builds use the Rust `x86_64-pc-windows-gnu` target, MinGW, and the
+shinchiro `mpv-dev` `libmpv.dll.a`; the release zip bundles `libmpv-2.dll`.
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on
-first launch) and Linux x86-64 (`AssetVault-<version>-linux-x86_64.tar.gz`),
-each with a SHA-256 checksum. The Linux build needs X11/XWayland, Vulkan, and
-the runtime libraries listed in [docs/ci.md](docs/ci.md).
+first launch), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
+`libmpv-2.dll` bundled) and Linux x86-64
+(`AssetVault-<version>-linux-x86_64.tar.gz`), each with a SHA-256 checksum.
+The Linux build needs X11/XWayland, Vulkan, and the runtime libraries listed in
+[docs/ci.md](docs/ci.md).
 
 Development driving (debug builds only):
 

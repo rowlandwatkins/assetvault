@@ -4,7 +4,8 @@
 
 ## In Progress
 
-- [ ] Review native Civitai video playback (libmpv) on macOS and Linux: open Videos → Play video / double-click, confirm play/pause, seek slider, ±5 s, mute, audio, landscape/vertical aspect, loading/error states, Esc closes and stops audio.
+- [ ] Review native Civitai video playback (libmpv) on macOS, Linux and Windows: open Videos → Play video / double-click, confirm play/pause, seek slider, ±5 s, mute, audio, landscape/vertical aspect, loading/error states, Esc closes and stops audio.
+- [ ] Review Windows build on real hardware: launch from the zip, check GPUI rendering, folder/file picker, vaults, AI Browser, libmpv video playback and model downloads; confirm SmartScreen and required Vulkan runtime behaviour.
 
 - [ ] Review Stage 10 Library status, availability menu and storage footer on macOS, including narrow windows.
 
@@ -94,6 +95,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Windows x86-64 support and release packaging** (2026-12-19) — cross-platform `src/fsutil.rs` replaces Unix-only rustix/metadata paths (Windows file IDs via `GetFileInformationByHandle`, no-replace `MoveFileExW`, disk-space API, no-follow checks); added Windows CI (`.github/workflows/windows.yml`) and Windows release job using MinGW `x86_64-pc-windows-gnu` + shinchiro `mpv-dev`, packaging `assetvault.exe` with bundled `libmpv-2.dll` into `AssetVault-<version>-windows-x86_64.zip`.
 
 - [x] **Native libmpv video playback + bundled macOS dylibs** (2026-12-18) — Videos tab opens a native libmpv software-rendering player with play/pause, seek, ±5 s, mute, audio and keyboard controls; `build-app.sh` bundles libmpv and Homebrew dependencies into `AssetVault.app/Contents/Frameworks` with `dylibbundler`, deduplicates rpaths and verifies no `/opt/homebrew` references. CI/release workflows install `mpv dylibbundler` and verify the bundle; released as **0.3.0**.
 

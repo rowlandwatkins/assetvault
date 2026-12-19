@@ -2,7 +2,6 @@
 use super::super::{Record, is_record};
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
-    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering::Relaxed},
 };
@@ -169,10 +168,11 @@ impl Index {
                         {
                             continue;
                         }
-                        if let Ok((_, meta)) = listed.local_file(&folder)
+                        if let Ok((path, meta)) = listed.local_file(&folder)
                             && meta.len() > 0
+                            && let Ok(id) = crate::fsutil::file_id_of_path(&path)
                         {
-                            local.insert((meta.dev(), meta.ino()), meta.len());
+                            local.insert(id, meta.len());
                         }
                     }
                     let bytes = local.values().copied().fold(0u64, u64::saturating_add);
