@@ -550,6 +550,11 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
+        title: "People — local face recognition",
+        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
+        image: include_bytes!("../assets/guide/20-people.jpg"),
+    },
+    GuideSection {
         title: "Gallery",
         body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Press Esc or Space to return to the grid with the current item selected.",
         image: include_bytes!("../assets/guide/04-viewer.jpg"),
@@ -1141,6 +1146,9 @@ struct VaultSession {
     /// Cached EXIF lines for the selected item.
     meta: Option<(vault::ItemId, Vec<String>)>,
     dimensions: Option<(u32, u32)>,
+    /// Encrypted face bundles loaded from the vault into memory while unlocked.
+    vault_faces: faces::vault::VaultFaceIndex,
+    vault_faces_loaded: bool,
 }
 
 /// A vault in the left pane: known by path, unlocked or locked.
@@ -2287,6 +2295,8 @@ impl PhotosApp {
                                 locations: HashMap::new(),
                                 meta: None,
                                 dimensions: None,
+                                vault_faces: Default::default(),
+                                vault_faces_loaded: false,
                             };
                             let index = match app.vaults.iter().position(|s| s.path == path) {
                                 Some(i) => {
@@ -2312,6 +2322,9 @@ impl PhotosApp {
                             app.meta_created = None;
                             app.vault_prompt = None;
                             app.vault_focus_pending = true;
+                            app.people.filter = None;
+                            app.people.loaded_vault = None;
+                            app.people.summaries.clear();
                             app.kick_vault_ai_scan(index, cx);
                         }
                         Err(error) => {
@@ -2353,6 +2366,9 @@ impl PhotosApp {
             return;
         }
         self.current_vault = Some(index);
+        self.people.filter = None;
+        self.people.loaded_vault = None;
+        self.people.summaries.clear();
         self.vault_focus_pending = true;
         self.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
         self.current_folder = None;

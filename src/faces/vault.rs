@@ -1,0 +1,742 @@
+//! Encrypted face bundles stored inside `.pvlib` vaults.
+//!
+//! Each photo's face data lives in the vault's existing encrypted
+//! `EmbedEntry`/`Embed` record (model_id marks it as a face bundle), so no
+//! format change or new record kind is needed and compaction keeps it. Vault
+//! face data is loaded and searched only in memory while unlocked; nothing is
+//! written to the plaintext SQLite face index.
+
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+use std::sync::Arc;
+
+use image::RgbImage;
+
+use crate::faces::index::NamedFace;
+use crate::faces::{Face, FaceEngine, encode_jpeg, face_crop_rgb, sface};
+use crate::vault::catalogue::{Embedding, Entry};
+use crate::vault::format::REVISION_LEN;
+use crate::vault::{EmbeddingWrite, ItemId, Library, LibraryReader};
+
+pub const VAULT_FACE_MODEL_ID: u16 = 0xFA01;
+pub const VAULT_FACE_REVISION: [u8; REVISION_LEN] = *b"sfacev1\0";
+pub const VAULT_FACE_SCHEMA: u8 = 1;
+pub const VAULT_FACE_DTYPE: u8 = 0;
+pub const VAULT_CLUSTER_COSINE_THRESHOLD: f32 = 0.42;
+const BUNDLE_MAGIC: &[u8; 4] = b"FV01";
+const BUNDLE_VERSION: u8 = 1;
+const CROP_SIZE: u32 = 96;
+const MAX_FACES_PER_ITEM: usize = 4096;
+
+#[derive(Debug, Clone)]
+pub struct VaultFaceRecord {
+    pub bbox: [f32; 4],
+    pub score: f32,
+    pub person_id: u64,
+    pub label: Option<String>,
+    pub embedding: Vec<f32>,
+    pub crop_jpeg: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
+pub struct VaultPerson {
+    pub id: u64,
+    pub name: Option<String>,
+    pub centroid: Vec<f32>,
+    pub face_count: usize,
+}
+
+#[derive(Debug, Clone)]
+pub struct VaultPersonSummary {
+    pub id: u64,
+    pub name: Option<String>,
+    pub face_count: usize,
+    pub photo_count: usize,
+    pub cover_jpeg: Option<Vec<u8>>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct VaultFaceIndex {
+    /// Decoded face bundles keyed by vault item id.
+    pub faces: HashMap<ItemId, Vec<VaultFaceRecord>>,
+    /// Clusters with centroids and names (memory only).
+    pub people: HashMap<u64, VaultPerson>,
+    /// Items whose face bundle matches the current model revision (including
+    /// items scanned with zero faces).
+    pub scanned: HashSet<ItemId>,
+}
+
+#[derive(Debug, Clone)]
+pub struct VaultScannedFace {
+    pub face: Face,
+    pub crop_jpeg: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
+pub struct VaultScannedItem {
+    pub id: ItemId,
+    pub faces: Vec<VaultScannedFace>,
+}
+
+#[derive(Debug, Default)]
+pub struct VaultScanReport {
+    pub items: Vec<VaultScannedItem>,
+    pub errors: usize,
+}
+
+fn push_u16(out: &mut Vec<u8>, n: usize) {
+    out.extend_from_slice(&(n as u16).to_le_bytes());
+}
+
+fn push_u32(out: &mut Vec<u8>, n: usize) {
+    out.extend_from_slice(&(n as u32).to_le_bytes());
+}
+
+fn encode_record(out: &mut Vec<u8>, record: &VaultFaceRecord) {
+    for v in record.bbox {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    out.extend_from_slice(&record.score.to_le_bytes());
+    out.extend_from_slice(&record.person_id.to_le_bytes());
+    let label = record.label.as_deref().unwrap_or("").as_bytes();
+    push_u16(out, label.len());
+    out.extend_from_slice(label);
+    push_u16(out, record.embedding.len());
+    for v in &record.embedding {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    push_u32(out, record.crop_jpeg.len());
+    out.extend_from_slice(&record.crop_jpeg);
+}
+
+/// Encodes a photo's faces into an opaque encrypted-embedding payload.
+pub fn encode_bundle(records: &[VaultFaceRecord]) -> Result<Vec<u8>, String> {
+    if records.len() > MAX_FACES_PER_ITEM {
+        return Err(format!("too many faces in one photo: {}", records.len()));
+    }
+    let mut out = Vec::new();
+    out.extend_from_slice(BUNDLE_MAGIC);
+    out.push(BUNDLE_VERSION);
+    push_u16(&mut out, records.len());
+    for record in records {
+        encode_record(&mut out, record);
+    }
+    Ok(out)
+}
+
+struct Cursor<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Cursor<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0 }
+    }
+    fn take(&mut self, n: usize) -> Result<&'a [u8], String> {
+        let end = self.pos.checked_add(n).ok_or("face bundle overflow")?;
+        let slice = self
+            .bytes
+            .get(self.pos..end)
+            .ok_or_else(|| "face bundle is truncated".to_string())?;
+        self.pos = end;
+        Ok(slice)
+    }
+    fn u16(&mut self) -> Result<u16, String> {
+        let b = self.take(2)?;
+        Ok(u16::from_le_bytes([b[0], b[1]]))
+    }
+    fn u32(&mut self) -> Result<u32, String> {
+        let b = self.take(4)?;
+        Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    }
+    fn u64(&mut self) -> Result<u64, String> {
+        let b = self.take(8)?;
+        Ok(u64::from_le_bytes([
+            b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+        ]))
+    }
+    fn f32(&mut self) -> Result<f32, String> {
+        let b = self.take(4)?;
+        Ok(f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    }
+}
+
+pub fn decode_bundle(bytes: &[u8]) -> Result<Vec<VaultFaceRecord>, String> {
+    let mut c = Cursor::new(bytes);
+    if c.take(4)? != BUNDLE_MAGIC {
+        return Err("not a vault face bundle".into());
+    }
+    if c.take(1)?[0] != BUNDLE_VERSION {
+        return Err("unsupported vault face bundle version".into());
+    }
+    let count = c.u16()? as usize;
+    if count > MAX_FACES_PER_ITEM {
+        return Err("vault face bundle has too many faces".into());
+    }
+    let mut out = Vec::with_capacity(count);
+    for _ in 0..count {
+        let bbox = [c.f32()?, c.f32()?, c.f32()?, c.f32()?];
+        let score = c.f32()?;
+        let person_id = c.u64()?;
+        let label_len = c.u16()? as usize;
+        let label_bytes = c.take(label_len)?;
+        let label = if label_bytes.is_empty() {
+            None
+        } else {
+            Some(
+                String::from_utf8(label_bytes.to_vec())
+                    .map_err(|_| "face label is not valid UTF-8".to_string())?,
+            )
+        };
+        let dim = c.u16()? as usize;
+        if dim != sface::EMBEDDING_DIM {
+            return Err(format!("unexpected face embedding dimension {dim}"));
+        }
+        let mut embedding = Vec::with_capacity(dim);
+        for _ in 0..dim {
+            embedding.push(c.f32()?);
+        }
+        let crop_len = c.u32()? as usize;
+        let crop_jpeg = c.take(crop_len)?.to_vec();
+        out.push(VaultFaceRecord {
+            bbox,
+            score,
+            person_id,
+            label,
+            embedding,
+            crop_jpeg,
+        });
+    }
+    if c.pos != bytes.len() {
+        return Err("vault face bundle has trailing bytes".into());
+    }
+    Ok(out)
+}
+
+fn normalise(vector: &mut [f32]) {
+    sface::l2_normalize(vector);
+}
+
+fn embed_is_current(embed: &Embedding) -> bool {
+    embed.model_id == VAULT_FACE_MODEL_ID
+        && embed.revision == VAULT_FACE_REVISION
+        && embed.schema == VAULT_FACE_SCHEMA
+        && embed.dim == sface::EMBEDDING_DIM as u16
+        && embed.dtype == VAULT_FACE_DTYPE
+}
+
+impl VaultFaceIndex {
+    /// Loads encrypted face bundles from an unlocked vault into memory.
+    pub fn load(library: &Library, reader: &LibraryReader) -> Result<Self, String> {
+        let mut index = Self::default();
+        for entry in library.entries() {
+            let Some(embed) = entry.embed else {
+                continue;
+            };
+            if !embed_is_current(&embed) {
+                continue;
+            }
+            let Some(bytes) = reader.embedding_bytes(&entry.id) else {
+                continue;
+            };
+            let records = decode_bundle(&bytes)?;
+            index.scanned.insert(entry.id);
+            if !records.is_empty() {
+                index.faces.insert(entry.id, records);
+            }
+        }
+        index.rebuild_people();
+        Ok(index)
+    }
+
+    fn rebuild_people(&mut self) {
+        let old_names: HashMap<u64, Option<String>> = self
+            .people
+            .iter()
+            .map(|(id, person)| (*id, person.name.clone()))
+            .collect();
+        let mut sums: HashMap<u64, Vec<f32>> = HashMap::new();
+        let mut counts: HashMap<u64, usize> = HashMap::new();
+        let mut names: HashMap<u64, Option<String>> = old_names;
+        for records in self.faces.values() {
+            for record in records {
+                counts.entry(record.person_id).or_default();
+                *counts.get_mut(&record.person_id).unwrap() += 1;
+                if names
+                    .get(&record.person_id)
+                    .and_then(|n| n.as_deref())
+                    .is_none_or(|n| n.trim().is_empty())
+                {
+                    if let Some(label) = record.label.as_deref().filter(|l| !l.trim().is_empty()) {
+                        names.insert(record.person_id, Some(label.to_string()));
+                    }
+                }
+                let sum = sums
+                    .entry(record.person_id)
+                    .or_insert_with(|| vec![0.0; record.embedding.len()]);
+                if sum.len() == record.embedding.len() {
+                    for (a, b) in sum.iter_mut().zip(&record.embedding) {
+                        *a += *b;
+                    }
+                }
+            }
+        }
+        let mut people = HashMap::new();
+        for (id, count) in counts {
+            let Some(mut centroid) = sums.remove(&id) else {
+                continue;
+            };
+            normalise(&mut centroid);
+            people.insert(
+                id,
+                VaultPerson {
+                    id,
+                    name: names.remove(&id).flatten(),
+                    centroid,
+                    face_count: count,
+                },
+            );
+        }
+        self.people = people;
+    }
+
+    pub fn summaries(&self) -> Vec<VaultPersonSummary> {
+        let mut photos: HashMap<u64, HashMap<ItemId, ()>> = HashMap::new();
+        let mut covers: HashMap<u64, Vec<u8>> = HashMap::new();
+        for (item_id, records) in &self.faces {
+            for record in records {
+                photos
+                    .entry(record.person_id)
+                    .or_default()
+                    .insert(*item_id, ());
+                if !record.crop_jpeg.is_empty() {
+                    covers
+                        .entry(record.person_id)
+                        .or_insert_with(|| record.crop_jpeg.clone());
+                }
+            }
+        }
+        let mut out: Vec<VaultPersonSummary> = self
+            .people
+            .values()
+            .map(|person| VaultPersonSummary {
+                id: person.id,
+                name: person.name.clone(),
+                face_count: person.face_count,
+                photo_count: photos.get(&person.id).map_or(0, |m| m.len()),
+                cover_jpeg: covers.get(&person.id).cloned(),
+            })
+            .collect();
+        out.sort_by(|a, b| {
+            let an = a.name.as_deref().unwrap_or("");
+            let bn = b.name.as_deref().unwrap_or("");
+            let empty_a = an.is_empty();
+            let empty_b = bn.is_empty();
+            empty_a
+                .cmp(&empty_b)
+                .then_with(|| {
+                    if empty_a {
+                        b.photo_count.cmp(&a.photo_count)
+                    } else {
+                        an.to_lowercase().cmp(&bn.to_lowercase())
+                    }
+                })
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        out
+    }
+
+    pub fn item_ids_for_person(&self, person_id: u64) -> HashSet<ItemId> {
+        self.faces
+            .iter()
+            .filter_map(|(item_id, records)| {
+                records
+                    .iter()
+                    .any(|record| record.person_id == person_id)
+                    .then_some(*item_id)
+            })
+            .collect()
+    }
+
+    pub fn overlay_for_item(&self, item_id: &ItemId) -> Vec<NamedFace> {
+        self.faces
+            .get(item_id)
+            .map(|records| {
+                records
+                    .iter()
+                    .map(|record| NamedFace {
+                        bbox: record.bbox,
+                        score: record.score,
+                        name: record.label.clone(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Clusters and stores a newly scanned item's faces in memory. Returns the
+    /// records that must be persisted into the vault.
+    pub fn apply_scanned_item(
+        &mut self,
+        item_id: ItemId,
+        faces: &[VaultScannedFace],
+    ) -> Vec<VaultFaceRecord> {
+        // Re-scanning an item replaces its old faces; rebuild once afterwards.
+        if self.faces.remove(&item_id).is_some() {
+            self.rebuild_people();
+        }
+        let mut records = Vec::with_capacity(faces.len());
+        for scanned in faces {
+            let mut embedding = scanned.face.embedding.clone();
+            if embedding.len() != sface::EMBEDDING_DIM {
+                continue;
+            }
+            normalise(&mut embedding);
+
+            let mut best: Option<(u64, f32)> = None;
+            for person in self.people.values() {
+                if person.centroid.len() != embedding.len() {
+                    continue;
+                }
+                let score = sface::cosine(&person.centroid, &embedding);
+                if score >= VAULT_CLUSTER_COSINE_THRESHOLD
+                    && best.is_none_or(|(_, best_score)| score > best_score)
+                {
+                    best = Some((person.id, score));
+                }
+            }
+
+            let (person_id, label) = match best {
+                Some((id, _)) => {
+                    if let Some(person) = self.people.get_mut(&id) {
+                        let count = person.face_count.max(1) as f32;
+                        let mut sum = vec![0.0f32; embedding.len()];
+                        for (s, (c, e)) in
+                            sum.iter_mut().zip(person.centroid.iter().zip(&embedding))
+                        {
+                            *s = c * count + e;
+                        }
+                        normalise(&mut sum);
+                        person.centroid = sum;
+                        person.face_count += 1;
+                        (id, person.name.clone())
+                    } else {
+                        (id, None)
+                    }
+                }
+                None => {
+                    let mut id = rand::random::<u64>();
+                    while id == 0 || self.people.contains_key(&id) {
+                        id = rand::random::<u64>();
+                    }
+                    self.people.insert(
+                        id,
+                        VaultPerson {
+                            id,
+                            name: None,
+                            centroid: embedding.clone(),
+                            face_count: 1,
+                        },
+                    );
+                    (id, None)
+                }
+            };
+
+            records.push(VaultFaceRecord {
+                bbox: scanned.face.bbox,
+                score: scanned.face.score,
+                person_id,
+                label,
+                embedding,
+                crop_jpeg: scanned.crop_jpeg.clone(),
+            });
+        }
+        if !records.is_empty() {
+            self.faces.insert(item_id, records.clone());
+        }
+        self.scanned.insert(item_id);
+        records
+    }
+
+    /// Renames a person across all loaded records, returning affected items
+    /// whose persisted bundles need rewriting.
+    pub fn rename_person(&mut self, person_id: u64, name: Option<&str>) -> Vec<ItemId> {
+        let label = name
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_string);
+        if let Some(person) = self.people.get_mut(&person_id) {
+            person.name = label.clone();
+        }
+        let mut affected = Vec::new();
+        for (item_id, records) in self.faces.iter_mut() {
+            let mut changed = false;
+            for record in records {
+                if record.person_id == person_id && record.label != label {
+                    record.label = label.clone();
+                    changed = true;
+                }
+            }
+            if changed {
+                affected.push(*item_id);
+            }
+        }
+        affected
+    }
+
+    /// Merges `from` into `into`; returns affected items for persistence.
+    pub fn merge_people(&mut self, from: u64, into: u64) -> Vec<ItemId> {
+        if from == into {
+            return Vec::new();
+        }
+        let into_label = self
+            .people
+            .get(&into)
+            .and_then(|p| p.name.clone())
+            .or_else(|| self.people.get(&from).and_then(|p| p.name.clone()));
+        self.people.remove(&from);
+        let mut affected = Vec::new();
+        for (item_id, records) in self.faces.iter_mut() {
+            let mut changed = false;
+            for record in records {
+                if record.person_id == from {
+                    record.person_id = into;
+                    record.label = into_label.clone();
+                    changed = true;
+                }
+            }
+            if changed {
+                affected.push(*item_id);
+            }
+        }
+        if affected.is_empty() {
+            return affected;
+        }
+        self.rebuild_people();
+        if let Some(person) = self.people.get_mut(&into) {
+            person.name = into_label;
+        }
+        affected
+    }
+
+    pub fn records_for_item(&self, item_id: &ItemId) -> &[VaultFaceRecord] {
+        self.faces.get(item_id).map_or(&[], Vec::as_slice)
+    }
+}
+
+/// Persists one item's face records into the unlocked vault as an encrypted
+/// embedding bundle (and updates the reader's in-memory offset map).
+pub fn persist_item(
+    library: &mut Library,
+    reader: &LibraryReader,
+    item_id: ItemId,
+    records: &[VaultFaceRecord],
+) -> Result<(), String> {
+    let vector = encode_bundle(records)?;
+    let (offset, len) = library
+        .set_embedding(EmbeddingWrite {
+            id: item_id,
+            model_id: VAULT_FACE_MODEL_ID,
+            revision: VAULT_FACE_REVISION,
+            dim: sface::EMBEDDING_DIM as u16,
+            dtype: VAULT_FACE_DTYPE,
+            schema: VAULT_FACE_SCHEMA,
+            vector,
+        })
+        .map_err(|e| format!("write encrypted face bundle: {e}"))?;
+    reader.remember_embedding(item_id, offset, len);
+    Ok(())
+}
+
+/// Background vault scan chunk: decrypts each photo, detects/embeds faces and
+/// prepares encrypted-cover JPEGs. No face data is written to disk here.
+pub fn scan_vault_chunk(
+    reader: Arc<LibraryReader>,
+    items: Vec<ItemId>,
+    models_override: Option<&Path>,
+) -> Result<VaultScanReport, String> {
+    let models_dir = match models_override {
+        Some(dir) => dir.to_path_buf(),
+        None => crate::faces::models_dir().ok_or_else(|| {
+            "Face models not found. Run scripts/fetch-face-models.sh or bundle assets/faces."
+                .to_string()
+        })?,
+    };
+    let mut engine = FaceEngine::load_from_dir(&models_dir)?;
+    let mut report = VaultScanReport::default();
+    for item_id in items {
+        let bytes = match reader.bytes(&item_id) {
+            Ok(bytes) => bytes,
+            Err(_) => {
+                report.errors += 1;
+                continue;
+            }
+        };
+        let Some(decoded) = crate::media::thumb::decode_oriented(&bytes) else {
+            report.errors += 1;
+            continue;
+        };
+        let rgb = decoded.to_rgb8();
+        match engine.analyze(&rgb) {
+            Ok(faces) => {
+                let scanned_faces = faces
+                    .into_iter()
+                    .map(|face| {
+                        let crop_jpeg = face_crop_rgb(&rgb, face.bbox, CROP_SIZE)
+                            .and_then(|crop| encode_jpeg(&crop, 80))
+                            .unwrap_or_default();
+                        VaultScannedFace { face, crop_jpeg }
+                    })
+                    .collect();
+                report.items.push(VaultScannedItem {
+                    id: item_id,
+                    faces: scanned_faces,
+                });
+            }
+            Err(_) => report.errors += 1,
+        }
+    }
+    Ok(report)
+}
+
+/// Builds a `VaultScannedFace` helper from raw RGB (used by tests).
+pub fn scanned_faces_from_rgb(
+    engine: &mut FaceEngine,
+    rgb: &RgbImage,
+) -> Result<Vec<VaultScannedFace>, String> {
+    let faces = engine.analyze(rgb)?;
+    Ok(faces
+        .into_iter()
+        .map(|face| {
+            let crop_jpeg = face_crop_rgb(rgb, face.bbox, CROP_SIZE)
+                .and_then(|crop| encode_jpeg(&crop, 80))
+                .unwrap_or_default();
+            VaultScannedFace { face, crop_jpeg }
+        })
+        .collect())
+}
+
+/// True when an entry holds a current-revision vault face bundle.
+pub fn entry_has_current_face_bundle(entry: &Entry) -> bool {
+    entry.embed.is_some_and(|embed| embed_is_current(&embed))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vault::Library;
+
+    fn record(person: u64, x: f32) -> VaultFaceRecord {
+        let mut embedding = vec![0.0f32; sface::EMBEDDING_DIM];
+        embedding[0] = 1.0;
+        VaultFaceRecord {
+            bbox: [x, 1.0, 10.0, 12.0],
+            score: 0.9,
+            person_id: person,
+            label: Some("Ada".into()),
+            embedding,
+            crop_jpeg: vec![1, 2, 3],
+        }
+    }
+
+    #[test]
+    fn bundle_round_trips_records() {
+        let records = vec![record(7, 1.0), record(7, 20.0)];
+        let bytes = encode_bundle(&records).unwrap();
+        let decoded = decode_bundle(&bytes).unwrap();
+        assert_eq!(decoded.len(), 2);
+        assert_eq!(decoded[0].person_id, 7);
+        assert_eq!(decoded[0].label.as_deref(), Some("Ada"));
+        assert_eq!(decoded[0].bbox, records[0].bbox);
+        assert_eq!(decoded[0].embedding, records[0].embedding);
+        assert_eq!(decoded[0].crop_jpeg, vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn bad_bundles_are_rejected() {
+        assert!(decode_bundle(b"nope").is_err());
+        let mut bytes = encode_bundle(&[record(1, 0.0)]).unwrap();
+        bytes.pop();
+        assert!(decode_bundle(&bytes).is_err());
+    }
+
+    fn scanned(person: u64, x: f32, direction: f32) -> VaultScannedFace {
+        let mut embedding = vec![0.0f32; sface::EMBEDDING_DIM];
+        embedding[0] = direction;
+        VaultScannedFace {
+            face: Face {
+                bbox: [x, 1.0, 10.0, 12.0],
+                landmarks: [[0.0; 2]; 5],
+                score: 0.9,
+                embedding,
+            },
+            crop_jpeg: vec![4, 5, 6],
+        }
+    }
+
+    #[test]
+    fn vault_clusters_rename_and_merge_in_memory() {
+        let mut index = VaultFaceIndex::default();
+        let item_a = [1u8; 16];
+        let item_b = [2u8; 16];
+        let first =
+            index.apply_scanned_item(item_a, &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)]);
+        assert_eq!(first.len(), 2);
+        assert_eq!(index.people.len(), 2);
+        let person_a = first[0].person_id;
+        let person_b = first[1].person_id;
+        assert_ne!(person_a, person_b);
+
+        let second = index.apply_scanned_item(item_b, &[scanned(0, 5.0, 1.0)]);
+        assert_eq!(second[0].person_id, person_a);
+        assert_eq!(index.people.get(&person_a).unwrap().face_count, 2);
+        assert_eq!(index.summaries().len(), 2);
+        assert_eq!(index.item_ids_for_person(person_a).len(), 2);
+
+        let affected = index.rename_person(person_a, Some("Ada"));
+        assert_eq!(affected.len(), 2);
+        assert_eq!(
+            index.people.get(&person_a).unwrap().name.as_deref(),
+            Some("Ada")
+        );
+        assert!(
+            index
+                .overlay_for_item(&item_b)
+                .iter()
+                .all(|face| face.name.as_deref() == Some("Ada"))
+        );
+
+        let affected = index.merge_people(person_b, person_a);
+        assert_eq!(affected.len(), 1);
+        assert_eq!(index.people.len(), 1);
+        assert_eq!(index.people.get(&person_a).unwrap().face_count, 3);
+        assert_eq!(index.faces.get(&item_a).unwrap()[0].person_id, person_a);
+    }
+
+    #[test]
+    fn vault_bundle_persists_compacts_and_reloads_encrypted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("faces.pvlib");
+        let mut library = Library::create(&path, "password", false).unwrap();
+        let id = library.add("portrait.jpg", 123, &[9u8; 2048]).unwrap();
+        let records = vec![record(7, 4.0)];
+        let reader = library.reader().unwrap();
+        persist_item(&mut library, &reader, id, &records).unwrap();
+        drop(reader);
+        library.compact().unwrap();
+        drop(library);
+
+        // Locked bytes must not contain the face label.
+        let raw = std::fs::read(&path).unwrap();
+        assert!(!raw.windows(3).any(|w| w == b"Ada"));
+
+        let reopened = Library::unlock(&path, "password").unwrap();
+        let reader = reopened.reader().unwrap();
+        let index = VaultFaceIndex::load(&reopened, &reader).unwrap();
+        assert!(index.scanned.contains(&id));
+        assert_eq!(index.faces.get(&id).unwrap().len(), 1);
+        assert_eq!(index.people.get(&7).unwrap().name.as_deref(), Some("Ada"));
+        assert_eq!(index.overlay_for_item(&id).len(), 1);
+    }
+}

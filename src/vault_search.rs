@@ -5,6 +5,7 @@ use super::{
     Window, vault,
 };
 use gpui_kit::AppContext;
+use std::collections::HashSet;
 
 #[derive(Clone)]
 pub(super) struct VaultView {
@@ -12,6 +13,7 @@ pub(super) struct VaultView {
     order: Rc<Vec<usize>>,
     visible: Rc<Vec<usize>>,
     query: String,
+    person: Option<HashSet<vault::ItemId>>,
     pub key: SortKey,
     pub asc: bool,
 }
@@ -23,6 +25,7 @@ impl VaultView {
             order: Default::default(),
             visible: Default::default(),
             query: String::new(),
+            person: None,
             key: SortKey::Name,
             asc: true,
         };
@@ -43,7 +46,7 @@ impl VaultView {
         self.visible.iter().position(|&i| self.all[i].id == id)
     }
     pub fn count_label(&self) -> String {
-        if !self.query.is_empty() {
+        if !self.query.is_empty() || self.person.is_some() {
             format!("{} of {} items", self.len(), self.all.len())
         } else if self.len() == 1 {
             "1 item".into()
@@ -80,14 +83,21 @@ impl VaultView {
         self.filter();
     }
     fn filter(&mut self) {
-        self.visible = if self.query.is_empty() {
+        self.visible = if self.query.is_empty() && self.person.is_none() {
             self.order.clone()
         } else {
             Rc::new(
                 self.order
                     .iter()
                     .copied()
-                    .filter(|&i| self.all[i].folded.contains(&self.query))
+                    .filter(|&i| {
+                        let item = &self.all[i];
+                        (self.query.is_empty() || item.folded.contains(&self.query))
+                            && self
+                                .person
+                                .as_ref()
+                                .is_none_or(|allowed| allowed.contains(&item.id))
+                    })
                     .collect(),
             )
         };
@@ -112,6 +122,10 @@ impl VaultView {
                 Rc::make_mut(&mut self.order).reverse();
                 self.filter();
             }
+            Change::Person(items) => {
+                self.person = items;
+                self.filter();
+            }
         }
         *selection = id.and_then(|id| self.position(id));
     }
@@ -121,6 +135,7 @@ pub(super) enum Change {
     Query(String),
     Sort(SortKey),
     Reverse,
+    Person(Option<HashSet<vault::ItemId>>),
 }
 
 impl PhotosApp {
@@ -240,6 +255,26 @@ mod tests {
         assert_eq!(view.position([1; 16]), Some(1));
         assert_eq!(view.all().len(), 5);
     }
+    #[test]
+    fn person_filter_combines_with_search_and_clears() {
+        let mut view = VaultView::new(data());
+        let mut sel = None;
+        view.change(
+            Change::Person(Some(HashSet::from([[1u8; 16], [3u8; 16]]))),
+            &mut sel,
+        );
+        assert_eq!(ids(&view), [1, 3]);
+        assert_eq!(view.count_label(), "2 of 3 items");
+        view.change(Change::Query("zürich".into()), &mut sel);
+        assert_eq!(ids(&view), [1, 3]);
+        view.change(Change::Query("beach".into()), &mut sel);
+        assert!(ids(&view).is_empty());
+        view.change(Change::Query(String::new()), &mut sel);
+        view.change(Change::Person(None), &mut sel);
+        assert_eq!(ids(&view), [2, 1, 3]);
+        assert_eq!(view.count_label(), "3 items");
+    }
+
     #[test]
     fn separate_and_reopened_views_start_unfiltered() {
         let mut first = VaultView::new(data());

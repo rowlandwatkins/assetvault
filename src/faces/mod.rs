@@ -25,6 +25,7 @@ pub mod align;
 pub mod index;
 pub mod scan;
 pub mod sface;
+pub mod vault;
 pub mod yunet;
 
 use std::borrow::Cow;
@@ -33,6 +34,7 @@ use std::sync::OnceLock;
 
 use image::RgbImage;
 use ort::environment::Environment;
+use ort::ep::{self, ExecutionProvider as _};
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 
@@ -43,6 +45,107 @@ pub use yunet::{Detection, YUNET_NMS_THRESHOLD, YUNET_SCORE_THRESHOLD};
 pub const YUNET_MODEL_FILE: &str = "face_detection_yunet_2026may.onnx";
 pub const SFACE_MODEL_FILE: &str = "face_recognition_sface_2021dec_int8.onnx";
 pub const DEFAULT_MAX_EDGE: u32 = 1600;
+
+/// Inference backend preference. Selected with `ASSETVAULT_FACE_BACKEND`
+/// (`auto` default, `cpu`, `gpu`, `ane`). Native EPs fall back to CPU when
+/// the loaded ONNX Runtime was not built with them or no device is available.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FaceBackend {
+    Auto,
+    Cpu,
+    Gpu,
+    NeuralEngine,
+}
+
+impl FaceBackend {
+    pub fn from_env() -> Self {
+        match std::env::var("ASSETVAULT_FACE_BACKEND")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "cpu" => Self::Cpu,
+            "gpu" | "coreml" | "directml" | "openvino" => Self::Gpu,
+            "ane" | "neural_engine" | "neural-engine" | "neuralengine" => Self::NeuralEngine,
+            _ => Self::Auto,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EpKind {
+    Cpu,
+    CoreMl(ep::coreml::ComputeUnits),
+    DirectMl,
+    OpenVino,
+}
+
+fn coreml_cache_dir() -> Option<PathBuf> {
+    let dir = dirs::cache_dir()?.join("assetvault").join("coreml");
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
+/// Picks the native EP for this OS/backend preference, checking whether the
+/// loaded ONNX Runtime actually includes it. Returns the EP and a short label.
+fn choose_ep(backend: FaceBackend) -> (EpKind, &'static str) {
+    match backend {
+        FaceBackend::Cpu => (EpKind::Cpu, "CPU"),
+        FaceBackend::Auto | FaceBackend::Gpu | FaceBackend::NeuralEngine => {
+            #[cfg(target_os = "macos")]
+            {
+                let available = ep::CoreML::is_available().unwrap_or(false);
+                if available {
+                    let units = if backend == FaceBackend::NeuralEngine {
+                        ep::coreml::ComputeUnits::CPUAndNeuralEngine
+                    } else {
+                        ep::coreml::ComputeUnits::All
+                    };
+                    return (
+                        EpKind::CoreMl(units),
+                        if backend == FaceBackend::NeuralEngine {
+                            "CoreML (Core ML CPU + Neural Engine)"
+                        } else {
+                            "CoreML (Core ML MLProgram)"
+                        },
+                    );
+                }
+            }
+            #[cfg(windows)]
+            {
+                if ep::DirectML::is_available().unwrap_or(false) {
+                    return (EpKind::DirectMl, "DirectML");
+                }
+            }
+            #[cfg(all(unix, not(target_os = "macos")))]
+            {
+                if ep::OpenVINO::is_available().unwrap_or(false) {
+                    return (EpKind::OpenVino, "OpenVINO");
+                }
+            }
+            (EpKind::Cpu, "CPU")
+        }
+    }
+}
+
+fn ep_dispatch(kind: EpKind) -> Vec<ep::ExecutionProviderDispatch> {
+    match kind {
+        EpKind::Cpu => Vec::new(),
+        EpKind::CoreMl(units) => {
+            let mut coreml = ep::CoreML::default()
+                .with_model_format(ep::coreml::ModelFormat::MLProgram)
+                .with_compute_units(units)
+                .with_specialization_strategy(ep::coreml::SpecializationStrategy::FastPrediction);
+            if let Some(cache) = coreml_cache_dir() {
+                coreml = coreml.with_model_cache_dir(cache.to_string_lossy().to_string());
+            }
+            vec![coreml.build()]
+        }
+        EpKind::DirectMl => vec![ep::DirectML::default().build()],
+        EpKind::OpenVino => vec![ep::OpenVINO::default().build()],
+    }
+}
 
 /// A detected, aligned and embedded face in source-image coordinates.
 #[derive(Debug, Clone)]
@@ -71,6 +174,25 @@ pub struct FaceEngine {
     detector: Session,
     embedder: Session,
     max_edge: u32,
+    detector_backend: &'static str,
+    embedder_backend: &'static str,
+}
+
+impl FaceEngine {
+    pub fn detector_backend(&self) -> &'static str {
+        self.detector_backend
+    }
+
+    pub fn embedder_backend(&self) -> &'static str {
+        self.embedder_backend
+    }
+
+    pub fn backend_summary(&self) -> String {
+        format!(
+            "detector {}, embedder {}",
+            self.detector_backend, self.embedder_backend
+        )
+    }
 }
 
 static SHARED_ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
@@ -160,12 +282,12 @@ pub fn models_dir() -> Option<PathBuf> {
         .find(|dir| dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file())
 }
 
-/// Crops a face from a plaintext image and resizes it to a square RGBA
-/// thumbnail (for the native People cards). Best effort; unsupported images
-/// return `None`.
-pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::RgbaImage> {
-    let bytes = std::fs::read(path).ok()?;
-    let decoded = crate::media::thumb::decode_oriented(&bytes)?.to_rgb8();
+/// Crops a face from an RGB image and resizes it to a square RGB thumbnail.
+pub fn face_crop_rgb(
+    decoded: &image::RgbImage,
+    bbox: [f32; 4],
+    size: u32,
+) -> Option<image::RgbImage> {
     let x = bbox[0].floor().max(0.0) as u32;
     let y = bbox[1].floor().max(0.0) as u32;
     let w = bbox[2].ceil().max(1.0) as u32;
@@ -182,19 +304,37 @@ pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::R
     if x1 <= x0 || y1 <= y0 {
         return None;
     }
-    let crop = image::imageops::crop_imm(&decoded, x0, y0, x1 - x0, y1 - y0).to_image();
+    let crop = image::imageops::crop_imm(decoded, x0, y0, x1 - x0, y1 - y0).to_image();
     let side = crop.width().max(crop.height()).max(1);
     let mut square = image::RgbImage::from_pixel(side, side, image::Rgb([0, 0, 0]));
     let ox = (side - crop.width()) / 2;
     let oy = (side - crop.height()) / 2;
     image::imageops::overlay(&mut square, &crop, ox as i64, oy as i64);
-    let resized = image::imageops::resize(
+    Some(image::imageops::resize(
         &square,
         size.max(1),
         size.max(1),
         image::imageops::FilterType::Triangle,
-    );
-    Some(image::DynamicImage::ImageRgb8(resized).to_rgba8())
+    ))
+}
+
+/// Encodes an RGB image as JPEG (for encrypted vault face covers).
+pub fn encode_jpeg(image: &image::RgbImage, quality: u8) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut encoder =
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, quality.clamp(1, 100));
+    encoder.encode_image(image).ok()?;
+    Some(out)
+}
+
+/// Crops a face from a plaintext image and resizes it to a square RGBA
+/// thumbnail (for the native People cards). Best effort; unsupported images
+/// return `None`.
+pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::RgbaImage> {
+    let bytes = std::fs::read(path).ok()?;
+    let decoded = crate::media::thumb::decode_oriented(&bytes)?.to_rgb8();
+    let rgb = face_crop_rgb(&decoded, bbox, size)?;
+    Some(image::DynamicImage::ImageRgb8(rgb).to_rgba8())
 }
 
 fn shared_environment(dylib: Option<&Path>) -> Result<Environment, String> {
@@ -220,13 +360,23 @@ fn build_session(
     environment: &Environment,
     path: &Path,
     threads: usize,
+    ep: EpKind,
 ) -> Result<Session, String> {
-    Session::builder(environment)
+    let builder = Session::builder(environment)
         .map_err(|e| format!("ORT session builder: {e}"))?
         .with_optimization_level(GraphOptimizationLevel::All)
         .map_err(|e| format!("ORT optimisation level: {e}"))?
         .with_intra_threads(threads.max(1))
-        .map_err(|e| format!("ORT threads: {e}"))?
+        .map_err(|e| format!("ORT threads: {e}"))?;
+    let eps = ep_dispatch(ep);
+    let mut builder = if eps.is_empty() {
+        builder
+    } else {
+        builder
+            .with_execution_providers(eps)
+            .map_err(|e| format!("register execution provider: {e}"))?
+    };
+    builder
         .commit_from_file(path)
         .map_err(|e| format!("load model {}: {e}", path.display()))
 }
@@ -265,13 +415,63 @@ impl FaceEngine {
                 .map(|n| n.get().min(8))
                 .unwrap_or(4)
         });
-        let detector = build_session(&environment, yunet_path, threads)?;
-        let embedder = build_session(&environment, sface_path, threads)?;
+        let requested = FaceBackend::from_env();
+        let (detector_ep, detector_backend) = choose_ep(requested);
+        // Auto on Apple silicon keeps SFace on CPU (measured faster than
+        // CoreML for the tiny 112x112 network); explicit gpu/ane uses CoreML
+        // for both sessions.
+        let embedder_request = if requested == FaceBackend::Auto && cfg!(target_os = "macos") {
+            FaceBackend::Cpu
+        } else {
+            requested
+        };
+        let (embedder_ep, embedder_backend) = choose_ep(embedder_request);
+
+        let (detector, detector_backend) = if detector_ep == EpKind::Cpu {
+            (
+                build_session(&environment, yunet_path, threads, EpKind::Cpu)?,
+                detector_backend,
+            )
+        } else {
+            match build_session(&environment, yunet_path, threads, detector_ep) {
+                Ok(session) => (session, detector_backend),
+                Err(error) => {
+                    eprintln!(
+                        "face detector {detector_backend} failed ({error}); falling back to CPU"
+                    );
+                    (
+                        build_session(&environment, yunet_path, threads, EpKind::Cpu)?,
+                        "CPU (fallback)",
+                    )
+                }
+            }
+        };
+        let (embedder, embedder_backend) = if embedder_ep == EpKind::Cpu {
+            (
+                build_session(&environment, sface_path, threads, EpKind::Cpu)?,
+                embedder_backend,
+            )
+        } else {
+            match build_session(&environment, sface_path, threads, embedder_ep) {
+                Ok(session) => (session, embedder_backend),
+                Err(error) => {
+                    eprintln!(
+                        "face embedder {embedder_backend} failed ({error}); falling back to CPU"
+                    );
+                    (
+                        build_session(&environment, sface_path, threads, EpKind::Cpu)?,
+                        "CPU (fallback)",
+                    )
+                }
+            }
+        };
         Ok(Self {
             environment,
             detector,
             embedder,
             max_edge: DEFAULT_MAX_EDGE,
+            detector_backend,
+            embedder_backend,
         })
     }
 

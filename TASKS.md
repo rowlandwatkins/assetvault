@@ -49,8 +49,8 @@
 
 ## Next
 
-- [ ] **Face recognition phase 2b — vault support** — add encrypted face records/crops inside `.pvlib` with unlock-only scanning, keep plaintext DB vault-free, and review `.pvlib` format compatibility/migration. Then review bundling on mac/Windows/Linux and add face scans to Activity/logging.
-- [ ] **Face recognition phase 3 — native GPU execution providers** — macOS CoreML EP (ANE/GPU with benchmarked MLProgram compute units), Windows DirectML/WinML, Linux CUDA/TensorRT/OpenVINO where available; keep CPU fallback and settings/status for the active backend.
+- [ ] **Face recognition phase 3b — GPU runtime packaging & settings** — verify CoreML (GPU/ANE) on-device with `ASSETVAULT_FACE_BACKEND=gpu|ane` and benchmark; bundle a DirectML/WinML-enabled ORT runtime for Windows and an OpenVINO/CUDA option for Linux; expose backend selection/status in Settings.
+- [ ] **Face recognition later polish** — person search syntax, Activity-panel scan job integration/logging, encrypted-vault rescan/refresh controls, and merge/split refinements.
 
 - [ ] Design folder-local favourites and named collections, with explicit persistence and privacy controls. Keep organisation separate from portable model snapshots.
 - [ ] Plan opt-in duplicate detection using verified file contents, not reported hashes alone.
@@ -98,6 +98,10 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Face recognition phase 3a — native CoreML/DirectML/OpenVINO backend selection** (2026-12-19) — `ort` native EP features + `ASSETVAULT_FACE_BACKEND` (`auto`/`cpu`/`gpu`/`ane`); macOS Auto uses CoreML MLProgram for YuNet (SFace CPU), `gpu`/`ane` both through CoreML with Core ML cache directory, automatic CPU fallback if native session init fails; Windows/Linux auto-detect DirectML/OpenVINO when runtime supports them. Full suite 247 passed locally.
+
+- [x] **Face recognition phase 2b — encrypted vault faces** (2026-12-19) — encrypted face bundles inside existing `.pvlib` embeddings (boxes, embeddings, cluster ids, labels, 96×96 crops) with unlock-only background scan, vault People cards/filter, encrypted rename/merge persistence, and vault viewer overlays; no plaintext vault-face data. Unit tests cover bundle round-trip, persistence/compaction/lock checks, clustering/rename/merge and vault filter (247 tests total). Verified on M1 Max app with demo vault scan/reload.
 
 - [x] **Face recognition phase 2a — folder People workspace** (2026-12-19) — local SQLite face index with incremental clustering/rename/merge (`src/faces/index.rs`), background chunk scanner (`src/faces/scan.rs`), native GPUI People workspace with face cards/crops, scan progress, person filter chip, rename/merge modal (`src/people.rs`), native viewer face-box/name overlays (`src/gallery.rs`), Settings shortcut, pinned model/runtime fetch scripts and release bundling (macOS `.app` resources/Frameworks, Windows zip, Linux tarball), CI fetch steps. 242 tests green locally; GPUI driver scan/rename/filter flow verified.
 
