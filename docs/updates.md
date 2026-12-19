@@ -51,6 +51,23 @@ embedded as `UPDATE_PUBLIC_KEY_HEX` in `src/update.rs`. The local private key
 for development releases lives outside the repository at
 `~/.config/assetvault/update-signing-key.pem` and must be backed up securely.
 
+## Released version
+
+**v0.5.0** is the first release with this updater and signed manifest:
+https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.0
+
+| Platform | Core archive | Full archive |
+|---|---:|---:|
+| macOS arm64 | 65.1 MB | 588.5 MB |
+| Windows x86-64 | 81.2 MB | 604.0 MB |
+| Linux x86-64 | 44.5 MB | 567.3 MB |
+
+The release also contains `latest.json`, `latest.json.sig` and `.sha256`
+checksums. Update-lifecycle toasts (available/ready/up-to-date/error and the
+one-time post-restart `Updated to AssetVault X.Y.Z`) are in `7e7e2e9` and will
+appear in the next tagged release; the v0.5.0 release contains the updater,
+signed manifest and core/full archives.
+
 ## Security and limitations
 
 - Downloads and manifest are HTTPS; manifest integrity and authenticity are

@@ -612,7 +612,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Menus & About",
-        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, downloads a verified core or full update and offers Restart & Install. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide.",
+        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, downloads a verified core or full update and offers Restart & Install, with native toast notifications for update available/ready/up-to-date/error and after relaunch. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide.",
         image: include_bytes!("../assets/guide/12-about.jpg"),
     },
 ];
