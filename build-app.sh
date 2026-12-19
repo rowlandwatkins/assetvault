@@ -217,8 +217,8 @@ cp "$SCRIPT_DIR/assets/faces/"*.onnx "${RESOURCES_DIR}/faces/"
 cp "$SCRIPT_DIR/assets/faces/README.md" "$SCRIPT_DIR/assets/faces/NOTICES.md" "${RESOURCES_DIR}/faces/"
 mkdir -p "${RESOURCES_DIR}/faces/licenses"
 cp "$SCRIPT_DIR/assets/faces/licenses/"* "${RESOURCES_DIR}/faces/licenses/"
-if [[ ! -f "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" ]]; then
-    echo "▸ Fetching semantic tag model…"
+if [[ ! -f "$SCRIPT_DIR/assets/tags/vision_model_fp16.onnx" || ! -f "$SCRIPT_DIR/assets/tags/wd-vit-tagger-v3.onnx" ]]; then
+    echo "▸ Fetching semantic / Danbooru tag models…"
     "$SCRIPT_DIR/scripts/fetch-tag-models.sh"
 fi
 mkdir -p "${RESOURCES_DIR}/tags"
