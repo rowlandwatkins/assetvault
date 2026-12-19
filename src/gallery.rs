@@ -867,26 +867,32 @@ fn face_overlay_elements(
                 .rounded(px(3.))
                 .hover(|style| style.border_color(rgb(0x7dd3fc)));
             if let Some(name) = face.name.as_deref().filter(|n| !n.trim().is_empty()) {
-                // Keep the label on one line: the face box can be much narrower
-                // than the name, and an absolute shrink-to-fit label would
-                // otherwise wrap vertically inside the box width. Place it
-                // inside the box near the top edge if there is no room above.
-                let label_top = if top >= 20.0 { -18.0 } else { 2.0 };
+                // Keep the label on one line and centred over the face box:
+                // the box can be much narrower than the name, so a shrink-to-fit
+                // absolute label would wrap vertically. The full-width wrapper
+                // centres the pill above the box (raised 5 px) without clipping.
+                let label_top = if top >= 25.0 { -23.0 } else { 2.0 };
                 el = el.child(
                     div()
                         .absolute()
                         .left(px(0.))
+                        .right(px(0.))
                         .top(px(label_top))
-                        .px(px(5.))
-                        .py(px(2.))
-                        .rounded(px(3.))
-                        .bg(gpui_kit::rgba(0x000000cc))
-                        .text_color(rgb(0xffffff))
-                        .text_xs()
-                        .whitespace_nowrap()
-                        .opacity(0.0)
-                        .group_hover("face-box", |style| style.opacity(1.0))
-                        .child(name.to_string()),
+                        .flex()
+                        .justify_center()
+                        .child(
+                            div()
+                                .px(px(5.))
+                                .py(px(2.))
+                                .rounded(px(3.))
+                                .bg(gpui_kit::rgba(0x000000cc))
+                                .text_color(rgb(0xffffff))
+                                .text_xs()
+                                .whitespace_nowrap()
+                                .opacity(0.0)
+                                .group_hover("face-box", |style| style.opacity(1.0))
+                                .child(name.to_string()),
+                        ),
                 );
             }
             el.into_any_element()
