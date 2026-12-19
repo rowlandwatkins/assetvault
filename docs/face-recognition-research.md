@@ -395,6 +395,10 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
     today reports unavailable so those platforms currently run CPU until an
     EP-enabled runtime is bundled (DIRECTML/WinML and Linux GPU runtime
     packaging remain).
+  - Settings → Image Browser → Face recognition now displays the raw
+    `ASSETVAULT_FACE_BACKEND` value (or not set / auto), requested mode,
+    effective Detector/Embedder backends, ONNX Runtime library/error, and a
+    restart hint, via `faces::backend_status_cached()`.
   - Verified CPU path Linux (`cargo test`); macOS CI exercises the CoreML
     detector path with the bundled official ONNX Runtime dylib. Direct NE/GPU
     verification on Mac is still needed when hardware is available.

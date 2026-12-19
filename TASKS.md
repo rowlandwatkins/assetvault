@@ -49,7 +49,7 @@
 
 ## Next
 
-- [ ] **Face recognition phase 3b — GPU runtime packaging & settings** — verify CoreML (GPU/ANE) on-device with `ASSETVAULT_FACE_BACKEND=gpu|ane` and benchmark; bundle a DirectML/WinML-enabled ORT runtime for Windows and an OpenVINO/CUDA option for Linux; expose backend selection/status in Settings.
+- [ ] **Face recognition phase 3b — GPU runtime packaging & settings** — verify CoreML (GPU/ANE) on-device with `ASSETVAULT_FACE_BACKEND=gpu|ane` and benchmark; bundle a DirectML/WinML-enabled ORT runtime for Windows and an OpenVINO/CUDA option for Linux; Settings status is done, add interactive backend selection if desired.
 - [ ] **Face recognition later polish** — person search syntax, Activity-panel scan job integration/logging, encrypted-vault rescan/refresh controls, and merge/split refinements.
 
 - [ ] Design folder-local favourites and named collections, with explicit persistence and privacy controls. Keep organisation separate from portable model snapshots.

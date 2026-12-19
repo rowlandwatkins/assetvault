@@ -105,6 +105,7 @@ Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, 
 - Click the **…** button on a person card to rename the cluster or merge it into another person cluster. Names and merges stay in the local face index (`faces.sqlite` in the app data directory).
 - In the Gallery, detected faces are outlined with native GPUI boxes; named people also show a name label. Zoom and pan keep the boxes aligned with the image.
 - Scanning is opt-in per folder/vault. The CPU backend works everywhere. On macOS the Auto backend uses CoreML (MLProgram) for YuNet detection while keeping the tiny SFace embedder on CPU (measured faster); set `ASSETVAULT_FACE_BACKEND=gpu` for CoreML on both or `ane` for Core ML CPU + Neural Engine, or `cpu` to force CPU. Native sessions fall back to CPU if they cannot initialize. Windows DirectML and Linux OpenVINO are detected when the bundled/loaded ONNX Runtime includes them; the current Windows/Linux bundles ship the CPU runtime, so they run CPU until an EP-enabled runtime is bundled.
+- **Settings → Image Browser → Face recognition** shows the current `ASSETVAULT_FACE_BACKEND` value, requested mode, effective Detector and Embedder backends, and the loaded ONNX Runtime library. The environment variable is read at startup, so restart AssetVault after changing it.
 
 
 ## AI Browser — online discovery
