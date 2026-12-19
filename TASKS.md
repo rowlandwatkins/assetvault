@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **People scan includes HEIC/HEIF/AVIF/GIF** (2026-12-19) — fixed People/vault face scan extension filter (was jpg/jpeg/png/webp/bmp/tif/tiff), which excluded iPhone HEIC photos and explained 221 vs 1463 in Pictures; enabled image crate gif feature; remaining difference is 3D files. Docs updated; 261 tests green.
+
 - [x] **Update notifications** (2026-12-19; released in next tag after v0.5.0) — native GPUI toast notifications (same style as copied text): info on update available, success on update ready/restart, success on up-to-date check, error on check/download failure, and a one-time `Updated to AssetVault X.Y.Z` success toast after the update helper relaunches the app (marker file in config, consumed on startup). Docs updated; 261 tests green.
 
 - [x] **In-app update mechanism** (2026-12-19) — Settings → Updates and AssetVault → Check for Updates… check a signed GitHub Release `latest.json` (Ed25519 signature verified with embedded public key), compare versions, download a core archive (preserving existing tag ONNX models when hashes match) or full archive, verify SHA-256, stage/extract, verify codesign on macOS, and install via detached restart helper (sh on macOS/Linux, PowerShell on Windows). Release workflow packages core+full archives, generates/signs manifest using `ASSETVAULT_UPDATE_SIGNING_KEY` secret, and uploads it; private dev key kept outside repo at `~/.config/assetvault/update-signing-key.pem`; docs/updates.md added. Unit tests for version compare and signature rejection; 261 tests green.
