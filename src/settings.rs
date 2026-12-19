@@ -63,6 +63,33 @@ impl PhotosApp {
                 .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                 .child(title)
         };
+        let face_status = faces::backend_status_cached();
+        let face_env = face_status.requested_label();
+        let face_runtime = face_status.runtime_label();
+        let face_detector = face_status.detector;
+        let face_embedder = face_status.embedder;
+        let face_runtime_error = face_status.runtime_error.clone();
+        let face_row = |name: &'static str, value: String| {
+            h_flex()
+                .w_full()
+                .items_start()
+                .justify_between()
+                .gap_2()
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(name),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .text_xs()
+                        .text_right()
+                        .font_family(cx.theme().mono_font_family.clone())
+                        .child(value),
+                )
+        };
         let body = if self.settings_ai {
             use ai_search::{Ratings, Site};
             let ratings = self.display.ai_ratings;
@@ -147,7 +174,32 @@ impl PhotosApp {
                     div()
                         .text_xs()
                         .text_color(cx.theme().muted_foreground)
-                        .child("Faces are detected and matched locally on this computer using YuNet + SFace on CPU (ONNX Runtime). Nothing is uploaded. Folder scans store embeddings in a local SQLite index; vault face records remain encrypted and are not indexed yet."),
+                        .child("Faces are detected and matched locally on this computer using YuNet + SFace via ONNX Runtime. Nothing is uploaded. Folder scans store embeddings in a local SQLite index; vault face bundles stay encrypted inside .pvlib and are loaded only while unlocked."),
+                )
+                .child(
+                    v_flex()
+                        .w_full()
+                        .gap_1()
+                        .p_2()
+                        .rounded(px(6.))
+                        .border_1()
+                        .border_color(cx.theme().border)
+                        .child(face_row("ASSETVAULT_FACE_BACKEND", face_env))
+                        .child(face_row("Detector", face_detector.to_string()))
+                        .child(face_row("Embedder", face_embedder.to_string()))
+                        .child(face_row("ONNX Runtime", face_runtime))
+                        .children(face_runtime_error.map(|error| {
+                            div()
+                                .text_xs()
+                                .text_color(gpui_kit::rgb(0xb45309))
+                                .child(error)
+                        }))
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(cx.theme().muted_foreground)
+                                .child("Read at startup. Set ASSETVAULT_FACE_BACKEND to auto, cpu, gpu or ane before launching AssetVault; restart to apply changes."),
+                        ),
                 )
                 .child(
                     Button::new("settings-open-people")

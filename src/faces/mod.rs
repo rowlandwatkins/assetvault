@@ -58,6 +58,15 @@ pub enum FaceBackend {
 }
 
 impl FaceBackend {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Cpu => "cpu",
+            Self::Gpu => "gpu",
+            Self::NeuralEngine => "ane",
+        }
+    }
+
     pub fn from_env() -> Self {
         match std::env::var("ASSETVAULT_FACE_BACKEND")
             .unwrap_or_default()
@@ -193,6 +202,99 @@ impl FaceEngine {
             self.detector_backend, self.embedder_backend
         )
     }
+}
+
+/// Human-readable face inference backend status for Settings.
+#[derive(Clone, Debug)]
+pub struct BackendStatus {
+    /// Raw `ASSETVAULT_FACE_BACKEND` value, if set and non-empty.
+    pub env_value: Option<String>,
+    pub requested: FaceBackend,
+    /// Effective detector/embedder choices (or `unavailable` when runtime
+    /// could not be loaded).
+    pub detector: &'static str,
+    pub embedder: &'static str,
+    pub runtime_path: Option<PathBuf>,
+    pub runtime_error: Option<String>,
+}
+
+impl BackendStatus {
+    pub fn requested_label(&self) -> String {
+        match (&self.env_value, self.requested) {
+            (Some(raw), FaceBackend::Auto) => format!("{raw} (unrecognised — using auto)"),
+            (Some(raw), _) => format!("{raw} ({})", self.requested.label()),
+            (None, FaceBackend::Auto) => "not set — auto (default)".into(),
+            (None, backend) => format!("not set — {}", backend.label()),
+        }
+    }
+
+    pub fn runtime_label(&self) -> String {
+        if let Some(path) = &self.runtime_path {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.to_string_lossy().into_owned())
+        } else if let Some(error) = &self.runtime_error {
+            error.clone()
+        } else {
+            "not loaded".into()
+        }
+    }
+}
+
+/// Reports the requested and effective face backend without loading any
+/// models. Loads the ONNX Runtime dylib (if found) to query native EP support.
+pub fn backend_status() -> BackendStatus {
+    let env_value = std::env::var("ASSETVAULT_FACE_BACKEND")
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+    let requested = FaceBackend::from_env();
+    let runtime_path = find_ort_dylib(None);
+    if runtime_path.is_none() {
+        return BackendStatus {
+            env_value,
+            requested,
+            detector: "unavailable",
+            embedder: "unavailable",
+            runtime_path: None,
+            runtime_error: Some(format!(
+                "ONNX Runtime library not found ({})",
+                platform_dylib_name()
+            )),
+        };
+    }
+    if let Err(error) = shared_environment(None) {
+        return BackendStatus {
+            env_value,
+            requested,
+            detector: "unavailable",
+            embedder: "unavailable",
+            runtime_path,
+            runtime_error: Some(error),
+        };
+    }
+    let (_detector_ep, detector) = choose_ep(requested);
+    let embedder_request = if requested == FaceBackend::Auto && cfg!(target_os = "macos") {
+        FaceBackend::Cpu
+    } else {
+        requested
+    };
+    let (_embedder_ep, embedder) = choose_ep(embedder_request);
+    BackendStatus {
+        env_value,
+        requested,
+        detector,
+        embedder,
+        runtime_path,
+        runtime_error: None,
+    }
+}
+
+/// Cached backend status for repeated UI renders (environment is read once at
+/// process start, so the result cannot change for the process lifetime).
+pub fn backend_status_cached() -> &'static BackendStatus {
+    static STATUS: OnceLock<BackendStatus> = OnceLock::new();
+    STATUS.get_or_init(backend_status)
 }
 
 static SHARED_ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
