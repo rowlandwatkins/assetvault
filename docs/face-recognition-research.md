@@ -395,6 +395,15 @@ Implemented on 2026-12-19 (local commit; UI/index wiring still to do):
     today reports unavailable so those platforms currently run CPU until an
     EP-enabled runtime is bundled (DIRECTML/WinML and Linux GPU runtime
     packaging remain).
+  - Right-clicking a People card opens a native GPUI context menu:
+    **Remove this face capture** deletes the representative/cover face (deleting
+    the person when empty) and, for multi-face clusters, **Remove all N faces
+    in this person** deletes the whole cluster. Folder rows are removed from
+    SQLite; vault records are removed from in-memory bundles and the affected
+    encrypted bundles are rewritten. Original photos are untouched; unchanged
+    files/items stay marked scanned so false positives do not return on normal
+    re-scan. Verified with the GPUI driver on Linux (removed a cover capture
+    reducing 3→2 faces, then removed the remaining 2-face cluster).
   - Native People cards now have **click-to-edit names**: clicking the name
     row (including "Unnamed person") opens an inline input with Save/Cancel;
     Enter commits, Esc/Cancel closes; the name row has a pencil icon and an
