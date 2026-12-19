@@ -2,6 +2,7 @@
 //! vaults. Folder data lives in the local SQLite index; vault data lives only
 //! in encrypted `.pvlib` embeddings loaded into memory while unlocked.
 use super::*;
+use crate::activity::{MlKind, MlState};
 use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
 use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
 use crate::faces::{face_crop_rgba, models_dir, scan};
@@ -466,6 +467,15 @@ impl PhotosApp {
             cx.notify();
             return;
         }
+        let folder_label = self
+            .current_folder_key()
+            .and_then(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+            .unwrap_or_else(|| "Folder".into());
+        let ml_job = self.ml_start(
+            MlKind::Faces,
+            format!("Faces · {folder_label}"),
+            format!("0/{} photos", paths.len()),
+        );
         self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
         let generation = self.people.scan_generation;
         self.people.scanning = true;
@@ -504,6 +514,15 @@ impl PhotosApp {
                             Ok(report) => {
                                 app.people.scan_done += len;
                                 app.people.scan_faces += report.faces;
+                                app.ml_update(
+                                    ml_job,
+                                    format!(
+                                        "{}/{} photos · {} face(s)",
+                                        app.people.scan_done,
+                                        app.people.scan_total,
+                                        app.people.scan_faces
+                                    ),
+                                );
                                 if report.errors > 0 {
                                     app.people.scan_notes = Some(format!(
                                         "{} file(s) could not be decoded for face scanning.",
@@ -513,6 +532,7 @@ impl PhotosApp {
                             }
                             Err(e) => {
                                 app.people.scanning = false;
+                                app.ml_finish(ml_job, MlState::Failed, e.clone());
                                 app.people.scan_error = Some(e);
                                 failed = true;
                             }
@@ -528,9 +548,19 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.people.scan_generation == generation {
                     app.people.scanning = false;
+                    app.ml_finish(
+                        ml_job,
+                        MlState::Completed,
+                        format!(
+                            "{} photos · {} face(s)",
+                            app.people.scan_done, app.people.scan_faces
+                        ),
+                    );
                     app.people.loaded_folder = None;
                     app.people.overlay_cache = None;
                     app.refresh_people(cx);
+                } else {
+                    app.ml_finish(ml_job, MlState::Cancelled, "Superseded");
                 }
                 cx.notify();
             })
@@ -576,6 +606,16 @@ impl PhotosApp {
             cx.notify();
             return;
         }
+        let vault_label = self
+            .vaults
+            .get(vi)
+            .map(|slot| slot.name.clone())
+            .unwrap_or_else(|| "Vault".into());
+        let ml_job = self.ml_start(
+            MlKind::Faces,
+            format!("Faces · {vault_label}"),
+            format!("0/{} photos", todo.len()),
+        );
         self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
         let generation = self.people.scan_generation;
         self.people.scanning = true;
@@ -613,6 +653,7 @@ impl PhotosApp {
                             Ok(report) => report,
                             Err(e) => {
                                 app.people.scanning = false;
+                                app.ml_finish(ml_job, MlState::Failed, e.clone());
                                 app.people.scan_error = Some(e);
                                 failed = true;
                                 cx.notify();
@@ -625,6 +666,11 @@ impl PhotosApp {
                                 .is_some_and(|session| Arc::ptr_eq(&session.reader, &reader))
                         }) else {
                             app.people.scanning = false;
+                            app.ml_finish(
+                                ml_job,
+                                MlState::Failed,
+                                "The vault was locked or closed during scanning.",
+                            );
                             app.people.scan_error =
                                 Some("The vault was locked or closed during scanning.".into());
                             return false;
@@ -652,6 +698,15 @@ impl PhotosApp {
                             .iter()
                             .map(|item| item.faces.len())
                             .sum::<usize>();
+                        app.ml_update(
+                            ml_job,
+                            format!(
+                                "{}/{} photos · {} face(s)",
+                                app.people.scan_done,
+                                app.people.scan_total,
+                                app.people.scan_faces
+                            ),
+                        );
                         let mut notes = Vec::new();
                         if report.errors > 0 {
                             notes.push(format!(
@@ -661,6 +716,7 @@ impl PhotosApp {
                         }
                         if let Some(e) = persist_error {
                             app.people.scanning = false;
+                            app.ml_finish(ml_job, MlState::Failed, e.clone());
                             app.people.scan_error = Some(e);
                             failed = true;
                         } else if !notes.is_empty() {
@@ -677,8 +733,18 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.people.scan_generation == generation {
                     app.people.scanning = false;
+                    app.ml_finish(
+                        ml_job,
+                        MlState::Completed,
+                        format!(
+                            "{} photos · {} face(s)",
+                            app.people.scan_done, app.people.scan_faces
+                        ),
+                    );
                     app.people.vault_overlay_cache = None;
                     app.refresh_people(cx);
+                } else {
+                    app.ml_finish(ml_job, MlState::Cancelled, "Superseded");
                 }
                 cx.notify();
             })

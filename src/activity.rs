@@ -20,6 +20,40 @@ pub enum Outcome {
     Cancelled,
     Failed,
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum MlKind {
+    Faces,
+    Tags,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum MlState {
+    Running,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+impl MlState {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Running => "Running",
+            Self::Completed => "Completed",
+            Self::Failed => "Failed",
+            Self::Cancelled => "Cancelled",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct MlJob {
+    pub id: usize,
+    pub kind: MlKind,
+    pub label: String,
+    pub state: MlState,
+    pub detail: String,
+}
 #[derive(Clone)]
 enum Transfer {
     Media(Config),
@@ -100,6 +134,8 @@ pub struct Activity {
     current: Option<(Job, Instant)>,
     history: VecDeque<Finished>,
     file_progress: Option<Arc<weights::Progress>>,
+    ml_sequence: usize,
+    pub(crate) ml_jobs: VecDeque<MlJob>,
 }
 impl Activity {
     // Check identity belongs to one opened record, not a reusable filename.
@@ -164,10 +200,74 @@ impl Activity {
     pub(crate) fn pending_count(&self) -> usize {
         self.queued.len() + usize::from(self.current.is_some())
     }
+
+    pub(crate) fn ml_start(
+        &mut self,
+        kind: MlKind,
+        label: impl Into<String>,
+        detail: impl Into<String>,
+    ) -> usize {
+        self.ml_sequence += 1;
+        let id = self.ml_sequence;
+        self.ml_jobs.push_front(MlJob {
+            id,
+            kind,
+            label: label.into(),
+            state: MlState::Running,
+            detail: detail.into(),
+        });
+        self.ml_jobs.truncate(30);
+        id
+    }
+
+    pub(crate) fn ml_update(&mut self, id: usize, detail: impl Into<String>) {
+        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id) {
+            if job.state == MlState::Running {
+                job.detail = detail.into();
+            }
+        }
+    }
+
+    pub(crate) fn ml_finish(&mut self, id: usize, state: MlState, detail: impl Into<String>) {
+        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id) {
+            if job.state == MlState::Running {
+                job.state = state;
+                job.detail = detail.into();
+            }
+        }
+    }
+
+    pub(crate) fn ml_running_count(&self) -> usize {
+        self.ml_jobs
+            .iter()
+            .filter(|job| job.state == MlState::Running)
+            .count()
+    }
+
+    pub(crate) fn clear_finished_ml(&mut self) {
+        self.ml_jobs.retain(|job| job.state == MlState::Running);
+    }
 }
 impl PhotosApp {
     pub(crate) fn sync_dock_badge(&self) {
         crate::dock::set_activity_count(self.activity.pending_count());
+    }
+
+    pub(crate) fn ml_start(
+        &mut self,
+        kind: MlKind,
+        label: impl Into<String>,
+        detail: impl Into<String>,
+    ) -> usize {
+        self.activity.ml_start(kind, label, detail)
+    }
+
+    pub(crate) fn ml_update(&mut self, id: usize, detail: impl Into<String>) {
+        self.activity.ml_update(id, detail);
+    }
+
+    pub(crate) fn ml_finish(&mut self, id: usize, state: MlState, detail: impl Into<String>) {
+        self.activity.ml_finish(id, state, detail);
     }
 
     pub(crate) fn check_action(
@@ -355,20 +455,36 @@ impl PhotosApp {
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child(format!(
-                        "{} running · {} queued",
-                        usize::from(a.current.is_some()),
-                        a.queued.len()
-                    )),
+                    .child({
+                        let ml = a.ml_running_count();
+                        if ml > 0 {
+                            format!(
+                                "{} running · {} queued · {} ML running",
+                                usize::from(a.current.is_some()),
+                                a.queued.len(),
+                                ml
+                            )
+                        } else {
+                            format!(
+                                "{} running · {} queued",
+                                usize::from(a.current.is_some()),
+                                a.queued.len()
+                            )
+                        }
+                    }),
             )
             .child(div().flex_1())
-            .children((!a.history.is_empty()).then(|| {
+            .children((!a.history.is_empty()
+                || a.ml_jobs.iter().any(|job| job.state != MlState::Running))
+            .then(|| {
                 Button::new("clear-activity")
                     .xsmall()
                     .ghost()
                     .label("Clear history")
+                    .tooltip("Clear finished transfers and ML jobs")
                     .on_click(cx.listener(|app, _, _, cx| {
                         app.activity.history.clear();
+                        app.activity.clear_finished_ml();
                         cx.notify();
                     }))
             }))
@@ -514,14 +630,55 @@ impl PhotosApp {
                 action,
             ));
         }
-        if a.current.is_none() && a.history.is_empty() {
+        if !a.ml_jobs.is_empty() {
+            let running = a.ml_running_count();
+            rows = rows.child(
+                div()
+                    .w_full()
+                    .pt_2()
+                    .pb_1()
+                    .text_xs()
+                    .font_weight(gpui_kit::FontWeight::BOLD)
+                    .text_color(cx.theme().secondary_foreground)
+                    .child(if running > 0 {
+                        format!("ML · {running} running")
+                    } else {
+                        "ML".into()
+                    }),
+            );
+            for job in &a.ml_jobs {
+                rows = rows.child(
+                    h_flex()
+                        .w_full()
+                        .gap_3()
+                        .items_center()
+                        .py_1()
+                        .border_t_1()
+                        .border_color(cx.theme().border)
+                        .text_xs()
+                        .child(div().w(px(170.)).truncate().child(job.label.clone()))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .truncate()
+                                .text_color(match job.state {
+                                    MlState::Failed => cx.theme().danger,
+                                    _ => cx.theme().foreground,
+                                })
+                                .child(format!("{} · {}", job.state.label(), job.detail)),
+                        ),
+                );
+            }
+        }
+        if a.current.is_none() && a.history.is_empty() && a.ml_jobs.is_empty() {
             rows = rows.child(
                 div()
                     .py_2()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
                     .child(
-                        "No activity. Start a download or verify a local file from a model record.",
+                        "No activity. Start a download, verify a local file, scan faces or compute tags.",
                     ),
             );
         }
@@ -575,6 +732,24 @@ mod tests {
         a.current.take();
         assert!(a.start_next().unwrap().label().ends_with(" · 3"));
     }
+    #[test]
+    fn ml_jobs_start_update_finish_and_clear() {
+        let mut a = Activity::default();
+        let id = a.ml_start(MlKind::Faces, "Faces · Pictures", "0/2 photos");
+        assert_eq!(a.ml_running_count(), 1);
+        a.ml_update(id, "1/2 photos · 1 face(s)");
+        assert_eq!(a.ml_jobs[0].detail, "1/2 photos · 1 face(s)");
+        a.ml_finish(id, MlState::Completed, "2 photos · 3 face(s)");
+        assert_eq!(a.ml_running_count(), 0);
+        // A late completion must not overwrite a finished state.
+        a.ml_finish(id, MlState::Failed, "late failure");
+        assert_eq!(a.ml_jobs[0].state, MlState::Completed);
+        let running = a.ml_start(MlKind::Tags, "Tags · a.jpg", "Computing…");
+        a.ml_finish(running, MlState::Cancelled, "Cancelled");
+        a.clear_finished_ml();
+        assert!(a.ml_jobs.is_empty());
+    }
+
     #[test]
     fn panel_fits_short_windows() {
         assert_eq!(height(420., 500.), 260.);

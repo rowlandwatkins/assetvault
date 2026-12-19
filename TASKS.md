@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **ML section in Activity** (2026-12-19) — `MlJob`/`MlKind`/`MlState` list inside Activity: face scans (folder/vault) update progress per chunk and finish completed/failed/cancelled; tag computations add running `Tags · file` jobs, finish ready/unavailable/failed, and cancel when selection/vault clears. Activity header shows ML running count; Clear history removes finished ML jobs; Dock tile badge remains transfer-only. Unit tests for ML job lifecycle.
+
 - [x] **Face overlay toggle and hover names** (2026-12-19) — gallery face boxes can be toggled with **B**, the eye button in the gallery bar, or Settings → Image Browser → Show face boxes in the gallery; preference persists in `display.json`. Name labels are hidden until hovering over their face box (with softened border highlight). Verified toggle via GPUI driver.
 
 - [x] **HEIC/HEIF/AVIF tagging and face scans** (2026-12-19) — `media::thumb::decode_bytes_for_analysis` detects `ftyp` brands and falls back to macOS ImageIO/`sips` (private temp, deleted immediately) when the `image` crate cannot decode; applied to semantic/Danbooru tagging, folder and vault face scans, and folder face cover crops. Tag sessions stay on CPU to avoid a Core ML MLProgram SIGABRT on WD14. Verified on M1 Max with a HEIC converted from `lena.jpg`: SigLIP and Danbooru tags returned, face scan indexed HEIC; 257 tests pass locally.

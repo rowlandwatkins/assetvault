@@ -224,7 +224,9 @@ Open **Activity** in either browser’s status bar or in the media download form
 
 The integrated folder downloader uses **civitai.com** independently of the catalogue selector. Check the destination and limits before starting. During a transfer, **Add to queue** saves the form’s current settings for the next job. One transfer runs at a time. Activity shows counts, average files per second when available, and Cancel or Retry controls. Cancel requests a stop; it does not remove files already written. Retry starts another run with the same settings, not a byte-range resume.
 
-The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished rows, not downloaded files, the transfer log or the downloader’s tracking database. On macOS the Dock tile shows a count badge while transfers are active or queued, and clears when the queue is idle.
+The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished transfer rows and finished ML jobs, not downloaded files, the transfer log or the downloader’s tracking database. On macOS the Dock tile shows a count badge while transfers are active or queued, and clears when the queue is idle.
+
+The Activity panel also includes an **ML** section listing face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 face(s)`), completed summaries, failures and cancellations. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
 
 ## Gallery
 
