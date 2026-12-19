@@ -169,6 +169,10 @@ impl PhotosApp {
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))
                 .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))
+                .child(checkbox(
+                    "Show face boxes in the gallery (B)",
+                    |p| &mut p.face_overlays,
+                ))
                 .child(heading("Face recognition"))
                 .child(
                     div()

@@ -23,6 +23,7 @@ pub struct DisplayOptions {
     pub separate_search: bool,
     pub gallery_strip: bool,
     pub gallery_inspector: bool,
+    pub face_overlays: bool,
     pub gallery_size: crate::panels::GallerySize,
     pub model_detail_size: crate::panels::GallerySize,
     pub panels: crate::panels::PanelPreferences,
@@ -45,6 +46,7 @@ impl Default for DisplayOptions {
             separate_search: false,
             gallery_strip: true,
             gallery_inspector: false,
+            face_overlays: true,
             gallery_size: Default::default(),
             model_detail_size: Default::default(),
             panels: Default::default(),
@@ -135,6 +137,7 @@ mod tests {
         let d = DisplayOptions::default();
         assert!(d.filenames && d.extensions && d.formats && d.ai && d.gps);
         assert!(!d.fit && !d.separate_search);
+        assert!(d.face_overlays);
         let saved = DisplayOptions::decode(br#"{"formats":false,"size":168}"#);
         assert!(!saved.formats && !saved.separate_search);
         assert_eq!(saved.size, 168.);

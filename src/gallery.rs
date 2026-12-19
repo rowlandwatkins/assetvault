@@ -141,6 +141,13 @@ impl PhotosApp {
         cx.notify();
     }
 
+    pub(super) fn toggle_face_overlays(&mut self, cx: &mut Context<Self>) {
+        self.display.face_overlays = !self.display.face_overlays;
+        self.display.save();
+        self.show_controls(cx);
+        cx.notify();
+    }
+
     pub(super) fn toggle_gallery_inspector(&mut self, cx: &mut Context<Self>) {
         self.gallery.immersive = false;
         self.display.gallery_inspector = !self.display.gallery_inspector;
@@ -215,6 +222,7 @@ impl PhotosApp {
             "i" => self.toggle_gallery_inspector(cx),
             "t" => self.toggle_strip(cx),
             "f" => self.immersive(cx),
+            "b" => self.toggle_face_overlays(cx),
             "0" => {
                 self.reset_image_view();
                 cx.notify();
@@ -382,7 +390,7 @@ impl PhotosApp {
             .object_fit(ObjectFit::Contain);
         // Plaintext folder photos: load indexed face boxes for the current
         // viewer image (vault items stay out of the plaintext index).
-        if self.vault_viewer.is_none() {
+        if self.display.face_overlays && self.vault_viewer.is_none() {
             if let Some(file) = self.viewer.and_then(|i| self.files.get(i)) {
                 let path = file.path.clone();
                 let needs_load = self
@@ -400,7 +408,7 @@ impl PhotosApp {
             } else {
                 self.people.overlay_cache = None;
             }
-        } else if let Some((vi, index)) = self.vault_viewer {
+        } else if self.display.face_overlays && let Some((vi, index)) = self.vault_viewer {
             let item_id = self
                 .vaults
                 .get(vi)
@@ -452,7 +460,9 @@ impl PhotosApp {
                 let dh = nh * fit;
                 ((w - dw) / 2.0, (h - dh) / 2.0, dw, dh)
             });
-            let boxes = if self.vault_viewer.is_none() {
+            let boxes = if !self.display.face_overlays {
+                Vec::new()
+            } else if self.vault_viewer.is_none() {
                 self.people
                     .overlay_cache
                     .as_ref()
@@ -578,6 +588,20 @@ impl PhotosApp {
                     .selected(self.display.gallery_strip)
                     .toggled(self.display.gallery_strip)
                     .on_click(cx.listener(|app, _, _, cx| app.toggle_strip(cx))),
+            )
+            .child(
+                tool(
+                    "gallery-faces",
+                    if self.display.face_overlays {
+                        Glyph::Eye
+                    } else {
+                        Glyph::EyeOff
+                    },
+                    "Toggle face boxes (B)",
+                )
+                .selected(self.display.face_overlays)
+                .toggled(self.display.face_overlays)
+                .on_click(cx.listener(|app, _, _, cx| app.toggle_face_overlays(cx))),
             )
             .child(
                 tool("gallery-info", Glyph::PanelRight, "Toggle inspector (I)")
@@ -822,7 +846,8 @@ fn face_overlay_elements(
     faces
         .iter()
         .filter(|face| face.score >= 0.6)
-        .map(|face| {
+        .enumerate()
+        .map(|(index, face)| {
             let sx = dw / nw;
             let sy = dh / nh;
             let left = (face.bbox[0] * sx).max(0.0);
@@ -830,6 +855,8 @@ fn face_overlay_elements(
             let width = (face.bbox[2] * sx).max(1.0).min(dw - left);
             let height = (face.bbox[3] * sy).max(1.0).min(dh - top);
             let mut el = div()
+                .id(("face-box", index))
+                .group("face-box")
                 .absolute()
                 .left(px(left))
                 .top(px(top))
@@ -837,7 +864,8 @@ fn face_overlay_elements(
                 .h(px(height))
                 .border_2()
                 .border_color(rgb(0x38bdf8))
-                .rounded(px(3.));
+                .rounded(px(3.))
+                .hover(|style| style.border_color(rgb(0x7dd3fc)));
             if let Some(name) = face.name.as_deref().filter(|n| !n.trim().is_empty()) {
                 el = el.child(
                     div()
@@ -849,6 +877,8 @@ fn face_overlay_elements(
                         .bg(gpui_kit::rgba(0x000000cc))
                         .text_color(rgb(0xffffff))
                         .text_xs()
+                        .opacity(0.0)
+                        .group_hover("face-box", |style| style.opacity(1.0))
                         .child(name.to_string()),
                 );
             }

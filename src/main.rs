@@ -559,7 +559,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Gallery",
-        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Press Esc or Space to return to the grid with the current item selected.",
+        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Face boxes can be toggled with B or the eye button in the gallery bar; named faces show their name on hover. Press Esc or Space to return to the grid with the current item selected.",
         image: include_bytes!("../assets/guide/04-viewer.jpg"),
     },
     GuideSection {

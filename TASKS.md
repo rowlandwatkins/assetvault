@@ -99,6 +99,8 @@
 
 ## Done (recent)
 
+- [x] **Face overlay toggle and hover names** (2026-12-19) — gallery face boxes can be toggled with **B**, the eye button in the gallery bar, or Settings → Image Browser → Show face boxes in the gallery; preference persists in `display.json`. Name labels are hidden until hovering over their face box (with softened border highlight). Verified toggle via GPUI driver.
+
 - [x] **HEIC/HEIF/AVIF tagging and face scans** (2026-12-19) — `media::thumb::decode_bytes_for_analysis` detects `ftyp` brands and falls back to macOS ImageIO/`sips` (private temp, deleted immediately) when the `image` crate cannot decode; applied to semantic/Danbooru tagging, folder and vault face scans, and folder face cover crops. Tag sessions stay on CPU to avoid a Core ML MLProgram SIGABRT on WD14. Verified on M1 Max with a HEIC converted from `lena.jpg`: SigLIP and Danbooru tags returned, face scan indexed HEIC; 257 tests pass locally.
 
 - [x] **Danbooru tag backend (WD ViT Tagger v3)** (2026-12-19) — added Apache-2.0 WD14 ONNX tagger (`assets/tags/wd-vit-tagger-v3.onnx` fetched, `danbooru_tags.csv` committed) in `src/tags/danbooru.rs`: white-padded square 448×448 BGR preprocessing, 10,861-tag scored output, rating argmax + general >0.35 + character >0.85, shown in the Tags tab under **Danbooru tags** alongside SigLIP 2; useful for Civitai JPGs without EXIF. Verified on lena (1girl/long hair/hat/etc., rating sensitive). Model fetch/bundling updated for macOS/Windows/Linux.
