@@ -134,7 +134,7 @@ fn supported_image_name(name: &str) -> bool {
     let ext = lower.rsplit('.').next().unwrap_or_default();
     matches!(
         ext,
-        "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff"
+        "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff" | "heic" | "heif" | "avif" | "gif"
     )
 }
 
