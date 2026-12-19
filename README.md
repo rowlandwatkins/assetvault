@@ -79,6 +79,10 @@ bundle the models in `faces/` and the runtime (`libonnxruntime.dylib`,
 HEIC/HEIF/AVIF photos are supported for tagging and face scans on macOS via
 ImageIO/`sips` (private temp preview), including unlocked vault items.
 
+See [docs/semantic-tags.md](docs/semantic-tags.md) for the tag pipeline and the
+decision to keep derived tag results session-only (not persisted in folders or
+vaults).
+
 Semantic image tags use **SigLIP 2** (`vision_model_fp16.onnx`, Apache-2.0) and
 a committed `assets/tags/labels.bin` vocabulary; Danbooru tags use **WD ViT
 Tagger v3** (`wd-vit-tagger-v3.onnx`, Apache-2.0) with the committed
