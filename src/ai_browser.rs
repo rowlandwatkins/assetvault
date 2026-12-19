@@ -16,6 +16,7 @@ use std::sync::mpsc;
 pub(super) enum Section {
     Images,
     AiBrowser,
+    People,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

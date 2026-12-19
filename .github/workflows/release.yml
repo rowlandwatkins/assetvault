@@ -29,6 +29,11 @@ jobs:
             exit 1
           fi
 
+      - name: Fetch face models and ONNX Runtime
+        run: |
+          ./scripts/fetch-face-models.sh
+          ./scripts/fetch-ort.sh
+
       - name: Show toolchain
         run: |
           rustup show
@@ -49,6 +54,9 @@ jobs:
             exit 1
           fi
           codesign --verify --deep --strict --verbose=2 target/AssetVault.app
+          test -f target/AssetVault.app/Contents/Resources/faces/face_detection_yunet_2026may.onnx
+          test -f target/AssetVault.app/Contents/Resources/faces/face_recognition_sface_2021dec_int8.onnx
+          test -f target/AssetVault.app/Contents/Frameworks/libonnxruntime.dylib
 
       - name: Package .app
         run: |
@@ -93,6 +101,27 @@ jobs:
           "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Fetch face models and ONNX Runtime
+        shell: pwsh
+        run: |
+          $models = @(
+            @{ name = "face_detection_yunet_2026may.onnx"; url = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2026may.onnx"; sha = "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0" },
+            @{ name = "face_recognition_sface_2021dec_int8.onnx"; url = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx"; sha = "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a" }
+          )
+          New-Item -ItemType Directory -Force -Path assets\faces | Out-Null
+          foreach ($m in $models) {
+            $out = Join-Path "assets\faces" $m.name
+            if (-not (Test-Path $out) -or (Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $m.sha) {
+              Invoke-WebRequest -Uri $m.url -OutFile $out
+              if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $m.sha) { throw "checksum mismatch for $($m.name)" }
+            }
+          }
+          Invoke-WebRequest -Uri "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip" -OutFile ort-runtime.zip
+          Expand-Archive -Path ort-runtime.zip -DestinationPath ort-runtime -Force
+          $dll = Get-ChildItem ort-runtime -Recurse -Filter onnxruntime.dll | Select-Object -First 1
+          Copy-Item $dll.FullName "assets\faces\onnxruntime.dll"
+          "ORT_DYLIB_PATH=$((Resolve-Path "assets\faces\onnxruntime.dll").Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Verify tag matches Cargo.toml version
         shell: pwsh
         run: |
@@ -124,6 +153,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
           Copy-Item mpv-dev\libmpv-2.dll $stage
+          Copy-Item assets\faces\onnxruntime.dll $stage
+          New-Item -ItemType Directory -Force -Path "$stage\faces" | Out-Null
+          Copy-Item assets\faces\*.onnx "$stage\faces"
+          Copy-Item assets\faces\README.md, assets\faces\NOTICES.md "$stage\faces"
+          New-Item -ItemType Directory -Force -Path "$stage\faces\licenses" | Out-Null
+          Copy-Item assets\faces\licenses\* "$stage\faces\licenses"
           Copy-Item README.md, LICENSE $stage
           $zip = "AssetVault-$version-windows-x86_64.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
@@ -164,6 +199,11 @@ jobs:
             exit 1
           fi
 
+      - name: Fetch face models and ONNX Runtime
+        run: |
+          ./scripts/fetch-face-models.sh
+          ./scripts/fetch-ort.sh
+
       - name: Show toolchain
         run: |
           rustup show
@@ -185,6 +225,11 @@ jobs:
           rm -rf staging
           mkdir -p "staging/${STAGE}"
           cp target/release/assetvault "staging/${STAGE}/assetvault"
+          cp assets/ort/linux-x64/libonnxruntime.so "staging/${STAGE}/libonnxruntime.so"
+          mkdir -p "staging/${STAGE}/faces/licenses"
+          cp assets/faces/*.onnx "staging/${STAGE}/faces/"
+          cp assets/faces/README.md assets/faces/NOTICES.md "staging/${STAGE}/faces/"
+          cp assets/faces/licenses/* "staging/${STAGE}/faces/licenses/"
           cp README.md LICENSE "staging/${STAGE}/"
           cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
           printf '%s\n' \

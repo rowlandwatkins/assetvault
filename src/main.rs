@@ -7,6 +7,7 @@ mod gallery;
 mod inspector;
 mod media;
 mod overview;
+mod people;
 mod panels;
 mod settings;
 mod shell;
@@ -492,6 +493,8 @@ struct PhotosApp {
     archive_review: Option<model_record::archive::Review>,
     /// Native libmpv player for the selected Civitai video (AI Browser).
     video_player: Option<video::VideoPlayer>,
+    /// Local People / face clustering workspace.
+    people: people::PeopleState,
     /// Seek bar for the video viewer.
     video_slider: Entity<SliderState>,
 }
@@ -1332,6 +1335,13 @@ impl PhotosApp {
         } else {
             vec![default_folder]
         };
+        let people = people::PeopleState::new(window, cx);
+        cx.subscribe(&people.rename_input, |this: &mut Self, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::PressEnter { .. }) {
+                this.save_people_rename(cx);
+            }
+        })
+        .detach();
         let mut app = Self {
             focus_handle: cx.focus_handle(),
             scroll_handle: VirtualListScrollHandle::new(),
@@ -1408,6 +1418,7 @@ impl PhotosApp {
             archive_review: None,
             video_player: None,
             video_slider,
+            people,
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -2018,7 +2029,7 @@ impl PhotosApp {
 
     /// With no selection the File inspector shows the source overview.
     fn grid_shortcuts_active(&self, window: &Window, cx: &App) -> bool {
-        if self.active_section == ai_browser::Section::AiBrowser {
+        if matches!(self.active_section, ai_browser::Section::AiBrowser | ai_browser::Section::People) {
             return false;
         }
         !self.active_search().is_some_and(|input| input.read(cx).focus_handle(cx).is_focused(window))
@@ -2834,6 +2845,8 @@ impl PhotosApp {
     /// result is applied on the main thread when it completes; a newer load
     /// supersedes an older in-flight scan (see `scan_generation`).
     fn load_current_folder(&mut self, cx: &mut Context<Self>) {
+        self.people.filter = None;
+        self.people.loaded_folder = None;
         self.scan_generation = self.scan_generation.wrapping_add(1);
         let generation = self.scan_generation;
         let dir = self.current_folder.and_then(|i| self.folders.get(i).cloned());
@@ -3189,6 +3202,9 @@ impl PhotosApp {
             let q = self.search_query.clone();
             view.retain(|f| f.name().to_lowercase().contains(&q));
         }
+        if let Some(filter) = &self.people.filter {
+            view.retain(|f| filter.paths.contains(&faces::index::path_key(&f.path)));
+        }
         self.files = Rc::new(view);
         self.rebuild_row_sizes();
         if let Some(i) = self.selected {
@@ -3276,6 +3292,9 @@ impl Focusable for PhotosApp {
 
 impl PhotosApp {
     fn render_workspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+        if self.active_section == ai_browser::Section::People {
+            return self.render_people_workspace(window, cx);
+        }
         if std::mem::take(&mut self.vault_focus_pending) {
             if self.vault_prompt.is_some() {
                 self.vault_password.update(cx, |state, cx| state.focus(window, cx));
@@ -3452,7 +3471,24 @@ impl PhotosApp {
         let mut search_controls = if vault_mode {
             None
         } else {
-            vault_search_controls(self, cx)
+            let people_chip = self.people.filter.as_ref().map(|filter| {
+                let label = filter.label.clone();
+                Button::new("people-filter-clear")
+                    .outline()
+                    .small()
+                    .icon(Icon::new(IconName::User))
+                    .label(format!("Person: {label}"))
+                    .tooltip("Show all items in this folder")
+                    .on_click(cx.listener(|app, _, _, cx| app.clear_people_filter(cx)))
+            });
+            vault_search_controls(self, cx).map(|row| {
+                h_flex()
+                    .gap_2()
+                    .items_center()
+                    .children(people_chip)
+                    .child(row)
+                    .into_any_element()
+            })
         };
         let search_bar = if !vault_mode && self.display.separate_search {
             search_controls.take().map(|controls| {
@@ -5457,6 +5493,7 @@ impl Render for PhotosApp {
         let filters_modal = self.render_ai_filters(window_h.as_f32(), cx);
         let archive_modal = self.render_archive_review(window_h.as_f32(), cx);
         let guide_modal = self.render_user_guide(cx);
+        let people_rename_modal = self.render_people_rename_modal(cx);
 
         div()
             .relative()
@@ -5469,6 +5506,11 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &CloseViewer, window, cx| {
                 if app.settings_open {
                     app.dismiss_settings(window, cx);
+                    return;
+                }
+                if app.people.rename_target.is_some() {
+                    app.close_people_rename(cx);
+                    app.focus_handle.focus(window, cx);
                     return;
                 }
                 if app.model_record.is_some() && !app.about_open && !app.guide_open && app.vault_prompt.is_none() {
@@ -5490,6 +5532,8 @@ impl Render for PhotosApp {
                     app.close_guide(cx);
                 } else if app.map_overlay.is_some() {
                     app.close_map_overlay(cx);
+                } else if app.active_section == ai_browser::Section::People {
+                    app.switch_to_images(cx);
                 } else if app.active_section == ai_browser::Section::AiBrowser && app.vault_prompt.is_none() {
                     if app.ai_browser.show_downloads {
                         app.ai_browser.show_downloads=false;
@@ -5525,6 +5569,9 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &FocusSearch, window, cx| {
                 if app.archive_review.is_some() || app.model_record.is_some() || app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
                     || app.guide_open || app.about_open { return; }
+                if app.active_section == ai_browser::Section::People {
+                    return;
+                }
                 if app.active_section == ai_browser::Section::AiBrowser {
                     if app.ai_browser.library.active {
                         app.ai_browser.library.search.update(cx, |state,cx|state.focus(window,cx));
@@ -5580,6 +5627,7 @@ impl Render for PhotosApp {
             .children(self.render_model_record(window_h.as_f32(), cx))
             .children(overlay)
             .children(vault_modal)
+            .children(people_rename_modal)
             .children(about_modal)
             .children(guide_modal)
             .children(settings_modal)

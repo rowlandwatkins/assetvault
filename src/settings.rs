@@ -142,6 +142,24 @@ impl PhotosApp {
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))
                 .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))
+                .child(heading("Face recognition"))
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("Faces are detected and matched locally on this computer using YuNet + SFace on CPU (ONNX Runtime). Nothing is uploaded. Folder scans store embeddings in a local SQLite index; vault face records remain encrypted and are not indexed yet."),
+                )
+                .child(
+                    Button::new("settings-open-people")
+                        .outline()
+                        .small()
+                        .icon(Icon::new(IconName::User))
+                        .label("Open People")
+                        .on_click(cx.listener(|app, _, window, cx| {
+                            app.dismiss_settings(window, cx);
+                            app.select_people(window, cx);
+                        })),
+                )
         };
         let card = v_flex()
             .id("browser-settings-card")

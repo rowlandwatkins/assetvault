@@ -202,6 +202,24 @@ else
     echo "  (dylibbundler not found; skipping library bundling — brew install dylibbundler)"
 fi
 
+# Bundle face-recognition models and the ONNX Runtime dylib. Both are fetched
+# from pinned upstream releases when missing from the working tree.
+if [[ ! -f "$SCRIPT_DIR/assets/faces/face_detection_yunet_2026may.onnx" || ! -f "$SCRIPT_DIR/assets/faces/face_recognition_sface_2021dec_int8.onnx" ]]; then
+    echo "▸ Fetching face models…"
+    "$SCRIPT_DIR/scripts/fetch-face-models.sh"
+fi
+if [[ ! -f "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" ]]; then
+    echo "▸ Fetching ONNX Runtime…"
+    "$SCRIPT_DIR/scripts/fetch-ort.sh"
+fi
+mkdir -p "${RESOURCES_DIR}/faces"
+cp "$SCRIPT_DIR/assets/faces/"*.onnx "${RESOURCES_DIR}/faces/"
+cp "$SCRIPT_DIR/assets/faces/README.md" "$SCRIPT_DIR/assets/faces/NOTICES.md" "${RESOURCES_DIR}/faces/"
+mkdir -p "${RESOURCES_DIR}/faces/licenses"
+cp "$SCRIPT_DIR/assets/faces/licenses/"* "${RESOURCES_DIR}/faces/licenses/"
+mkdir -p "$FRAMEWORKS_DIR"
+cp "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" "${FRAMEWORKS_DIR}/libonnxruntime.dylib"
+
 # Ad-hoc codesign (required for macOS to run the app). Sign the bundled
 # libraries first, then the bundle itself; --verify fails the build on any
 # signature problem.

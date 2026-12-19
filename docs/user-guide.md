@@ -92,6 +92,17 @@ There is no saved search history or separate vault index. See [search and indexi
 Click the sort button (e.g. **Name ↑**) to choose **Date**, **Name**, **Size**
 or **File type**, and **Reverse order**. Defaults: Name/Type ascending,
 Date/Size descending (newest/largest first).
+## People — local face recognition
+
+Click the **People** icon in the activity rail (between AI Browser and Settings) to open the native People workspace for the current folder. It runs entirely on this computer: YuNet detects faces with five landmarks and SFace creates 128-dimensional embeddings via ONNX Runtime on the CPU. Nothing is uploaded.
+
+Choose **Scan faces** to index the current folder (JPEG, PNG, WebP, BMP, TIFF). Progress shows the number of photos and faces found; unchanged files are skipped on later scans. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
+
+- Click a person card to switch back to the Image Browser filtered to that person's photos in the current folder. A **Person: Name** chip beside the search box clears the filter.
+- Click the **…** button on a person card to rename the cluster or merge it into another person cluster. Names and merges stay in the local face index (`faces.sqlite` in the app data directory).
+- In the Gallery, detected faces are outlined with native GPUI boxes; named people also show a name label. Zoom and pan keep the boxes aligned with the image.
+- Scanning is opt-in per folder. Vault face records (encrypted inside `.pvlib`) and native GPU execution providers (CoreML/ANE on macOS, DirectML on Windows) are planned next; vault images are not added to the plaintext face index.
+
 
 ## AI Browser — online discovery
 
