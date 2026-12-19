@@ -96,7 +96,7 @@
 
 ## Done (recent)
 
-- [x] **Windows x86-64 support and release packaging** (2026-12-19) — cross-platform `src/fsutil.rs` replaces Unix-only rustix/metadata paths (Windows file IDs via `GetFileInformationByHandle`, no-replace `MoveFileExW`, disk-space API, no-follow checks); added Windows CI (`.github/workflows/windows.yml`) and Windows release job using MinGW `x86_64-pc-windows-gnu` + shinchiro `mpv-dev`, packaging `assetvault.exe` with bundled `libmpv-2.dll` into `AssetVault-<version>-windows-x86_64.zip`.
+- [x] **Windows x86-64 support and release packaging** (2026-12-19) — cross-platform `src/fsutil.rs` replaces Unix-only rustix/metadata paths (Windows file IDs via `GetFileInformationByHandle`, no-replace `MoveFileExW`, disk-space API, no-follow checks); added Windows CI (`.github/workflows/windows.yml`) and Windows release job using the GNU-host Rust `beta-x86_64-pc-windows-gnu` toolchain + MinGW + shinchiro `mpv-dev`, packaging `assetvault.exe` with bundled `libmpv-2.dll` into `AssetVault-<version>-windows-x86_64.zip`. Windows CI green (226 passed, 0 failed, 3 ignored) and **v0.4.0** released with macOS, Windows and Linux assets.
 
 - [x] **Native libmpv video playback + bundled macOS dylibs** (2026-12-18) — Videos tab opens a native libmpv software-rendering player with play/pause, seek, ±5 s, mute, audio and keyboard controls; `build-app.sh` bundles libmpv and Homebrew dependencies into `AssetVault.app/Contents/Frameworks` with `dylibbundler`, deduplicates rpaths and verifies no `/opt/homebrew` references. CI/release workflows install `mpv dylibbundler` and verify the bundle; released as **0.3.0**.
 
