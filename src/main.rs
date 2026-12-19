@@ -15,6 +15,7 @@ mod vault_search;
 mod weights;
 mod model_record;
 mod video;
+mod faces;
 mod fsutil;
 use vault_search::{Change as VaultChange, VaultView};
 
