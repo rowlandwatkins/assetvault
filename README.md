@@ -14,7 +14,7 @@ shows metadata with an offline mini-map.
 - [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder. [Add missing items](docs/user-guide.md#add-to-an-existing-archive) later without replacing existing files.
 - [Model Library](docs/user-guide.md#offline-model-library) (⇧⌘L) for browsing saved records in a folder and its subfolders. Search locally, filter by base model, preview or local weights, see listed SafeTensor storage and cycle snapshots of a version.
 - [Offline model records](docs/user-guide.md#save-and-open-a-model-record): save version metadata as portable plaintext JSON, optionally with one gallery preview and its generation fields. Inspect it offline and verify local files against recorded SHA-256 hashes without contacting the provider.
-- Media downloads and individual SafeTensor downloads via [Activity](docs/ai-browser-design.md): unencrypted folder transfers with progress, cancel, retry and SHA-256 verification for model files. Nothing is written to vaults.
+- Media downloads and individual SafeTensor downloads via [Activity](docs/ai-browser-design.md): unencrypted folder transfers with progress, cancel, retry and SHA-256 verification for model files. Nothing is written to vaults. On macOS the Dock tile shows the active/queued Activity count as a badge.
 
 - Responsive virtualized grid with optional format badges, persistent GIF/3D
   cues, AI indicators, location pins and hover/selection states

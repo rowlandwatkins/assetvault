@@ -69,6 +69,7 @@
 
 ## Later / Ideas
 
+- [ ] **macOS Dock Tile Plug-in (potential feature)** — `.docktileplugin` bundle in `Contents/Library/DockTile/` implementing `NSDockTilePlugIn`, loaded by the Dock when AssetVault is not running, for persistent badge state and/or a Dock menu. Only worthwhile if a background helper/daemon continues work while closed; in-app `NSDockTile` badge (active/queued Activity count) is implemented now.
 - [ ] [Workspace navigation and movable toolbars](docs/design-review.md#follow-up-multiple-workspaces):
       image browser, Civitai viewer/archive and 3D printing asset manager.
 

@@ -3,6 +3,7 @@ mod ai_browser;
 mod ai_search;
 mod civitai_download;
 mod display;
+mod dock;
 mod gallery;
 mod inspector;
 mod media;
@@ -549,7 +550,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry. The queue and last 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; on macOS the Dock tile shows a count badge while transfers are active or queued. The queue and last 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
@@ -1435,6 +1436,7 @@ impl PhotosApp {
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
         }
+        app.sync_dock_badge();
         app
     }
 

@@ -159,8 +159,17 @@ impl Activity {
             self.record(job, Outcome::Cancelled, "Removed from queue".into());
         }
     }
+
+    /// Number of transfers currently running or waiting in the queue.
+    pub(crate) fn pending_count(&self) -> usize {
+        self.queued.len() + usize::from(self.current.is_some())
+    }
 }
 impl PhotosApp {
+    pub(crate) fn sync_dock_badge(&self) {
+        crate::dock::set_activity_count(self.activity.pending_count());
+    }
+
     pub(crate) fn check_action(
         &mut self,
         check: Arc<Check>,
@@ -178,6 +187,7 @@ impl PhotosApp {
             CheckAction::CancelQueued(id) => self.activity.remove(*id),
             CheckAction::Cancel(flag) => flag.cancel.store(true, Relaxed),
         }
+        self.sync_dock_badge();
         cx.notify();
     }
     pub(crate) fn enqueue_archive(&mut self, job: Archive, cx: &mut Context<Self>) {
@@ -222,6 +232,7 @@ impl PhotosApp {
             Some(Transfer::File(job)) => self.run_file_task(job, cx),
             None => {}
         }
+        self.sync_dock_badge();
         cx.notify();
     }
     fn run_file_task(&mut self, job: FileTask, cx: &mut Context<Self>) {
@@ -471,6 +482,7 @@ impl PhotosApp {
                         .label("Cancel")
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.activity.remove(id);
+                            app.sync_dock_badge();
                             cx.notify();
                         })),
                 ),
@@ -554,8 +566,10 @@ mod tests {
             )));
         }
         assert!(a.start_next().unwrap().label().ends_with(" · 1"));
+        assert_eq!(a.pending_count(), 3);
         assert!(a.start_next().is_none());
         a.remove(2);
+        assert_eq!(a.pending_count(), 2);
         assert_eq!(a.history[0].state, Outcome::Cancelled);
         assert!(a.history[0].job.config.label().ends_with(" · 2"));
         a.current.take();
