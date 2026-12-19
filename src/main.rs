@@ -412,6 +412,8 @@ struct PhotosApp {
     ai_cache: HashMap<PathBuf, bool>,
     /// Cache of GPS locations by path (None = no location data).
     location_cache: HashMap<PathBuf, Option<media::geo::GeoPoint>>,
+    /// First-seen ("Added") times for files in the current folder scan.
+    added_cache: HashMap<PathBuf, std::time::SystemTime>,
     /// In-memory mini-map render cache: (key, image). Never persisted.
     map_cache: Option<(String, Arc<gpui_kit::RenderImage>)>,
     /// Which grid location-pin badge is hovered (shows coordinates).
@@ -570,7 +572,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, created/modified dates, location and path (plus AI indicators and, for vault items, Vault). The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -1085,6 +1087,7 @@ fn vault_items(library: &vault::Library) -> Vec<VaultItem> {
             folded: entry.name.to_lowercase(),
             size: entry.blob_len,
             mtime: entry.original_mtime,
+            added_at: entry.added_at,
         })
         .collect()
 }
@@ -1132,6 +1135,7 @@ struct VaultItem {
     folded: String,
     size: u64,
     mtime: u64,
+    added_at: u64,
 }
 
 /// An unlocked vault and its in-session (memory-only) caches.
@@ -1373,6 +1377,7 @@ impl PhotosApp {
             sort_asc: true,
             ai_cache: HashMap::new(),
             location_cache: HashMap::new(),
+            added_cache: HashMap::new(),
             map_cache: None,
             hovered_pin: None,
             map_overlay: None,
@@ -2884,14 +2889,22 @@ impl PhotosApp {
                     .spawn(async move {
                         let files = media::scan::scan_dir_shallow(&dir);
                         let summary = overview::Overview::from_items(files.iter().map(|f| (f.name(), f.size)));
-                        (files, summary)
+                        let added = files
+                            .iter()
+                            .filter_map(|file| {
+                                media::cache::remember_added(&file.path)
+                                    .map(|time| (file.path.clone(), time))
+                            })
+                            .collect::<HashMap<_, _>>();
+                        (files, summary, added)
                     });
                 cx.spawn(async move |this, cx| {
-                    let (files, summary) = task.await;
+                    let (files, summary, added) = task.await;
                     this.update(cx, |app, cx| {
                         if app.scan_generation == generation {
                             app.all_files = files;
                             app.folder_overview = summary;
+                            app.added_cache = added;
                             app.scanning = false;
                             app.apply_filter();
                             app.start_processing(cx);
@@ -3983,6 +3996,8 @@ impl PhotosApp {
                         lines: &lines,
                         ai: self.current_vault.and_then(|i| self.vault_ai_cached(i, &item.id)),
                         point: selected_point,
+                        added: (item.added_at > 0)
+                            .then(|| std::time::UNIX_EPOCH + Duration::from_secs(item.added_at)),
                         created: None,
                         modified: std::time::UNIX_EPOCH + Duration::from_secs(item.mtime),
                         storage: ("Vault", vault_path),
@@ -4029,6 +4044,11 @@ impl PhotosApp {
                     lines: self.meta_cache.as_ref().map_or(&[], |(_, lines)| lines.as_slice()),
                     ai: self.ai_cache.get(&file.path).copied(),
                     point: selected_point,
+                    added: self
+                        .added_cache
+                        .get(&file.path)
+                        .copied()
+                        .or_else(|| media::cache::added_time(&file.path)),
                     created: self.meta_created,
                     modified: file.mtime,
                     storage: ("Path", file.path.to_string_lossy().into_owned()),

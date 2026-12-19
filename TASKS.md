@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Added date/time in file properties** (2026-12-19) — Inspector File → Dates now lists **Added** before Created/Modified. Vault items use the existing `.pvlib` `added_at` import timestamp; folder files use a persistent first-seen time recorded during folder scanning in the local cache (`<hash>.added.json`). Added time is preserved across relaunches; metadata files remain unencrypted local cache only. Test added for Dates row; suite 259 green.
+
 - [x] **ML section in Activity** (2026-12-19) — `MlJob`/`MlKind`/`MlState` list inside Activity: face scans (folder/vault) update progress per chunk and finish completed/failed/cancelled; tag computations add running `Tags · file` jobs, finish ready/unavailable/failed, and cancel when selection/vault clears. Activity header shows ML running count; Clear history removes finished ML jobs; Dock tile badge remains transfer-only. Unit tests for ML job lifecycle.
 
 - [x] **Face overlay toggle and hover names** (2026-12-19) — gallery face boxes can be toggled with **B**, the eye button in the gallery bar, or Settings → Image Browser → Show face boxes in the gallery; preference persists in `display.json`. Name labels are hidden until hovering over their face box (with softened border highlight). Verified toggle via GPUI driver.
