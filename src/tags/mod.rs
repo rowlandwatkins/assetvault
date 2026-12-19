@@ -1,0 +1,294 @@
+//! Local semantic image tags using SigLIP 2 (`vision_model_fp16.onnx`) and a
+//! precomputed label vocabulary (`labels.bin`, VLBL). Ported from Views'
+//! semantic tagging; inference runs in-process through the shared ONNX
+//! Runtime dynamic library (CPU with native EP fallback).
+use super::*;
+use crate::faces;
+use crate::tags::labels::Vocabulary;
+use image::RgbImage;
+use ort::value::Tensor;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+
+pub(crate) mod labels;
+
+pub(crate) const VISION_MODEL_FILE: &str = "vision_model_fp16.onnx";
+pub(crate) const LABELS_FILE: &str = "labels.bin";
+const IMAGE_SIZE: u32 = 256;
+const TOP_TAGS: usize = 5;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum TagSource {
+    File(PathBuf),
+    Vault(vault::ItemId),
+}
+
+impl TagSource {
+    pub(crate) fn key(&self) -> String {
+        match self {
+            Self::File(path) => format!("file:{}", path.to_string_lossy()),
+            Self::Vault(id) => {
+                let mut key = String::from("vault:");
+                for byte in id {
+                    key.push_str(&format!("{byte:02x}"));
+                }
+                key
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct TagState {
+    pub(crate) cache: HashMap<String, Result<Vec<(String, f32)>, String>>,
+    pub(crate) loading: HashSet<String>,
+    pub(crate) generation: u64,
+}
+
+impl TagState {
+    pub(crate) fn clear(&mut self) {
+        self.cache.clear();
+        self.loading.clear();
+        self.generation = self.generation.wrapping_add(1);
+    }
+}
+
+struct TagEngine {
+    session: ort::session::Session,
+    vocabulary: Vocabulary,
+}
+
+static TAG_ENGINE: OnceLock<Mutex<Option<Result<TagEngine, String>>>> = OnceLock::new();
+
+/// Locates the tag model directory (`vision_model_fp16.onnx` + `labels.bin`).
+pub(crate) fn tag_models_dir() -> Option<PathBuf> {
+    if let Ok(value) = std::env::var("ASSETVAULT_TAG_MODELS") {
+        if !value.is_empty() {
+            let dir = PathBuf::from(value);
+            if dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file() {
+                return Some(dir);
+            }
+        }
+    }
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("tags"));
+            candidates.push(dir.join("models").join("tags"));
+            #[cfg(target_os = "macos")]
+            candidates.push(dir.join("../Resources/tags"));
+        }
+    }
+    candidates.push(PathBuf::from("assets/tags"));
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tags"));
+    candidates.into_iter().find(|dir| {
+        dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file()
+    })
+}
+
+fn load_engine() -> Result<TagEngine, String> {
+    let dir = tag_models_dir().ok_or_else(|| {
+        format!(
+            "Semantic tag models are missing. Run scripts/fetch-tag-models.sh to fetch {VISION_MODEL_FILE} and keep {LABELS_FILE} in assets/tags."
+        )
+    })?;
+    let vocabulary = Vocabulary::load_from(&dir.join(LABELS_FILE))
+        .ok_or_else(|| format!("Could not read {}", dir.join(LABELS_FILE).display()))?;
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get().min(8))
+        .unwrap_or(4);
+    let session = faces::build_auxiliary_session(&dir.join(VISION_MODEL_FILE), threads)?;
+    Ok(TagEngine {
+        session,
+        vocabulary,
+    })
+}
+
+/// Runs SigLIP 2 image embedding + label scoring, returning the top tags with
+/// scores. The model is loaded lazily once per process and cached.
+pub(crate) fn describe_rgb(image: &RgbImage) -> Result<Vec<(String, f32)>, String> {
+    let mut guard = TAG_ENGINE
+        .get_or_init(|| Mutex::new(None))
+        .lock()
+        .map_err(|_| "tag engine lock was poisoned".to_string())?;
+    if guard.is_none() {
+        *guard = Some(load_engine());
+    }
+    let engine = guard
+        .as_mut()
+        .expect("engine initialised")
+        .as_mut()
+        .map_err(|e| e.clone())?;
+
+    let input = preprocess(image);
+    let tensor = Tensor::from_array((
+        [1usize, 3, IMAGE_SIZE as usize, IMAGE_SIZE as usize],
+        input,
+    ))
+    .map_err(|e| format!("SigLIP input tensor: {e}"))?;
+    let outputs = engine
+        .session
+        .run(ort::inputs![tensor])
+        .map_err(|e| format!("SigLIP inference: {e}"))?;
+    let (_, data) = outputs["pooler_output"]
+        .try_extract_tensor::<f32>()
+        .map_err(|e| format!("SigLIP output: {e}"))?;
+    let mut vector = data.to_vec();
+    let norm = vector.iter().map(|x| x * x).sum::<f32>().sqrt();
+    if norm > f32::EPSILON {
+        for value in &mut vector {
+            *value /= norm;
+        }
+    }
+    Ok(engine
+        .vocabulary
+        .top(&vector, TOP_TAGS)
+        .into_iter()
+        .map(|tag| (tag.label.to_string(), tag.score))
+        .collect())
+}
+
+pub(crate) fn describe_encoded(bytes: &[u8]) -> Result<Vec<(String, f32)>, String> {
+    let decoded = crate::media::thumb::decode_oriented(bytes)
+        .ok_or_else(|| "Could not decode image for semantic tagging.".to_string())?;
+    describe_rgb(&decoded.to_rgb8())
+}
+
+fn preprocess(image: &RgbImage) -> Vec<f32> {
+    let scaled = image::imageops::resize(
+        image,
+        IMAGE_SIZE,
+        IMAGE_SIZE,
+        image::imageops::FilterType::Triangle,
+    );
+    let plane = (IMAGE_SIZE * IMAGE_SIZE) as usize;
+    let mut pixels = vec![0f32; 3 * plane];
+    for (x, y, pixel) in scaled.enumerate_pixels() {
+        for channel in 0..3 {
+            let raw = pixel[channel] as f32 / 255.0;
+            pixels[channel * plane + y as usize * IMAGE_SIZE as usize + x as usize] =
+                (raw - 0.5) / 0.5;
+        }
+    }
+    pixels
+}
+
+impl PhotosApp {
+    /// Starts off-thread semantic tagging for the selected image if the result
+    /// is not cached yet.
+    pub(super) fn ensure_tags_for(&mut self, source: TagSource, cx: &mut Context<Self>) {
+        let key = source.key();
+        if self.tags.cache.contains_key(&key) || self.tags.loading.contains(&key) {
+            return;
+        }
+        let generation = self.tags.generation;
+        let reader = if matches!(source, TagSource::Vault(_)) {
+            self.current_vault
+                .and_then(|vi| self.vaults.get(vi))
+                .and_then(|slot| slot.session.as_ref())
+                .map(|session| session.reader.clone())
+        } else {
+            None
+        };
+        if matches!(source, TagSource::Vault(_)) && reader.is_none() {
+            return;
+        }
+        self.tags.loading.insert(key.clone());
+        cx.spawn(async move |this, cx| {
+            let result = cx
+                .background_executor()
+                .spawn(async move {
+                    match source {
+                        TagSource::File(path) => {
+                            let bytes = std::fs::read(&path)
+                                .map_err(|e| format!("Could not read image for tagging: {e}"))?;
+                            describe_encoded(&bytes)
+                        }
+                        TagSource::Vault(id) => {
+                            let reader = reader.expect("checked above");
+                            let bytes = reader
+                                .bytes(&id)
+                                .map_err(|e| format!("Could not decrypt image for tagging: {e}"))?;
+                            describe_encoded(&bytes)
+                        }
+                    }
+                })
+                .await;
+            this.update(cx, |app, cx| {
+                if app.tags.generation == generation {
+                    app.tags.loading.remove(&key);
+                    app.tags.cache.insert(key, result);
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// Builds Inspector entries for the Tags tab.
+    pub(super) fn tag_entries_for(&self, source: &TagSource) -> Vec<MetaEntry> {
+        let key = source.key();
+        if self.tags.loading.contains(&key) && !self.tags.cache.contains_key(&key) {
+            return vec![MetaEntry::Message("Computing model tags…".into())];
+        }
+        match self.tags.cache.get(&key) {
+            Some(Ok(tags)) if !tags.is_empty() => {
+                let mut entries = vec![MetaEntry::Heading("Search model tags".into())];
+                for (label, score) in tags {
+                    entries.push(MetaEntry::Row(label.clone(), format!("{score:.3}")));
+                }
+                entries.push(MetaEntry::Message(
+                    "Local SigLIP 2 tag scores; higher is closer to the label.".into(),
+                ));
+                entries
+            }
+            Some(Ok(_)) => vec![MetaEntry::Message(
+                "This photo could not be described.".into(),
+            )],
+            Some(Err(error)) => vec![MetaEntry::Message(error.clone())],
+            None => vec![MetaEntry::Message(
+                "Open the Tags tab to describe this photo.".into(),
+            )],
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn label_vectors_rank_the_matching_label_first() {
+        let vocab = Vocabulary {
+            dim: 2,
+            entries: vec![
+                ("a cat".into(), vec![1.0, 0.0]),
+                ("a dog".into(), vec![0.0, 1.0]),
+            ],
+        };
+        let top = vocab.top(&[0.0, 1.0], 1);
+        assert_eq!(top.len(), 1);
+        assert_eq!(top[0].label, "a dog");
+    }
+
+    #[test]
+    fn describes_a_reference_photo_when_models_are_available() {
+        let Ok(path) = std::env::var("ASSETVAULT_TAG_TEST_IMAGE") else {
+            eprintln!("skipping: set ASSETVAULT_TAG_TEST_IMAGE to a test photo");
+            return;
+        };
+        if tag_models_dir().is_none() {
+            eprintln!("skipping: run scripts/fetch-tag-models.sh first");
+            return;
+        }
+        let bytes = std::fs::read(&path).unwrap();
+        let tags = describe_encoded(&bytes).expect("describe image");
+        assert!(!tags.is_empty());
+        for (label, score) in &tags {
+            eprintln!("{label}: {score:.3}");
+            assert!(score.is_finite());
+        }
+    }
+}

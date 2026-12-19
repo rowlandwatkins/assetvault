@@ -278,6 +278,14 @@ Selecting an item fills the right pane:
 
 The panel stays empty ("No file selected") until an item is selected. While the
 viewer is open, stepping through images updates the selection and metadata.
+## Semantic tags
+
+Selecting a folder photo or an unlocked vault item shows a **Tags** tab beside **File** and **EXIF** in the inspector. It runs **SigLIP 2** locally against a text-label vocabulary and lists the five closest labels under **Search model tags**, with scores (higher is closer); nothing is uploaded.
+
+- Tags are computed off the UI thread and cached in memory for the session; vault tags are never written to disk and are cleared when the vault is locked or closed.
+- The model and label vocabulary are local; if the model is missing, the tab shows instructions to run `scripts/fetch-tag-models.sh`. Release builds include the vision model and vocabulary.
+- The vocabulary (`assets/tags/labels.txt` → `labels.bin`) is replaceable; `scripts/make-tag-labels.py` rebuilds embeddings with the SigLIP 2 text tower. Danbooru-style tags can be added this way, though a dedicated Danbooru tagger (for example WD14) is more accurate for anime tag prediction.
+
 
 ## Location and maps
 

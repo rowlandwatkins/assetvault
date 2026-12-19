@@ -3,3 +3,5 @@
 .DS_Store
 assets/faces/*.onnx
 assets/ort/
+assets/tags/*.onnx
+assets/tags/tokenizer.json

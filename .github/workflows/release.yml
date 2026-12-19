@@ -29,10 +29,11 @@ jobs:
             exit 1
           fi
 
-      - name: Fetch face models and ONNX Runtime
+      - name: Fetch face/tag models and ONNX Runtime
         run: |
           ./scripts/fetch-face-models.sh
           ./scripts/fetch-ort.sh
+          ./scripts/fetch-tag-models.sh
 
       - name: Show toolchain
         run: |
@@ -57,6 +58,8 @@ jobs:
           test -f target/AssetVault.app/Contents/Resources/faces/face_detection_yunet_2026may.onnx
           test -f target/AssetVault.app/Contents/Resources/faces/face_recognition_sface_2021dec_int8.onnx
           test -f target/AssetVault.app/Contents/Frameworks/libonnxruntime.dylib
+          test -f target/AssetVault.app/Contents/Resources/tags/vision_model_fp16.onnx
+          test -f target/AssetVault.app/Contents/Resources/tags/labels.bin
 
       - name: Package .app
         run: |
@@ -144,6 +147,17 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target x86_64-pc-windows-gnu
 
+      - name: Fetch semantic tag model
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path assets\tags | Out-Null
+          $out = "assets\tags\vision_model_fp16.onnx"
+          $sha = "fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db"
+          if (-not (Test-Path $out) -or (Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) {
+            Invoke-WebRequest -Uri "https://huggingface.co/onnx-community/siglip2-base-patch16-256-ONNX/resolve/main/onnx/vision_model_fp16.onnx" -OutFile $out
+            if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "checksum mismatch for vision_model_fp16.onnx" }
+          }
+
       - name: Package Windows archive
         shell: pwsh
         run: |
@@ -159,6 +173,8 @@ jobs:
           Copy-Item assets\faces\README.md, assets\faces\NOTICES.md "$stage\faces"
           New-Item -ItemType Directory -Force -Path "$stage\faces\licenses" | Out-Null
           Copy-Item assets\faces\licenses\* "$stage\faces\licenses"
+          New-Item -ItemType Directory -Force -Path "$stage\tags" | Out-Null
+          Copy-Item assets\tags\vision_model_fp16.onnx, assets\tags\labels.bin, assets\tags\labels.txt, assets\tags\README.md "$stage\tags"
           Copy-Item README.md, LICENSE $stage
           $zip = "AssetVault-$version-windows-x86_64.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
@@ -199,10 +215,11 @@ jobs:
             exit 1
           fi
 
-      - name: Fetch face models and ONNX Runtime
+      - name: Fetch face/tag models and ONNX Runtime
         run: |
           ./scripts/fetch-face-models.sh
           ./scripts/fetch-ort.sh
+          ./scripts/fetch-tag-models.sh
 
       - name: Show toolchain
         run: |
@@ -230,6 +247,8 @@ jobs:
           cp assets/faces/*.onnx "staging/${STAGE}/faces/"
           cp assets/faces/README.md assets/faces/NOTICES.md "staging/${STAGE}/faces/"
           cp assets/faces/licenses/* "staging/${STAGE}/faces/licenses/"
+          mkdir -p "staging/${STAGE}/tags"
+          cp assets/tags/vision_model_fp16.onnx assets/tags/labels.bin assets/tags/labels.txt assets/tags/README.md "staging/${STAGE}/tags/"
           cp README.md LICENSE "staging/${STAGE}/"
           cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
           printf '%s\n' \

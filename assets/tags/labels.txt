@@ -1,0 +1,155 @@
+# One label per line: blank lines and comments are ignored
+
+# people
+a person
+a portrait of a face
+a group of people
+a crowd
+hands
+a silhouette of a person
+
+# animals
+a cat
+a dog
+a bird
+an insect
+a bee
+a horse
+a fish
+a wild animal
+
+# plants and landscape
+a flower
+a plant
+a tree
+a forest
+grass
+a mountain
+a beach
+the sea
+a river
+a field
+the desert
+snow
+rain
+fog
+a sunset
+clouds
+the night sky
+the moon
+
+# built environment
+a city street
+a building
+architecture
+a bridge
+a window
+a doorway
+a staircase
+a car
+a bicycle
+a train
+a boat
+an aeroplane
+a neon sign
+graffiti
+a road
+
+# indoors
+a room indoors
+a kitchen
+a desk
+a workspace
+a bookshelf
+furniture
+a bed
+a bathroom
+
+# things
+food
+a dessert
+a drink
+a cup of coffee
+a book
+a computer
+a phone
+a camera
+a clock
+a tool
+a machine
+a plant pot
+clothing
+shoes
+a toy
+
+# music gear
+a musical instrument
+a guitar
+a piano
+a drum kit
+a synthesizer
+a eurorack modular synthesizer
+audio cables
+a mixing desk
+a microphone
+headphones
+a record player
+a circuit board
+
+# light and texture
+bokeh
+lens flare
+motion blur
+an out of focus photograph
+a long exposure
+a reflection
+a shadow
+strong sunlight
+darkness
+a bright light
+a texture
+a rough surface
+a smooth surface
+water
+fire
+smoke
+glass
+metal
+wood
+fabric
+paper
+
+# form and colour
+an abstract pattern
+a geometric pattern
+a repeating pattern
+a gradient
+a blurry mess of colour
+a black and white photograph
+a very colourful image
+a mostly red image
+a mostly blue image
+a mostly green image
+a dark image
+a minimal composition
+a cluttered scene
+a close-up photograph
+a wide landscape photograph
+an aerial view
+a macro photograph
+
+# kinds of image
+a painting
+a drawing
+a sketch
+a screenshot
+a document
+a chart or diagram
+a map
+a poster
+a comic
+a 3d render
+a photograph of a screen
+film grain
+an old photograph
+a damaged or glitched image

@@ -11,6 +11,7 @@ mod people;
 mod panels;
 mod settings;
 mod shell;
+mod tags;
 mod vault;
 mod vault_search;
 mod weights;
@@ -495,6 +496,8 @@ struct PhotosApp {
     video_player: Option<video::VideoPlayer>,
     /// Local People / face clustering workspace.
     people: people::PeopleState,
+    /// In-memory semantic tag cache (model labels, never written to disk).
+    tags: tags::TagState,
     /// Seek bar for the video viewer.
     video_slider: Entity<SliderState>,
 }
@@ -566,7 +569,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File and EXIF tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, created/modified dates, location and path (plus AI indicators and, for vault items, Vault). The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, created/modified dates, location and path (plus AI indicators and, for vault items, Vault). The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging and lists the five closest model labels under Search model tags with scores; vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -1427,6 +1430,7 @@ impl PhotosApp {
             video_player: None,
             video_slider,
             people,
+            tags: Default::default(),
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -2325,6 +2329,7 @@ impl PhotosApp {
                             app.people.filter = None;
                             app.people.loaded_vault = None;
                             app.people.summaries.clear();
+                            app.tags.clear();
                             app.kick_vault_ai_scan(index, cx);
                         }
                         Err(error) => {
@@ -2369,6 +2374,7 @@ impl PhotosApp {
         self.people.filter = None;
         self.people.loaded_vault = None;
         self.people.summaries.clear();
+        self.tags.clear();
         self.vault_focus_pending = true;
         self.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
         self.current_folder = None;
@@ -2861,6 +2867,7 @@ impl PhotosApp {
     /// result is applied on the main thread when it completes; a newer load
     /// supersedes an older in-flight scan (see `scan_generation`).
     fn load_current_folder(&mut self, cx: &mut Context<Self>) {
+        self.tags.clear();
         self.people.filter = None;
         self.people.loaded_folder = None;
         self.scan_generation = self.scan_generation.wrapping_add(1);
@@ -3788,6 +3795,7 @@ impl PhotosApp {
                                         .on_click(cx.listener(move |app, _, _, cx| {
                                             cx.stop_propagation();
                                             app.vaults.remove(i);
+                                            app.tags.clear();
                                             if app.current_vault == Some(i) {
                                                 app.current_vault = None;
                                                 app.vault_focus_pending = true;
@@ -3933,6 +3941,20 @@ impl PhotosApp {
         // two-column table (double-click a row copies its value).
         let mut entries: Vec<MetaEntry> = Vec::new();
         let mut message: Option<String> = None;
+        let tag_source = if !vault_mode && self.meta_tab == 2 {
+            if let Some((_, item, _)) = &vault_sel {
+                Some(tags::TagSource::Vault(item.id))
+            } else {
+                meta_file
+                    .as_ref()
+                    .map(|file| tags::TagSource::File(file.path.clone()))
+            }
+        } else {
+            None
+        };
+        if let Some(source) = tag_source.clone() {
+            self.ensure_tags_for(source, cx);
+        }
         let ai_selected: Option<ai_search::AiResult> = if vault_mode {
             self.ai_browser
                 .selected_result
@@ -3963,6 +3985,12 @@ impl PhotosApp {
                         modified: std::time::UNIX_EPOCH + Duration::from_secs(item.mtime),
                         storage: ("Vault", vault_path),
                     }.entries();
+                }
+                2 => {
+                    entries = tag_source
+                        .as_ref()
+                        .map(|source| self.tag_entries_for(source))
+                        .unwrap_or_else(|| vec![MetaEntry::Message("Select an image to see model tags.".into())]);
                 }
                 _ => {
                     if lines.is_empty() {
@@ -4003,6 +4031,12 @@ impl PhotosApp {
                     modified: file.mtime,
                     storage: ("Path", file.path.to_string_lossy().into_owned()),
                 }.entries();
+            }
+            (2, Some(_), None) => {
+                entries = tag_source
+                    .as_ref()
+                    .map(|source| self.tag_entries_for(source))
+                    .unwrap_or_else(|| vec![MetaEntry::Message("Select an image to see model tags.".into())]);
             }
             (_, Some(_), None) => {
                 // EXIF tab
@@ -4150,7 +4184,8 @@ impl PhotosApp {
                         }
                     }))
                     .child(Tab::new().flex_1().label("File"))
-                    .child(Tab::new().flex_1().label("EXIF"));
+                    .child(Tab::new().flex_1().label("EXIF"))
+                    .child(Tab::new().flex_1().label("Tags"));
                 div()
                     .relative()
                     .flex_shrink_0()

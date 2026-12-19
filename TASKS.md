@@ -99,6 +99,8 @@
 
 ## Done (recent)
 
+- [x] **Semantic tagging port (SigLIP 2)** (2026-12-19) — ported Views' tag detection into AssetVault: `src/tags/` loads `labels.bin` (VLBL) and runs `vision_model_fp16.onnx` via shared ONNX Runtime (native EP with CPU fallback), exposed as the inspector **Tags** tab with top-5 “Search model tags” and scores for folder photos and unlocked vault items (memory-only cache, cleared on lock/close). Added `assets/tags/{labels.txt,labels.bin,README.md}`, `scripts/fetch-tag-models.sh`, `scripts/make-tag-labels.py`; release/CI workflows bundle the model; local verification on `lena.jpg` returned reflection/portrait/person scores. 254 tests green.
+
 - [x] **Face recognition phase 3a — native CoreML/DirectML/OpenVINO backend selection** (2026-12-19) — `ort` native EP features + `ASSETVAULT_FACE_BACKEND` (`auto`/`cpu`/`gpu`/`ane`); macOS Auto uses CoreML MLProgram for YuNet (SFace CPU), `gpu`/`ane` both through CoreML with Core ML cache directory, automatic CPU fallback if native session init fails; Windows/Linux auto-detect DirectML/OpenVINO when runtime supports them. Full suite 247 passed locally.
 
 - [x] **Face recognition — right-click remove false captures** (2026-12-19) — native context menu on People cards: Remove this face capture (cover face; person disappears if empty), and Remove all N faces in this person for multi-face clusters; works for folder SQLite and encrypted vault bundles (rewrites affected bundles), original photos untouched. Verified with GPUI driver (3→2→cluster removed); 3 new unit tests (250 total).
