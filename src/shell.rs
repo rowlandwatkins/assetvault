@@ -16,7 +16,7 @@ pub const RAIL_WIDTH: f32 = 80.;
 pub const RAIL_WIDTH: f32 = 52.;
 pub const MIN_WINDOW_WIDTH: f32 = RAIL_WIDTH + 428.;
 
-pub(super) const TITLE_HEIGHT: f32 = if cfg!(target_os = "macos") { 34. } else { 0. };
+pub(super) const TITLE_HEIGHT: f32 = if cfg!(target_os = "macos") { 68. } else { 0. };
 
 #[cfg(target_os = "macos")]
 pub fn window_options() -> gpui_kit::WindowOptions {
@@ -44,15 +44,30 @@ impl PhotosApp {
     }
 
     pub(super) fn activity_toggle(&self, cx: &Context<Self>) -> Button {
+        self.activity_toggle_sized(false, cx)
+    }
+
+    fn activity_toggle_sized(&self, large: bool, cx: &Context<Self>) -> Button {
         let (label, icon) = if self.display.panels.hide_activity {
             ("Show activity bar", IconName::PanelLeftOpen)
         } else {
             ("Hide activity bar", IconName::PanelLeftClose)
         };
-        Button::new("toggle-activity-bar")
-            .ghost()
-            .small()
-            .icon(Icon::new(icon))
+        let button = if large {
+            // Title bar toggles: 48 px button / 36 px icon (double the
+            // standard 24 px small toggle).
+            Button::new("toggle-activity-bar")
+                .ghost()
+                .with_size(px(48.))
+                .rounded(px(12.))
+                .icon(Icon::new(icon))
+        } else {
+            Button::new("toggle-activity-bar")
+                .ghost()
+                .small()
+                .icon(Icon::new(icon))
+        };
+        button
             .accessibility_label(label)
             .tooltip_with_action(label, &ToggleActivityBar, None)
             .on_click(cx.listener(|app, _, _, cx| app.toggle_activity_bar(cx)))
@@ -76,15 +91,28 @@ impl PhotosApp {
     }
 
     pub(super) fn metadata_toggle(&self, inspector: bool, cx: &Context<Self>) -> Button {
+        self.metadata_toggle_sized(inspector, false, cx)
+    }
+
+    fn metadata_toggle_sized(&self, inspector: bool, large: bool, cx: &Context<Self>) -> Button {
         let (icon, label) = if inspector {
             (IconName::PanelRightClose, "Hide properties")
         } else {
             (IconName::PanelRightOpen, "Show properties")
         };
-        Button::new("toolbar-toggle-metadata")
-            .ghost()
-            .small()
-            .icon(Icon::new(icon))
+        let button = if large {
+            Button::new("toolbar-toggle-metadata")
+                .ghost()
+                .with_size(px(48.))
+                .rounded(px(12.))
+                .icon(Icon::new(icon))
+        } else {
+            Button::new("toolbar-toggle-metadata")
+                .ghost()
+                .small()
+                .icon(Icon::new(icon))
+        };
+        button
             .tooltip_with_action(label, &ToggleMetadata, None)
             .on_click(cx.listener(|app, _, window, cx| app.toggle_inspector(window, cx)))
     }
@@ -109,7 +137,7 @@ impl PhotosApp {
             .pr_0()
             .h(px(TITLE_HEIGHT))
             .flex_shrink_0()
-            .child(self.activity_toggle(cx))
+            .child(self.activity_toggle_sized(true, cx))
             .child(
                 div()
                     .flex_1()
@@ -123,7 +151,7 @@ impl PhotosApp {
                     .w(px(RAIL_WIDTH + 32.))
                     .pr_1()
                     .justify_end()
-                    .children(inspector.map(|visible| self.metadata_toggle(visible, cx))),
+                    .children(inspector.map(|visible| self.metadata_toggle_sized(visible, true, cx))),
             )
     }
 
