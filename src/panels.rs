@@ -49,6 +49,18 @@ impl Layout {
         let used = cols as f32 * cell + (cols - 1) as f32 * gap;
         (cols, ((self.grid_width + GRID_PADDING - used) / 2.).floor())
     }
+
+    /// Fixed column count for the Image Browser: card width fills the
+    /// available grid width continuously as panels/window change.
+    pub fn fixed_grid_metrics(&self, cols: usize, gap: f32) -> (f32, f32) {
+        let cols = cols.max(1) as f32;
+        let cell = ((self.grid_width - (cols - 1.) * gap) / cols).max(1.);
+        let used = cols * cell + (cols - 1.) * gap;
+        let inset = ((self.grid_width + GRID_PADDING - used) / 2.)
+            .floor()
+            .max(0.);
+        (cell, inset)
+    }
 }
 
 impl PanelPreferences {
@@ -274,6 +286,14 @@ mod tests {
         assert_eq!(prefs.layout(viewport).grid_metrics(120., 8.), (5, 14.));
         assert_eq!(prefs.layout(viewport - 4.).grid_metrics(120., 8.), (5, 12.));
         assert_eq!(prefs.layout(viewport - 5.).grid_metrics(120., 8.), (4, 75.));
+        let layout = prefs.layout(viewport);
+        let (w1, inset1) = layout.fixed_grid_metrics(5, 8.);
+        let wider = prefs.layout(viewport + 80.);
+        let (w2, inset2) = wider.fixed_grid_metrics(5, 8.);
+        assert!(w2 > w1);
+        assert_eq!(inset1, 12.);
+        assert_eq!(inset2, 12.);
+        assert!((5. * w1 + 4. * 8. - layout.grid_width).abs() < 1.0);
     }
 
     #[test]
