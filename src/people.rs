@@ -1041,6 +1041,7 @@ impl PhotosApp {
                 .id("people-rename-modal")
                 .absolute()
                 .inset_0()
+                .occlude()
                 .bg(gpui_kit::rgba(0x000000cc))
                 .child(
                     div()
@@ -1127,6 +1128,9 @@ impl PhotosApp {
                                                 .w_full()
                                                 .max_h(px(220.))
                                                 .overflow_y_scroll()
+                                                .on_scroll(|_: &gpui_kit::ScrollEvent, _, cx| {
+                                                    cx.stop_propagation()
+                                                })
                                                 .rounded(px(6.))
                                                 .border_1()
                                                 .border_color(cx.theme().border)

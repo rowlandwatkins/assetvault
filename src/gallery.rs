@@ -483,6 +483,9 @@ impl PhotosApp {
                                         .w_full()
                                         .max_h(px(280.))
                                         .overflow_y_scroll()
+                                        .on_scroll(|_: &gpui_kit::ScrollEvent, _, cx| {
+                                            cx.stop_propagation()
+                                        })
                                         .rounded(px(6.))
                                         .border_1()
                                         .border_color(cx.theme().border)
@@ -1395,6 +1398,18 @@ impl PhotosApp {
                 }),
             )
             .on_scroll(cx.listener(|app, e: &gpui_kit::ScrollEvent, _, cx| {
+                if app.settings_open
+                    || app.about_open
+                    || app.guide_open
+                    || app.vault_prompt.is_some()
+                    || app.archive_review.is_some()
+                    || app.model_record.is_some()
+                    || app.people.rename_target.is_some()
+                    || app.gallery.reassign.is_some()
+                {
+                    cx.stop_propagation();
+                    return;
+                }
                 let dy = match e.delta {
                     gpui_kit::ScrollDelta::Pixels(p) => p.y.as_f32(),
                     gpui_kit::ScrollDelta::Lines(p) => p.y * 20.,
