@@ -437,9 +437,9 @@ impl PhotosApp {
             .into_any_element()
     }
     pub(crate) fn render_model_library(
-        &self,
-        window: &Window,
-        cx: &Context<Self>,
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
         let width = window.viewport_size().width.as_f32() - self.display.panels.rail_width();
         let lib = &self.ai_browser.library;
