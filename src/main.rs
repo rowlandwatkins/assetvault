@@ -3076,15 +3076,7 @@ impl PhotosApp {
     fn grid_zoom_controls(&self, compact: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
         use ai_browser::catalogue::{MODEL_MIN, MODEL_MAX, MODEL_WIDTH};
         if self.active_section == ai_browser::Section::Images {
-            return h_flex()
-                .items_center()
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(cx.theme().muted_foreground)
-                        .child("5 per row"),
-                )
-                .into_any_element();
+            return div().into_any_element();
         }
         let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && (self.ai_browser.library.active || self.ai_browser.models_visible());
         let (slider, value, min, max, default) = if models {

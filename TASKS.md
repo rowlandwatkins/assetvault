@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Remove “5 per row” status-bar text** (2026-12-19) — Image Browser’s `grid_zoom_controls` now returns an empty element instead of the “5 per row” label; grid remains fixed at five columns. Docs/TASKS updated. 265 tests green; local Mac rebuild.
+
 - [x] **Replace Activity drawer “Hide” text with close icon** (2026-12-19) — header action now `Button::new("hide-activity").xsmall().ghost().icon(Icon::new(IconName::Close)).tooltip("Hide Activity").accessibility_label("Hide Activity")`. 265 tests green; local Mac rebuild.
 
 - [x] **Animate Activity pane open/collapse** (2026-12-19) — `activity_panel` now always participates in a stable height transition (`activity-panel-progress`, 180 ms ease-in-out, reversible, reduced-motion aware) instead of mounting/unmounting abruptly; wrapper height animates from 0 to the preferred/constrained panel height while the fixed-height inner header/list/resize handle are clipped; the main content flex area grows/shrinks smoothly above the status bar. Applies in Image Browser, AI downloads and Model Library views. 265 tests green; local Mac rebuild.
@@ -118,7 +120,7 @@
 
 - [x] **Move light/dark appearance toggle under User Guide in activity rail** (2026-12-19) — removed from Mac title bar / non-Mac top toolbar; now a 36px rail button below User Guide with tooltip/action hint, matching other rail buttons. All platforms use bottom-left rail placement; docs/guide/menu description updated. 265 tests green; local Mac rebuild.
 
-- [x] **Five-column Image Browser grid with smooth resizing** (2026-12-19) — folder/vault Image Browser now fixes 5 columns and computes card width continuously from available grid width (`Layout::fixed_grid_metrics`), so enlarging the window or collapsing the inspector smoothly scales thumbnails/captions instead of adding columns; status/Settings show "5 per row" instead of the unused thumbnail-size slider for Image Browser (AI Browser result grids keep their slider). Added panels assertions; 265 tests green.
+- [x] **Five-column Image Browser grid with smooth resizing** (2026-12-19) — folder/vault Image Browser now fixes 5 columns and computes card width continuously from available grid width (`Layout::fixed_grid_metrics`), so enlarging the window or collapsing the inspector smoothly scales thumbnails/captions instead of adding columns; the unused thumbnail-size slider is omitted for Image Browser instead of showing a status/Settings label (AI Browser result grids keep their slider; the "5 per row" label was later removed). Added panels assertions; 265 tests green.
 
 - [x] **Fix face correction decode/coordinate handling for HEIC/preview images** (2026-12-19) — face scans/vault scans now decode previews at PREVIEW_MAX (2560) matching the Gallery preview coordinate space; folder correction falls back to cached/generated preview when direct decode fails, vault correction falls back to encrypted thumbnail; corrected bbox is scaled between viewer coordinates and decoded image dimensions before recognition/embedding, then stored in viewer coordinates. Broader ftyp brand hint (all non-AVIF ftyp → heic), clearer decode error. 265 tests green; local Mac rebuild.
 
