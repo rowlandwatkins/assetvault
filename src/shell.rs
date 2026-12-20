@@ -16,7 +16,7 @@ pub const RAIL_WIDTH: f32 = 80.;
 pub const RAIL_WIDTH: f32 = 52.;
 pub const MIN_WINDOW_WIDTH: f32 = RAIL_WIDTH + 428.;
 
-pub(super) const TITLE_HEIGHT: f32 = if cfg!(target_os = "macos") { 68. } else { 0. };
+pub(super) const TITLE_HEIGHT: f32 = if cfg!(target_os = "macos") { 51. } else { 0. };
 
 #[cfg(target_os = "macos")]
 pub fn window_options() -> gpui_kit::WindowOptions {
@@ -54,12 +54,12 @@ impl PhotosApp {
             ("Hide activity bar", IconName::PanelLeftClose)
         };
         let button = if large {
-            // Title bar toggles: 48 px button / 36 px icon (double the
+            // Title bar toggles: 36 px button / 27 px icon (1.5× the
             // standard 24 px small toggle).
             Button::new("toggle-activity-bar")
                 .ghost()
-                .with_size(px(48.))
-                .rounded(px(12.))
+                .with_size(px(36.))
+                .rounded(px(9.))
                 .icon(Icon::new(icon))
         } else {
             Button::new("toggle-activity-bar")
@@ -103,8 +103,8 @@ impl PhotosApp {
         let button = if large {
             Button::new("toolbar-toggle-metadata")
                 .ghost()
-                .with_size(px(48.))
-                .rounded(px(12.))
+                .with_size(px(36.))
+                .rounded(px(9.))
                 .icon(Icon::new(icon))
         } else {
             Button::new("toolbar-toggle-metadata")
