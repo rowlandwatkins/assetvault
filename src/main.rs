@@ -262,6 +262,7 @@ const MAP_OVERLAY_H: u32 = 520;
 /// Width of the right-hand metadata panel.
 const META_PANEL_WIDTH: f32 = 300.0;
 const SIDEBAR_ANIM_MS: u64 = 100;
+const META_ANIM_MS: u64 = 180;
 /// Height of the filename strip below the image.
 const LABEL_H: f32 = 22.0;
 const GAP: f32 = 8.0;
@@ -3400,6 +3401,23 @@ impl PhotosApp {
             panel_prefs.collapsed = true;
         }
         let layout = panel_prefs.layout(window.viewport_size().width.as_f32());
+        // Stable value transition so opening/closing the right pane is smooth
+        // (and reversible mid-flight), with the grid resizing alongside it.
+        let meta_progress = gpui_kit::base::transition(
+            "meta-panel-progress",
+            if layout.inspector { 1_f32 } else { 0_f32 },
+            gpui_kit::base::Transition::new(Duration::from_millis(META_ANIM_MS))
+                .ease(ease_in_out_cubic),
+            window,
+            cx,
+        );
+        let anim_inspector_width = layout.inspector_width * meta_progress;
+        let grid_layout = panels::Layout {
+            grid_width: (layout.grid_width
+                + layout.inspector_width * (layout.inspector as u8 as f32 - meta_progress))
+                .max(1.),
+            ..layout
+        };
         let (inspector_width, reveal) = if self.gallery_open() {
             let progress = self.gallery_inspector_progress(window, cx);
             if progress <= 0. {
@@ -3415,11 +3433,11 @@ impl PhotosApp {
         let preferred = if models {self.display.model_size} else {self.display.size};
         let label_h = self.label_height();
         let (cell, desired_cols, grid_inset) = if fixed_five {
-            let (cell, inset) = layout.fixed_grid_metrics(5, GAP);
+            let (cell, inset) = grid_layout.fixed_grid_metrics(5, GAP);
             (cell, 5usize, inset)
         } else {
-            let cell = preferred.min(layout.grid_width.max(MIN_SIZE));
-            let (cols, inset) = layout.grid_metrics(cell, GAP);
+            let cell = preferred.min(grid_layout.grid_width.max(MIN_SIZE));
+            let (cols, inset) = grid_layout.grid_metrics(cell, GAP);
             (cell, cols, inset)
         };
         let card_h = if models { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
@@ -3444,11 +3462,7 @@ impl PhotosApp {
         // ── Toolbar ──
         // The metadata-panel toggle sits on the grid/panel divider, so we need
         // the window width and the panel width.
-        let right_w = if layout.inspector {
-            px(layout.inspector_width)
-        } else {
-            px(0.)
-        };
+        let right_w = px(anim_inspector_width);
         let count_label = if vault_mode {
             if let Some(secs) = self.ai_browser.retry_remaining {
                 if self.ai_browser.results.is_empty() {
@@ -4352,22 +4366,17 @@ impl PhotosApp {
         if self.gallery_open() {
             return self.render_gallery(Some((right_panel.into_any_element(), inspector_width * reveal)), window, cx);
         }
-        let (meta_from_w, meta_to_w) = if layout.inspector {
-            (px(0.), px(layout.inspector_width))
-        } else {
-            (px(layout.inspector_width), px(0.))
-        };
-        let meta_anim_id = gpui_kit::ElementId::NamedInteger(
-            "meta-panel-anim".into(),
-            layout.inspector as u64,
-        );
-        let meta_panel_anim = EffectTransition::new(Duration::from_millis(SIDEBAR_ANIM_MS))
-            .ease(ease_in_out_cubic)
-            .width(meta_from_w, meta_to_w)
-            .apply(
-                div().relative().flex_shrink_0().h_full().overflow_hidden().child(right_panel)
-                    .children(layout.inspector.then(|| self.resize_handle(panels::Panel::Grid(panels::Side::Inspector), cx))),
-                meta_anim_id,
+        let meta_panel_anim = div()
+            .relative()
+            .flex_shrink_0()
+            .h_full()
+            .overflow_hidden()
+            .w(px(anim_inspector_width))
+            .child(right_panel)
+            .children(
+                (layout.inspector && meta_progress >= 0.999).then(|| {
+                    self.resize_handle(panels::Panel::Grid(panels::Side::Inspector), cx)
+                }),
             );
 
         // ── Status bar ──
