@@ -33,22 +33,33 @@ impl PhotosApp {
             return;
         }
         let generation = ai.search_generation;
-        let tag_ids = ai.tag_view.as_ref().map(|tag| vec![tag.id]);
+        let (filters, query, field, tag_ids) = match &ai.feed_view {
+            Some(FeedView::Tag(tag)) => (
+                ai_search::filters::Filters::default(),
+                String::new(),
+                SearchType::User,
+                Some(vec![tag.id]),
+            ),
+            Some(FeedView::User(username)) => (
+                ai_search::filters::Filters::default(),
+                username.clone(),
+                SearchType::User,
+                None,
+            ),
+            None => (
+                ai.filters.applied.get(ai.browse).clone(),
+                ai.search_query.clone(),
+                ai.search_type,
+                None,
+            ),
+        };
         let scope = ai_search::Discovery {
-            filters: if tag_ids.is_some() {
-                ai_search::filters::Filters::default()
-            } else {
-                ai.filters.applied.get(ai.browse).clone()
-            },
+            filters,
             site: self.display.ai_site,
             ratings: self.display.ai_ratings,
             tab: ai.browse,
-            field: ai.search_type,
-            query: if tag_ids.is_some() {
-                String::new()
-            } else {
-                ai.search_query.clone()
-            },
+            field,
+            query,
             sort: ai.sort,
             tag_ids,
         };

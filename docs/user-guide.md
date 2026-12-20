@@ -138,6 +138,8 @@ Preferences save automatically. Changing the site or applicable ratings clears t
 
 For **Images** and **Videos**, selecting a result lazily loads its tag names from Civitai’s internal tag endpoint and shows them under **Tags** in the inspector as clickable links (filtered by the selected ratings and cached per image ID for the session). The public listing API does not include these tags; if the tag request fails, the inspector shows **Unavailable** and the remaining metadata still works. Click any tag to open the **Tag Viewer** — an Images feed filtered to that tag by its numeric Civitai tag ID — with **Back** to return to the previous AI Browser search and **Refresh** to reload the tag feed. Tags from tag-viewer results are clickable too, letting you jump from tag to tag while retaining the original Back destination.
 
+The **Creator** value in an AI Browser result’s inspector is also a clickable link. It opens the **User Viewer** — an Images feed for that uploader’s `username` — with the same **Back** and **Refresh** controls. Clicking a creator from a tag or user viewer switches to that user while keeping the original Back destination.
+
 Choose a sort order beside the search field. The next page loads automatically near the end of the grid or image filmstrip. **Retry page** appears only if paging fails or stalls and keeps earlier results. The count is the number loaded, not the full catalogue. HTTP 451 means the service is unavailable in your region.
 
 ### Offline model library

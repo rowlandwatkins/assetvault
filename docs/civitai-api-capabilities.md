@@ -23,6 +23,8 @@ AssetVault calls `GET https://<site>/api/trpc/tag.getVotableTags?input=…` (als
 
 Live probes confirmed that the public `GET /api/v1/images` listing accepts a numeric `tags` filter: `tags=531` (or comma-separated tag IDs such as `tags=531,2641`) returns images carrying that tag. A tag name in `tag=` is ignored (it returns the unfiltered newest feed), and non-numeric `tags=` values produce HTTP 400. The Tag Viewer is therefore an ordinary Images listing using `tags=<id>` with default filters, query cleared and sort Newest; `Discovery::url` appends numeric `tag_ids` as the `tags` parameter. Clicking a tag opens the viewer with a Back button that restores the previous AI Browser browse/query/sort, and clicking a tag from a tag-viewer result replaces the active tag while keeping the original Back destination.
 
+**Creator / user viewer.** The inspector's **Creator** field is a link for models, images and videos. It opens a User Viewer using the documented media listing with `username=<creator>` (Images tab, default filters, query cleared, Newest sort). The same shared feed-view state handles tag and user views: Back restores the previous browse/query/sort, and opening another tag or creator replaces the active feed view while keeping the original Back destination.
+
 ## Paging and preview rules
 
 - Use opaque `metadata.nextCursor`, falling back to the cursor parameter of a same-origin, same-path `nextPage`. Rebuild the request from the existing scope, never follow arbitrary links. Do not mix `query` and `page` on models. Page numbers can repeat the first media page. Stop on absent or repeated cursors; duplicate-only or fully filtered pages advance automatically when a cursor exists, pausing at three consecutive empty pages for explicit retry.

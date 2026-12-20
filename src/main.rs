@@ -3582,7 +3582,7 @@ impl PhotosApp {
             })
         } else { None };
         let ai_content_bar = vault_mode.then(|| -> gpui_kit::AnyElement {
-            if let Some(tag) = self.ai_browser.tag_view.clone() {
+            if let Some(view) = self.ai_browser.feed_view.clone() {
                 let loading = self.ai_browser.loading
                     || self.ai_browser.retry_remaining.is_some();
                 return h_flex()
@@ -3597,24 +3597,24 @@ impl PhotosApp {
                     .border_b_1()
                     .border_color(cx.theme().border)
                     .child(
-                        Button::new("tag-viewer-back")
+                        Button::new("feed-viewer-back")
                             .small()
                             .outline()
                             .icon(Icon::new(IconName::ChevronLeft))
                             .label("Back")
                             .tooltip("Return to the previous AI Browser search")
                             .on_click(cx.listener(|app, _, window, cx| {
-                                app.close_tag_viewer(window, cx)
+                                app.close_feed_view(window, cx)
                             })),
                     )
                     .child(
                         div()
                             .text_sm()
                             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                            .child(format!("Images tagged “{}”", tag.name)),
+                            .child(view.title()),
                     )
                     .child(
-                        Button::new("tag-viewer-refresh")
+                        Button::new("feed-viewer-refresh")
                             .small()
                             .outline()
                             .label(if self.ai_browser.error.is_some() {
@@ -4230,6 +4230,46 @@ impl PhotosApp {
                 MetaEntry::Row(label, value) => {
                     let ix = row_ix;
                     row_ix += 1;
+                    if label == "Creator"
+                        && let Some(result) = &ai_selected
+                        && !result.username.is_empty()
+                    {
+                        let clicked = result.username.clone();
+                        meta_rows.push(
+                            h_flex()
+                                .w_full()
+                                .items_start()
+                                .gap_2()
+                                .py(px(6.))
+                                .child(
+                                    div()
+                                        .w(px(104.))
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child(label),
+                                )
+                                .child(
+                                    div()
+                                        .id(gpui_kit::ElementId::NamedInteger(
+                                            "ai-user-link".into(),
+                                            ix as u64,
+                                        ))
+                                        .flex_1()
+                                        .min_w_0()
+                                        .text_xs()
+                                        .text_color(cx.theme().blue)
+                                        .cursor_pointer()
+                                        .hover(|style| style.underline())
+                                        .on_click(cx.listener(move |app, _, window, cx| {
+                                            app.open_user_viewer(clicked.clone(), window, cx)
+                                        }))
+                                        .child(value),
+                                )
+                                .into_any_element(),
+                        );
+                        continue;
+                    }
                     if label == "Tags"
                         && let Some(ai_browser::MediaTags::Ready(tags)) = &ai_media_tags
                         && !tags.is_empty()
@@ -4877,11 +4917,18 @@ impl PhotosApp {
                                                 (
                                                     gpui_kit::assets::IconName::LoaderCircle,
                                                     "Searching CivitAI…".to_string(),
-                                                    Some(match &self.ai_browser.tag_view {
-                                                        Some(tag) => format!(
-                                                            "Looking for images tagged “{}”.",
-                                                            tag.name
-                                                        ),
+                                                    Some(match &self.ai_browser.feed_view {
+                                                        Some(ai_browser::FeedView::Tag(tag)) => {
+                                                            format!(
+                                                                "Looking for images tagged “{}”.",
+                                                                tag.name
+                                                            )
+                                                        }
+                                                        Some(ai_browser::FeedView::User(name)) => {
+                                                            format!(
+                                                                "Looking for images by “{name}”."
+                                                            )
+                                                        }
                                                         None => format!(
                                                             "Looking for “{}”.",
                                                             self.ai_browser.search_query
@@ -4892,11 +4939,18 @@ impl PhotosApp {
                                                 (
                                                     gpui_kit::assets::IconName::Search,
                                                     "No results".to_string(),
-                                                    Some(match &self.ai_browser.tag_view {
-                                                        Some(tag) => format!(
-                                                            "No images found for tag “{}”.",
-                                                            tag.name
-                                                        ),
+                                                    Some(match &self.ai_browser.feed_view {
+                                                        Some(ai_browser::FeedView::Tag(tag)) => {
+                                                            format!(
+                                                                "No images found for tag “{}”.",
+                                                                tag.name
+                                                            )
+                                                        }
+                                                        Some(ai_browser::FeedView::User(name)) => {
+                                                            format!(
+                                                                "No images found for user “{name}”."
+                                                            )
+                                                        }
                                                         None => format!(
                                                             "No images found for “{}”.",
                                                             self.ai_browser.search_query
