@@ -33,7 +33,7 @@ impl Default for PanelPreferences {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Layout {
     pub width: f32,
     pub inspector: bool,

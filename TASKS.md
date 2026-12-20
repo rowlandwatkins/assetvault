@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Animate right properties pane open/collapse** (2026-12-19) — replaced the one-shot width animation with a stable value transition (`meta-panel-progress`, 180 ms ease-in-out, reversible mid-flight, respects reduced motion); right pane width and the five-column grid width are derived from the same interpolated progress, so the pane slides smoothly while thumbnails resize continuously and the divider handle follows the animated edge. 265 tests green; local Mac rebuild.
+
 - [x] **Prevent title-bar toggles from triggering window zoom** (2026-12-19) — wrapped the macOS title-bar activity and properties toggles in stateful guard `div`s whose `on_click` calls `cx.stop_propagation()`, so double-clicking either button no longer reaches `TitleBar::on_double_click` (`window.titlebar_double_click()`). Double-clicking the title text/background still zooms normally. 265 tests green; local Mac build.
 
 - [x] **Enlarge macOS title bar and icon toggles by 1.5×** (2026-12-19) — `TITLE_HEIGHT` 34 → 51 (traffic lights re-centred automatically); title-bar activity toggle and properties toggle use 36 px buttons with 27 px icons (1.5× the 24 px small icon-button standard), 9 px radius; toolbar/rail toggles elsewhere unchanged. 265 tests green; local Mac rebuild.
