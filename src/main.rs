@@ -3075,10 +3075,12 @@ impl PhotosApp {
 
     fn grid_zoom_controls(&self, compact: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
         use ai_browser::catalogue::{MODEL_MIN, MODEL_MAX, MODEL_WIDTH};
-        if self.active_section == ai_browser::Section::Images {
+        let models = self.active_section == ai_browser::Section::AiBrowser && self.ai_browser.library.active;
+        if self.active_section == ai_browser::Section::Images
+            || (self.active_section == ai_browser::Section::AiBrowser && !models)
+        {
             return div().into_any_element();
         }
-        let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && (self.ai_browser.library.active || self.ai_browser.models_visible());
         let (slider, value, min, max, default) = if models {
             (&self.ai_browser.model_slider, self.display.model_size, MODEL_MIN, MODEL_MAX, MODEL_WIDTH)
         } else {
@@ -3425,16 +3427,12 @@ impl PhotosApp {
             (layout.inspector_width, 1.)
         };
         let models = vault_mode && self.ai_browser.models_visible();
-        let fixed_five = !vault_mode;
-        let preferred = if models {self.display.model_size} else {self.display.size};
         let label_h = self.label_height();
-        let (cell, desired_cols, grid_inset) = if fixed_five {
+        // Image Browser and AI Browser (Models, Images, Videos) both use a
+        // fixed five-column grid; cards resize smoothly with the width.
+        let (cell, desired_cols, grid_inset) = {
             let (cell, inset) = grid_layout.fixed_grid_metrics(5, GAP);
             (cell, 5usize, inset)
-        } else {
-            let cell = preferred.min(grid_layout.grid_width.max(MIN_SIZE));
-            let (cols, inset) = grid_layout.grid_metrics(cell, GAP);
-            (cell, cols, inset)
         };
         let card_h = if models { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
         let row_h = px(card_h + GAP);
@@ -3443,8 +3441,8 @@ impl PhotosApp {
         let window_h = window.viewport_size().height;
         let dark = cx.theme().mode.is_dark();
 
-        // Image Browser: fixed 5 columns; cards resize smoothly with the
-        // available width instead of changing column count.
+        // Fixed 5 columns; cards resize smoothly with the available width
+        // instead of changing column count.
         self.set_grid_layout(desired_cols, cell);
         let grid_cols = self.grid_cols;
         if std::mem::take(&mut self.reveal_selection) {
