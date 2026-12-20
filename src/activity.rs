@@ -505,7 +505,9 @@ impl PhotosApp {
                 Button::new("hide-activity")
                     .xsmall()
                     .ghost()
-                    .label("Hide")
+                    .icon(Icon::new(IconName::Close))
+                    .tooltip("Hide Activity")
+                    .accessibility_label("Hide Activity")
                     .on_click(cx.listener(|app, _, _, cx| {
                         app.activity.open = false;
                         cx.notify();
