@@ -25,7 +25,7 @@ use vault_search::{Change as VaultChange, VaultView};
 
 use display::{DEFAULT_SIZE, DisplayOptions, MAX_SIZE, MIN_SIZE};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
-use gpui_kit::component::animation::{EffectTransition, ease_in_out_cubic};
+use gpui_kit::component::animation::ease_in_out_cubic;
 use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, h_flex, v_flex,
     button::{Button, ButtonVariants as _},
@@ -261,7 +261,7 @@ const MAP_OVERLAY_W: u32 = 800;
 const MAP_OVERLAY_H: u32 = 520;
 /// Width of the right-hand metadata panel.
 const META_PANEL_WIDTH: f32 = 300.0;
-const SIDEBAR_ANIM_MS: u64 = 100;
+const SIDEBAR_ANIM_MS: u64 = 180;
 const META_ANIM_MS: u64 = 180;
 /// Height of the filename strip below the image.
 const LABEL_H: f32 = 22.0;
@@ -3409,9 +3409,28 @@ impl PhotosApp {
             window,
             cx,
         );
+        let sources_target = if self.display.panels.collapsed { 0_f32 } else { 1_f32 };
+        let sources_progress = if vault_mode {
+            0_f32
+        } else {
+            gpui_kit::base::transition(
+                "sources-panel-progress",
+                sources_target,
+                gpui_kit::base::Transition::new(Duration::from_millis(SIDEBAR_ANIM_MS))
+                    .ease(ease_in_out_cubic),
+                window,
+                cx,
+            )
+        };
         let anim_inspector_width = layout.inspector_width * meta_progress;
+        let sources_adjust = if vault_mode {
+            0_f32
+        } else {
+            layout.source_width * (sources_target - sources_progress)
+        };
         let grid_layout = panels::Layout {
             grid_width: (layout.grid_width
+                + sources_adjust
                 + layout.inspector_width * (layout.inspector as u8 as f32 - meta_progress))
                 .max(1.),
             ..layout
@@ -3930,8 +3949,6 @@ impl PhotosApp {
             .w(px(layout.source_width))
             .flex_shrink_0()
             .h_full()
-            .border_r_1()
-            .border_color(cx.theme().border)
             .child(
                 div()
                     .p_2()
@@ -3980,23 +3997,25 @@ impl PhotosApp {
                     ),
             );
 
-        // Only restart the animation on a visibility change, never on a drag.
-        let (from_w, to_w) = if self.display.panels.collapsed {
-            (px(layout.source_width), px(0.))
-        } else {
-            (px(0.), px(layout.source_width))
-        };
-        let sidebar_anim_id = gpui_kit::ElementId::NamedInteger(
-            "sidebar-anim".into(),
-            self.display.panels.collapsed as u64,
-        );
-        let panel_anim = EffectTransition::new(Duration::from_millis(SIDEBAR_ANIM_MS))
-            .ease(ease_in_out_cubic)
-            .width(from_w, to_w)
-            .apply(
-                div().relative().flex_shrink_0().h_full().overflow_hidden().child(left_panel)
-                    .children((!self.display.panels.collapsed).then(|| self.resize_handle(panels::Panel::Grid(panels::Side::Sources), cx))),
-                sidebar_anim_id,
+        // Width follows the shared progress so the five-column grid scales
+        // continuously with the source panel instead of snapping.
+        let panel_anim = div()
+            .relative()
+            .flex_shrink_0()
+            .h_full()
+            .overflow_hidden()
+            .border_r_1()
+            .border_color(if sources_progress > 0.001 {
+                cx.theme().border
+            } else {
+                cx.theme().transparent
+            })
+            .w(px(layout.source_width * sources_progress))
+            .child(left_panel)
+            .children(
+                (!self.display.panels.collapsed && sources_progress >= 0.999).then(|| {
+                    self.resize_handle(panels::Panel::Grid(panels::Side::Sources), cx)
+                }),
             );
 
         // ── Right panel: metadata (File / EXIF tabs) ──
