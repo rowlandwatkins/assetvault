@@ -65,6 +65,12 @@ for development releases lives outside the repository at
 **v0.5.3** is the current release: background vault imports and Local tasks, vault writer exclusion and recovery, safe media/sidecar publication and numbered CSV reports, crash-safe update staging/recovery with v2 routes, retained previous installations, and refreshed guide/notices:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.3
 
+| Platform | Core archive (v0.5.3) | Full archive (v0.5.3) |
+|---|---:|---:|
+| macOS arm64 | 66.2 MB | 589.5 MB |
+| Windows x86-64 | 82.4 MB | 605.2 MB |
+| Linux x86-64 | 45.6 MB | 568.4 MB |
+
 **v0.5.2** added five-column AI Browser Models/Images/Videos grids, cached image/video tags with clickable Tag Viewer, clickable Creator links with User Viewer, and smooth source-panel/grid resize:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.2
 
@@ -97,9 +103,10 @@ https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.0
 
 The releases also contain `latest.json`, `latest.json.sig` and `.sha256`
 checksums. Release workflow run
+[50667924301](https://github.com/rowlandwatkins/assetvault/actions/runs/50667924301)
+completed successfully for v0.5.3 with a signed v2-only manifest (run
 [50609497769](https://github.com/rowlandwatkins/assetvault/actions/runs/50609497769)
-completed successfully for v0.5.2 (run
-[50569757306](https://github.com/rowlandwatkins/assetvault/actions/runs/50569757306)
+for v0.5.2; [50569757306](https://github.com/rowlandwatkins/assetvault/actions/runs/50569757306)
 for v0.5.1).
 
 ## Security and limitations
