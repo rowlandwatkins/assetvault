@@ -92,7 +92,12 @@ impl PhotosApp {
     // Keep Toolbar outside TitleBar: Toolbar consumes even blank mouse presses,
     // preventing GPUI from initiating a native window move.
     #[cfg(target_os = "macos")]
-    pub(super) fn app_title_bar(
+    pub(super) fn app_title_bar(&self, cx: &Context<Self>) -> impl IntoElement {
+        self.app_title_bar_with_inspector(None, cx)
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(super) fn app_title_bar_with_inspector(
         &self,
         inspector: Option<bool>,
         cx: &Context<Self>,
