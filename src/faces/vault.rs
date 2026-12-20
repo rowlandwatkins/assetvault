@@ -371,7 +371,10 @@ impl VaultFaceIndex {
             .map(|records| {
                 records
                     .iter()
-                    .map(|record| NamedFace {
+                    .enumerate()
+                    .map(|(index, record)| NamedFace {
+                        id: None,
+                        index,
                         bbox: record.bbox,
                         score: record.score,
                         name: record.label.clone(),
@@ -524,6 +527,99 @@ impl VaultFaceIndex {
             person.name = into_label;
         }
         affected
+    }
+
+    /// Replaces one face record in an item with a corrected detection,
+    /// re-clustering it in memory.
+    pub fn replace_face(
+        &mut self,
+        item_id: ItemId,
+        face_index: usize,
+        face: &Face,
+        crop_jpeg: Vec<u8>,
+    ) -> Result<Vec<ItemId>, String> {
+        let old_label = self
+            .faces
+            .get(&item_id)
+            .and_then(|records| records.get(face_index))
+            .and_then(|record| record.label.clone());
+        let Some(records) = self.faces.get_mut(&item_id) else {
+            return Err("That vault item has no face index.".into());
+        };
+        if face_index >= records.len() {
+            return Err("That face is no longer in the vault index.".into());
+        }
+        records.remove(face_index);
+        self.rebuild_people();
+
+        let mut embedding = face.embedding.clone();
+        if embedding.len() != sface::EMBEDDING_DIM {
+            return Err("Corrected face has an unexpected embedding size.".into());
+        }
+        normalise(&mut embedding);
+        let mut best: Option<(u64, f32)> = None;
+        for person in self.people.values() {
+            if person.centroid.len() != embedding.len() {
+                continue;
+            }
+            let score = sface::cosine(&person.centroid, &embedding);
+            if score >= VAULT_CLUSTER_COSINE_THRESHOLD
+                && best.is_none_or(|(_, best_score)| score > best_score)
+            {
+                best = Some((person.id, score));
+            }
+        }
+        let (person_id, label) = match best {
+            Some((id, _)) => {
+                if let Some(person) = self.people.get_mut(&id) {
+                    let count = person.face_count.max(1) as f32;
+                    let mut sum = vec![0.0f32; embedding.len()];
+                    for (s, (c, e)) in sum
+                        .iter_mut()
+                        .zip(person.centroid.iter().zip(&embedding))
+                    {
+                        *s = c * count + e;
+                    }
+                    normalise(&mut sum);
+                    person.centroid = sum;
+                    person.face_count += 1;
+                    (id, person.name.clone())
+                } else {
+                    (id, None)
+                }
+            }
+            None => {
+                let mut id = rand::random::<u64>();
+                while id == 0 || self.people.contains_key(&id) {
+                    id = rand::random::<u64>();
+                }
+                self.people.insert(
+                    id,
+                    VaultPerson {
+                        id,
+                        name: old_label.clone(),
+                        centroid: embedding.clone(),
+                        face_count: 1,
+                    },
+                );
+                (id, old_label)
+            }
+        };
+        let record = VaultFaceRecord {
+            bbox: face.bbox,
+            score: face.score,
+            person_id,
+            label,
+            embedding,
+            crop_jpeg,
+        };
+        let records = self.faces.entry(item_id).or_default();
+        if face_index >= records.len() {
+            records.push(record);
+        } else {
+            records.insert(face_index, record);
+        }
+        Ok(vec![item_id])
     }
 
     /// Removes the cover face for a person (highest-scoring face with a
@@ -804,6 +900,34 @@ mod tests {
         let other = records[0].person_id;
         assert_eq!(index.remove_person(other), vec![item_b]);
         assert!(index.people.is_empty());
+    }
+
+    #[test]
+    fn vault_replaces_one_face_and_reclusters() {
+        let mut index = VaultFaceIndex::default();
+        let item = [1u8; 16];
+        let records = index.apply_scanned_item(
+            item,
+            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)],
+        );
+        let old_person = records[0].person_id;
+        let face = Face {
+            bbox: [5.0, 6.0, 12.0, 14.0],
+            landmarks: [[0.0; 2]; 5],
+            score: 0.95,
+            embedding: vec![1.0, 0.0, 0.0, 0.0]
+                .into_iter()
+                .chain(std::iter::repeat(0.0).take(sface::EMBEDDING_DIM - 4))
+                .collect(),
+        };
+        let affected = index
+            .replace_face(item, 1, &face, vec![7, 8, 9])
+            .unwrap();
+        assert_eq!(affected, vec![item]);
+        let overlay = index.overlay_for_item(&item);
+        assert_eq!(overlay.len(), 2);
+        assert_eq!(overlay[1].bbox, face.bbox);
+        assert_eq!(index.people.get(&old_person).unwrap().face_count, 2);
     }
 
     #[test]

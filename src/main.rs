@@ -506,6 +506,8 @@ struct PhotosApp {
     tags: tags::TagState,
     /// Update manifest / download state.
     update: update::UpdateState,
+    /// Gallery face-position editor state.
+    face_edit: Option<gallery::FaceEdit>,
     /// Seek bar for the video viewer.
     video_slider: Entity<SliderState>,
 }
@@ -567,7 +569,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Gallery",
-        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Face boxes can be toggled with B or the eye button in the gallery bar; named faces show their name on hover. Press Esc or Space to return to the grid with the current item selected.",
+        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Face boxes can be toggled with B or the eye button in the gallery bar; named faces show their name on hover. Click a face box to move or resize it, then Confirm position to re-embed and save the corrected face. Press Esc or Space to return to the grid with the current item selected.",
         image: include_bytes!("../assets/guide/04-viewer.jpg"),
     },
     GuideSection {
@@ -1443,6 +1445,7 @@ impl PhotosApp {
             people,
             tags: Default::default(),
             update: Default::default(),
+            face_edit: None,
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -1460,6 +1463,7 @@ impl PhotosApp {
     /// Open the full-screen viewer on the image at `index` in the current folder.
     fn open_viewer(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.gallery.start_item();
+        self.face_edit = None;
         self.viewer = Some(index);
         self.selected = Some(index);
         self.meta_cache = None;
@@ -5596,6 +5600,11 @@ impl Render for PhotosApp {
                 }
                 if app.people.rename_target.is_some() || app.people.inline_rename.is_some() {
                     app.close_people_rename(cx);
+                    app.focus_handle.focus(window, cx);
+                    return;
+                }
+                if app.face_edit.is_some() && app.gallery_open() {
+                    app.cancel_face_edit(cx);
                     app.focus_handle.focus(window, cx);
                     return;
                 }
