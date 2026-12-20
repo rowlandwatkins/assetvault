@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Move/resize face boxes to correct face positions** (2026-12-19) — click a face box in the Gallery to enter edit mode; drag the box to move, drag corner handles to resize, Confirm or Cancel/Esc. Confirm re-runs YuNet/SFace (with five-point landmark fallback if detector misses), replaces the face in folder SQLite or encrypted vault bundles, re-clusters (carrying old name when the cluster had one face), updates cover/overlays and shows a success toast. Added `FaceIndex::replace_face`, `VaultFaceIndex::replace_face`, `faces::recognize_corrected_face`, tests; verified with Linux GPUI driver (bbox moved from 207.8,182.5 to 242.5,209.4 and persisted). 263 tests green.
+
 - [x] **People scan includes HEIC/HEIF/AVIF/GIF** (2026-12-19) — fixed People/vault face scan extension filter (was jpg/jpeg/png/webp/bmp/tif/tiff), which excluded iPhone HEIC photos and explained 221 vs 1463 in Pictures; enabled image crate gif feature; remaining difference is 3D files. Docs updated; 261 tests green.
 
 - [x] **Update notifications** (2026-12-19; released in next tag after v0.5.0) — native GPUI toast notifications (same style as copied text): info on update available, success on update ready/restart, success on up-to-date check, error on check/download failure, and a one-time `Updated to AssetVault X.Y.Z` success toast after the update helper relaunches the app (marker file in config, consumed on startup). Docs updated; 261 tests green.

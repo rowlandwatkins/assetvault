@@ -453,6 +453,89 @@ pub fn face_crop_rgba(path: &Path, bbox: [f32; 4], size: u32) -> Option<image::R
     Some(image::DynamicImage::ImageRgb8(rgb).to_rgba8())
 }
 
+fn overlap_iou(a: [f32; 4], b: [f32; 4]) -> f32 {
+    let ax1 = a[0];
+    let ay1 = a[1];
+    let ax2 = a[0] + a[2];
+    let ay2 = a[1] + a[3];
+    let bx1 = b[0];
+    let by1 = b[1];
+    let bx2 = b[0] + b[2];
+    let by2 = b[1] + b[3];
+    let w = (ax2.min(bx2) - ax1.max(bx1)).max(0.0);
+    let h = (ay2.min(by2) - ay1.max(by1)).max(0.0);
+    let inter = w * h;
+    if inter <= 0.0 {
+        0.0
+    } else {
+        let union = a[2] * a[3] + b[2] * b[3] - inter;
+        if union <= 0.0 { 0.0 } else { inter / union }
+    }
+}
+
+/// Re-detects and embeds the face nearest to a user-adjusted rectangle. Used
+/// by the Gallery face-position editor to correct a misplaced/false capture.
+pub fn recognize_corrected_face(
+    image: &RgbImage,
+    edited_bbox: [f32; 4],
+) -> Result<Face, String> {
+    let mut engine = FaceEngine::load_default()?;
+    let faces = engine.analyze(image)?;
+    let center = [
+        edited_bbox[0] + edited_bbox[2] / 2.0,
+        edited_bbox[1] + edited_bbox[3] / 2.0,
+    ];
+    let mut best: Option<(Face, f32)> = None;
+    for face in faces {
+        let iou = overlap_iou(face.bbox, edited_bbox);
+        let cx_ok = center[0] >= face.bbox[0]
+            && center[0] <= face.bbox[0] + face.bbox[2]
+            && center[1] >= face.bbox[1]
+            && center[1] <= face.bbox[1] + face.bbox[3];
+        let inner_ok = face.bbox_center()[0] >= edited_bbox[0]
+            && face.bbox_center()[0] <= edited_bbox[0] + edited_bbox[2]
+            && face.bbox_center()[1] >= edited_bbox[1]
+            && face.bbox_center()[1] <= edited_bbox[1] + edited_bbox[3];
+        if iou < 0.05 && !cx_ok && !inner_ok {
+            continue;
+        }
+        if best.as_ref().is_none_or(|(_, best_iou)| iou > *best_iou) {
+            best = Some((face, iou));
+        }
+    }
+    if let Some((mut face, _)) = best {
+        // Keep the user's chosen rectangle; only the detector landmarks and
+        // embedding are taken from the detected face.
+        face.bbox = edited_bbox;
+        return Ok(face);
+    }
+    // If the detector missed the face (profile, small or atypical photo),
+    // still allow the user's manual crop by placing a standard five-point
+    // template inside the rectangle and running the embedder on it.
+    if edited_bbox[2] >= 12.0 && edited_bbox[3] >= 12.0 {
+        let [x, y, w, h] = edited_bbox;
+        let landmarks = [
+            [x + 0.32 * w, y + 0.40 * h],
+            [x + 0.68 * w, y + 0.40 * h],
+            [x + 0.50 * w, y + 0.58 * h],
+            [x + 0.36 * w, y + 0.78 * h],
+            [x + 0.64 * w, y + 0.78 * h],
+        ];
+        let aligned = align_face(image, &landmarks);
+        let embedding = sface::embed(&mut engine.embedder, &aligned)?;
+        return Ok(Face {
+            bbox: edited_bbox,
+            landmarks,
+            score: 0.9,
+            embedding,
+        });
+    }
+    Err(
+        "The rectangle is too small to use as a face. Move or resize it onto a face and try again."
+            .to_string(),
+    )
+}
+
 fn shared_environment(dylib: Option<&Path>) -> Result<Environment, String> {
     SHARED_ENV
         .get_or_init(|| {

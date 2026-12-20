@@ -45,6 +45,73 @@ impl Gallery {
     }
 }
 
+#[derive(Clone, PartialEq, Eq)]
+pub(super) enum FaceEditSource {
+    Folder { path: PathBuf, face_id: i64 },
+    Vault { item: vault::ItemId, index: usize },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FaceDragKind {
+    Move,
+    Resize(ResizeHandle),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ResizeHandle {
+    Nw,
+    Ne,
+    Sw,
+    Se,
+}
+
+#[derive(Clone)]
+struct FaceDrag {
+    kind: FaceDragKind,
+    last: [f32; 2],
+}
+
+pub(super) struct FaceEdit {
+    pub(super) source: FaceEditSource,
+    bbox: [f32; 4],
+    original: [f32; 4],
+    name: Option<String>,
+    image_size: (u32, u32),
+    scale: (f32, f32),
+    drag: Option<FaceDrag>,
+    saving: bool,
+    error: Option<String>,
+}
+
+#[derive(Clone)]
+enum OverlaySource {
+    Folder { path: PathBuf },
+    Vault { item: vault::ItemId },
+}
+
+impl OverlaySource {
+    fn matches_edit(&self, edit: &FaceEdit) -> bool {
+        match (self, &edit.source) {
+            (OverlaySource::Folder { path }, FaceEditSource::Folder { path: p, .. }) => path == p,
+            (OverlaySource::Vault { item }, FaceEditSource::Vault { item: i, .. }) => item == i,
+            _ => false,
+        }
+    }
+
+    fn face_source(&self, face: &crate::faces::index::NamedFace) -> Option<FaceEditSource> {
+        match self {
+            OverlaySource::Folder { path } => face.id.map(|face_id| FaceEditSource::Folder {
+                path: path.clone(),
+                face_id,
+            }),
+            OverlaySource::Vault { item } => Some(FaceEditSource::Vault {
+                item: *item,
+                index: face.index,
+            }),
+        }
+    }
+}
+
 fn visible_range(index: usize, total: usize, width: f32, thumbnail: f32) -> std::ops::Range<usize> {
     let count = (((width - GAP) / (thumbnail + GAP)) as usize)
         .max(1)
@@ -83,6 +150,7 @@ impl PhotosApp {
 
     pub(super) fn begin_vault_gallery(&mut self, vi: usize, index: usize, cx: &mut Context<Self>) {
         self.gallery.start_item();
+        self.face_edit = None;
         self.vault_viewer = Some((vi, index));
         self.selected_vault_item = Some(index);
         self.model_view = None;
@@ -107,6 +175,7 @@ impl PhotosApp {
     }
 
     fn gallery_select(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.face_edit = None;
         if let Some((_, current)) = self.vault_viewer {
             if current == index {
                 return;
@@ -130,6 +199,7 @@ impl PhotosApp {
     }
 
     fn gallery_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.face_edit = None;
         self.close_viewer(cx);
         self.focus_handle.focus(window, cx);
     }
@@ -143,9 +213,250 @@ impl PhotosApp {
 
     pub(super) fn toggle_face_overlays(&mut self, cx: &mut Context<Self>) {
         self.display.face_overlays = !self.display.face_overlays;
+        if !self.display.face_overlays {
+            self.face_edit = None;
+        }
         self.display.save();
         self.show_controls(cx);
         cx.notify();
+    }
+
+    pub(super) fn begin_face_edit(
+        &mut self,
+        source: FaceEditSource,
+        face: crate::faces::index::NamedFace,
+        cx: &mut Context<Self>,
+    ) {
+        self.face_edit = Some(FaceEdit {
+            source,
+            bbox: face.bbox,
+            original: face.bbox,
+            name: face.name,
+            image_size: (0, 0),
+            scale: (1.0, 1.0),
+            drag: None,
+            saving: false,
+            error: None,
+        });
+        self.show_controls(cx);
+        cx.notify();
+    }
+
+    pub(super) fn cancel_face_edit(&mut self, cx: &mut Context<Self>) {
+        if self.face_edit.take().is_some() {
+            cx.notify();
+        }
+    }
+
+    fn start_face_drag(&mut self, kind: FaceDragKind, position: [f32; 2]) {
+        if let Some(edit) = &mut self.face_edit {
+            if !edit.saving {
+                edit.drag = Some(FaceDrag {
+                    kind,
+                    last: position,
+                });
+            }
+        }
+    }
+
+    fn face_edit_drag(&mut self, position: [f32; 2]) -> bool {
+        let Some(edit) = &mut self.face_edit else {
+            return false;
+        };
+        let Some(drag) = &mut edit.drag else {
+            return false;
+        };
+        let dx = position[0] - drag.last[0];
+        let dy = position[1] - drag.last[1];
+        drag.last = position;
+        if dx == 0.0 && dy == 0.0 {
+            return true;
+        }
+        let (sx, sy) = edit.scale;
+        if sx <= 0.0 || sy <= 0.0 {
+            return true;
+        }
+        let dx_img = dx / sx;
+        let dy_img = dy / sy;
+        let (img_w, img_h) = (edit.image_size.0 as f32, edit.image_size.1 as f32);
+        let min_size = 12.0f32;
+        let [x, y, w, h] = edit.bbox;
+        let new_bbox = match drag.kind {
+            FaceDragKind::Move => {
+                let nx = (x + dx_img).clamp(0.0, (img_w - w).max(0.0));
+                let ny = (y + dy_img).clamp(0.0, (img_h - h).max(0.0));
+                [nx, ny, w, h]
+            }
+            FaceDragKind::Resize(handle) => {
+                let (mut x0, mut y0, mut x1, mut y1) = (x, y, x + w, y + h);
+                match handle {
+                    ResizeHandle::Nw => {
+                        x0 = (x0 + dx_img).clamp(0.0, (x1 - min_size).max(0.0));
+                        y0 = (y0 + dy_img).clamp(0.0, (y1 - min_size).max(0.0));
+                    }
+                    ResizeHandle::Ne => {
+                        x1 = (x1 + dx_img).clamp((x0 + min_size).min(img_w), img_w);
+                        y0 = (y0 + dy_img).clamp(0.0, (y1 - min_size).max(0.0));
+                    }
+                    ResizeHandle::Sw => {
+                        x0 = (x0 + dx_img).clamp(0.0, (x1 - min_size).max(0.0));
+                        y1 = (y1 + dy_img).clamp((y0 + min_size).min(img_h), img_h);
+                    }
+                    ResizeHandle::Se => {
+                        x1 = (x1 + dx_img).clamp((x0 + min_size).min(img_w), img_w);
+                        y1 = (y1 + dy_img).clamp((y0 + min_size).min(img_h), img_h);
+                    }
+                }
+                [x0, y0, (x1 - x0).max(min_size), (y1 - y0).max(min_size)]
+            }
+        };
+        edit.bbox = new_bbox;
+        true
+    }
+
+    fn end_face_drag(&mut self) -> bool {
+        self.face_edit
+            .as_mut()
+            .and_then(|edit| edit.drag.take())
+            .is_some()
+    }
+
+    pub(super) fn confirm_face_edit(&mut self, cx: &mut Context<Self>) {
+        let Some(edit) = self.face_edit.as_ref() else {
+            return;
+        };
+        if edit.saving {
+            return;
+        }
+        let source = edit.source.clone();
+        let bbox = edit.bbox;
+        let reader = match &source {
+            FaceEditSource::Folder { .. } => None,
+            FaceEditSource::Vault { .. } => self
+                .current_vault
+                .and_then(|vi| self.vaults.get(vi))
+                .and_then(|slot| slot.session.as_ref())
+                .map(|session| session.reader.clone()),
+        };
+        if matches!(source, FaceEditSource::Vault { .. }) && reader.is_none() {
+            if let Some(edit) = &mut self.face_edit {
+                edit.error = Some("The vault is locked or closed.".into());
+            }
+            cx.notify();
+            return;
+        }
+        if let Some(edit) = &mut self.face_edit {
+            edit.saving = true;
+            edit.error = None;
+            edit.drag = None;
+        }
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let source_bg = source.clone();
+            let reader_bg = reader.clone();
+            let result = cx
+                .background_executor()
+                .spawn(async move {
+                    let bytes = match &source_bg {
+                        FaceEditSource::Folder { path, .. } => std::fs::read(path)
+                            .map_err(|e| format!("Could not read image: {e}"))?,
+                        FaceEditSource::Vault { item, .. } => reader_bg
+                            .expect("checked above")
+                            .bytes(item)
+                            .map_err(|e| format!("Could not decrypt image: {e}"))?,
+                    };
+                    let decoded = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1600)
+                        .ok_or_else(|| "Could not decode image for face correction.".to_string())?;
+                    let rgb = decoded.to_rgb8();
+                    let face = crate::faces::recognize_corrected_face(&rgb, bbox)?;
+                    let crop = crate::faces::face_crop_rgb(&rgb, face.bbox, 96)
+                        .and_then(|crop| crate::faces::encode_jpeg(&crop, 80))
+                        .unwrap_or_default();
+                    Ok::<(crate::faces::Face, Vec<u8>), String>((face, crop))
+                })
+                .await;
+            this.update_in(cx, |app, window, cx| {
+                if !app.face_edit.as_ref().is_some_and(|edit| edit.saving) {
+                    return;
+                }
+                let applied: Result<(), String> = match result {
+                    Ok((face, crop)) => match &source {
+                        FaceEditSource::Folder { path, face_id } => {
+                            crate::faces::index::FaceIndex::open_default().and_then(|mut index| {
+                                index.replace_face(
+                                    &crate::faces::index::path_key(path),
+                                    *face_id,
+                                    &face,
+                                )
+                            })
+                        }
+                        FaceEditSource::Vault { item, index } => {
+                            let Some(reader) = &reader else {
+                                return;
+                            };
+                            let Some(vi) = app.vaults.iter().position(|slot| {
+                                slot.session
+                                    .as_ref()
+                                    .is_some_and(|session| Arc::ptr_eq(&session.reader, reader))
+                            }) else {
+                                if let Some(edit) = &mut app.face_edit {
+                                    edit.saving = false;
+                                    edit.error =
+                                        Some("The vault was locked or closed during the update.".into());
+                                }
+                                cx.notify();
+                                return;
+                            };
+                            let some_result = (|| -> Result<(), String> {
+                                let session = app.vaults[vi].session.as_mut().unwrap();
+                                let affected =
+                                    session
+                                        .vault_faces
+                                        .replace_face(*item, *index, &face, crop)?;
+                                for item_id in &affected {
+                                    let records = session
+                                        .vault_faces
+                                        .records_for_item(item_id)
+                                        .to_vec();
+                                    crate::faces::vault::persist_item(
+                                        &mut session.library,
+                                        &session.reader,
+                                        *item_id,
+                                        &records,
+                                    )?;
+                                }
+                                Ok(())
+                            })();
+                            some_result
+                        }
+                    },
+                    Err(error) => Err(error),
+                };
+                match applied {
+                    Ok(()) => {
+                        app.face_edit = None;
+                        app.people.overlay_cache = None;
+                        app.people.vault_overlay_cache = None;
+                        app.people.loaded_folder = None;
+                        app.people.loaded_vault = None;
+                        app.refresh_people(cx);
+                        window.push_notification(
+                            Notification::success("Face position updated"),
+                            cx,
+                        );
+                    }
+                    Err(error) => {
+                        if let Some(edit) = &mut app.face_edit {
+                            edit.saving = false;
+                            edit.error = Some(error);
+                        }
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     pub(super) fn toggle_gallery_inspector(&mut self, cx: &mut Context<Self>) {
@@ -361,7 +672,13 @@ impl PhotosApp {
         Some((path.into(), dims.as_ref()?.1))
     }
 
-    fn gallery_content(&mut self, w: f32, h: f32, scale: f32) -> AnyElement {
+    fn gallery_content(
+        &mut self,
+        w: f32,
+        h: f32,
+        scale: f32,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         self.gallery.native_zoom = None;
         let Some((src, dims)) = self.gallery_image() else {
             return div()
@@ -444,6 +761,27 @@ impl PhotosApp {
                 }
             }
         }
+        let overlay_source = if self.vault_viewer.is_none() {
+            self.viewer
+                .and_then(|i| self.files.get(i))
+                .map(|file| OverlaySource::Folder {
+                    path: file.path.clone(),
+                })
+        } else {
+            self.vault_viewer.and_then(|(vi, index)| {
+                let session = self.vaults.get(vi)?.session.as_ref()?;
+                let item = session.items.get(index)?;
+                Some(OverlaySource::Vault { item: item.id })
+            })
+        };
+        if let Some(edit) = &self.face_edit {
+            if !overlay_source
+                .as_ref()
+                .is_some_and(|source| source.matches_edit(edit))
+            {
+                self.face_edit = None;
+            }
+        }
         if let Some((nw, nh)) = dims {
             let (nw, nh) = (nw as f32, nh as f32);
             let native = 1. / (scale * (w / nw).min(h / nh));
@@ -460,7 +798,7 @@ impl PhotosApp {
                 let dh = nh * fit;
                 ((w - dw) / 2.0, (h - dh) / 2.0, dw, dh)
             });
-            let boxes = if !self.display.face_overlays {
+            let faces: Vec<crate::faces::index::NamedFace> = if !self.display.face_overlays {
                 Vec::new()
             } else if self.vault_viewer.is_none() {
                 self.people
@@ -471,7 +809,7 @@ impl PhotosApp {
                             .and_then(|i| self.files.get(i))
                             .is_some_and(|f| &f.path == path)
                     })
-                    .map(|(_, faces)| face_overlay_elements(faces, nw, nh, dw, dh))
+                    .map(|(_, faces)| faces.clone())
                     .unwrap_or_default()
             } else {
                 let current_id = self.vault_viewer.and_then(|(vi, index)| {
@@ -482,11 +820,22 @@ impl PhotosApp {
                         .map(|item| item.id)
                 });
                 match (current_id, self.people.vault_overlay_cache.as_ref()) {
-                    (Some(id), Some((cached, faces))) if id == *cached => {
-                        face_overlay_elements(faces, nw, nh, dw, dh)
-                    }
+                    (Some(id), Some((cached, faces))) if id == *cached => faces.clone(),
                     _ => Vec::new(),
                 }
+            };
+            let boxes = if faces.is_empty() && self.face_edit.is_none() {
+                Vec::new()
+            } else {
+                self.face_overlay_elements(
+                    &faces,
+                    nw,
+                    nh,
+                    dw,
+                    dh,
+                    overlay_source.as_ref(),
+                    cx,
+                )
             };
             if zoomed.is_some() || !boxes.is_empty() {
                 return div()
@@ -653,7 +1002,7 @@ impl PhotosApp {
             }
             - strip_height)
             .max(1.);
-        let content = self.gallery_content(w, h, window.scale_factor());
+        let content = self.gallery_content(w, h, window.scale_factor(), cx);
         let opacity = gpui_kit::base::transition(
             "gallery-controls",
             if self.gallery.controls { 1_f32 } else { 0. },
@@ -674,6 +1023,13 @@ impl PhotosApp {
             .bg(rgb(0x111113))
             .on_mouse_move(cx.listener(|app, e: &gpui_kit::MouseMoveEvent, _, cx| {
                 let pos = (e.position.x.as_f32(), e.position.y.as_f32());
+                if e.pressed_button == Some(gpui_kit::MouseButton::Left)
+                    && app.face_edit_drag([pos.0, pos.1])
+                {
+                    app.show_controls(cx);
+                    cx.notify();
+                    return;
+                }
                 if e.pressed_button.is_none() {
                     app.show_controls(cx);
                 }
@@ -711,6 +1067,14 @@ impl PhotosApp {
                     }
                 }
             }))
+            .on_mouse_up(
+                gpui_kit::MouseButton::Left,
+                cx.listener(|app, _, _, cx| {
+                    if app.end_face_drag() {
+                        cx.notify();
+                    }
+                }),
+            )
             .on_scroll(cx.listener(|app, e: &gpui_kit::ScrollEvent, _, cx| {
                 let dy = match e.delta {
                     gpui_kit::ScrollDelta::Pixels(p) => p.y.as_f32(),
@@ -719,6 +1083,60 @@ impl PhotosApp {
                 app.gallery_zoom(dy, cx);
             }))
             .child(content);
+        if let Some(edit) = &self.face_edit {
+            let saving = edit.saving;
+            let error = edit.error.clone();
+            let mut bar = v_flex()
+                .absolute()
+                .bottom(px(14.))
+                .left(px(0.))
+                .right(px(0.))
+                .items_center()
+                .gap_1();
+            if let Some(error) = error {
+                bar = bar.child(
+                    div()
+                        .max_w(px(500.))
+                        .px_2()
+                        .py_1()
+                        .rounded(px(6.))
+                        .bg(gpui_kit::rgba(0x7f1d1dcc))
+                        .text_color(rgb(0xffffff))
+                        .text_xs()
+                        .child(error),
+                );
+            }
+            bar = bar.child(
+                h_flex()
+                    .gap_2()
+                    .p_2()
+                    .rounded(px(8.))
+                    .bg(gpui_kit::rgba(0x000000cc))
+                    .child(
+                        Button::new("face-edit-cancel")
+                            .outline()
+                            .small()
+                            .label("Cancel")
+                            .disabled(saving)
+                            .on_click(cx.listener(|app, _, _, cx| {
+                                cx.stop_propagation();
+                                app.cancel_face_edit(cx);
+                            })),
+                    )
+                    .child(
+                        Button::new("face-edit-confirm")
+                            .primary()
+                            .small()
+                            .label(if saving { "Saving…" } else { "Confirm position" })
+                            .disabled(saving)
+                            .on_click(cx.listener(|app, _, _, cx| {
+                                cx.stop_propagation();
+                                app.confirm_face_edit(cx);
+                            })),
+                    ),
+            );
+            stage = stage.child(bar);
+        }
         if opacity > 0. {
             if total > 1 {
                 for (id, by, icon) in [
@@ -832,24 +1250,44 @@ impl PhotosApp {
     }
 }
 
-/// Builds native GPUI face boxes/labels positioned over the displayed image.
-fn face_overlay_elements(
-    faces: &[crate::faces::index::NamedFace],
-    nw: f32,
-    nh: f32,
-    dw: f32,
-    dh: f32,
-) -> Vec<gpui_kit::AnyElement> {
-    if nw <= 0.0 || nh <= 0.0 {
-        return Vec::new();
-    }
-    faces
-        .iter()
-        .filter(|face| face.score >= 0.6)
-        .enumerate()
-        .map(|(index, face)| {
-            let sx = dw / nw;
-            let sy = dh / nh;
+/// Builds native GPUI face boxes/labels positioned over the displayed image,
+/// plus the editable box when a face is being corrected.
+impl PhotosApp {
+    fn face_overlay_elements(
+        &mut self,
+        faces: &[crate::faces::index::NamedFace],
+        nw: f32,
+        nh: f32,
+        dw: f32,
+        dh: f32,
+        source: Option<&OverlaySource>,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui_kit::AnyElement> {
+        if nw <= 0.0 || nh <= 0.0 {
+            return Vec::new();
+        }
+        let sx = dw / nw;
+        let sy = dh / nh;
+        if let (Some(edit), Some(source)) = (self.face_edit.as_mut(), source) {
+            if source.matches_edit(edit) {
+                edit.scale = (sx, sy);
+                edit.image_size = (nw as u32, nh as u32);
+            }
+        }
+        let mut elements = Vec::new();
+        for (index, face) in faces
+            .iter()
+            .filter(|face| face.score >= 0.6)
+            .enumerate()
+        {
+            let face_source = source.and_then(|source| source.face_source(face));
+            if self
+                .face_edit
+                .as_ref()
+                .is_some_and(|edit| Some(&edit.source) == face_source.as_ref())
+            {
+                continue;
+            }
             let left = (face.bbox[0] * sx).max(0.0);
             let top = (face.bbox[1] * sy).max(0.0);
             let width = (face.bbox[2] * sx).max(1.0).min(dw - left);
@@ -866,11 +1304,14 @@ fn face_overlay_elements(
                 .border_color(rgb(0x38bdf8))
                 .rounded(px(3.))
                 .hover(|style| style.border_color(rgb(0x7dd3fc)));
+            if let Some(source) = face_source {
+                let face_clone = face.clone();
+                el = el.on_click(cx.listener(move |app, _, _, cx| {
+                    cx.stop_propagation();
+                    app.begin_face_edit(source.clone(), face_clone.clone(), cx);
+                }));
+            }
             if let Some(name) = face.name.as_deref().filter(|n| !n.trim().is_empty()) {
-                // Keep the label on one line and centred over the face box:
-                // the box can be much narrower than the name, so a shrink-to-fit
-                // absolute label would wrap vertically. The full-width wrapper
-                // centres the pill above the box (raised a further 10 px) without clipping.
                 let label_top = if top >= 35.0 { -33.0 } else { 2.0 };
                 el = el.child(
                     div()
@@ -895,9 +1336,150 @@ fn face_overlay_elements(
                         ),
                 );
             }
-            el.into_any_element()
-        })
-        .collect()
+            elements.push(el.into_any_element());
+        }
+        if let Some(edit) = self.face_edit.as_ref() {
+            if source.is_some_and(|source| source.matches_edit(edit)) {
+                elements.push(Self::face_edit_element(edit, nw, nh, dw, dh, cx));
+            }
+        }
+        elements
+    }
+
+    fn face_edit_element(
+        edit: &FaceEdit,
+        nw: f32,
+        nh: f32,
+        dw: f32,
+        dh: f32,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        let sx = dw / nw;
+        let sy = dh / nh;
+        let left = (edit.bbox[0] * sx).max(0.0);
+        let top = (edit.bbox[1] * sy).max(0.0);
+        let width = (edit.bbox[2] * sx).max(12.0).min(dw - left);
+        let height = (edit.bbox[3] * sy).max(12.0).min(dh - top);
+        let handle = |kind: FaceDragKind,
+                      id: &'static str,
+                      corner: ResizeHandle| {
+            let element = div()
+                .id(id)
+                .absolute()
+                .size(px(10.))
+                .rounded(px(2.))
+                .bg(rgb(0x22c55e))
+                .border_1()
+                .border_color(rgb(0xffffff))
+                .cursor_move()
+                .on_mouse_down(
+                    gpui_kit::MouseButton::Left,
+                    cx.listener(move |app, event: &gpui_kit::MouseDownEvent, _, cx| {
+                        cx.stop_propagation();
+                        app.start_face_drag(
+                            kind,
+                            [event.position.x.as_f32(), event.position.y.as_f32()],
+                        );
+                        cx.notify();
+                    }),
+                )
+                .on_mouse_move(cx.listener(|app, event: &gpui_kit::MouseMoveEvent, _, cx| {
+                    if event.pressed_button == Some(gpui_kit::MouseButton::Left) {
+                        let pos = [event.position.x.as_f32(), event.position.y.as_f32()];
+                        if app.face_edit_drag(pos) {
+                            cx.notify();
+                        }
+                    }
+                }));
+            match corner {
+                ResizeHandle::Nw => element.left(px(-5.)).top(px(-5.)),
+                ResizeHandle::Ne => element.right(px(-5.)).top(px(-5.)),
+                ResizeHandle::Sw => element.left(px(-5.)).bottom(px(-5.)),
+                ResizeHandle::Se => element.right(px(-5.)).bottom(px(-5.)),
+            }
+            .into_any_element()
+        };
+        let label = edit
+            .name
+            .as_deref()
+            .filter(|name| !name.trim().is_empty())
+            .unwrap_or("Face position");
+        let label_top = if top >= 35.0 { -33.0 } else { 2.0 };
+        div()
+            .id("face-edit-box")
+            .absolute()
+            .left(px(left))
+            .top(px(top))
+            .w(px(width))
+            .h(px(height))
+            .border_2()
+            .border_color(rgb(0x22c55e))
+            .rounded(px(3.))
+            .cursor_move()
+            .on_mouse_down(
+                gpui_kit::MouseButton::Left,
+                cx.listener(|app, event: &gpui_kit::MouseDownEvent, _, cx| {
+                    cx.stop_propagation();
+                    app.start_face_drag(
+                        FaceDragKind::Move,
+                        [event.position.x.as_f32(), event.position.y.as_f32()],
+                    );
+                    cx.notify();
+                }),
+            )
+            .on_mouse_move(cx.listener(|app, event: &gpui_kit::MouseMoveEvent, _, cx| {
+                if event.pressed_button == Some(gpui_kit::MouseButton::Left) {
+                    let pos = [event.position.x.as_f32(), event.position.y.as_f32()];
+                    if app.face_edit_drag(pos) {
+                        cx.notify();
+                    }
+                }
+            }))
+            .on_click(|_, _, cx| cx.stop_propagation())
+            .child(
+                div()
+                    .absolute()
+                    .left(px(0.))
+                    .right(px(0.))
+                    .top(px(label_top))
+                    .flex()
+                    .justify_center()
+                    .child(
+                        div()
+                            .px(px(5.))
+                            .py(px(2.))
+                            .rounded(px(3.))
+                            .bg(gpui_kit::rgba(0x14532dcc))
+                            .text_color(rgb(0xffffff))
+                            .text_xs()
+                            .whitespace_nowrap()
+                            .child(format!("{label} · drag to move")),
+                    ),
+            )
+            .children([
+                handle(
+                    FaceDragKind::Resize(ResizeHandle::Nw),
+                    "face-handle-nw",
+                    ResizeHandle::Nw,
+                ),
+                handle(
+                    FaceDragKind::Resize(ResizeHandle::Ne),
+                    "face-handle-ne",
+                    ResizeHandle::Ne,
+                ),
+                handle(
+                    FaceDragKind::Resize(ResizeHandle::Sw),
+                    "face-handle-sw",
+                    ResizeHandle::Sw,
+                ),
+                handle(
+                    FaceDragKind::Resize(ResizeHandle::Se),
+                    "face-handle-se",
+                    ResizeHandle::Se,
+                ),
+            ])
+            .into_any_element()
+    }
 }
 
 #[cfg(test)]
