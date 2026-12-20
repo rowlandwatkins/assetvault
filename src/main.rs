@@ -3692,7 +3692,20 @@ impl PhotosApp {
                                 weak.update(cx, |app, cx| app.show_settings(window, cx)).ok();
                             }))
                     })
-            });
+            })
+            .children((!vault_mode).then(|| {
+                let (icon, label) = if layout.inspector {
+                    (IconName::PanelRightClose, "Hide properties")
+                } else {
+                    (IconName::PanelRightOpen, "Show properties")
+                };
+                Button::new("toolbar-toggle-metadata")
+                    .ghost()
+                    .small()
+                    .icon(Icon::new(icon))
+                    .tooltip_with_action(label, &ToggleMetadata, None)
+                    .on_click(cx.listener(|app, _, window, cx| app.toggle_inspector(window, cx)))
+            }));
         // ── Left panel: Folder list ──
         let mut folder_items: Vec<gpui_kit::AnyElement> = if vault_mode {
             Vec::new()
