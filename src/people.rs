@@ -1122,23 +1122,43 @@ impl PhotosApp {
                                                 .child("Merge this person into another"),
                                         )
                                         .child(
-                                            h_flex().gap_2().flex_wrap().children(
-                                                others.into_iter().enumerate().map(
-                                                    |(idx, (other_key, other_name))| {
-                                                        Button::new(("people-merge", idx))
-                                                            .outline()
-                                                            .xsmall()
-                                                            .label(other_name)
-                                                            .on_click(cx.listener(
-                                                                move |app, _, _, cx| {
-                                                                    app.merge_people_into(
-                                                                        target, other_key, cx,
-                                                                    );
-                                                                },
-                                                            ))
-                                                    },
+                                            div()
+                                                .id("people-merge-list")
+                                                .w_full()
+                                                .max_h(px(220.))
+                                                .overflow_y_scroll()
+                                                .rounded(px(6.))
+                                                .border_1()
+                                                .border_color(cx.theme().border)
+                                                .child(
+                                                    v_flex().w_full().p_1().gap_1().children(
+                                                        others.into_iter().enumerate().map(
+                                                            |(idx, (other_key, other_name))| {
+                                                                div()
+                                                                    .id(("people-merge", idx))
+                                                                    .w_full()
+                                                                    .px_2()
+                                                                    .py_1()
+                                                                    .rounded(px(4.))
+                                                                    .cursor_pointer()
+                                                                    .text_sm()
+                                                                    .text_color(cx.theme().foreground)
+                                                                    .hover(|style| {
+                                                                        style.bg(cx.theme().secondary)
+                                                                    })
+                                                                    .child(other_name)
+                                                                    .on_click(cx.listener(
+                                                                        move |app, _, _, cx| {
+                                                                            app.merge_people_into(
+                                                                                target, other_key, cx,
+                                                                            );
+                                                                        },
+                                                                    ))
+                                                                    .into_any_element()
+                                                            },
+                                                        ),
+                                                    ),
                                                 ),
-                                            ),
                                         )
                                 })),
                         ),

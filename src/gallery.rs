@@ -480,33 +480,51 @@ impl PhotosApp {
                                 .child(
                                     div()
                                         .id("face-reassign-list")
-                                        .max_h(px(300.))
+                                        .w_full()
+                                        .max_h(px(280.))
                                         .overflow_y_scroll()
+                                        .rounded(px(6.))
+                                        .border_1()
+                                        .border_color(cx.theme().border)
                                         .child(
-                                            h_flex()
-                                                .gap_2()
-                                                .flex_wrap()
-                                                .children(choices.into_iter().enumerate().map(
+                                            v_flex().w_full().p_1().gap_1().children(
+                                                choices.into_iter().enumerate().map(
                                                     |(idx, (key, name))| {
                                                         let source = source.clone();
-                                                        Button::new(("face-reassign-choice", idx))
-                                                            .outline()
-                                                            .small()
-                                                            .label(name)
-                                                            .disabled(saving)
-                                                            .on_click(cx.listener(
-                                                                move |app, _, window, cx| {
-                                                                    cx.stop_propagation();
-                                                                    app.reassign_face_to(
-                                                                        source.clone(),
-                                                                        Some(key),
-                                                                        window,
-                                                                        cx,
-                                                                    );
-                                                                },
-                                                            ))
+                                                        let row = div()
+                                                            .id(("face-reassign-choice", idx))
+                                                            .w_full()
+                                                            .px_2()
+                                                            .py_1()
+                                                            .rounded(px(4.))
+                                                            .text_sm()
+                                                            .text_color(cx.theme().foreground);
+                                                        let row = if saving {
+                                                            row.opacity(0.5)
+                                                        } else {
+                                                            row.cursor_pointer()
+                                                                .hover(|style| {
+                                                                    style.bg(cx.theme().secondary)
+                                                                })
+                                                                .on_click(cx.listener(
+                                                                    move |app,
+                                                                          _,
+                                                                          window,
+                                                                          cx| {
+                                                                        cx.stop_propagation();
+                                                                        app.reassign_face_to(
+                                                                            source.clone(),
+                                                                            Some(key),
+                                                                            window,
+                                                                            cx,
+                                                                        );
+                                                                    },
+                                                                ))
+                                                        };
+                                                        row.child(name).into_any_element()
                                                     },
-                                                )),
+                                                ),
+                                            ),
                                         ),
                                 )
                                 .child(
