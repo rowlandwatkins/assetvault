@@ -311,6 +311,67 @@ pub(super) fn fetch_generation(
     Ok(model::matching_generation(&data, id, ratings))
 }
 
+/// Image/video tags are not part of the public `/api/v1/images` response.
+/// Civitai's image page obtains names from this internal tRPC procedure; keep
+/// the dependency isolated here and treat any failure as simply no tags.
+pub(super) fn fetch_image_tags(
+    site: Site,
+    id: u64,
+    ratings: Ratings,
+) -> Result<Vec<String>, FetchError> {
+    let host = site.host();
+    let mut url = Url::parse(&format!("https://{host}/api/trpc/tag.getVotableTags"))
+        .map_err(|_| FetchError::other("Could not build image tags URL"))?;
+    let input = serde_json::json!({"json": {"id": id, "type": "image"}}).to_string();
+    url.query_pairs_mut().append_pair("input", &input);
+    let response = client()
+        .ok_or_else(|| FetchError::other("Could not create HTTP client"))?
+        .get(url)
+        .header("Accept", "application/json")
+        .header("Origin", format!("https://{host}"))
+        .header("Referer", format!("https://{host}/"))
+        .header("x-trpc-source", "nextjs-react")
+        .send()
+        .map_err(|e| FetchError::other(e.without_url().to_string()))?;
+    let status = response.status();
+    if status.as_u16() == 429 {
+        return Err(FetchError {
+            message: "Civitai rate limit reached".into(),
+            retry_after: Some(parse_retry_after(response.headers()).unwrap_or(10)),
+        });
+    }
+    if !status.is_success() {
+        return Err(FetchError::other(format!(
+            "Civitai image tags unavailable (HTTP {status})"
+        )));
+    }
+    let bytes = limited(response, 1024 * 1024)
+        .ok_or_else(|| FetchError::other("Incomplete or oversized image tags response"))?;
+    let data: Value = serde_json::from_slice(&bytes)
+        .map_err(|_| FetchError::other("Invalid image tags response"))?;
+    parse_image_tags(&data, ratings)
+}
+
+fn parse_image_tags(data: &Value, ratings: Ratings) -> Result<Vec<String>, FetchError> {
+    let tags = data["result"]["data"]["json"]
+        .as_array()
+        .ok_or_else(|| FetchError::other("Missing image tags"))?;
+    let mut seen = std::collections::HashSet::new();
+    Ok(tags
+        .iter()
+        .filter_map(|tag| {
+            let name = opt_str(tag, "name")?;
+            if let Some(level) = tag["nsfwLevel"].as_u64()
+                && level > 0
+                && !ratings.contains(level as u8)
+            {
+                return None;
+            }
+            seen.insert(name.clone()).then_some(name)
+        })
+        .collect())
+}
+
 fn next_cursor(meta: &Value, request: &Url) -> Option<String> {
     match &meta["nextCursor"] {
         Value::String(s) if !s.is_empty() => return Some(s.clone()),
@@ -587,6 +648,25 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn image_tags_parse_names_and_filter_ratings() {
+        let data = serde_json::json!({
+            "result": {"data": {"json": [
+                {"name": "standing", "nsfwLevel": 1},
+                {"name": "skull", "nsfwLevel": 1},
+                {"name": "standing", "nsfwLevel": 1},
+                {"name": "explicit", "nsfwLevel": 16},
+                {"name": "no-level"}
+            ]}}
+        });
+        assert_eq!(
+            parse_image_tags(&data, Ratings::PG).unwrap(),
+            vec!["standing", "skull", "no-level"]
+        );
+        let all = parse_image_tags(&data, Ratings::from(1 | 16)).unwrap();
+        assert!(all.contains(&"explicit".to_string()));
+        assert!(parse_image_tags(&serde_json::json!({"result": {}}), Ratings::PG).is_err());
     }
     #[test]
     fn ratings_apply_on_both_sites_and_each_page() {

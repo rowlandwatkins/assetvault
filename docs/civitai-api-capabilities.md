@@ -1,6 +1,6 @@
 # Civitai discovery: provider contract and evidence
 
-The old [REST wiki](https://github.com/civitai/civitai/wiki/REST-API-Reference) points to the [developer reference](https://developer.civitai.com/site/reference/). This implementation uses the documented anonymous REST API rather than the website's internal APIs.
+The old [REST wiki](https://github.com/civitai/civitai/wiki/REST-API-Reference) points to the [developer reference](https://developer.civitai.com/site/reference/). This implementation uses the documented anonymous REST API for listings. The one exception is image/video tag names (see below), isolated behind a fallback because the public listing does not include them.
 
 | Tab | Endpoint and inputs | Sort choices exposed |
 | --- | --- | --- |
@@ -12,6 +12,12 @@ The old [REST wiki](https://github.com/civitai/civitai/wiki/REST-API-Reference) 
 Anonymous Mac checks on both sites returned 125 base choices and 23 types at the time of testing. Each returned HTTP 200 with four items for LoRA + Krea 2, multiple types and bases + Month, Krea 2/SDXL images and Wan Video 2.7/3.0 videos.
 
 **Creator** scopes the current tab to a username. It does not search profiles or fan out into media from several similar usernames. The separate [creator listing](https://developer.civitai.com/site/reference/creators) supports username search with page-based pagination. There is no free-text image/video parameter in the reviewed listing contract. No collection, comic or music search is exposed pending a supported contract.
+
+## Image and video tags
+
+The public `/api/v1/images` payload has no `tags` field; only `/api/v1/models` returns model tags. The website displays image/video tags by calling the internal tRPC procedure `tag.getVotableTags` with `{"id": <imageId>, "type": "image"}` (`type` is lowercase `image` or `model`). A live check for image `152185346` on `.red` returned 27 tags (`standing`, `skull`, `moon`, `beard`, …) mixing `Label` and `UserGenerated` entries with `id`, `name`, `nsfwLevel`, `score`, `upVotes`, `downVotes`, `automated`, `needsReview`, `concrete` and `lastUpvote`.
+
+AssetVault calls `GET https://<site>/api/trpc/tag.getVotableTags?input=…` (also available under `/api/trpc-go/…`) lazily for the selected image/video result, sending `Accept: application/json`, `Origin`, `Referer` and `x-trpc-source: nextjs-react` headers (without site-like headers the endpoint answers `401 Please use the public API instead`). Results are filtered by the current Images/Videos ratings using each tag's `nsfwLevel` and cached in memory per `(site, image ID, ratings)`, bounded to 512 entries. Any failure is non-fatal: the inspector shows `Tags: Unavailable` and the rest of the result metadata still works. The inspector shows `Tags: Loading…` while the request is in flight.
 
 ## Paging and preview rules
 

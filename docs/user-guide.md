@@ -136,6 +136,8 @@ For example, select **LoRA**, type `krea` in the panel, select **Krea 2**, then 
 
 Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local thumbnail settings.
 
+For **Images** and **Videos**, selecting a result lazily loads its tag names from Civitai’s internal tag endpoint and shows them under **Tags** in the inspector (filtered by the selected ratings and cached per image ID for the session). The public listing API does not include these tags; if the tag request fails, the inspector shows **Unavailable** and the remaining metadata still works.
+
 Choose a sort order beside the search field. The next page loads automatically near the end of the grid or image filmstrip. **Retry page** appears only if paging fails or stalls and keeps earlier results. The count is the number loaded, not the full catalogue. HTTP 451 means the service is unavailable in your region.
 
 ### Offline model library
