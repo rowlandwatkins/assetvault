@@ -33,14 +33,24 @@ impl PhotosApp {
             return;
         }
         let generation = ai.search_generation;
+        let tag_ids = ai.tag_view.as_ref().map(|tag| vec![tag.id]);
         let scope = ai_search::Discovery {
-            filters: ai.filters.applied.get(ai.browse).clone(),
+            filters: if tag_ids.is_some() {
+                ai_search::filters::Filters::default()
+            } else {
+                ai.filters.applied.get(ai.browse).clone()
+            },
             site: self.display.ai_site,
             ratings: self.display.ai_ratings,
             tab: ai.browse,
             field: ai.search_type,
-            query: ai.search_query.clone(),
+            query: if tag_ids.is_some() {
+                String::new()
+            } else {
+                ai.search_query.clone()
+            },
             sort: ai.sort,
+            tag_ids,
         };
         let cursor = ai.cursor.clone();
         ai.loading = cursor.is_none();

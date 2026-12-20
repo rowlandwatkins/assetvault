@@ -160,8 +160,14 @@ impl AiResult {
         } else if let Some(tags) = media_tags {
             match tags {
                 MediaTags::Loading => rows.push(Row("Tags".into(), "Loading…".into())),
-                MediaTags::Ready(names) if !names.is_empty() => {
-                    rows.push(Row("Tags".into(), names.join(", ")))
+                MediaTags::Ready(tags) if !tags.is_empty() => {
+                    rows.push(Row(
+                        "Tags".into(),
+                        tags.iter()
+                            .map(|tag| tag.name.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    ))
                 }
                 MediaTags::Ready(_) | MediaTags::Failed => {
                     rows.push(Row("Tags".into(), "Unavailable".into()))
