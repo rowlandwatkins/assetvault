@@ -6,7 +6,7 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants as _},
     h_flex, v_flex,
 };
-use gpui_kit::{Context, IntoElement, ParentElement, Styled, Window, div, px};
+use gpui_kit::{Context, InteractiveElement as _, IntoElement, ParentElement, Styled, Window, div, px};
 
 // Match GPUI's native traffic-light allowance on Mac. Elsewhere the OS
 // title bar is outside the workspace, so the compact rail needs no inset.
@@ -137,7 +137,16 @@ impl PhotosApp {
             .pr_0()
             .h(px(TITLE_HEIGHT))
             .flex_shrink_0()
-            .child(self.activity_toggle_sized(true, cx))
+            .child(
+                div()
+                    .id("titlebar-activity-guard")
+                    .flex()
+                    .items_center()
+                    // Stop double-clicks on the toggle from reaching TitleBar's
+                    // zoom-on-double-click handler.
+                    .on_click(|_, _, cx| cx.stop_propagation())
+                    .child(self.activity_toggle_sized(true, cx)),
+            )
             .child(
                 div()
                     .flex_1()
@@ -151,7 +160,14 @@ impl PhotosApp {
                     .w(px(RAIL_WIDTH + 32.))
                     .pr_1()
                     .justify_end()
-                    .children(inspector.map(|visible| self.metadata_toggle_sized(visible, true, cx))),
+                    .children(inspector.map(|visible| {
+                        div()
+                            .id("titlebar-metadata-guard")
+                            .flex()
+                            .items_center()
+                            .on_click(|_, _, cx| cx.stop_propagation())
+                            .child(self.metadata_toggle_sized(visible, true, cx))
+                    })),
             )
     }
 
