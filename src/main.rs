@@ -4671,7 +4671,10 @@ impl PhotosApp {
         let main = v_flex().size_full()
             .on_drag_move::<panels::Panel>(cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)));
         #[cfg(target_os = "macos")]
-        let main = main.child(self.app_title_bar((!vault_mode).then_some(layout.inspector), cx));
+        let main = main.child(self.app_title_bar_with_inspector(
+            (!vault_mode).then_some(layout.inspector),
+            cx,
+        ));
         let main = main
             .child(top_bar)
             .children(search_bar)
