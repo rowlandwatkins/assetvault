@@ -375,6 +375,7 @@ impl VaultFaceIndex {
                     .map(|(index, record)| NamedFace {
                         id: None,
                         index,
+                        person_id: Some(record.person_id),
                         bbox: record.bbox,
                         score: record.score,
                         name: record.label.clone(),
@@ -619,6 +620,55 @@ impl VaultFaceIndex {
         } else {
             records.insert(face_index, record);
         }
+        Ok(vec![item_id])
+    }
+
+    /// Moves one sticky face record to an existing person (or a new unnamed
+    /// person when `target_person` is None), re-clustering in memory.
+    pub fn move_face_to_person(
+        &mut self,
+        item_id: ItemId,
+        face_index: usize,
+        target_person: Option<u64>,
+    ) -> Result<Vec<ItemId>, String> {
+        let Some(records) = self.faces.get_mut(&item_id) else {
+            return Err("That vault item has no face index.".into());
+        };
+        if face_index >= records.len() {
+            return Err("That face is no longer in the vault index.".into());
+        }
+        let (target_id, label) = match target_person {
+            Some(id) => {
+                if !self.people.contains_key(&id) {
+                    return Err("The target person is no longer in this vault.".into());
+                }
+                let label = self.people.get(&id).and_then(|p| p.name.clone());
+                (id, label)
+            }
+            None => {
+                let mut id = rand::random::<u64>();
+                while id == 0 || self.people.contains_key(&id) {
+                    id = rand::random::<u64>();
+                }
+                let embedding = records[face_index].embedding.clone();
+                self.people.insert(
+                    id,
+                    VaultPerson {
+                        id,
+                        name: None,
+                        centroid: embedding,
+                        face_count: 0,
+                    },
+                );
+                (id, None)
+            }
+        };
+        if records[face_index].person_id == target_id {
+            return Ok(Vec::new());
+        }
+        records[face_index].person_id = target_id;
+        records[face_index].label = label;
+        self.rebuild_people();
         Ok(vec![item_id])
     }
 
@@ -900,6 +950,26 @@ mod tests {
         let other = records[0].person_id;
         assert_eq!(index.remove_person(other), vec![item_b]);
         assert!(index.people.is_empty());
+    }
+
+    #[test]
+    fn vault_moves_a_face_between_people_and_creates_new_person() {
+        let mut index = VaultFaceIndex::default();
+        let item = [1u8; 16];
+        let records = index.apply_scanned_item(
+            item,
+            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)],
+        );
+        let first = records[0].person_id;
+        let second = records[1].person_id;
+        assert_ne!(first, second);
+        let affected = index.move_face_to_person(item, 1, Some(first)).unwrap();
+        assert_eq!(affected, vec![item]);
+        assert_eq!(index.people.get(&first).unwrap().face_count, 2);
+        assert!(index.people.get(&second).is_none());
+        let affected = index.move_face_to_person(item, 0, None).unwrap();
+        assert_eq!(affected, vec![item]);
+        assert_eq!(index.people.len(), 2);
     }
 
     #[test]

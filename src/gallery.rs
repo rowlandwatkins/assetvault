@@ -1,6 +1,8 @@
 //! Focused view of the browser's current, ordered collection. Never construct
 //! a slide (or request a full-resolution decode) for every item in the source.
 use super::*;
+use crate::people::PersonKey;
+use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::{AnyElement, ImageSource, ObjectFit, assets::IconName as Glyph};
 
 use gpui_kit::component::Selectable as _;
@@ -36,6 +38,7 @@ pub(super) struct Gallery {
     idle: Option<gpui_kit::Task<()>>,
     controls: bool,
     scroll: f32,
+    pub(super) reassign: Option<FaceReassignPrompt>,
 }
 
 impl Gallery {
@@ -81,6 +84,15 @@ pub(super) struct FaceEdit {
     drag: Option<FaceDrag>,
     saving: bool,
     error: Option<String>,
+}
+
+#[derive(Clone)]
+pub(super) struct FaceReassignPrompt {
+    source: FaceEditSource,
+    current_person: Option<PersonKey>,
+    label: String,
+    error: Option<String>,
+    saving: bool,
 }
 
 #[derive(Clone)]
@@ -151,6 +163,7 @@ impl PhotosApp {
     pub(super) fn begin_vault_gallery(&mut self, vi: usize, index: usize, cx: &mut Context<Self>) {
         self.gallery.start_item();
         self.face_edit = None;
+        self.gallery.reassign = None;
         self.vault_viewer = Some((vi, index));
         self.selected_vault_item = Some(index);
         self.model_view = None;
@@ -176,6 +189,7 @@ impl PhotosApp {
 
     fn gallery_select(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.face_edit = None;
+        self.gallery.reassign = None;
         if let Some((_, current)) = self.vault_viewer {
             if current == index {
                 return;
@@ -200,6 +214,7 @@ impl PhotosApp {
 
     fn gallery_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.face_edit = None;
+        self.gallery.reassign = None;
         self.close_viewer(cx);
         self.focus_handle.focus(window, cx);
     }
@@ -246,6 +261,291 @@ impl PhotosApp {
         if self.face_edit.take().is_some() {
             cx.notify();
         }
+    }
+
+    pub(super) fn request_person_rename_for_face(
+        &mut self,
+        key: PersonKey,
+        cx: &mut Context<Self>,
+    ) {
+        self.gallery.reassign = None;
+        self.people.loaded_folder = None;
+        self.people.loaded_vault = None;
+        self.refresh_people(cx);
+        self.pending_people_rename = Some(key);
+        cx.notify();
+    }
+
+    pub(super) fn begin_face_reassign(
+        &mut self,
+        source: FaceEditSource,
+        current_person: Option<PersonKey>,
+        label: String,
+        cx: &mut Context<Self>,
+    ) {
+        self.people.loaded_folder = None;
+        self.people.loaded_vault = None;
+        self.refresh_people(cx);
+        self.gallery.reassign = Some(FaceReassignPrompt {
+            source,
+            current_person,
+            label,
+            error: None,
+            saving: false,
+        });
+        cx.notify();
+    }
+
+    pub(super) fn close_face_reassign(&mut self, cx: &mut Context<Self>) {
+        if self.gallery.reassign.take().is_some() {
+            cx.notify();
+        }
+    }
+
+    pub(super) fn reassign_face_to(
+        &mut self,
+        source: FaceEditSource,
+        target: Option<PersonKey>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self
+            .gallery
+            .reassign
+            .as_ref()
+            .is_some_and(|prompt| prompt.saving)
+        {
+            return;
+        }
+        let result: Result<(), String> = match &source {
+            FaceEditSource::Folder { path, face_id } => {
+                let target_id = match target {
+                    Some(PersonKey::Folder(id)) => Some(id),
+                    Some(PersonKey::Vault(_)) => {
+                        return;
+                    }
+                    None => None,
+                };
+                crate::faces::index::FaceIndex::open_default().and_then(|mut index| {
+                    index.move_face_to_person(
+                        &crate::faces::index::path_key(path),
+                        *face_id,
+                        target_id,
+                    )
+                })
+            }
+            FaceEditSource::Vault { item, index } => {
+                let target_id = match target {
+                    Some(PersonKey::Vault(id)) => Some(id),
+                    Some(PersonKey::Folder(_)) => return,
+                    None => None,
+                };
+                if let Some(prompt) = self.gallery.reassign.as_mut() {
+                    prompt.saving = true;
+                    prompt.error = None;
+                }
+                cx.notify();
+                let Some(vi) = self.current_vault else {
+                    if let Some(prompt) = self.gallery.reassign.as_mut() {
+                        prompt.saving = false;
+                        prompt.error = Some("The vault is locked or closed.".into());
+                    }
+                    return;
+                };
+                let outcome = (|| -> Result<(), String> {
+                    let Some(session) = self
+                        .vaults
+                        .get_mut(vi)
+                        .and_then(|slot| slot.session.as_mut())
+                    else {
+                        return Err("The vault is locked or closed.".into());
+                    };
+                    let Some(affected) = (match session.vault_faces.move_face_to_person(
+                        *item,
+                        *index,
+                        target_id,
+                    ) {
+                        Ok(affected) => Some(affected),
+                        Err(error) => return Err(error),
+                    }) else {
+                        return Ok(());
+                    };
+                    for item_id in &affected {
+                        let records = session.vault_faces.records_for_item(item_id).to_vec();
+                        crate::faces::vault::persist_item(
+                            &mut session.library,
+                            &session.reader,
+                            *item_id,
+                            &records,
+                        )?;
+                    }
+                    Ok(())
+                })();
+                outcome
+            }
+        };
+        match result {
+            Ok(()) => {
+                self.gallery.reassign = None;
+                self.face_edit = None;
+                self.people.overlay_cache = None;
+                self.people.vault_overlay_cache = None;
+                self.people.loaded_folder = None;
+                self.people.loaded_vault = None;
+                self.refresh_people(cx);
+                window.push_notification(Notification::success("Face reassigned"), cx);
+                cx.notify();
+            }
+            Err(error) => {
+                if let Some(prompt) = self.gallery.reassign.as_mut() {
+                    prompt.saving = false;
+                    prompt.error = Some(error);
+                }
+                cx.notify();
+            }
+        }
+    }
+
+    pub(super) fn render_face_reassign_modal(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui_kit::AnyElement> {
+        let prompt = self.gallery.reassign.as_ref()?;
+        let choices: Vec<(PersonKey, String)> = self
+            .people
+            .summaries
+            .iter()
+            .filter(|summary| Some(summary.key) != prompt.current_person)
+            .map(|summary| {
+                (
+                    summary.key,
+                    summary
+                        .name
+                        .clone()
+                        .unwrap_or_else(|| "Unnamed person".into()),
+                )
+            })
+            .collect();
+        let source = prompt.source.clone();
+        let error = prompt.error.clone();
+        let label = prompt.label.clone();
+        let saving = prompt.saving;
+        Some(
+            div()
+                .id("face-reassign-modal")
+                .absolute()
+                .inset_0()
+                .occlude()
+                .bg(gpui_kit::rgba(0x000000cc))
+                .on_click(cx.listener(|app, _, _, cx| app.close_face_reassign(cx)))
+                .child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(
+                            div()
+                                .id("face-reassign-card")
+                                .w(px(420.))
+                                .max_h(px(520.))
+                                .p_5()
+                                .rounded(px(8.))
+                                .bg(cx.theme().background)
+                                .border_1()
+                                .border_color(cx.theme().border)
+                                .flex()
+                                .flex_col()
+                                .gap_3()
+                                .on_click(|_, _, cx| cx.stop_propagation())
+                                .child(
+                                    div()
+                                        .text_lg()
+                                        .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                        .child(format!("Move face from “{label}”")),
+                                )
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child("Choose the correct person for this face only. The other faces in the current person are unchanged; the face's box, embedding and cover are updated."),
+                                )
+                                .children(error.map(|error| {
+                                    div()
+                                        .text_xs()
+                                        .text_color(gpui_kit::rgb(0xb45309))
+                                        .child(error)
+                                }))
+                                .child(
+                                    div()
+                                        .id("face-reassign-list")
+                                        .max_h(px(300.))
+                                        .overflow_y_scroll()
+                                        .child(
+                                            h_flex()
+                                                .gap_2()
+                                                .flex_wrap()
+                                                .children(choices.into_iter().enumerate().map(
+                                                    |(idx, (key, name))| {
+                                                        let source = source.clone();
+                                                        Button::new(("face-reassign-choice", idx))
+                                                            .outline()
+                                                            .small()
+                                                            .label(name)
+                                                            .disabled(saving)
+                                                            .on_click(cx.listener(
+                                                                move |app, _, window, cx| {
+                                                                    cx.stop_propagation();
+                                                                    app.reassign_face_to(
+                                                                        source.clone(),
+                                                                        Some(key),
+                                                                        window,
+                                                                        cx,
+                                                                    );
+                                                                },
+                                                            ))
+                                                    },
+                                                )),
+                                        ),
+                                )
+                                .child(
+                                    h_flex()
+                                        .justify_between()
+                                        .gap_2()
+                                        .child(
+                                            Button::new("face-reassign-new")
+                                                .outline()
+                                                .small()
+                                                .label("Move to new unnamed person")
+                                                .disabled(saving)
+                                                .on_click(cx.listener(
+                                                    move |app, _, window, cx| {
+                                                        cx.stop_propagation();
+                                                        app.reassign_face_to(
+                                                            source.clone(),
+                                                            None,
+                                                            window,
+                                                            cx,
+                                                        );
+                                                    },
+                                                )),
+                                        )
+                                        .child(
+                                            Button::new("face-reassign-cancel")
+                                                .ghost()
+                                                .small()
+                                                .label("Cancel")
+                                                .on_click(cx.listener(|app, _, _, cx| {
+                                                    cx.stop_propagation();
+                                                    app.close_face_reassign(cx);
+                                                })),
+                                        ),
+                                ),
+                        ),
+                )
+                .into_any_element(),
+        )
     }
 
     fn start_face_drag(&mut self, kind: FaceDragKind, position: [f32; 2]) {
@@ -976,6 +1276,7 @@ impl PhotosApp {
             self.close_viewer(cx);
             return div().into_any_element();
         };
+        self.ensure_people_loaded(cx);
         let immersive = self.gallery.immersive;
         let strip = reveal(
             "filmstrip-reveal",
@@ -1304,7 +1605,7 @@ impl PhotosApp {
                 .border_color(rgb(0x38bdf8))
                 .rounded(px(3.))
                 .hover(|style| style.border_color(rgb(0x7dd3fc)));
-            if let Some(source) = face_source {
+            if let Some(source) = face_source.clone() {
                 let face_clone = face.clone();
                 el = el.on_click(cx.listener(move |app, _, _, cx| {
                     cx.stop_propagation();
@@ -1336,7 +1637,55 @@ impl PhotosApp {
                         ),
                 );
             }
-            elements.push(el.into_any_element());
+            let person_key = match (source, face.person_id) {
+                (Some(OverlaySource::Folder { .. }), Some(id)) => {
+                    Some(PersonKey::Folder(id as i64))
+                }
+                (Some(OverlaySource::Vault { .. }), Some(id)) => Some(PersonKey::Vault(id)),
+                _ => None,
+            };
+            let element = if let Some(key) = person_key {
+                let weak_menu = cx.entity().downgrade();
+                let label = face
+                    .name
+                    .clone()
+                    .unwrap_or_else(|| "Unnamed person".into());
+                let source_for_menu = face_source.clone();
+                el.context_menu(move |menu, _, _| {
+                    let weak = weak_menu.clone();
+                    let mut menu = menu.item(
+                        PopupMenuItem::new("Rename person…").on_click(move |_, _, cx| {
+                            let weak = weak.clone();
+                            weak.update(cx, |app, cx| {
+                                app.request_person_rename_for_face(key, cx);
+                            })
+                            .ok();
+                        }),
+                    );
+                    if let Some(source) = source_for_menu.clone() {
+                        let weak = weak_menu.clone();
+                        let label = label.clone();
+                        menu = menu.separator().item(
+                            PopupMenuItem::new("Move face to another person…").on_click(
+                                move |_, _, cx| {
+                                    let weak = weak.clone();
+                                    let source = source.clone();
+                                    let label = label.clone();
+                                    weak.update(cx, |app, cx| {
+                                        app.begin_face_reassign(source, Some(key), label, cx);
+                                    })
+                                    .ok();
+                                },
+                            ),
+                        );
+                    }
+                    menu
+                })
+                .into_any_element()
+            } else {
+                el.into_any_element()
+            };
+            elements.push(element);
         }
         if let Some(edit) = self.face_edit.as_ref() {
             if source.is_some_and(|source| source.matches_edit(edit)) {
