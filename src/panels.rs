@@ -74,7 +74,12 @@ impl PanelPreferences {
     }
 
     pub fn layout(self, viewport: f32) -> Layout {
-        let width = viewport - self.rail_width();
+        self.layout_with_rail(viewport, self.rail_width())
+    }
+
+    /// Layout using an explicit (possibly animated) activity-rail width.
+    pub fn layout_with_rail(self, viewport: f32, rail_width: f32) -> Layout {
+        let width = viewport - rail_width;
         let budget = width - GRID_PADDING - MIN_GRID;
         let inspector =
             self.show_inspector && (self.collapsed || budget >= MIN_SOURCES + MIN_INSPECTOR);

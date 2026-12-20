@@ -1571,7 +1571,7 @@ impl PhotosApp {
         let mut main = v_flex().size_full().bg(cx.theme().background);
         #[cfg(target_os = "macos")]
         {
-            main = main.child(self.app_title_bar(cx));
+            main = main.child(self.app_title_bar(window, cx));
         }
         let merge_hint = (person_count > 1 && !scanning).then(|| {
             div()
@@ -1589,6 +1589,6 @@ impl PhotosApp {
             .children(merge_hint)
             .children(status)
             .child(body);
-        self.render_shell(main, cx)
+        self.render_shell(main, window, cx)
     }
 }

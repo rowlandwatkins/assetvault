@@ -627,13 +627,13 @@ impl PhotosApp {
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground);
         #[cfg(target_os = "macos")]
-        let main = main.child(self.app_title_bar(cx));
+        let main = main.child(self.app_title_bar(window, cx));
         let main = main
             .child(top)
             .children(tools)
             .child(div().flex_1().min_h_0().child(self.library_grid(width, cx)))
             .children(self.activity_panel(window, cx))
             .child(footer);
-        self.render_shell(main, cx)
+        self.render_shell(main, window, cx)
     }
 }
