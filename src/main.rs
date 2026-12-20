@@ -3074,6 +3074,17 @@ impl PhotosApp {
 
     fn grid_zoom_controls(&self, compact: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
         use ai_browser::catalogue::{MODEL_MIN, MODEL_MAX, MODEL_WIDTH};
+        if self.active_section == ai_browser::Section::Images {
+            return h_flex()
+                .items_center()
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("5 per row"),
+                )
+                .into_any_element();
+        }
         let models = !self.settings_open && self.active_section == ai_browser::Section::AiBrowser && (self.ai_browser.library.active || self.ai_browser.models_visible());
         let (slider, value, min, max, default) = if models {
             (&self.ai_browser.model_slider, self.display.model_size, MODEL_MIN, MODEL_MAX, MODEL_WIDTH)
@@ -3400,9 +3411,17 @@ impl PhotosApp {
             (layout.inspector_width, 1.)
         };
         let models = vault_mode && self.ai_browser.models_visible();
+        let fixed_five = !vault_mode;
         let preferred = if models {self.display.model_size} else {self.display.size};
-        let cell = preferred.min(layout.grid_width.max(MIN_SIZE));
         let label_h = self.label_height();
+        let (cell, desired_cols, grid_inset) = if fixed_five {
+            let (cell, inset) = layout.fixed_grid_metrics(5, GAP);
+            (cell, 5usize, inset)
+        } else {
+            let cell = preferred.min(layout.grid_width.max(MIN_SIZE));
+            let (cols, inset) = layout.grid_metrics(cell, GAP);
+            (cell, cols, inset)
+        };
         let card_h = if models { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
         let row_h = px(card_h + GAP);
         let total_items = self.files.len();
@@ -3410,8 +3429,8 @@ impl PhotosApp {
         let window_h = window.viewport_size().height;
         let dark = cx.theme().mode.is_dark();
 
-        // Responsive column count: fill the available grid width.
-        let (desired_cols, grid_inset) = layout.grid_metrics(cell, GAP);
+        // Image Browser: fixed 5 columns; cards resize smoothly with the
+        // available width instead of changing column count.
         self.set_grid_layout(desired_cols, cell);
         let grid_cols = self.grid_cols;
         if std::mem::take(&mut self.reveal_selection) {

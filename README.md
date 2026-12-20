@@ -17,7 +17,7 @@ shows metadata with an offline mini-map.
 - [Offline model records](docs/user-guide.md#save-and-open-a-model-record): save version metadata as portable plaintext JSON, optionally with one gallery preview and its generation fields. Inspect it offline and verify local files against recorded SHA-256 hashes without contacting the provider.
 - Media downloads and individual SafeTensor downloads via [Activity](docs/ai-browser-design.md): unencrypted folder transfers with progress, cancel, retry and SHA-256 verification for model files. Nothing is written to vaults. On macOS the Dock tile shows the active/queued Activity count as a badge. The Activity panel also has an **ML** section listing face scans and semantic/Danbooru tag jobs with running/completed/failed/cancelled status.
 
-- Responsive virtualized grid with optional format badges, persistent GIF/3D
+- Fixed **5-column Image Browser grid** whose cards resize smoothly with the window and collapsed side panels (AI Browser result grids keep their own thumbnail-size slider), with optional format badges, persistent GIF/3D
   cues, AI indicators, location pins and hover/selection states
 - Folder list (left pane) with animated collapse and native folder picker
 - [Gallery](docs/user-guide.md#gallery) for folders and vaults with a dark canvas,

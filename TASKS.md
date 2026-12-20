@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Five-column Image Browser grid with smooth resizing** (2026-12-19) — folder/vault Image Browser now fixes 5 columns and computes card width continuously from available grid width (`Layout::fixed_grid_metrics`), so enlarging the window or collapsing the inspector smoothly scales thumbnails/captions instead of adding columns; status/Settings show "5 per row" instead of the unused thumbnail-size slider for Image Browser (AI Browser result grids keep their slider). Added panels assertions; 265 tests green.
+
 - [x] **Fix face correction decode/coordinate handling for HEIC/preview images** (2026-12-19) — face scans/vault scans now decode previews at PREVIEW_MAX (2560) matching the Gallery preview coordinate space; folder correction falls back to cached/generated preview when direct decode fails, vault correction falls back to encrypted thumbnail; corrected bbox is scaled between viewer coordinates and decoded image dimensions before recognition/embedding, then stored in viewer coordinates. Broader ftyp brand hint (all non-AVIF ftyp → heic), clearer decode error. 265 tests green; local Mac rebuild.
 
 - [x] **Scrollable dropdown lists for rename/merge and face reassignment** (2026-12-19) — rename/merge modal's person list and face "Move to another person" picker now use full-width vertical rows in a bounded scrollable list instead of wrapping buttons. 265 tests green; local Mac rebuild.

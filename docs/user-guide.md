@@ -236,6 +236,10 @@ The Activity panel also includes an **ML** section listing face scans (folders a
 
 Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation. See [docs/updates.md](updates.md) for the manifest schema, signing key and platform limitations.
 
+## Grid
+
+The Image Browser grid (folders and unlocked vaults) always shows **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows or the sidebar / properties pane is collapsed, instead of jumping between column counts. The thumbnail-size slider is only used in the AI Browser result grids; Image Browser shows “5 per row” in the status bar.
+
 ## Gallery
 
 Double-click an item or press **Space** or **Enter** on a selection. The gallery
