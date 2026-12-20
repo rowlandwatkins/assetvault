@@ -56,6 +56,12 @@ for development releases lives outside the repository at
 **v0.5.2** is the current release; it adds five-column AI Browser Models/Images/Videos grids, cached image/video tags with clickable Tag Viewer, clickable Creator links with User Viewer, and smooth source-panel/grid resize:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.2
 
+| Platform | Core archive (v0.5.2) | Full archive (v0.5.2) |
+|---|---:|---:|
+| macOS arm64 | 65.2 MB | 588.6 MB |
+| Windows x86-64 | 81.3 MB | 604.1 MB |
+| Linux x86-64 | 44.6 MB | 567.4 MB |
+
 **v0.5.1** added update-lifecycle toast notifications, face correction and
 reassignment, HEIC/preview fixes, the five-column smooth Image Browser grid,
 animated activity/properties/Activity panes, and the refreshed 51-point Mac
@@ -79,8 +85,10 @@ https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.0
 
 The releases also contain `latest.json`, `latest.json.sig` and `.sha256`
 checksums. Release workflow run
+[50609497769](https://github.com/rowlandwatkins/assetvault/actions/runs/50609497769)
+completed successfully for v0.5.2 (run
 [50569757306](https://github.com/rowlandwatkins/assetvault/actions/runs/50569757306)
-completed successfully for v0.5.1.
+for v0.5.1).
 
 ## Security and limitations
 
