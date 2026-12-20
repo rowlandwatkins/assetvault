@@ -7,7 +7,8 @@ use gpui_kit::component::{
     h_flex, v_flex,
 };
 use gpui_kit::{
-    Context, IntoElement, ParentElement, StatefulInteractiveElement as _, Styled, Window, div, px,
+    Context, InteractiveElement as _, IntoElement, ParentElement, StatefulInteractiveElement as _,
+    Styled, Window, div, px,
 };
 
 // Match GPUI's native traffic-light allowance on Mac. Elsewhere the OS
