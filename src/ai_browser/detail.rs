@@ -617,7 +617,7 @@ impl PhotosApp {
 
     pub(crate) fn render_model_detail(
         &mut self,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
         let ai = &self.ai_browser;
@@ -962,8 +962,8 @@ impl PhotosApp {
                 cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)),
             );
         #[cfg(target_os = "macos")]
-        let page = page.child(self.app_title_bar(cx));
-        Some(self.render_shell(page.child(header).child(body), cx))
+        let page = page.child(self.app_title_bar(window, cx));
+        Some(self.render_shell(page.child(header).child(body), window, cx))
     }
 }
 #[cfg(test)]

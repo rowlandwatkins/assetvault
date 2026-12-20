@@ -1196,7 +1196,7 @@ impl PhotosApp {
                 cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)),
             );
         #[cfg(target_os = "macos")]
-        let main = main.child(self.app_title_bar(cx));
+        let main = main.child(self.app_title_bar(window, cx));
         main.child(header.child(self.activity_button(cx)))
             .child(body)
             .children(self.activity_panel(window, cx))

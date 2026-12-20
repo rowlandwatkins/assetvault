@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Animate left activity rail collapse/expand** (2026-12-19) — `rail_progress` (`activity-rail-progress`, 180 ms ease-in-out, reversible/reduced-motion aware) drives shell rail wrapper width and sliding contents; right border divider slides smoothly left under the Mac traffic lights; `app_title_bar` tracks animated rail width so title-bar controls stay fixed at their window positions; `render_workspace` uses `PanelPreferences::layout_with_rail` with the animated rail width so the five-column grid scales continuously too. 265 tests green; local Mac rebuild.
+
 - [x] **Remove “5 per row” status-bar text** (2026-12-19) — Image Browser’s `grid_zoom_controls` now returns an empty element instead of the “5 per row” label; grid remains fixed at five columns. Docs/TASKS updated. 265 tests green; local Mac rebuild.
 
 - [x] **Replace Activity drawer “Hide” text with close icon** (2026-12-19) — header action now `Button::new("hide-activity").xsmall().ghost().icon(Icon::new(IconName::Close)).tooltip("Hide Activity").accessibility_label("Hide Activity")`. 265 tests green; local Mac rebuild.

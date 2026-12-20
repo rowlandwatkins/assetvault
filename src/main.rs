@@ -3371,7 +3371,7 @@ impl PhotosApp {
         }
         if vault_mode && self.ai_browser.show_downloads {
             let downloads = self.render_ai_downloads(window, cx);
-            return self.render_shell(downloads, cx);
+            return self.render_shell(downloads, window, cx);
         }
         if vault_mode && self.ai_browser.detail.open {
             let is_video = self
@@ -3392,7 +3392,11 @@ impl PhotosApp {
         if vault_mode {
             panel_prefs.collapsed = true;
         }
-        let layout = panel_prefs.layout(window.viewport_size().width.as_f32());
+        let rail_progress = self.rail_progress(window, cx);
+        let layout = panel_prefs.layout_with_rail(
+            window.viewport_size().width.as_f32(),
+            panel_prefs.rail_width() * rail_progress,
+        );
         // Stable value transition so opening/closing the right pane is smooth
         // (and reversible mid-flight), with the grid resizing alongside it.
         let meta_progress = gpui_kit::base::transition(
@@ -4674,6 +4678,7 @@ impl PhotosApp {
         #[cfg(target_os = "macos")]
         let main = main.child(self.app_title_bar_with_inspector(
             (!vault_mode).then_some(layout.inspector),
+            window,
             cx,
         ));
         let main = main
@@ -5589,7 +5594,7 @@ impl PhotosApp {
             )
             .children(self.activity_panel(window, cx))
             .child(bottom_bar);
-        self.render_shell(main, cx)
+        self.render_shell(main, window, cx)
     }
 }
 

@@ -1,5 +1,8 @@
 //! Shared application chrome. Viewers and modal dialogs stay above the entire shell.
+use std::time::Duration;
+
 use super::{OpenSettings, PhotosApp, ToggleActivityBar, ToggleMetadata, ToggleSidebar, UserGuide};
+use gpui_kit::component::animation::ease_in_out_cubic;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, Sizable as _,
@@ -93,6 +96,17 @@ impl PhotosApp {
             .on_click(|_, window, cx| window.dispatch_action(Box::new(super::ToggleAppearance), cx))
     }
 
+    pub(super) fn rail_progress(&self, window: &mut Window, cx: &mut Context<Self>) -> f32 {
+        gpui_kit::base::transition(
+            "activity-rail-progress",
+            if self.display.panels.hide_activity { 0_f32 } else { 1_f32 },
+            gpui_kit::base::Transition::new(Duration::from_millis(180))
+                .ease(ease_in_out_cubic),
+            window,
+            cx,
+        )
+    }
+
     pub(super) fn metadata_toggle(&self, inspector: bool, cx: &Context<Self>) -> Button {
         self.metadata_toggle_sized(inspector, false, cx)
     }
@@ -123,18 +137,26 @@ impl PhotosApp {
     // Keep Toolbar outside TitleBar: Toolbar consumes even blank mouse presses,
     // preventing GPUI from initiating a native window move.
     #[cfg(target_os = "macos")]
-    pub(super) fn app_title_bar(&self, cx: &Context<Self>) -> impl IntoElement {
-        self.app_title_bar_with_inspector(None, cx)
+    pub(super) fn app_title_bar(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        self.app_title_bar_with_inspector(None, window, cx)
     }
 
     #[cfg(target_os = "macos")]
     pub(super) fn app_title_bar_with_inspector(
         &self,
         inspector: Option<bool>,
-        cx: &Context<Self>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        // When the rail disappears the traffic lights still occupy the same space.
-        let inset = RAIL_WIDTH - self.display.panels.rail_width();
+        // When the rail collapses the traffic lights still occupy the same
+        // space; track the animated rail width so the title moves smoothly
+        // while the rail's divider slides left underneath the lights.
+        let rail_progress = self.rail_progress(window, cx);
+        let inset = RAIL_WIDTH - RAIL_WIDTH * rail_progress;
         gpui_kit::component::TitleBar::new()
             .pl(px(inset + 4.))
             .pr_0()
@@ -227,8 +249,6 @@ impl PhotosApp {
             .pb_2()
             .gap_1()
             .bg(cx.theme().background)
-            .border_r_1()
-            .border_color(cx.theme().border)
             .child(
                 div()
                     .rounded(px(8.))
@@ -288,12 +308,35 @@ impl PhotosApp {
     pub(super) fn render_shell(
         &self,
         workspace: impl IntoElement,
-        cx: &Context<Self>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
+        let rail_progress = self.rail_progress(window, cx);
+        let rail_width = RAIL_WIDTH * rail_progress;
+        let show_rail = !self.display.panels.hide_activity || rail_progress > 0.001;
         h_flex()
             .size_full()
             .items_stretch()
-            .children((!self.display.panels.hide_activity).then(|| self.activity_bar(cx)))
+            .children(show_rail.then(|| {
+                div()
+                    .relative()
+                    .w(px(rail_width))
+                    .h_full()
+                    .flex_shrink_0()
+                    .overflow_hidden()
+                    .bg(cx.theme().background)
+                    .border_r_1()
+                    .border_color(cx.theme().border)
+                    .child(
+                        div()
+                            .absolute()
+                            .top_0()
+                            .left(px(rail_width - RAIL_WIDTH))
+                            .w(px(RAIL_WIDTH))
+                            .h_full()
+                            .child(self.activity_bar(cx)),
+                    )
+            }))
             .child(
                 div()
                     .flex_1()
