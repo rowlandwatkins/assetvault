@@ -19,8 +19,23 @@ pub(super) enum Section {
     People,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum FeedView {
+    Tag(ai_search::MediaTag),
+    User(String),
+}
+
+impl FeedView {
+    pub(crate) fn title(&self) -> String {
+        match self {
+            Self::Tag(tag) => format!("Images tagged “{}”", tag.name),
+            Self::User(username) => format!("Images by “{username}”"),
+        }
+    }
+}
+
 #[derive(Clone)]
-struct TagReturn {
+struct FeedReturn {
     browse: BrowseTab,
     query: String,
     search_type: SearchType,
@@ -70,8 +85,8 @@ pub(super) struct AiBrowserState {
     pub(super) log: Vec<(String, String)>,
     // ── CivitAI live search ──
     pub(super) search_input: Entity<InputState>,
-    pub(crate) tag_view: Option<ai_search::MediaTag>,
-    tag_return: Option<TagReturn>,
+    pub(crate) feed_view: Option<FeedView>,
+    feed_return: Option<FeedReturn>,
     pub(super) search_query: String,
     pub(super) search_type: SearchType,
     filters: filters::Panel,
@@ -243,8 +258,8 @@ impl AiBrowserState {
             finished_status: None,
             log: Vec::new(),
             search_input,
-            tag_view: None,
-            tag_return: None,
+            feed_view: None,
+            feed_return: None,
             search_query: String::new(),
             search_type: SearchType::Model,
             filters: filters::Panel::new(window, cx),
@@ -308,14 +323,14 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) {
         if self.ai_browser.browse == browse
-            && self.ai_browser.tag_view.is_none()
+            && self.ai_browser.feed_view.is_none()
             && self.ai_browser.search_query.trim().is_empty()
             && !self.ai_browser.results.is_empty()
         {
             return;
         }
-        self.ai_browser.tag_view = None;
-        self.ai_browser.tag_return = None;
+        self.ai_browser.feed_view = None;
+        self.ai_browser.feed_return = None;
         if self.ai_browser.browse != browse {
             self.ai_browser.browse = browse;
             self.ai_browser.sort = browse.sorts()[0];
@@ -347,9 +362,29 @@ impl PhotosApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.open_feed_view(FeedView::Tag(tag), window, cx);
+    }
+
+    pub(crate) fn open_user_viewer(
+        &mut self,
+        username: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !username.trim().is_empty() {
+            self.open_feed_view(FeedView::User(username.trim().to_string()), window, cx);
+        }
+    }
+
+    fn open_feed_view(
+        &mut self,
+        view: FeedView,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.stop_video();
-        if self.ai_browser.tag_view.is_none() {
-            self.ai_browser.tag_return = Some(TagReturn {
+        if self.ai_browser.feed_view.is_none() {
+            self.ai_browser.feed_return = Some(FeedReturn {
                 browse: self.ai_browser.browse,
                 query: self.ai_browser.search_query.clone(),
                 search_type: self.ai_browser.search_type,
@@ -368,16 +403,16 @@ impl PhotosApp {
             input.set_placeholder("Creator username…", window, cx);
             input.set_value("", window, cx);
         });
-        self.ai_browser.tag_view = Some(tag);
+        self.ai_browser.feed_view = Some(view);
         self.hovered_name = None;
         self.begin_ai_search(cx, 0);
     }
 
-    pub(crate) fn close_tag_viewer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.ai_browser.tag_view.take().is_none() {
+    pub(crate) fn close_feed_view(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.ai_browser.feed_view.take().is_none() {
             return;
         }
-        let Some(ret) = self.ai_browser.tag_return.take() else {
+        let Some(ret) = self.ai_browser.feed_return.take() else {
             self.begin_browse_load(cx, 0);
             cx.notify();
             return;
