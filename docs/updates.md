@@ -59,6 +59,12 @@ Image Browser grid, animated activity/properties/Activity panes, and the
 refreshed 51-point Mac title bar:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.1
 
+| Platform | Core archive (v0.5.1) | Full archive (v0.5.1) |
+|---|---:|---:|
+| macOS arm64 | 65.2 MB | 588.5 MB |
+| Windows x86-64 | 81.3 MB | 604.1 MB |
+| Linux x86-64 | 44.6 MB | 567.4 MB |
+
 **v0.5.0** was the first release with this updater and signed manifest:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.0
 
@@ -69,7 +75,9 @@ https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.0
 | Linux x86-64 | 44.5 MB | 567.3 MB |
 
 The releases also contain `latest.json`, `latest.json.sig` and `.sha256`
-checksums.
+checksums. Release workflow run
+[50569757306](https://github.com/rowlandwatkins/assetvault/actions/runs/50569757306)
+completed successfully for v0.5.1.
 
 ## Security and limitations
 
