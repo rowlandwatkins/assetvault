@@ -1,6 +1,6 @@
 [package]
 name = "assetvault"
-version = "0.5.0"
+version = "0.5.1"
 description = "AssetVault — a GPU-accelerated photo viewer with encrypted vaults, 3D models and offline maps"
 edition = "2024"
 
