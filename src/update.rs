@@ -28,6 +28,10 @@ const UPDATE_PUBLIC_KEY_HEX: &str =
 const RELEASE_BASE: &str = "https://github.com/rowlandwatkins/assetvault/releases";
 const LATEST_MANIFEST: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json";
 const LATEST_SIGNATURE: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json.sig";
+
+fn is_appimage() -> bool {
+    std::env::var_os("APPIMAGE").is_some()
+}
 const USER_AGENT: &str = concat!("AssetVault/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, Clone, Deserialize)]
@@ -575,6 +579,12 @@ impl PhotosApp {
     }
 
     pub(crate) fn start_update_download(&mut self, cx: &mut Context<Self>) {
+        if is_appimage() {
+            self.update.phase = "manual".into();
+            self.update.message = "This AppImage is updated manually. Download the latest full AppImage from GitHub Releases.".into();
+            cx.notify();
+            return;
+        }
         if self.update.busy {
             return;
         }
@@ -722,6 +732,15 @@ impl PhotosApp {
                         "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
                     )),
             );
+        let appimage = is_appimage();
+        if appimage {
+            content = content.child(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child("AppImage builds are updated manually. Download the latest full AppImage from GitHub Releases."),
+            );
+        }
         if let Some(backup) = &state.backup {
             let backup = backup.clone();
             content = content
@@ -772,18 +791,36 @@ impl PhotosApp {
             "downloading" | "extracting" | "preparing" => ("Downloading…", false, 0),
             _ => ("Check for Updates", !state.busy, 0),
         };
-        content = content.child(
-            Button::new("update-action")
-                .outline()
-                .small()
-                .label(label)
-                .disabled(!enabled)
-                .on_click(cx.listener(move |app, _, _, cx| match handler {
-                    1 => app.start_update_download(cx),
-                    2 => app.install_prepared_update(cx),
-                    _ => app.check_for_updates(cx),
-                })),
-        );
+        if appimage {
+            content = content.child(
+                Button::new("update-check")
+                    .outline()
+                    .small()
+                    .label(if state.busy { "Checking…" } else { "Check for Updates" })
+                    .disabled(state.busy)
+                    .on_click(cx.listener(|app, _, _, cx| app.check_for_updates(cx))),
+            );
+            content = content.child(
+                Button::new("update-release-page")
+                    .outline()
+                    .small()
+                    .label("Open release page")
+                    .on_click(cx.listener(|_, _, _, cx| cx.open_url(RELEASE_BASE))),
+            );
+        } else {
+            content = content.child(
+                Button::new("update-action")
+                    .outline()
+                    .small()
+                    .label(label)
+                    .disabled(!enabled)
+                    .on_click(cx.listener(move |app, _, _, cx| match handler {
+                        1 => app.start_update_download(cx),
+                        2 => app.install_prepared_update(cx),
+                        _ => app.check_for_updates(cx),
+                    })),
+            );
+        }
         content.into_any_element()
     }
 }

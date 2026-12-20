@@ -1,0 +1,62 @@
+# Maintainer: Rowland Watkins
+pkgname=assetvault
+pkgver=@PKGVER@
+pkgrel=1
+pkgdesc="Local-first desktop asset manager for image folders, 3D models and encrypted vaults"
+arch=('x86_64')
+url="https://github.com/rowlandwatkins/assetvault"
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'fontconfig' 'libmpv' 'libx11' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'vulkan-icd-loader' 'alsa-lib')
+options=(!strip)
+source=("AssetVault-${pkgver}-linux-x86_64.tar.gz"::"https://github.com/rowlandwatkins/assetvault/releases/download/v${pkgver}/AssetVault-${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  install -d "$pkgdir/usr/lib/assetvault" "$pkgdir/usr/bin" \
+    "$pkgdir/usr/share/applications" "$pkgdir/usr/share/icons/hicolor/256x256/apps" \
+    "$pkgdir/usr/share/metainfo" "$pkgdir/usr/share/licenses/assetvault" \
+    "$pkgdir/usr/share/doc/assetvault"
+  cp -a "$srcdir/AssetVault-linux-x86_64/." "$pkgdir/usr/lib/assetvault/"
+  rm -f "$pkgdir/usr/lib/assetvault/AssetVault.desktop" "$pkgdir/usr/lib/assetvault/assetvault.png"
+  cat > "$pkgdir/usr/bin/assetvault" <<'LAUNCHER'
+#!/bin/sh
+export ASSETVAULT_FACE_MODELS="${ASSETVAULT_FACE_MODELS:-/usr/lib/assetvault/faces}"
+export ASSETVAULT_TAG_MODELS="${ASSETVAULT_TAG_MODELS:-/usr/lib/assetvault/tags}"
+export ORT_DYLIB_PATH="${ORT_DYLIB_PATH:-/usr/lib/assetvault/libonnxruntime.so}"
+exec /usr/lib/assetvault/assetvault "$@"
+LAUNCHER
+  chmod 755 "$pkgdir/usr/bin/assetvault" "$pkgdir/usr/lib/assetvault/assetvault"
+  cat > "$pkgdir/usr/share/applications/assetvault.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=AssetVault
+Comment=Browse image folders, 3D models and encrypted vaults
+Exec=assetvault %F
+Icon=assetvault
+Terminal=false
+Categories=Graphics;Photography;Viewer;
+MimeType=image/jpeg;image/png;image/webp;image/gif;image/heic;image/avif;image/tiff;image/bmp;
+StartupNotify=true
+DESKTOP
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/assetvault.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/assetvault.png"
+  cat > "$pkgdir/usr/share/metainfo/assetvault.metainfo.xml" <<'METAINFO'
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.cydeas.assetvault</id>
+  <name>AssetVault</name>
+  <summary>Browse image folders, 3D models and encrypted vaults</summary>
+  <developer_name>Rowland Watkins</developer_name>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description><p>Local-first desktop asset manager for image folders, 3D models and encrypted .pvlib vaults, with metadata, AI and GPS tools, local faces/tags, and a Civitai AI Browser.</p></description>
+  <launchable type="desktop-id">assetvault.desktop</launchable>
+  <url type="homepage">https://github.com/rowlandwatkins/assetvault</url>
+  <provides><binary>assetvault</binary></provides>
+  <categories><category>Graphics</category><category>Photography</category><category>Viewer</category></categories>
+</component>
+METAINFO
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/LICENSE" "$pkgdir/usr/share/licenses/assetvault/LICENSE"
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/THIRD_PARTY_NOTICES.txt" "$pkgdir/usr/share/licenses/assetvault/THIRD_PARTY_NOTICES.txt"
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/README.md" "$pkgdir/usr/share/doc/assetvault/README.md"
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/THIRD_PARTY_NOTICES.txt" "$pkgdir/usr/share/doc/assetvault/THIRD_PARTY_NOTICES.txt"
+}

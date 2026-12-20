@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.cydeas.assetvault</id>
+  <name>AssetVault</name>
+  <summary>Browse image folders, 3D models and encrypted vaults</summary>
+  <developer_name>Rowland Watkins</developer_name>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>AssetVault is a local-first desktop asset manager for image folders, 3D models and encrypted .pvlib vaults, with metadata, AI-generation detection, GPS maps, local face recognition and tags, plus an AI Browser for Civitai.</p>
+  </description>
+  <launchable type="desktop-id">assetvault.desktop</launchable>
+  <url type="homepage">https://github.com/rowlandwatkins/assetvault</url>
+  <provides>
+    <binary>assetvault</binary>
+  </provides>
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+    <category>Viewer</category>
+  </categories>
+</component>

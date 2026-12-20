@@ -21,7 +21,11 @@ GitHub Releases workflow.
 
 Full release archives remain self-contained for first installs/offline use. Core
 archives omit only the two large tag ONNX models; all other resources, face
-models, runtime libraries and metadata are included.
+models, runtime libraries and metadata are included. Linux `.deb` and pacman
+packages use the distribution libmpv runtime; the full Linux AppImage bundles
+libmpv/codec libraries and is **manual-update only** (the updater detects
+`$APPIMAGE` and offers the GitHub release page instead of self-installing). The
+v2 updater manifest covers only the portable tarball/zip installations.
 
 ## Manifest schema
 

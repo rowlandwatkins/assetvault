@@ -226,7 +226,8 @@ jobs:
             gcc g++ clang pkg-config \
             libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
             libssl-dev libzstd-dev libasound2-dev libmpv-dev \
-            libvulkan1 vulkan-validationlayers mesa-vulkan-drivers
+            libvulkan1 vulkan-validationlayers mesa-vulkan-drivers \
+            dpkg-dev fakeroot patchelf desktop-file-utils file zstd squashfs-tools
 
       - uses: Swatinem/rust-cache@v2
 
@@ -296,6 +297,28 @@ jobs:
           tar -czf "$CORE" -C staging-core "$STAGE"
           sha256sum "$CORE" | tee "${CORE}.sha256"
 
+      - name: Verify AUR packaging is current
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          TAR="AssetVault-${VERSION}-linux-x86_64.tar.gz"
+          AUR_VER="$(sed -n 's/^pkgver=\(.*\)$/\1/p' packaging/aur/PKGBUILD | head -1)"
+          AUR_SHA="$(sed -n "s/^sha256sums=('\{0,1\}\([0-9a-f]*\)'.*/\1/p" packaging/aur/PKGBUILD | head -1)"
+          TAR_SHA="$(sha256sum "$TAR" | awk '{print $1}')"
+          test "$AUR_VER" = "$VERSION" && test "$AUR_SHA" = "$TAR_SHA" || {
+            echo "::error title=AUR PKGBUILD out of date::Run scripts/update-aur.sh $VERSION $TAR_SHA before tagging"
+            exit 1
+          }
+
+      - name: Build Debian package and AppImage
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          TAR="AssetVault-${VERSION}-linux-x86_64.tar.gz"
+          bash scripts/package-deb.sh "$TAR" dist
+          bash scripts/package-appimage.sh "$TAR" dist
+          ls -lh dist
+
       - uses: actions/upload-artifact@v7
         with:
           name: release-linux-x86_64
@@ -304,11 +327,45 @@ jobs:
             AssetVault-*-linux-x86_64.tar.gz.sha256
             AssetVault-*-core-linux-x86_64.tar.gz
             AssetVault-*-core-linux-x86_64.tar.gz.sha256
+            dist/AssetVault-*-linux-amd64.deb
+            dist/AssetVault-*-linux-amd64.deb.sha256
+            dist/AssetVault-*-x86_64.AppImage
+            dist/AssetVault-*-x86_64.AppImage.sha256
+          retention-days: 7
+
+  linux-pacman:
+    name: Build Arch Linux package
+    needs: [linux]
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-linux-x86_64
+          path: linux-dist
+
+      - name: Build pacman package
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su - builder -c "cd '$GITHUB_WORKSPACE' && bash scripts/package-pacman.sh 'linux-dist/AssetVault-${VERSION}-linux-x86_64.tar.gz' dist"
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-linux-pacman
+          path: |
+            dist/AssetVault-*.pkg.tar.zst
+            dist/AssetVault-*.pkg.tar.zst.sha256
           retention-days: 7
 
   publish:
     name: Publish GitHub Release
-    needs: [macos, linux, windows]
+    needs: [macos, linux, linux-pacman, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

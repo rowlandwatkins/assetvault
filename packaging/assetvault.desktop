@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AssetVault
+Comment=Browse image folders, 3D models and encrypted vaults
+Exec=assetvault %F
+Icon=assetvault
+Terminal=false
+Categories=Graphics;Photography;Viewer;
+MimeType=image/jpeg;image/png;image/webp;image/gif;image/heic;image/avif;image/tiff;image/bmp;
+StartupNotify=true

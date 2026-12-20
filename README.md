@@ -102,10 +102,13 @@ vocabulary with `scripts/make-tag-labels.py` (see `assets/tags/README.md`).
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on
 first launch), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
-`libmpv-2.dll` bundled) and Linux x86-64
-(`AssetVault-<version>-linux-x86_64.tar.gz`), each with a SHA-256 checksum.
-The Linux build needs X11/XWayland, Vulkan, and the runtime libraries listed in
-[docs/ci.md](docs/ci.md).
+`libmpv-2.dll` bundled) and Linux x86-64 (`AssetVault-<version>-linux-x86_64.tar.gz`,
+plus `.deb`, `.pkg.tar.zst` pacman and full `.AppImage` packages), each with a
+SHA-256 checksum. The Linux builds need X11/XWayland and Vulkan; portable/deb/
+pacman packages use the system libmpv runtime, while the full AppImage bundles
+playback libraries and is updated manually via GitHub Releases. AUR
+`PKGBUILD`/`.SRCINFO` files live in [`packaging/aur`](packaging/aur); see
+[docs/packaging.md](docs/packaging.md).
 
 Development driving (debug builds only):
 

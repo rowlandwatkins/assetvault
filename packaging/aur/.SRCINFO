@@ -1,0 +1,23 @@
+pkgbase = assetvault
+	pkgdesc = Local-first desktop asset manager for image folders, 3D models and encrypted vaults
+	pkgver = 0.5.3
+	pkgrel = 1
+	url = https://github.com/rowlandwatkins/assetvault
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	depends = gcc-libs
+	depends = fontconfig
+	depends = libmpv
+	depends = libx11
+	depends = libxcb
+	depends = libxkbcommon
+	depends = libxkbcommon-x11
+	depends = wayland
+	depends = vulkan-icd-loader
+	depends = alsa-lib
+	options = !strip
+	source = AssetVault-0.5.3-linux-x86_64.tar.gz::https://github.com/rowlandwatkins/assetvault/releases/download/v0.5.3/AssetVault-0.5.3-linux-x86_64.tar.gz
+	sha256sums = 22c692898d7a14d2858500f9d70c6c31a44e13528f3122e53d68bc836b5fc6ab
+
+pkgname = assetvault
