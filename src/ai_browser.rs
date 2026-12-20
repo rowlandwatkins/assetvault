@@ -19,10 +19,18 @@ pub(super) enum Section {
     People,
 }
 
+#[derive(Clone)]
+struct TagReturn {
+    browse: BrowseTab,
+    query: String,
+    search_type: SearchType,
+    sort: &'static str,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) enum MediaTags {
     Loading,
-    Ready(Vec<String>),
+    Ready(Vec<ai_search::MediaTag>),
     Failed,
 }
 
@@ -62,6 +70,8 @@ pub(super) struct AiBrowserState {
     pub(super) log: Vec<(String, String)>,
     // ── CivitAI live search ──
     pub(super) search_input: Entity<InputState>,
+    pub(crate) tag_view: Option<ai_search::MediaTag>,
+    tag_return: Option<TagReturn>,
     pub(super) search_query: String,
     pub(super) search_type: SearchType,
     filters: filters::Panel,
@@ -233,6 +243,8 @@ impl AiBrowserState {
             finished_status: None,
             log: Vec::new(),
             search_input,
+            tag_view: None,
+            tag_return: None,
             search_query: String::new(),
             search_type: SearchType::Model,
             filters: filters::Panel::new(window, cx),
@@ -296,11 +308,14 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) {
         if self.ai_browser.browse == browse
+            && self.ai_browser.tag_view.is_none()
             && self.ai_browser.search_query.trim().is_empty()
             && !self.ai_browser.results.is_empty()
         {
             return;
         }
+        self.ai_browser.tag_view = None;
+        self.ai_browser.tag_return = None;
         if self.ai_browser.browse != browse {
             self.ai_browser.browse = browse;
             self.ai_browser.sort = browse.sorts()[0];
@@ -324,6 +339,64 @@ impl PhotosApp {
                 .update(cx, |state, cx| state.set_value("", window, cx));
         }
         self.begin_browse_load(cx, 0);
+    }
+
+    pub(crate) fn open_tag_viewer(
+        &mut self,
+        tag: ai_search::MediaTag,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.stop_video();
+        if self.ai_browser.tag_view.is_none() {
+            self.ai_browser.tag_return = Some(TagReturn {
+                browse: self.ai_browser.browse,
+                query: self.ai_browser.search_query.clone(),
+                search_type: self.ai_browser.search_type,
+                sort: self.ai_browser.sort,
+            });
+        }
+        self.active_section = Section::AiBrowser;
+        self.ai_browser.library.active = false;
+        self.ai_browser.show_downloads = false;
+        self.ai_browser.detail = detail::Detail::default();
+        self.ai_browser.browse = BrowseTab::Images;
+        self.ai_browser.sort = BrowseTab::Images.sorts()[0];
+        self.ai_browser.search_type = SearchType::User;
+        self.ai_browser.search_query.clear();
+        self.ai_browser.search_input.update(cx, |input, cx| {
+            input.set_placeholder("Creator username…", window, cx);
+            input.set_value("", window, cx);
+        });
+        self.ai_browser.tag_view = Some(tag);
+        self.hovered_name = None;
+        self.begin_ai_search(cx, 0);
+    }
+
+    pub(crate) fn close_tag_viewer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.ai_browser.tag_view.take().is_none() {
+            return;
+        }
+        let Some(ret) = self.ai_browser.tag_return.take() else {
+            self.begin_browse_load(cx, 0);
+            cx.notify();
+            return;
+        };
+        self.ai_browser.browse = ret.browse;
+        self.ai_browser.sort = ret.sort;
+        self.ai_browser.search_type = ret.search_type;
+        self.ai_browser.search_query = ret.query.clone();
+        let placeholder = if ret.browse == BrowseTab::Models {
+            "Search CivitAI…"
+        } else {
+            "Creator username…"
+        };
+        self.ai_browser.search_input.update(cx, |input, cx| {
+            input.set_placeholder(placeholder, window, cx);
+            input.set_value(ret.query, window, cx);
+        });
+        self.begin_browse_load(cx, 0);
+        cx.notify();
     }
 
     pub(super) fn begin_browse_load(&mut self, cx: &mut Context<Self>, debounce_ms: u64) {

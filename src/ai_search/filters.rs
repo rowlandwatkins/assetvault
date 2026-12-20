@@ -127,6 +127,7 @@ mod tests {
                 field: SearchType::User,
                 query: "creator".into(),
                 sort: "Newest",
+                tag_ids: None,
             };
             for cursor in [None, Some("page+2")] {
                 let url = scope.url(cursor);

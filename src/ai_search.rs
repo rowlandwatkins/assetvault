@@ -98,6 +98,12 @@ pub(super) enum Resource {
     Image(std::sync::Arc<model::Preview>),
     Video,
 }
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct MediaTag {
+    pub id: u64,
+    pub name: String,
+}
+
 impl Resource {
     pub(super) fn label(&self) -> &'static str {
         match self {
@@ -179,6 +185,8 @@ pub(super) struct Discovery {
     pub field: SearchType,
     pub query: String,
     pub sort: &'static str,
+    /// When set, restrict media results to these numeric tag IDs (`tags=`).
+    pub tag_ids: Option<Vec<u64>>,
 }
 impl Discovery {
     fn url(&self, cursor: Option<&str>) -> Url {
@@ -201,6 +209,19 @@ impl Discovery {
                         "image"
                     },
                 );
+        }
+        if self.tab != BrowseTab::Models
+            && let Some(tags) = &self.tag_ids
+            && !tags.is_empty()
+        {
+            url.query_pairs_mut().append_pair(
+                "tags",
+                &tags
+                    .iter()
+                    .map(u64::to_string)
+                    .collect::<Vec<_>>()
+                    .join(","),
+            );
         }
         self.filters.append(&mut url, self.tab);
         url.query_pairs_mut().append_pair("sort", self.sort);
@@ -318,7 +339,7 @@ pub(super) fn fetch_image_tags(
     site: Site,
     id: u64,
     ratings: Ratings,
-) -> Result<Vec<String>, FetchError> {
+) -> Result<Vec<MediaTag>, FetchError> {
     let host = site.host();
     let mut url = Url::parse(&format!("https://{host}/api/trpc/tag.getVotableTags"))
         .map_err(|_| FetchError::other("Could not build image tags URL"))?;
@@ -352,7 +373,7 @@ pub(super) fn fetch_image_tags(
     parse_image_tags(&data, ratings)
 }
 
-fn parse_image_tags(data: &Value, ratings: Ratings) -> Result<Vec<String>, FetchError> {
+fn parse_image_tags(data: &Value, ratings: Ratings) -> Result<Vec<MediaTag>, FetchError> {
     let tags = data["result"]["data"]["json"]
         .as_array()
         .ok_or_else(|| FetchError::other("Missing image tags"))?;
@@ -360,6 +381,7 @@ fn parse_image_tags(data: &Value, ratings: Ratings) -> Result<Vec<String>, Fetch
     Ok(tags
         .iter()
         .filter_map(|tag| {
+            let id = tag["id"].as_u64()?;
             let name = opt_str(tag, "name")?;
             if let Some(level) = tag["nsfwLevel"].as_u64()
                 && level > 0
@@ -367,7 +389,7 @@ fn parse_image_tags(data: &Value, ratings: Ratings) -> Result<Vec<String>, Fetch
             {
                 return None;
             }
-            seen.insert(name.clone()).then_some(name)
+            seen.insert(name.clone()).then_some(MediaTag { id, name })
         })
         .collect())
 }
@@ -615,6 +637,7 @@ mod tests {
                 field: SearchType::Model,
                 query: "test".into(),
                 sort: "Newest",
+                tag_ids: None,
             };
             assert_eq!(scope.url(Some("token")).host_str(), Some(site.host()));
             assert_eq!(
@@ -635,6 +658,7 @@ mod tests {
                     field,
                     query: "A & B+".into(),
                     sort: tab.sorts()[0],
+                    tag_ids: None,
                 };
                 let url = scope.url(Some("feed:+|&="));
                 let params: std::collections::HashMap<_, _> = url.query_pairs().collect();
@@ -653,20 +677,43 @@ mod tests {
     fn image_tags_parse_names_and_filter_ratings() {
         let data = serde_json::json!({
             "result": {"data": {"json": [
-                {"name": "standing", "nsfwLevel": 1},
-                {"name": "skull", "nsfwLevel": 1},
-                {"name": "standing", "nsfwLevel": 1},
-                {"name": "explicit", "nsfwLevel": 16},
-                {"name": "no-level"}
+                {"id": 531, "name": "standing", "nsfwLevel": 1},
+                {"id": 2641, "name": "skull", "nsfwLevel": 1},
+                {"id": 531, "name": "standing", "nsfwLevel": 1},
+                {"id": 999, "name": "explicit", "nsfwLevel": 16},
+                {"id": 1000, "name": "no-level"}
             ]}}
         });
+        let pg = parse_image_tags(&data, Ratings::PG).unwrap();
         assert_eq!(
-            parse_image_tags(&data, Ratings::PG).unwrap(),
-            vec!["standing", "skull", "no-level"]
+            pg,
+            vec![
+                MediaTag { id: 531, name: "standing".into() },
+                MediaTag { id: 2641, name: "skull".into() },
+                MediaTag { id: 1000, name: "no-level".into() },
+            ]
         );
         let all = parse_image_tags(&data, Ratings::from(1 | 16)).unwrap();
-        assert!(all.contains(&"explicit".to_string()));
+        assert!(all.iter().any(|t| t.name == "explicit" && t.id == 999));
         assert!(parse_image_tags(&serde_json::json!({"result": {}}), Ratings::PG).is_err());
+    }
+    #[test]
+    fn tag_viewer_scopes_media_by_numeric_tag_ids() {
+        let scope = Discovery {
+            filters: Default::default(),
+            site: Site::Red,
+            tab: BrowseTab::Images,
+            field: SearchType::User,
+            ratings: Ratings::PG,
+            query: String::new(),
+            sort: "Newest",
+            tag_ids: Some(vec![531]),
+        };
+        let url = scope.url(None);
+        assert!(url.query_pairs().any(|(k, v)| k == "tags" && v == "531"));
+        assert_eq!(url.path(), "/api/v1/images");
+        let videos = Discovery { tab: BrowseTab::Videos, ..scope.clone() }.url(None);
+        assert!(videos.query_pairs().any(|(k, v)| k == "type" && v == "video"));
     }
     #[test]
     fn ratings_apply_on_both_sites_and_each_page() {
@@ -680,6 +727,7 @@ mod tests {
                     ratings: Ratings::NSFW,
                     query: String::new(),
                     sort: "Newest",
+                    tag_ids: None,
                 };
                 for cursor in [None, Some("opaque")] {
                     assert!(
