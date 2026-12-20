@@ -67,7 +67,7 @@ pub fn scan_chunk(
                 continue;
             }
         };
-        let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1600) else {
+        let Some(decoded) = crate::media::thumb::decode_path_bytes_for_analysis(path, &bytes, crate::media::thumb::PREVIEW_MAX) else {
             report.errors += 1;
             continue;
         };

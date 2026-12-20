@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// Maximum edge length of a generated thumbnail.
 const THUMB_MAX: u32 = 256;
 /// Maximum edge length of a viewer preview.
-const PREVIEW_MAX: u32 = 2560;
+pub const PREVIEW_MAX: u32 = 2560;
 
 /// True for 3D model formats the software renderer can draw.
 pub fn is_3d(path: &Path) -> bool {
@@ -102,11 +102,11 @@ pub fn decode_oriented(bytes: &[u8]) -> Option<DynamicImage> {
 /// for HEIC/HEIF/AVIF bytes from vault items or in-memory previews.
 pub fn image_extension_hint(bytes: &[u8]) -> &'static str {
     if bytes.len() >= 12 && &bytes[4..8] == b"ftyp" {
-        match &bytes[8..12] {
-            b"avif" | b"avis" => return "avif",
-            b"heic" | b"heix" | b"hevc" | b"hevx" | b"mif1" | b"msf1" => return "heic",
-            _ => {}
-        }
+        return match &bytes[8..12] {
+            b"avif" | b"avis" => "avif",
+            // Apple/HEIF brands; any remaining ISOBMFF ftyp is most likely HEIC.
+            _ => "heic",
+        };
     }
     "img"
 }
@@ -122,6 +122,27 @@ pub fn decode_bytes_for_analysis(bytes: &[u8], max_dim: u32) -> Option<DynamicIm
     }
     let hint = image_extension_hint(bytes);
     let jpeg = sips_jpeg_bytes(bytes, hint, max_dim)?;
+    decode_oriented(&jpeg)
+}
+
+/// Decodes a folder image for analysis with fallbacks to the cached/generated
+/// preview for formats ImageIO needs (HEIC/AVIF) or unusual files.
+pub fn decode_path_bytes_for_analysis(
+    path: &Path,
+    bytes: &[u8],
+    max_dim: u32,
+) -> Option<DynamicImage> {
+    if let Some(image) = decode_bytes_for_analysis(bytes, max_dim) {
+        return Some(image);
+    }
+    if let Some(preview) = crate::media::cache::preview_path(path) {
+        if let Ok(jpeg) = std::fs::read(&preview) {
+            if let Some(image) = decode_oriented(&jpeg) {
+                return Some(image);
+            }
+        }
+    }
+    let jpeg = make_preview(path)?;
     decode_oriented(&jpeg)
 }
 
