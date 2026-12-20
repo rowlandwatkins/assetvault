@@ -36,7 +36,8 @@ Civitai. This guide covers the current feature set.
   opens the selected item.
 - **Metadata pane** (right, default open) — **File** and **EXIF** tabs, plus a
   location mini-map when the selected item has GPS data. Toggle with
-  **View → Toggle Metadata Panel** (⌥⌘I).
+  the **properties collapse icon** at the top right of the Image Browser toolbar,
+  **View → Toggle Metadata Panel** (⌥⌘I), or the divider handle.
 - **Status bar** — thumbnail size, item count and the
   folder scan status. Processing progress (`done/total` and percentage) appears
   here only for jobs lasting longer than 400 ms and disappears on completion.
