@@ -115,18 +115,21 @@ impl Mesh {
 
     /// Load a mesh from a file (STL or OBJ based on extension).
     pub fn load(path: &Path) -> Result<Self, String> {
+        let bytes = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+        Self::from_bytes(path, &bytes)
+    }
+
+    pub fn from_bytes(path: &Path, bytes: &[u8]) -> Result<Self, String> {
         let ext = path
             .extension()
             .and_then(|e| e.to_str())
             .map(|s| s.to_ascii_lowercase())
             .unwrap_or_default();
 
-        let bytes = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
-
         match ext.as_str() {
-            "stl" => Self::from_stl_bytes(&bytes),
-            "obj" => Self::from_obj_bytes(&bytes),
-            "3mf" => Self::from_3mf_bytes(&bytes),
+            "stl" => Self::from_stl_bytes(bytes),
+            "obj" => Self::from_obj_bytes(bytes),
+            "3mf" => Self::from_3mf_bytes(bytes),
             other => Err(format!("unsupported 3D format: .{other}")),
         }
     }
@@ -397,6 +400,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn zipped_3mf_loads_conventional_part_and_fallback_from_memory() {
+        use std::io::{Cursor, Write};
+        use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
+        let model = br#"<model unit="centimeter"><resources><object id="1"><mesh>
+            <vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/>
+            <vertex x="0" y="1" z="0"/></vertices>
+            <triangles><triangle v1="0" v2="1" v3="2"/></triangles>
+            </mesh></object></resources></model>"#;
+        for (method, name) in [
+            (CompressionMethod::Deflated, "3D/3dmodel.model"),
+            (CompressionMethod::Stored, "parts/triangle.MODEL"),
+        ] {
+            let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+            let options = SimpleFileOptions::default().compression_method(method);
+            if name == "3D/3dmodel.model" {
+                zip.start_file("other.model", options).unwrap();
+                zip.write_all(b"ignored").unwrap();
+            }
+            zip.start_file(name, options).unwrap();
+            zip.write_all(model).unwrap();
+            let data = zip.finish().unwrap().into_inner();
+            let mesh = Mesh::from_bytes(Path::new("triangle.3mf"), &data).unwrap();
+            assert_eq!(mesh.indices, [0, 1, 2]);
+            assert_eq!(mesh.positions[1].x, 10.0);
+            assert_eq!(mesh.normals.unwrap().len(), 3);
+            assert!(Mesh::from_3mf_bytes(&data[..8]).is_err());
+        }
+    }
+
+    #[test]
     fn binary_stl_single_triangle() {
         // Build a minimal binary STL: 1 triangle
         let mut data = vec![0u8; 84]; // 80-byte header + 4-byte tri count
@@ -567,25 +600,27 @@ fn read_3mf_model_part(data: &[u8]) -> Result<Vec<u8>, String> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(data))
         .map_err(|e| format!("3MF: cannot read zip: {e}"))?;
     // Prefer the conventional part name, else the first *.model entry.
-    let mut chosen: Option<String> = None;
+    let mut chosen = None;
     for i in 0..archive.len() {
-        let entry = archive.by_index(i).map_err(|e| e.to_string())?;
-        let name = entry.name().to_string();
+        let entry = archive.by_index_data(i).map_err(|e| e.to_string())?;
+        let name = entry
+            .name()
+            .map_err(|e| format!("3MF: invalid part name: {e}"))?;
         if name == "3D/3dmodel.model" {
-            chosen = Some(name);
+            chosen = Some(i);
             break;
         }
         if chosen.is_none() && name.to_ascii_lowercase().ends_with(".model") {
-            chosen = Some(name);
+            chosen = Some(i);
         }
     }
-    let name = chosen.ok_or_else(|| "3MF: no .model part found".to_string())?;
+    let index = chosen.ok_or_else(|| "3MF: no .model part found".to_string())?;
     let mut out = Vec::new();
     archive
-        .by_name(&name)
-        .map_err(|e| format!("3MF: cannot open {name}: {e}"))?
+        .by_index(index)
+        .map_err(|e| format!("3MF: cannot open model part: {e}"))?
         .read_to_end(&mut out)
-        .map_err(|e| format!("3MF: cannot read {name}: {e}"))?;
+        .map_err(|e| format!("3MF: cannot read model part: {e}"))?;
     Ok(out)
 }
 

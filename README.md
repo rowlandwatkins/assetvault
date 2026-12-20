@@ -8,9 +8,9 @@ shows metadata with an offline mini-map.
 ## Features
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, People, Settings and Help
-- [In-app updates](docs/updates.md) — **AssetVault → Check for Updates…** / Settings → Updates checks a signed release manifest on GitHub Releases, downloads a small core archive (preserving existing tag models) or full archive, verifies SHA-256 + Ed25519 signature, installs on restart, and shows native toast notifications for update availability/readiness/failure and after relaunch.
+- [In-app updates](docs/updates.md) — **v0.5.3** includes the recovery safeguards below; **users upgrading from v0.5.0–v0.5.2** need a [one-time full installation in a separate location](docs/update-release-note.md) to move to the new updater (do not use the old app's Restart & Install). See the [migration review](docs/update-migration.md). **AssetVault → Check for Updates…** / Settings → Updates checks a signed release manifest on GitHub Releases, downloads a small core archive (preserving existing tag models) or full archive, verifies SHA-256 + Ed25519 signature, stages a complete replacement beside the installation and retains the previous version for recovery. Settings can reveal the previous installation. macOS and Linux use system Trash for eligible older copies. Linux and Windows self-updates require a dedicated portable app folder.
 - **Semantic tags** (local): the Inspector **Tags** tab scores the selected folder photo or unlocked vault item with **SigLIP 2** (top 5 “Search model tags” with scores) and also predicts **Danbooru tags** with **WD ViT Tagger v3** (rating, character and general tags — especially useful for Civitai JPGs with no EXIF metadata). Nothing is uploaded; vault tags stay in memory. Models are fetched with `scripts/fetch-tag-models.sh` and bundled in releases; `scripts/make-tag-labels.py` can rebuild `labels.bin` for a custom SigLIP vocabulary.
-- **People** (local face recognition): YuNet detection + SFace embeddings via ONNX Runtime. Folder face data lives in a local SQLite index; unlocked vault face data is stored as encrypted embedding bundles inside `.pvlib` and loaded only in memory. Native face cards, cover crops, scan progress, click-to-edit naming, drag-and-drop/merging, right-click removal of false captures, person filter in the folder/vault grid and native face-box overlays in the viewer (toggle with B / gallery eye button; names show on hover; click a box to move/resize it and confirm a corrected position; right-click a box to rename the person or move just that face to another/new person via a scrollable list). Opt-in per folder or vault; no uploads. Native GPU execution providers: on macOS Auto uses CoreML (MLProgram) for the detector (SFace stays CPU); set `ASSETVAULT_FACE_BACKEND=gpu` or `ane` to run both through CoreML (GPU or CPU+Neural Engine), or `cpu` to force CPU. Windows/Linux auto-detect DirectML/OpenVINO when the loaded ONNX Runtime includes them; otherwise CPU fallback. Any native session that fails to initialize falls back to CPU automatically.
+- **People** (local face recognition): YuNet detection + SFace embeddings via ONNX Runtime. Folder face data lives in a local SQLite index; unlocked vault face data is stored as encrypted embedding bundles inside `.pvlib` and loaded only in memory. Native face cards, cover crops, scan progress, click-to-edit naming, drag-and-drop/merging, right-click removal of false captures, person filter in the folder/vault grid and native face-box overlays in the viewer (toggle with B / gallery eye button; names show on hover; click a box to move/resize it and confirm a corrected position; right-click a box to rename the person or move just that face to another/new person via a scrollable list). Opt-in per folder or vault; no uploads. Vault scan progress counts saved results only. Scan again to retry unsaved photos without repeating successful scans. Manual vault face edits, including multi-photo merges, save all affected bundles in one encrypted commit. Native GPU execution providers: on macOS Auto uses CoreML (MLProgram) for the detector (SFace stays CPU); set `ASSETVAULT_FACE_BACKEND=gpu` or `ane` to run both through CoreML (GPU or CPU+Neural Engine), or `cpu` to force CPU. Windows/Linux auto-detect DirectML/OpenVINO when the loaded ONNX Runtime includes them; otherwise CPU fallback. Any native session that fails to initialize falls back to CPU automatically.
 - [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and videos, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy, AI Browser settings (site, ratings) and native libmpv video playback for videos
 - [Archive model…](docs/user-guide.md#archive-a-model-version) to save a version, selected previews, optional generation fields and checksum-verified SafeTensors together in an unencrypted library folder. [Add missing items](docs/user-guide.md#add-to-an-existing-archive) later without replacing existing files.
 - [Model Library](docs/user-guide.md#offline-model-library) (⇧⌘L) for browsing saved records in a folder and its subfolders. Search locally, filter by base model, preview or local weights, see listed SafeTensor storage and cycle snapshots of a version.
@@ -41,11 +41,17 @@ shows metadata with an offline mini-map.
   captions, extensions and independent format, AI and location indicators
 - Responsive grid columns, arrow-key navigation (Enter/Space opens), ⌘F search
 - Light & dark appearance (activity-rail toggle under User Guide or View → Appearance)
-- Encrypted vaults (`.pvlib`): create, unlock, add photos, drag & drop, lock
-  icons, in-memory metadata (AI/EXIF/3D/GPS), persisted vault list
+- Encrypted vaults (`.pvlib`): create, unlock, drag & drop, lock icons,
+  in-memory metadata (AI/EXIF/3D/GPS), persisted vault list. Photo imports
+  process one original at a time per vault (512 MiB per file), with progress
+  and cancellation in Activity. Cancelling keeps already committed photos.
 - Background folder scan + processing pipeline (AI flags, thumbnails, GPS
   locations) with progress bar; disk caches with mtime invalidation
 - macOS `.app` bundle (`build-app.sh`)
+
+## Licensing and distribution
+
+AssetVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets have separate terms. Packages include `LICENSE` and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside `Contents/Resources` on macOS). Packaging requires Python 3. See the [distribution review](docs/distribution-review.md) for the dependency inventory, release checks and outstanding redistribution questions.
 
 ## Building
 
@@ -61,6 +67,8 @@ cargo test                        # unit tests
 bash build-app.sh release         # -> target/AssetVault.app
 open target/AssetVault.app
 ```
+
+An [experimental source build for playback](docs/playback-build.md) supports Linux, macOS and a [Linux-to-Windows x64 cross-build](docs/playback-windows.md). The [offline packaging rehearsal](docs/candidate-packaging.md) checks full and core candidates against local inputs. Neither experiment changes the normal builds below.
 
 Native Civitai video playback links against **libmpv**: source builds on macOS
 need `brew install mpv`, and release builds also need `dylibbundler` to copy
@@ -114,7 +122,7 @@ src/
 ├── ai_browser/      # Catalogue, gallery, discovery and per-tab filter UI
 ├── ai_search.rs     # Civitai API requests and result parsing
 ├── ai_search/       # Ratings, filters and catalogue models
-├── civitai_download/# Integrated Civitai media downloader (SQLite tracking, retries, sorting)
+├── civitai_download/# Integrated Civitai media downloader (destination-aware tracking, sidecar reporting, sorting)
 ├── activity.rs      # Session transfer queue and history
 ├── weights.rs       # Streaming model downloads and SHA-256 checks
 ├── model_record.rs  # Versioned offline model records and companion file status

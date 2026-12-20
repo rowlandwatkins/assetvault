@@ -8,4 +8,6 @@ AssetVault bundles the following components when built with face recognition:
   OpenCV Zoo / Shenzhen Institute of Artificial Intelligence and Robotics for
   Society. See `licenses/sface-LICENSE.txt`.
 - **ONNX Runtime** 1.32.0 — MIT License, Copyright (c) Microsoft Corporation.
-  See https://github.com/microsoft/onnxruntime/blob/main/LICENSE.
+  The runtime licence and its third-party notices are included in
+  `../THIRD_PARTY_NOTICES.txt` in release packages. Source release:
+  https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0.

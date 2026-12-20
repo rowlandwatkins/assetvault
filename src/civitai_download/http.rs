@@ -673,47 +673,25 @@ impl Downloader {
                     .map(|n| n.to_string_lossy().to_string())
                     .unwrap_or_default();
                 let progress = make_progress(total_size, &format!("DL {label}"));
-                use tokio::io::AsyncWriteExt;
-                let mut file = tokio::fs::File::create(&final_path)
-                    .await
-                    .map_err(|e| StreamFailure::Fatal(format!("File system error: {e}")))?;
-                let mut downloaded: u64 = 0;
-                if let Err(e) = file.write_all(&first_chunk).await {
-                    drop(file);
-                    let _ = tokio::fs::remove_file(&final_path).await;
-                    progress.finish_and_clear();
-                    return Err(StreamFailure::Fatal(format!("File system error: {e}")));
-                }
-                downloaded += first_chunk.len() as u64;
+                let io_error = |e| StreamFailure::Fatal(format!("Cannot save {label}: {e}"));
+                let mut file = super::publication::Transfer::new(&final_path).map_err(io_error)?;
+                file.write(&first_chunk).await.map_err(io_error)?;
+                let mut downloaded = first_chunk.len() as u64;
                 progress.inc(first_chunk.len() as u64);
                 while let Some(chunk_res) = byte_stream.next().await {
-                    match chunk_res {
-                        Ok(chunk) => {
-                            if let Err(e) = file.write_all(&chunk).await {
-                                drop(file);
-                                let _ = tokio::fs::remove_file(&final_path).await;
-                                progress.finish_and_clear();
-                                return Err(StreamFailure::Fatal(format!(
-                                    "File system error: {e}"
-                                )));
-                            }
-                            downloaded += chunk.len() as u64;
-                            progress.inc(chunk.len() as u64);
-                        }
-                        Err(e) => {
-                            drop(file);
-                            let _ = tokio::fs::remove_file(&final_path).await;
-                            progress.finish_and_clear();
-                            return Err(StreamFailure::Retryable(format!("Network error: {e}")));
-                        }
+                    if self.is_cancelled() {
+                        return Err(StreamFailure::Fatal("Cancelled".into()));
                     }
+                    let chunk = chunk_res.map_err(|e| StreamFailure::Retryable(format!("Network error: {e}")))?;
+                    file.write(&chunk).await.map_err(io_error)?;
+                    downloaded += chunk.len() as u64;
+                    progress.inc(chunk.len() as u64);
                 }
-                drop(file);
                 progress.finish_and_clear();
-                if total_size != 0 && downloaded < total_size {
-                    let _ = tokio::fs::remove_file(&final_path).await;
-                    return Err(StreamFailure::Fatal("Incomplete download".into()));
+                if total_size != 0 && downloaded != total_size {
+                    return Err(StreamFailure::Fatal("Unexpected download size".into()));
                 }
+                file.publish(&final_path, || self.is_cancelled()).await.map_err(io_error)?;
                 Ok(final_path)
             }
             .await;

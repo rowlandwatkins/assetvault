@@ -15,7 +15,7 @@ use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
+mod mailbox;
 use url::Url;
 
 use libmpv_sys::*;
@@ -72,11 +72,11 @@ pub struct VideoPlayer {
 impl VideoPlayer {
     /// Validate `url` and start a player thread. On validation/spawn failure
     /// the returned player carries `error` and a closed update receiver.
-    pub fn open(url: String) -> (Self, UnboundedReceiver<VideoUpdate>) {
+    pub fn open(url: String) -> (Self, mailbox::Updates) {
         static NEXT_ID: AtomicU64 = AtomicU64::new(1);
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
         let (cmd_tx, cmd_rx) = mpsc::channel();
-        let (upd_tx, upd_rx) = unbounded();
+        let (upd_tx, upd_rx) = mailbox::channel();
         let mut player = VideoPlayer {
             id,
             url: url.clone(),
@@ -183,28 +183,28 @@ pub(crate) fn format_time(seconds: f64) -> String {
 fn run_player(
     url: String,
     commands: mpsc::Receiver<PlayerCommand>,
-    updates: UnboundedSender<VideoUpdate>,
+    updates: mailbox::Sender,
 ) {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         player_loop(&url, commands, &updates);
     }));
     if result.is_err() {
-        let _ = updates.unbounded_send(VideoUpdate {
-            frame: None,
-            time: 0.0,
-            duration: 0.0,
-            paused: true,
-            muted: false,
-            ended: false,
-            error: Some("Video player stopped unexpectedly".to_string()),
-        });
+        send_error(&updates, "Video player stopped unexpectedly");
     }
+}
+
+// mpv omits these two switches when the corresponding scripting features
+// are compiled out. An existing switch must still accept our setting.
+fn option_accepted(name: &CStr, result: c_int) -> bool {
+    result >= 0
+        || (result == mpv_error_MPV_ERROR_OPTION_NOT_FOUND
+            && (name == c"load-scripts" || name == c"osc"))
 }
 
 fn player_loop(
     url: &str,
     commands: mpsc::Receiver<PlayerCommand>,
-    updates: &UnboundedSender<VideoUpdate>,
+    updates: &mailbox::Sender,
 ) {
     unsafe {
         let mpv = mpv_create();
@@ -215,7 +215,8 @@ fn player_loop(
 
         macro_rules! option {
             ($name:literal, $value:literal) => {
-                if mpv_set_option_string(mpv, $name.as_ptr(), $value.as_ptr()) < 0 {
+                let result = mpv_set_option_string(mpv, $name.as_ptr(), $value.as_ptr());
+                if !option_accepted($name, result) {
                     send_error(updates, &format!("Could not configure the video player ({})", stringify!($name)));
                     mpv_terminate_destroy(mpv);
                     return;
@@ -286,7 +287,7 @@ fn player_loop(
         let mut last_send = Instant::now() - Duration::from_secs(1);
         let mut running = true;
 
-        while running {
+        'playback: while running {
             while let Ok(cmd) = commands.try_recv() {
                 match cmd {
                     PlayerCommand::Stop => {
@@ -325,22 +326,24 @@ fn player_loop(
             // Wait briefly for mpv activity, then drain queued events. Watch
             // for a load error so a bad/offline URL surfaces in the UI rather
             // than spinning forever.
-            let event = mpv_wait_event(mpv, 0.01);
-            if !event.is_null() {
-                let event_id = (*event).event_id;
-                if event_id == mpv_event_id_MPV_EVENT_END_FILE && !(*event).data.is_null() {
+            let mut timeout = 0.01;
+            loop {
+                let event = mpv_wait_event(mpv, timeout);
+                if event.is_null() || (*event).event_id == mpv_event_id_MPV_EVENT_NONE {
+                    break;
+                }
+                // END_FILE may follow other queued events. Inspect its data
+                // before the next wait invalidates the pointer.
+                if (*event).event_id == mpv_event_id_MPV_EVENT_END_FILE && !(*event).data.is_null() {
                     let end = &*((*event).data as *const mpv_event_end_file);
                     if end.reason == mpv_end_file_reason_MPV_END_FILE_REASON_ERROR as c_int {
                         let message = error_text(end.error);
                         send_error(updates, &format!("Could not play video: {message}"));
-                        break;
+                        break 'playback;
                     }
                 }
+                timeout = 0.0;
             }
-            while {
-                let extra = mpv_wait_event(mpv, 0.0);
-                !extra.is_null() && (*extra).event_id != mpv_event_id_MPV_EVENT_NONE
-            } {}
 
             let dw = get_i64(mpv, c"dwidth").unwrap_or(0);
             let dh = get_i64(mpv, c"dheight").unwrap_or(0);
@@ -384,7 +387,7 @@ fn player_loop(
                 || ended != last.4;
             if image.is_some() || state_changed || last_send.elapsed() > Duration::from_millis(250)
             {
-                let _ = updates.unbounded_send(VideoUpdate {
+                updates.publish(VideoUpdate {
                     frame: image,
                     time,
                     duration,
@@ -403,8 +406,8 @@ fn player_loop(
     }
 }
 
-fn send_error(updates: &UnboundedSender<VideoUpdate>, message: &str) {
-    let _ = updates.unbounded_send(VideoUpdate {
+fn send_error(updates: &mailbox::Sender, message: &str) {
+    updates.publish(VideoUpdate {
         frame: None,
         time: 0.0,
         duration: 0.0,
@@ -570,6 +573,19 @@ mod tests {
     }
 
     #[test]
+    fn only_absent_script_controls_are_optional() {
+        let missing = mpv_error_MPV_ERROR_OPTION_NOT_FOUND;
+        for name in [c"load-scripts", c"osc"] {
+            assert!(option_accepted(name, missing));
+            assert!(!option_accepted(name, mpv_error_MPV_ERROR_OPTION_ERROR));
+        }
+        for name in [c"config", c"vo", c"hwdec", c"unknown"] {
+            assert!(!option_accepted(name, missing));
+            assert!(option_accepted(name, 0));
+        }
+    }
+
+    #[test]
     fn native_player_renders_a_frame_from_a_local_clip() {
         // A tiny uncompressed YUV4MPEG2 clip: 32×24, 4:2:0, four frames.
         let dir = tempfile::tempdir().unwrap();
@@ -582,35 +598,117 @@ mod tests {
             y4m.extend(std::iter::repeat_n(128u8, (w / 2) * (h / 2) * 2)); // chroma
         }
         std::fs::write(&path, y4m).unwrap();
+        let bytes = first_frame(&path);
+        assert_eq!(bytes.len(), w * h * 4);
+        let (pixels, remainder) = bytes.as_chunks::<4>();
+        assert!(remainder.is_empty());
+        assert!(pixels.iter().any(|px| px[0] > 100));
+        assert!(pixels.iter().all(|px| px[3] == 255));
+    }
 
-        let (cmd_tx, cmd_rx) = mpsc::channel();
-        let (upd_tx, mut upd_rx) = unbounded();
-        let url = path.to_string_lossy().to_string();
-        let handle = thread::spawn(move || run_player(url, cmd_rx, upd_tx));
-
-        let mut got = None;
-        let deadline = Instant::now() + Duration::from_secs(10);
-        while Instant::now() < deadline {
-            if let Ok(Some(update)) = upd_rx.try_next() {
-                if let Some(err) = update.error {
-                    panic!("native playback failed: {err}");
-                }
-                if let Some(frame) = update.frame {
-                    got = Some(frame);
-                    break;
-                }
-            }
-            thread::sleep(Duration::from_millis(10));
+    #[test]
+    fn software_renderer_downscales_landscape_without_losing_contrast() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("contrast.y4m");
+        let mut clip = b"YUV4MPEG2 W1280 H720 F10:1 Ip A1:1 C420jpeg\n".to_vec();
+        for _ in 0..3 {
+            clip.extend_from_slice(b"FRAME\n");
+            // Limited-range black above white, with neutral chroma.
+            clip.extend(std::iter::repeat_n(16, 1280 * 360));
+            clip.extend(std::iter::repeat_n(235, 1280 * 360));
+            clip.extend(std::iter::repeat_n(128, 1280 * 360));
         }
-        let _ = cmd_tx.send(PlayerCommand::Stop);
-        let _ = handle.join();
-        let frame = got.expect("mpv produced a rendered video frame");
-        let bytes = frame.as_bytes(0).expect("frame has pixels");
-        assert_eq!(bytes.len(), 32 * 24 * 4);
-        assert!(bytes.iter().any(|&b| b != 0), "frame contains pixels");
-        assert!(
-            bytes.chunks_exact(4).all(|px| px[3] == 255),
-            "alpha bytes are filled in"
-        );
+        std::fs::write(&path, clip).unwrap();
+        let bytes = first_frame(&path);
+        let (pixels, remainder) = bytes.as_chunks::<4>();
+        assert!(remainder.is_empty());
+        assert_eq!(pixels.len(), 960 * 540);
+        for x in [240, 720] {
+            assert!(pixels[135 * 960 + x][..3].iter().all(|&v| v < 30));
+            assert!(pixels[405 * 960 + x][..3].iter().all(|&v| v > 225));
+        }
+    }
+
+    #[test]
+    fn renders_portrait_h264_and_vp9_clips() {
+        // Synthetic silent solid red, 48×64, one second. Check BGRA colour,
+        // not just the opaque alpha channel applied by render_frame.
+        for clip in ["red.mp4", "red.webm"] {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/playback")
+                .join(clip);
+            let bytes = first_frame(&path);
+            assert_eq!(bytes.len(), 48 * 64 * 4, "{clip}");
+            let center = &bytes[(32 * 48 + 24) * 4..][..4];
+            assert!(
+                center[0] < 40 && center[1] < 40 && center[2] > 200 && center[3] == 255,
+                "{clip}: expected red, got {center:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn failed_load_reports_an_error_instead_of_spinning() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("missing.mp4");
+        let update = exercise_player(&path, |updates, _| wait_for(updates, |u| u.error.is_some()));
+        assert!(update.error.unwrap().starts_with("Could not play video:"));
+    }
+
+    #[test]
+    fn compressed_clip_pauses_seeks_mutes_and_resumes() {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/playback/red.mp4");
+        exercise_player(&path, |updates, tx| {
+            wait_for(updates, |u| u.frame.is_some() && u.duration > 0.0);
+            tx.send(PlayerCommand::TogglePause).unwrap();
+            wait_for(updates, |u| u.paused);
+            tx.send(PlayerCommand::ToggleMute).unwrap();
+            wait_for(updates, |u| u.paused && u.muted);
+            tx.send(PlayerCommand::Seek(0.5)).unwrap();
+            wait_for(updates, |u| u.paused && (u.time - 0.5).abs() < 0.11);
+            tx.send(PlayerCommand::ToggleMute).unwrap();
+            tx.send(PlayerCommand::TogglePause).unwrap();
+            wait_for(updates, |u| !u.muted && !u.paused && u.time > 0.61)
+        });
+    }
+
+    fn exercise_player<T>(
+        path: &std::path::Path,
+        exercise: impl FnOnce(&mut mailbox::Updates, &mpsc::Sender<PlayerCommand>) -> T,
+    ) -> T {
+        let (tx, rx) = mpsc::channel();
+        let (sender, mut updates) = mailbox::channel();
+        let url = path.to_string_lossy().into_owned();
+        let worker = thread::spawn(move || run_player(url, rx, sender));
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            exercise(&mut updates, &tx)
+        }));
+        let _ = tx.send(PlayerCommand::Stop);
+        worker.join().unwrap();
+        result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    }
+
+    fn wait_for(
+        updates: &mut mailbox::Updates,
+        matches: impl Fn(&VideoUpdate) -> bool,
+    ) -> VideoUpdate {
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(10) {
+            if let Some(update) = updates.try_recv() {
+                if matches(&update) {
+                    return update;
+                }
+                assert!(update.error.is_none(), "{:?}", update.error);
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+        panic!("Timed out waiting for player state");
+    }
+
+    fn first_frame(path: &std::path::Path) -> Vec<u8> {
+        let update = exercise_player(path, |updates, _| wait_for(updates, |u| u.frame.is_some()));
+        let frame = update.frame.unwrap();
+        frame.as_bytes(0).expect("frame has pixels").to_vec()
     }
 }

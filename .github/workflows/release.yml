@@ -60,6 +60,8 @@ jobs:
           test -f target/AssetVault.app/Contents/Frameworks/libonnxruntime.dylib
           test -f target/AssetVault.app/Contents/Resources/tags/vision_model_fp16.onnx
           test -f target/AssetVault.app/Contents/Resources/tags/wd-vit-tagger-v3.onnx
+          test -s target/AssetVault.app/Contents/Resources/LICENSE
+          test -s target/AssetVault.app/Contents/Resources/THIRD_PARTY_NOTICES.txt
           test -f target/AssetVault.app/Contents/Resources/tags/labels.bin
           test -f target/AssetVault.app/Contents/Resources/tags/danbooru_tags.csv
 
@@ -105,17 +107,11 @@ jobs:
           rustup toolchain install beta-x86_64-pc-windows-gnu --profile minimal
           "RUSTUP_TOOLCHAIN=beta-x86_64-pc-windows-gnu" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Install libmpv (shinchiro mpv-dev)
+      - name: Verify and install libmpv and ONNX Runtime
         shell: pwsh
-        run: |
-          $url = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210/mpv-dev-x86_64-20261210-git-afd386480c.7z"
-          Invoke-WebRequest -Uri $url -OutFile mpv-dev.7z
-          & "C:\Program Files\7-Zip\7z.exe" x -y "-ompv-dev" mpv-dev.7z | Out-Null
-          $dir = (Resolve-Path mpv-dev).Path
-          "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        run: ./scripts/fetch-windows-runtime.ps1
 
-      - name: Fetch face models and ONNX Runtime
+      - name: Fetch face models
         shell: pwsh
         run: |
           $models = @(
@@ -130,11 +126,6 @@ jobs:
               if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $m.sha) { throw "checksum mismatch for $($m.name)" }
             }
           }
-          Invoke-WebRequest -Uri "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip" -OutFile ort-runtime.zip
-          Expand-Archive -Path ort-runtime.zip -DestinationPath ort-runtime -Force
-          $dll = Get-ChildItem ort-runtime -Recurse -Filter onnxruntime.dll | Select-Object -First 1
-          Copy-Item $dll.FullName "assets\faces\onnxruntime.dll"
-          "ORT_DYLIB_PATH=$((Resolve-Path "assets\faces\onnxruntime.dll").Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Verify tag matches Cargo.toml version
         shell: pwsh
@@ -184,7 +175,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
           Copy-Item mpv-dev\libmpv-2.dll $stage
-          Copy-Item assets\faces\onnxruntime.dll $stage
+          Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
           New-Item -ItemType Directory -Force -Path "$stage\faces" | Out-Null
           Copy-Item assets\faces\*.onnx "$stage\faces"
           Copy-Item assets\faces\README.md, assets\faces\NOTICES.md "$stage\faces"
@@ -195,6 +186,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$stage\tags\licenses" | Out-Null
           Copy-Item assets\tags\licenses\* "$stage\tags\licenses"
           Copy-Item README.md, LICENSE $stage
+          python scripts/package-notices.py (Resolve-Path $stage).Path
+          if ($LASTEXITCODE -ne 0) { throw 'Notice generation failed' }
           $zip = "AssetVault-$version-windows-x86_64.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash
@@ -283,6 +276,7 @@ jobs:
           mkdir -p "staging/${STAGE}/tags/licenses"
           cp assets/tags/licenses/* "staging/${STAGE}/tags/licenses/"
           cp README.md LICENSE "staging/${STAGE}/"
+          python3 scripts/package-notices.py "staging/${STAGE}"
           cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
           printf '%s\n' \
             '[Desktop Entry]' \
@@ -333,50 +327,23 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Generate signed update manifest
+      - name: Check updater compatibility and prepare unsigned manifest
         run: |
           set -euo pipefail
           VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          python3 - "$VERSION" <<'PY'
-          import hashlib, json, pathlib, sys
-          version = sys.argv[1]
-          dist = pathlib.Path("dist")
-          def entry(platform):
-              core = f"AssetVault-{version}-core-{platform}"
-              full = f"AssetVault-{version}-{platform}"
-              if platform in ("macOS-arm64", "windows-x86_64"):
-                  core += ".zip"; full += ".zip"
-              else:
-                  core += ".tar.gz"; full += ".tar.gz"
-              def info(name):
-                  p = dist / name
-                  data = p.read_bytes()
-                  return name, hashlib.sha256(data).hexdigest(), len(data)
-              cf, csh, csz = info(core)
-              ff, fsh, fsz = info(full)
-              return {
-                  "core_file": cf, "core_sha256": csh, "core_size": csz,
-                  "full_file": ff, "full_sha256": fsh, "full_size": fsz,
-              }
-          manifest = {
-              "version": version,
-              "platforms": {
-                  "macos-arm64": entry("macOS-arm64"),
-                  "windows-x86_64": entry("windows-x86_64"),
-                  "linux-x86_64": entry("linux-x86_64"),
-              },
-              "tag_models": [
-                  {"file": "vision_model_fp16.onnx", "sha256": "fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db"},
-                  {"file": "wd-vit-tagger-v3.onnx", "sha256": "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6"},
-              ],
-          }
-          (dist / "latest.json").write_text(json.dumps(manifest, separators=(",", ":")))
-          PY
+          python3 scripts/package-notices.py dist --verify-release "$VERSION"
+          python3 scripts/test-update-manifest.py
+          python3 scripts/update-manifest.py dist "$VERSION"
+          python3 scripts/update-manifest.py dist "$VERSION" --verify
+
+      - name: Sign verified manifest
+        run: |
+          set -euo pipefail
           umask 077
+          trap 'rm -f "$RUNNER_TEMP/update-key.pem" "$RUNNER_TEMP/latest.sig"' EXIT
           printf '%s\n' "$ASSETVAULT_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
           openssl pkeyutl -sign -inkey "$RUNNER_TEMP/update-key.pem" -rawin -in dist/latest.json -out "$RUNNER_TEMP/latest.sig"
           base64 -w0 "$RUNNER_TEMP/latest.sig" > dist/latest.json.sig
-          rm -f "$RUNNER_TEMP/update-key.pem" "$RUNNER_TEMP/latest.sig"
         env:
           ASSETVAULT_UPDATE_SIGNING_KEY: ${{ secrets.ASSETVAULT_UPDATE_SIGNING_KEY }}
 
@@ -394,5 +361,6 @@ jobs:
           else
             gh release create "${GITHUB_REF_NAME}" dist/* \
               --title "AssetVault ${VERSION}" \
+              --notes-file docs/update-release-note.md \
               --generate-notes
           fi

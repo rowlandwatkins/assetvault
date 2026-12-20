@@ -28,17 +28,11 @@ jobs:
           rustup toolchain install beta-x86_64-pc-windows-gnu --profile minimal
           "RUSTUP_TOOLCHAIN=beta-x86_64-pc-windows-gnu" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Install libmpv (shinchiro mpv-dev)
+      - name: Verify and install libmpv and ONNX Runtime
         shell: pwsh
-        run: |
-          $url = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210/mpv-dev-x86_64-20261210-git-afd386480c.7z"
-          Invoke-WebRequest -Uri $url -OutFile mpv-dev.7z
-          & "C:\Program Files\7-Zip\7z.exe" x -y "-ompv-dev" mpv-dev.7z | Out-Null
-          $dir = (Resolve-Path mpv-dev).Path
-          "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        run: ./scripts/fetch-windows-runtime.ps1
 
-      - name: Fetch face models and ONNX Runtime
+      - name: Fetch face models
         shell: pwsh
         run: |
           $models = @(
@@ -53,11 +47,6 @@ jobs:
               if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $m.sha) { throw "checksum mismatch for $($m.name)" }
             }
           }
-          Invoke-WebRequest -Uri "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip" -OutFile ort-runtime.zip
-          Expand-Archive -Path ort-runtime.zip -DestinationPath ort-runtime -Force
-          $dll = Get-ChildItem ort-runtime -Recurse -Filter onnxruntime.dll | Select-Object -First 1
-          Copy-Item $dll.FullName "assets\faces\onnxruntime.dll"
-          "ORT_DYLIB_PATH=$((Resolve-Path "assets\faces\onnxruntime.dll").Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Show toolchain
         run: |
@@ -78,7 +67,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
           Copy-Item mpv-dev\libmpv-2.dll $stage
+          Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
           Copy-Item README.md, LICENSE $stage
+          python scripts/package-notices.py (Resolve-Path $stage).Path
+          if ($LASTEXITCODE -ne 0) { throw 'Notice generation failed' }
           Compress-Archive -Path "$stage\*" -DestinationPath "AssetVault-windows-x86_64.zip" -Force
           $hash = (Get-FileHash -Algorithm SHA256 "AssetVault-windows-x86_64.zip").Hash
           "{0}  {1}" -f $hash.ToLower(), "AssetVault-windows-x86_64.zip" | Set-Content "AssetVault-windows-x86_64.zip.sha256"

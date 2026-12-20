@@ -6,6 +6,7 @@
 //! face data is loaded and searched only in memory while unlocked; nothing is
 //! written to the plaintext SQLite face index.
 
+mod edit;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
@@ -58,7 +59,7 @@ pub struct VaultPersonSummary {
 #[derive(Debug, Clone, Default)]
 pub struct VaultFaceIndex {
     /// Decoded face bundles keyed by vault item id.
-    pub faces: HashMap<ItemId, Vec<VaultFaceRecord>>,
+    faces: HashMap<ItemId, Arc<Vec<VaultFaceRecord>>>,
     /// Clusters with centroids and names (memory only).
     pub people: HashMap<u64, VaultPerson>,
     /// Items whose face bundle matches the current model revision (including
@@ -119,6 +120,12 @@ pub fn encode_bundle(records: &[VaultFaceRecord]) -> Result<Vec<u8>, String> {
     out.push(BUNDLE_VERSION);
     push_u16(&mut out, records.len());
     for record in records {
+        if record.label.as_ref().is_some_and(|s| s.len() > u16::MAX as usize) {
+            return Err("Face name is too long to save in the vault.".into());
+        }
+        if record.embedding.len() != sface::EMBEDDING_DIM {
+            return Err("Unexpected face embedding size.".into());
+        }
         encode_record(&mut out, record);
     }
     Ok(out)
@@ -243,7 +250,7 @@ impl VaultFaceIndex {
             let records = decode_bundle(&bytes)?;
             index.scanned.insert(entry.id);
             if !records.is_empty() {
-                index.faces.insert(entry.id, records);
+                index.faces.insert(entry.id, Arc::new(records));
             }
         }
         index.rebuild_people();
@@ -260,7 +267,7 @@ impl VaultFaceIndex {
         let mut counts: HashMap<u64, usize> = HashMap::new();
         let mut names: HashMap<u64, Option<String>> = old_names;
         for records in self.faces.values() {
-            for record in records {
+            for record in records.iter() {
                 counts.entry(record.person_id).or_default();
                 *counts.get_mut(&record.person_id).unwrap() += 1;
                 if names
@@ -305,7 +312,7 @@ impl VaultFaceIndex {
         let mut photos: HashMap<u64, HashMap<ItemId, ()>> = HashMap::new();
         let mut covers: HashMap<u64, (f32, Vec<u8>)> = HashMap::new();
         for (item_id, records) in &self.faces {
-            for record in records {
+            for record in records.iter() {
                 photos
                     .entry(record.person_id)
                     .or_default()
@@ -385,27 +392,31 @@ impl VaultFaceIndex {
             .unwrap_or_default()
     }
 
-    /// Clusters and stores a newly scanned item's faces in memory. Returns the
-    /// records that must be persisted into the vault.
-    pub fn apply_scanned_item(
+    /// Only unscanned items enter this path. Stage just the affected clusters,
+    /// not a copy of the whole index (including every encrypted cover crop).
+    /// A failed write must leave counts, centroids and retry eligibility intact.
+    pub(crate) fn commit_scan(
         &mut self,
         item_id: ItemId,
         faces: &[VaultScannedFace],
-    ) -> Vec<VaultFaceRecord> {
-        // Re-scanning an item replaces its old faces; rebuild once afterwards.
-        if self.faces.remove(&item_id).is_some() {
-            self.rebuild_people();
+        persist: impl FnOnce(&[VaultFaceRecord]) -> Result<(), String>,
+    ) -> Result<usize, String> {
+        if self.scanned.contains(&item_id) || self.faces.contains_key(&item_id) {
+            return Err("Photo has already been scanned".into());
         }
+        let mut changes = HashMap::<u64, VaultPerson>::new();
         let mut records = Vec::with_capacity(faces.len());
         for scanned in faces {
             let mut embedding = scanned.face.embedding.clone();
-            if embedding.len() != sface::EMBEDDING_DIM {
-                continue;
+            if embedding.len() != sface::EMBEDDING_DIM || !embedding.iter().all(|v| v.is_finite()) {
+                return Err("Invalid face embedding; retry scanning this photo".into());
             }
             normalise(&mut embedding);
 
+            // Later faces from this photo must see earlier provisional matches.
             let mut best: Option<(u64, f32)> = None;
-            for person in self.people.values() {
+            let untouched = self.people.values().filter(|p| !changes.contains_key(&p.id));
+            for person in changes.values().chain(untouched) {
                 if person.centroid.len() != embedding.len() {
                     continue;
                 }
@@ -419,28 +430,21 @@ impl VaultFaceIndex {
 
             let (person_id, label) = match best {
                 Some((id, _)) => {
-                    if let Some(person) = self.people.get_mut(&id) {
-                        let count = person.face_count.max(1) as f32;
-                        let mut sum = vec![0.0f32; embedding.len()];
-                        for (s, (c, e)) in
-                            sum.iter_mut().zip(person.centroid.iter().zip(&embedding))
-                        {
-                            *s = c * count + e;
-                        }
-                        normalise(&mut sum);
-                        person.centroid = sum;
-                        person.face_count += 1;
-                        (id, person.name.clone())
-                    } else {
-                        (id, None)
+                    let person = changes.entry(id).or_insert_with(|| self.people[&id].clone());
+                    let count = person.face_count.max(1) as f32;
+                    for (c, e) in person.centroid.iter_mut().zip(&embedding) {
+                        *c = *c * count + e;
                     }
+                    normalise(&mut person.centroid);
+                    person.face_count += 1;
+                    (id, person.name.clone())
                 }
                 None => {
                     let mut id = rand::random::<u64>();
-                    while id == 0 || self.people.contains_key(&id) {
+                    while id == 0 || self.people.contains_key(&id) || changes.contains_key(&id) {
                         id = rand::random::<u64>();
                     }
-                    self.people.insert(
+                    changes.insert(
                         id,
                         VaultPerson {
                             id,
@@ -462,11 +466,20 @@ impl VaultFaceIndex {
                 crop_jpeg: scanned.crop_jpeg.clone(),
             });
         }
+        persist(&records)?;
+        let count = records.len();
+        self.people.extend(changes);
         if !records.is_empty() {
-            self.faces.insert(item_id, records.clone());
+            self.faces.insert(item_id, Arc::new(records));
         }
         self.scanned.insert(item_id);
-        records
+        Ok(count)
+    }
+
+    #[cfg(test)]
+    fn apply_scanned_item(&mut self, id: ItemId, faces: &[VaultScannedFace]) -> Vec<VaultFaceRecord> {
+        self.commit_scan(id, faces, |_| Ok(())).unwrap();
+        self.records_for_item(&id).to_vec()
     }
 
     /// Renames a person across all loaded records, returning affected items
@@ -481,14 +494,12 @@ impl VaultFaceIndex {
         }
         let mut affected = Vec::new();
         for (item_id, records) in self.faces.iter_mut() {
-            let mut changed = false;
-            for record in records {
-                if record.person_id == person_id && record.label != label {
-                    record.label = label.clone();
-                    changed = true;
+            if records.iter().any(|r| r.person_id == person_id && r.label != label) {
+                for record in Arc::make_mut(records) {
+                    if record.person_id == person_id {
+                        record.label = label.clone();
+                    }
                 }
-            }
-            if changed {
                 affected.push(*item_id);
             }
         }
@@ -497,7 +508,7 @@ impl VaultFaceIndex {
 
     /// Merges `from` into `into`; returns affected items for persistence.
     pub fn merge_people(&mut self, from: u64, into: u64) -> Vec<ItemId> {
-        if from == into {
+        if from == into || !self.people.contains_key(&from) || !self.people.contains_key(&into) {
             return Vec::new();
         }
         let into_label = self
@@ -508,15 +519,17 @@ impl VaultFaceIndex {
         self.people.remove(&from);
         let mut affected = Vec::new();
         for (item_id, records) in self.faces.iter_mut() {
-            let mut changed = false;
-            for record in records {
-                if record.person_id == from {
-                    record.person_id = into;
-                    record.label = into_label.clone();
-                    changed = true;
+            // If the destination inherits a name, save it on its original
+            // captures too, so removing the source captures cannot lose it.
+            if records.iter().any(|r| r.person_id == from
+                || (r.person_id == into && r.label != into_label))
+            {
+                for record in Arc::make_mut(records) {
+                    if record.person_id == from || record.person_id == into {
+                        record.person_id = into;
+                        record.label = into_label.clone();
+                    }
                 }
-            }
-            if changed {
                 affected.push(*item_id);
             }
         }
@@ -550,13 +563,12 @@ impl VaultFaceIndex {
         if face_index >= records.len() {
             return Err("That face is no longer in the vault index.".into());
         }
-        records.remove(face_index);
-        self.rebuild_people();
-
         let mut embedding = face.embedding.clone();
-        if embedding.len() != sface::EMBEDDING_DIM {
-            return Err("Corrected face has an unexpected embedding size.".into());
+        if embedding.len() != sface::EMBEDDING_DIM || !embedding.iter().all(|v| v.is_finite()) {
+            return Err("Invalid corrected face embedding.".into());
         }
+        Arc::make_mut(records).remove(face_index);
+        self.rebuild_people();
         normalise(&mut embedding);
         let mut best: Option<(u64, f32)> = None;
         for person in self.people.values() {
@@ -614,7 +626,7 @@ impl VaultFaceIndex {
             embedding,
             crop_jpeg,
         };
-        let records = self.faces.entry(item_id).or_default();
+        let records = Arc::make_mut(self.faces.entry(item_id).or_default());
         if face_index >= records.len() {
             records.push(record);
         } else {
@@ -666,6 +678,7 @@ impl VaultFaceIndex {
         if records[face_index].person_id == target_id {
             return Ok(Vec::new());
         }
+        let records = Arc::make_mut(records);
         records[face_index].person_id = target_id;
         records[face_index].label = label;
         self.rebuild_people();
@@ -698,7 +711,7 @@ impl VaultFaceIndex {
         };
         if let Some(records) = self.faces.get_mut(&item_id) {
             if index < records.len() {
-                records.remove(index);
+                Arc::make_mut(records).remove(index);
             }
             if records.is_empty() {
                 self.faces.remove(&item_id);
@@ -712,9 +725,8 @@ impl VaultFaceIndex {
     pub fn remove_person(&mut self, person_id: u64) -> Vec<ItemId> {
         let mut affected = Vec::new();
         for (item_id, records) in self.faces.iter_mut() {
-            let before = records.len();
-            records.retain(|record| record.person_id != person_id);
-            if records.len() != before {
+            if records.iter().any(|record| record.person_id == person_id) {
+                Arc::make_mut(records).retain(|record| record.person_id != person_id);
                 affected.push(*item_id);
             }
         }
@@ -733,7 +745,7 @@ impl VaultFaceIndex {
     }
 
     pub fn records_for_item(&self, item_id: &ItemId) -> &[VaultFaceRecord] {
-        self.faces.get(item_id).map_or(&[], Vec::as_slice)
+        self.faces.get(item_id).map_or(&[], |records| records.as_slice())
     }
 }
 
@@ -745,20 +757,7 @@ pub fn persist_item(
     item_id: ItemId,
     records: &[VaultFaceRecord],
 ) -> Result<(), String> {
-    let vector = encode_bundle(records)?;
-    let (offset, len) = library
-        .set_embedding(EmbeddingWrite {
-            id: item_id,
-            model_id: VAULT_FACE_MODEL_ID,
-            revision: VAULT_FACE_REVISION,
-            dim: sface::EMBEDDING_DIM as u16,
-            dtype: VAULT_FACE_DTYPE,
-            schema: VAULT_FACE_SCHEMA,
-            vector,
-        })
-        .map_err(|e| format!("write encrypted face bundle: {e}"))?;
-    reader.remember_embedding(item_id, offset, len);
-    Ok(())
+    edit::persist(library, reader, vec![edit::bundle(item_id, records)?])
 }
 
 /// Background vault scan chunk: decrypts each photo, detects/embeds faces and
@@ -873,7 +872,7 @@ mod tests {
         assert!(decode_bundle(&bytes).is_err());
     }
 
-    fn scanned(person: u64, x: f32, direction: f32) -> VaultScannedFace {
+    fn scanned(_person: u64, x: f32, direction: f32) -> VaultScannedFace {
         let mut embedding = vec![0.0f32; sface::EMBEDDING_DIM];
         embedding[0] = direction;
         VaultScannedFace {
@@ -885,6 +884,48 @@ mod tests {
             },
             crop_jpeg: vec![4, 5, 6],
         }
+    }
+
+    #[test]
+    fn failed_scan_preserves_existing_centroid_and_does_not_create_a_person() {
+        let mut index = VaultFaceIndex::default();
+        let first = index.apply_scanned_item([1; 16], &[scanned(0, 0., 1.)]);
+        let person = first[0].person_id;
+        index.rename_person(person, Some("Ada"));
+        let before = index.people[&person].centroid.clone();
+        let mut changed = scanned(0, 10., 1.);
+        changed.face.embedding[1] = 0.1;
+        let faces = [changed, scanned(0, 30., -1.)];
+        let id = [2; 16];
+        let result = index.commit_scan(id, &faces, |records| {
+            assert_eq!(records.len(), 2);
+            assert_eq!(records[0].label.as_deref(), Some("Ada"));
+            assert_ne!(records[1].person_id, person);
+            Err("simulated write failure".into())
+        });
+        assert!(result.is_err());
+        assert!(!index.scanned.contains(&id));
+        assert!(index.records_for_item(&id).is_empty());
+        assert_eq!(index.people.len(), 1);
+        assert_eq!(index.people[&person].centroid, before);
+        assert_eq!(index.people[&person].face_count, 1);
+        assert_eq!(index.commit_scan(id, &faces, |_| Ok(())).unwrap(), 2);
+        assert_eq!(index.people[&person].face_count, 2);
+        assert_eq!(index.people.len(), 2);
+        assert_ne!(index.people[&person].centroid, before);
+        assert!(index.commit_scan(id, &faces, |_| panic!()).is_err());
+    }
+
+    #[test]
+    fn invalid_face_does_not_persist_a_partial_or_empty_scan() {
+        let mut index = VaultFaceIndex::default();
+        let mut invalid = scanned(0, 10., 1.);
+        invalid.face.embedding.clear();
+        let id = [3; 16];
+        assert!(index.commit_scan(id, &[scanned(0, 0., 1.), invalid], |_| panic!()).is_err());
+        assert!(index.people.is_empty());
+        assert!(index.scanned.is_empty());
+        assert!(index.faces.is_empty());
     }
 
     #[test]
@@ -1009,6 +1050,20 @@ mod tests {
         let records = vec![record(7, 4.0)];
         let reader = library.reader().unwrap();
         persist_item(&mut library, &reader, id, &records).unwrap();
+
+        // A rejected write must be retryable in the same session, including
+        // a real, empty bundle which should not be analysed again after reopen.
+        let blank = library.add("blank.jpg", 124, &[8u8; 100]).unwrap();
+        let mut index = VaultFaceIndex::load(&library, &reader).unwrap();
+        let rejected = index.commit_scan(blank, &[], |rows| {
+            persist_item(&mut library, &reader, [0; 16], rows)
+        });
+        assert!(rejected.is_err());
+        assert!(!index.scanned.contains(&blank));
+        index.commit_scan(blank, &[], |rows| {
+            persist_item(&mut library, &reader, blank, rows)
+        }).unwrap();
+        assert!(index.scanned.contains(&blank));
         drop(reader);
         library.compact().unwrap();
         drop(library);
@@ -1020,6 +1075,8 @@ mod tests {
         let reopened = Library::unlock(&path, "password").unwrap();
         let reader = reopened.reader().unwrap();
         let index = VaultFaceIndex::load(&reopened, &reader).unwrap();
+        assert!(index.scanned.contains(&blank));
+        assert!(index.records_for_item(&blank).is_empty());
         assert!(index.scanned.contains(&id));
         assert_eq!(index.faces.get(&id).unwrap().len(), 1);
         assert_eq!(index.people.get(&7).unwrap().name.as_deref(), Some("Ada"));

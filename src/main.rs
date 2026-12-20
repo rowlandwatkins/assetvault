@@ -16,6 +16,8 @@ mod tags;
 mod update;
 mod vault;
 mod vault_search;
+mod vault_lifecycle;
+mod vault_import;
 mod weights;
 mod model_record;
 mod video;
@@ -370,6 +372,17 @@ fn main() {
             cx,
             |window, cx| {
                 let view = cx.new(|cx| PhotosApp::new(window, cx));
+                // GPUI's notification area does not exist during PhotosApp::new.
+                // Confirm the installation only after the root is attached.
+                let startup = view.downgrade();
+                window.on_next_frame(move |window, cx| {
+                    if let Ok(Some(version)) = startup.update(cx, |app, cx| app.confirm_update(cx)) {
+                        window.push_notification(
+                            Notification::success(format!("Updated to AssetVault {version}")),
+                            cx,
+                        );
+                    }
+                });
                 let focus_handle = view.focus_handle(cx);
                 window.defer(cx, move |window, cx| {
                     if window.focused(cx).is_none() {
@@ -527,22 +540,22 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders and encrypted vaults, and includes an AI Browser for Civitai. Toggle the activity bar with the button beside the window controls (⌥⌘A). Click Image Browser (⌘1) to show or hide sources, or AI Browser to discover Civitai models, images and videos. Settings and Help are at the bottom. Drag a side panel divider to resize it, or double-click to reset its width. View → Restore Default Layout restores both panels and the single toolbar without changing thumbnail preferences. The left pane lists folders and vaults, the middle grid shows thumbnails, the right pane shows metadata (File / EXIF tabs) and a location mini-map, and the status bar shows the item count, background processing progress and Activity (open transfers). Hovering a card shows its full name and expands the pin badge with coordinates; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open; the grid adapts its column count to the window width.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows five columns of thumbnails, the right pane shows the overview or metadata (File / EXIF / Tags) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "GIF and 3D badges appear by default. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails. Drag the status bar slider or press − / + to resize cards; click the pixel value beside + to reset to 120 px. Open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids are fixed at five columns; cards scale smoothly with the window and side panels. GIF and 3D badges appear by default. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
         title: "Searching",
-        body: "Press ⌘F to search the current folder or unlocked vault by filename, including its extension. The count shows N of M items. The gallery follows the results and sort order. Clear with × or Clear search. Each unlocked vault keeps its own search and sort in memory until you close it.",
+        body: "Press ⌘F to search the current folder or unlocked vault by filename, including its extension. The count shows N of M items. The gallery follows the results and sort order. Clear with × or Clear search. Each unlocked vault keeps its own search and sort in memory until you close it. A vault permits one cooperating writer at a time; closing it clears related viewing state, and reselecting a vault clears a temporary People restriction.",
         image: include_bytes!("../assets/guide/03-search.jpg"),
     },
     GuideSection {
         title: "AI Browser: discovery",
-        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. All records filters by local weights, preview only or metadata only. Local means at least one listed SafeTensor is present, not checksum verified. The footer counts distinct files across the scanned library. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
+        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. All records filters by local weights, preview only or metadata only. Local means at least one listed SafeTensor is present, not checksum verified. The footer counts distinct files across the scanned library. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed in a fixed five-column grid; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
         image: include_bytes!("../assets/guide/15-ai-models.jpg"),
     },
     GuideSection {
@@ -561,13 +574,33 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
         image: include_bytes!("../assets/guide/18-ai-settings.jpg"),
     },
     GuideSection {
+        title: "AI Browser: image & video tags",
+        body: "Select an Images or Videos result to lazily load its tags from Civitai's internal tag endpoint. Tags are filtered by the selected ratings, cached in memory per site/image ID/ratings, and shown as clickable chips under Tags in the inspector; while loading it shows Loading…, and if the request fails it shows Unavailable without affecting other metadata. The public Civitai listing API does not include these tags. Model listings already include their own tags.",
+        image: include_bytes!("../assets/guide/22-ai-image-tags.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: Tag Viewer",
+        body: "Click a tag chip to open the Tag Viewer: an Images feed filtered to that numeric Civitai tag ID, with Back to restore the previous AI Browser browse/query/sort and Refresh to reload the tag feed. Tags from tag-viewer results are clickable too, letting you chain tags while keeping the original Back destination. The public listing API accepts numeric tags= IDs; names alone are not used as the filter.",
+        image: include_bytes!("../assets/guide/23-ai-tag-viewer.jpg"),
+    },
+    GuideSection {
+        title: "AI Browser: User Viewer",
+        body: "The Creator value in a model, image or video result is a clickable link. It opens the User Viewer: an Images feed for that uploader's username, with the same Back and Refresh controls. Switching between tags and creators replaces the active feed while keeping the original Back destination. Copy all metadata still includes the plain creator value.",
+        image: include_bytes!("../assets/guide/24-ai-user-viewer.jpg"),
+    },
+    GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; its ML section lists face scans and tag computations with running/completed/failed status. On macOS the Dock tile shows a count badge while transfers are active or queued. The queue and last 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Downloads refuse to overwrite media or sidecars; tracking is per destination, and tag downloads number same-day CSV reports rather than overwriting earlier ones. Activity reports sidecar conflicts separately. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; Local tasks lists vault imports, face scans and tag computations with running/completed/partial/failed status. On macOS the Dock tile shows a count badge while transfers are active or queued. Queue history and 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
+        title: "Activity: Local tasks",
+        body: "Activity's Local tasks section lists vault photo imports, folder/vault face scans and semantic/Danbooru tag computations. Running rows show progress (for example 12/80 photos), and running vault imports include Cancel; committed photos stay in the vault. Finished rows show Completed, Partial, Failed or Cancelled summaries. Clear history removes finished tasks but keeps running ones. Tag jobs are session-only and clear when the selection or vault changes; face scans remain indexed as described in People.",
+        image: include_bytes!("../assets/guide/25-activity-local-tasks.jpg"),
+    },
+    GuideSection {
         title: "People — local face recognition",
-        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click a person's name (including Unnamed person) to edit it inline, drag a person card onto another card to merge them, right-click a card to remove a false face capture (or all faces in the person), or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
+        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Vault scans count saved photos, including those with no faces. If Activity shows Partial or Failed, use Scan faces again to retry unsaved photos. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click a person's name (including Unnamed person) to edit it inline, drag a person card onto another card to merge them, right-click a card to remove a false face capture (or all faces in the person), or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
         image: include_bytes!("../assets/guide/20-people.jpg"),
     },
     GuideSection {
@@ -602,7 +635,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Browsing a vault",
-        body: "Unlocked vaults show their items with the same badges (AI, location pin, format, 3D). Metadata, EXIF, AI detection and GPS are computed from the decrypted data in memory only; thumbnails and images are stored encrypted inside the vault. Use 'Add Photos…' or drag files from Finder onto the grid to encrypt them into the vault (highlighted blue while dragging). Vault content never touches the plaintext disk caches.",
+        body: "Unlocked vaults show their items with the same badges (AI, location pin, format, 3D). Metadata, EXIF, AI detection and GPS are computed from the decrypted data in memory only; thumbnails and images are stored encrypted inside the vault. Use 'Add Photos…' or drag files from Finder onto the grid. Activity → Local tasks shows progress, skipped duplicates and failures. Cancel keeps committed items. Each original is limited to 512 MiB. Vault content never touches the plaintext disk caches.",
         image: include_bytes!("../assets/guide/10-vault-grid.jpg"),
     },
     GuideSection {
@@ -612,12 +645,17 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Appearance (light & dark)",
-        body: "Switch between the light and dark themes with the moon/sun button at the bottom of the activity rail (under User Guide), or via View → Appearance in the menu bar. The grid, metadata pane, dialogs and offline maps all adapt to the active theme. The choice applies for the current session.",
+        body: "Switch between the light and dark themes with the moon/sun button at the bottom of the activity rail (under User Guide), or via View → Appearance in the menu bar. In the Gallery the same toggle sits at the right of the Mac gallery title bar. The grid, metadata pane, dialogs and offline maps all adapt to the active theme. The choice applies for the current session.",
         image: include_bytes!("../assets/guide/14-dark-mode.jpg"),
     },
     GuideSection {
+        title: "Updates & recovery",
+        body: "AssetVault → Check for Updates or Settings → Updates verifies the signed GitHub Release manifest, downloads a core archive (preserving tag models after hash checks) or full archive, verifies checksums and stages a complete replacement beside the installation. Restart & Install exchanges the installation and relaunches; toasts announce availability, readiness, errors and the one-time updated notification. After a confirmed update, Show previous installation reveals the retained backup—quit before restoring it. macOS/Linux may move an older unchanged managed copy to Trash after three tracked launches; Windows backups are manual. Linux/Windows self-update requires a dedicated portable app folder separate from personal files. If upgrading from AssetVault 0.5.0–0.5.2, do not use the old Restart & Install: download the full package and install it once in a separate location, then update shortcuts. Never open the same vault in both versions at once.",
+        image: include_bytes!("../assets/guide/26-settings-updates.jpg"),
+    },
+    GuideSection {
         title: "Menus & About",
-        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, downloads a verified core or full update and offers Restart & Install, with native toast notifications for update available/ready/up-to-date/error and after relaunch. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide.",
+        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, stages a complete replacement and offers Restart & Install; see Updates & recovery for backup, migration and portable-folder rules. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide. Packages include LICENSE and THIRD_PARTY_NOTICES.txt for bundled libraries and models.",
         image: include_bytes!("../assets/guide/12-about.jpg"),
     },
 ];
@@ -1074,9 +1112,6 @@ fn pin_hover_key_vault(vault: usize, index: usize) -> String {
     format!("v:{vault}:{index}")
 }
 
-/// Size of the thumbnails stored in a vault.
-const THUMB_MAX_SIDE: u16 = 256;
-
 /// Padlock icon: closed for locked vaults, open for unlocked ones.
 fn lock_icon(open: bool, color: gpui_kit::Hsla) -> gpui_kit::AnyElement {
     svg_icon(
@@ -1151,6 +1186,7 @@ struct VaultItem {
 /// An unlocked vault and its in-session (memory-only) caches.
 struct VaultSession {
     library: vault::Library,
+    import: Option<vault_import::Batch>,
     reader: Arc<vault::LibraryReader>,
     items: VaultView,
     search: Entity<InputState>,
@@ -1185,10 +1221,10 @@ enum VaultPromptMode {
 
 /// Modal state for the vault password prompt.
 struct VaultPrompt {
+    request: Option<gpui_kit::EntityId>,
     path: PathBuf,
     mode: VaultPromptMode,
     error: Option<String>,
-    busy: bool,
 }
 
 /// One-time rename migration: move the persisted vault list, display
@@ -1455,12 +1491,6 @@ impl PhotosApp {
             app.load_current_folder(cx);
         }
         app.sync_dock_badge();
-        if let Some(version) = update::take_installed_marker() {
-            window.push_notification(
-                Notification::success(format!("Updated to AssetVault {version}")),
-                cx,
-            );
-        }
         app
     }
 
@@ -2175,10 +2205,10 @@ impl PhotosApp {
             self.select_vault(index, cx);
         } else {
             self.vault_prompt = Some(VaultPrompt {
+                request: None,
                 path,
                 mode: VaultPromptMode::Unlock,
                 error: None,
-                busy: false,
             });
             self.vault_focus_pending = true;
             cx.notify();
@@ -2240,10 +2270,10 @@ impl PhotosApp {
                     .await;
                 this.update(cx, |app, cx| {
                     app.vault_prompt = Some(VaultPrompt {
+                        request: None,
                         path,
                         mode: VaultPromptMode::Create,
                         error: None,
-                        busy: false,
                     });
                     app.vault_focus_pending = true;
                     cx.notify();
@@ -2254,8 +2284,11 @@ impl PhotosApp {
         .detach();
     }
 
-    fn cancel_vault_prompt(&mut self, cx: &mut Context<Self>) {
+    fn cancel_vault_prompt(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.vault_prompt = None;
+        for editor in [&self.vault_password, &self.vault_confirm] {
+            editor.update(cx, |state, cx| state.set_value("", window, cx));
+        }
         self.vault_focus_pending = true;
         cx.notify();
     }
@@ -2264,7 +2297,7 @@ impl PhotosApp {
     /// thread, then register the unlocked session.
     fn submit_vault_prompt(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(prompt) = &self.vault_prompt else { return };
-        if prompt.busy {
+        if prompt.request.is_some() {
             return;
         }
         let path = prompt.path.clone();
@@ -2288,7 +2321,6 @@ impl PhotosApp {
         }
 
         if let Some(p) = &mut self.vault_prompt {
-            p.busy = true;
             p.error = None;
         }
         self.vault_password
@@ -2298,6 +2330,9 @@ impl PhotosApp {
         cx.notify();
 
         let search = Self::new_vault_search(window, cx);
+        if let Some(prompt) = &mut self.vault_prompt {
+            prompt.request = Some(search.entity_id());
+        }
         cx.spawn(async move |this, cx| {
             let open_path = path.clone();
             let opened = cx
@@ -2312,11 +2347,16 @@ impl PhotosApp {
                 })
                 .await;
             this.update(cx, |app, cx| {
+                // A cancelled or superseded unlock must not reopen the vault.
+                if app.vault_prompt.as_ref().and_then(|p| p.request) != Some(search.entity_id()) {
+                    return;
+                }
                 match opened {
                     Ok(library) => match library.reader().map(Arc::new) {
                         Ok(reader) => {
                             let items = vault_items(&library);
                             let session = VaultSession {
+                                import: None,
                                 overview: overview::Overview::from_items(items.iter().map(|i| (i.name.as_str(), i.size))),
                                 library,
                                 reader,
@@ -2362,14 +2402,14 @@ impl PhotosApp {
                         }
                         Err(error) => {
                             if let Some(p) = &mut app.vault_prompt {
-                                p.busy = false;
+                                p.request = None;
                                 p.error = Some(format!("{error}"));
                             }
                         }
                     },
                     Err(error) => {
                         if let Some(p) = &mut app.vault_prompt {
-                            p.busy = false;
+                            p.request = None;
                             p.error = Some(format!("{error}"));
                         }
                     }
@@ -2389,16 +2429,19 @@ impl PhotosApp {
         if slot.session.is_none() {
             let path = slot.path.clone();
             self.vault_prompt = Some(VaultPrompt {
+                request: None,
                 path,
                 mode: VaultPromptMode::Unlock,
                 error: None,
-                busy: false,
             });
             self.vault_focus_pending = true;
             cx.notify();
             return;
         }
         self.current_vault = Some(index);
+        if let Some(session) = &mut self.vaults[index].session {
+            session.items.reset_person();
+        }
         self.people.filter = None;
         self.people.loaded_vault = None;
         self.people.summaries.clear();
@@ -2435,91 +2478,6 @@ impl PhotosApp {
                 })
                     .ok();
             }
-        })
-        .detach();
-    }
-
-    /// Encrypt the given files into a vault (blobs + stored thumbnails).
-    fn add_paths_to_vault(
-        &mut self,
-        index: usize,
-        paths: Vec<PathBuf>,
-        cx: &mut Context<Self>,
-    ) {
-        if paths.is_empty() { return; }
-        let Some(session) = self.vaults.get(index).and_then(|s| s.session.as_ref()) else { return; };
-        let session_id = session.search.entity_id();
-        cx.spawn(async move |this, cx| {
-            let added = cx
-                .background_executor()
-                .spawn(async move {
-                    let mut entries = Vec::new();
-                    for path in paths {
-                        let Ok(bytes) = std::fs::read(&path) else { continue };
-                        let name = path
-                            .file_name()
-                            .and_then(|n| n.to_str())
-                            .unwrap_or("photo")
-                            .to_string();
-                        let mtime = std::fs::metadata(&path)
-                            .ok()
-                            .and_then(|m| m.modified().ok())
-                            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                            .map(|d| d.as_secs())
-                            .unwrap_or(0);
-                        let thumb = media::thumb::make_thumb(&path);
-                        entries.push((name, mtime, bytes, thumb));
-                    }
-                    entries
-                })
-                .await;
-            this.update(cx, |app, cx| {
-                // Closing another slot may shift indices while files are being read.
-                let Some(index) = app.vault_session_index(session_id) else { return; };
-                if let Some(session) = app.vaults[index].session.as_mut() {
-                    for (name, mtime, bytes, thumb) in added {
-                        if let Ok(id) = session.library.add(&name, mtime, &bytes) {
-                            if let Some(thumb) = thumb {
-                                let _ = session.library.set_thumbnail(
-                                    &id,
-                                    THUMB_MAX_SIDE,
-                                    THUMB_MAX_SIDE,
-                                    &thumb,
-                                );
-                            }
-                        }
-                    }
-                    if let Ok(reader) = session.library.reader() {
-                        session.reader = Arc::new(reader);
-                    }
-                    // Import can finish while the gallery is showing an older item.
-                    // Follow its stable ID if sorting moved it to a different index.
-                    let selected_id = app.selected_vault_item.and_then(|i| session.items.get(i)).map(|item| item.id);
-                    session.items.replace(vault_items(&session.library));
-                    if app.current_vault == Some(index)
-                        && let Some(id) = selected_id
-                        && let Some(i) = session.items.position(id)
-                    {
-                        app.selected_vault_item = Some(i);
-                        if app.vault_viewer.is_some() {
-                            app.vault_viewer = Some((index, i));
-                        }
-                    }
-                    session.overview = overview::Overview::from_items(
-                        session.items.all().iter().map(|i| (i.name.as_str(), i.size)),
-                    );
-                    for item in session.items.all() {
-                        if let (Some(ai), Some(gps)) = (session.ai_flags.get(&item.id), session.locations.get(&item.id)) {
-                            session.overview.record(*ai, gps.is_some());
-                        }
-                    }
-                    session.thumbs.clear();
-                }
-                app.drop_hover = false;
-                app.kick_vault_ai_scan(index, cx);
-                cx.notify();
-            })
-            .ok();
         })
         .detach();
     }
@@ -3918,24 +3876,9 @@ impl PhotosApp {
                                         .xsmall()
                                         .icon(Icon::new(IconName::Close))
                                         .tooltip("Close vault")
-                                        .on_click(cx.listener(move |app, _, _, cx| {
+                                        .on_click(cx.listener(move |app, _, window, cx| {
                                             cx.stop_propagation();
-                                            app.vaults.remove(i);
-                                            app.clear_tags();
-                                            if app.current_vault == Some(i) {
-                                                app.current_vault = None;
-                                                app.vault_focus_pending = true;
-                                                app.selected_vault_item = None;
-                                                app.hovered_name = None;
-                                                app.hovered_pin = None;
-                                                app.map_cache = None;
-                                            } else if let Some(current) = app.current_vault {
-                                                if current > i {
-                                                    app.current_vault = Some(current - 1);
-                                                }
-                                            }
-                                            save_vault_paths(&app.vaults);
-                                            cx.notify();
+                                            app.close_vault(i, window, cx);
                                         })),
                                 ),
                         )
@@ -4851,7 +4794,7 @@ impl PhotosApp {
                         .children((!vault_mode).then(|| panel_anim))
                         .child(
                             div().flex_1().min_w_0().min_h_0().overflow_hidden().child({
-                                if vault_mode && self.ai_browser.results.is_empty() {
+                                if vault_mode && self.ai_browser.feed_view.is_none() && self.ai_browser.results.is_empty() {
                                     let query = self.ai_browser.search_query.clone();
                                     let (icon, title, sub) =
                                         if let Some(err) = &self.ai_browser.error {
@@ -5183,35 +5126,7 @@ impl PhotosApp {
                                             .children(self.hovered_name.clone().map(hover_name_pill))
                                             .into_any_element()
                                     }
-                                } else if vault_mode && self.vaults.is_empty() {
-                                    // Empty page: no vaults open.
-                                    v_flex()
-                                        .size_full()
-                                        .items_center()
-                                        .justify_center()
-                                        .gap_3()
-                                        .child(
-                                            div()
-                                                .text_lg()
-                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
-                                                .text_color(cx.theme().foreground)
-                                                .child("No vaults open"),
-                                        )
-                                        .children((layout.grid_width >= 260.).then(|| {
-                                            div().text_sm()
-                                                .text_color(cx.theme().secondary_foreground)
-                                                .child("Open an encrypted vault to browse its contents.")
-                                        }))
-                                        .child(
-                                            Button::new("open-vault-empty")
-                                                .primary()
-                                                .label("Open Vault…")
-                                                .on_click(cx.listener(|app, _, _, cx| {
-                                                    app.open(cx)
-                                                })),
-                                        )
-                                        .into_any_element()
-                                } else if !vault_mode && self.folders.is_empty() && self.vaults.is_empty() {
+                                } else if self.folders.is_empty() && self.vaults.is_empty() {
                                     // Empty page: no folders open.
                                     v_flex()
                                         .size_full()
@@ -5614,25 +5529,6 @@ impl PhotosApp {
                                                 ),
                                         )
                                         .into_any_element()
-                                } else if vault_mode {
-                                    v_flex()
-                                        .size_full()
-                                        .items_center()
-                                        .justify_center()
-                                        .gap_3()
-                                        .child(
-                                            div()
-                                                .text_lg()
-                                                .font_weight(gpui_kit::FontWeight::MEDIUM)
-                                                .text_color(cx.theme().foreground)
-                                                .child("Select a vault"),
-                                        )
-                                        .children((layout.grid_width >= 260.).then(|| {
-                                            div().text_sm()
-                                                .text_color(cx.theme().secondary_foreground)
-                                                .child("Choose a vault from the left panel to view its contents.")
-                                        }))
-                                        .into_any_element()
                                 } else {
                                     let grid_content: gpui_kit::AnyElement =
                                         if self.files.is_empty() && !self.scanning {
@@ -6018,14 +5914,15 @@ impl PhotosApp {
                                     .child(
                                         Button::new("vault-cancel")
                                             .label("Cancel")
-                                            .on_click(cx.listener(|app, _, _, cx| {
-                                                app.cancel_vault_prompt(cx)
+                                            .disabled(prompt.request.is_some() && prompt.mode == VaultPromptMode::Create)
+                                            .on_click(cx.listener(|app, _, window, cx| {
+                                                app.cancel_vault_prompt(window, cx)
                                             })),
                                     )
                                     .child(
                                         Button::new("vault-create")
                                             .primary()
-                                            .label(if prompt.busy {
+                                            .label(if prompt.request.is_some() {
                                                 "Working…"
                                             } else if creating {
                                                 "Create"

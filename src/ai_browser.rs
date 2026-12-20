@@ -829,7 +829,6 @@ impl PhotosApp {
                     .block_on(crate::civitai_download::run_with_observer(
                         config, observer, cancel,
                     ))
-                    .map(|summary| summary.success)
                     .map_err(|e| e.to_string()),
                 Err(e) => Err(format!("Failed to start download runtime: {e}")),
             }
@@ -859,6 +858,7 @@ impl PhotosApp {
                         .join()
                         .unwrap_or_else(|_| Err("Download worker stopped unexpectedly".into()));
                     this.update(cx, |app, cx| {
+                        let warning = outcome.as_ref().map(|s| s.output_warning()).unwrap_or_default();
                         let state = match &outcome {
                             _ if app
                                 .ai_browser
@@ -868,7 +868,7 @@ impl PhotosApp {
                             {
                                 activity::Outcome::Cancelled
                             }
-                            Ok(true) => activity::Outcome::Completed,
+                            Ok(summary) if summary.success => activity::Outcome::Completed,
                             _ => activity::Outcome::Failed,
                         };
                         app.ai_browser.finished_status = Some(match outcome {
@@ -882,11 +882,11 @@ impl PhotosApp {
                             {
                                 "Cancelled".into()
                             }
-                            Ok(true) => "Completed".into(),
-                            Ok(false) => "Finished with errors".into(),
-                        });
+                            Ok(summary) if summary.success => "Completed".into(),
+                            Ok(_) => "Finished with errors".into(),
+                        } + &warning);
                         app.finish_ai_worker(cx);
-                        app.finish_download(state, cx);
+                        app.finish_download(state, &warning, cx);
                     })
                     .ok();
                     break;

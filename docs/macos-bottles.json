@@ -1,0 +1,52 @@
+{
+  "core": "775ae0f605dbe5374496f49587c36e195ce3c978",
+  "brew": "cc5db66abe5cf301baa1f3b618824e1e20f11ceb",
+  "bottles": {
+    "brotli": "ba4564da654b3cbc6a143d98194a5c0a4971976d5190c5627ed0b76c5c971b8f",
+    "dav1d": "824ec3f105944cdd7093689462715263a67e77c5ba1b40b9f89ad519389c5232",
+    "freetype": "e95cd1f10672199f21f824b4f8a848c3a4f733df2fcd6e3d88b08446131eeed3",
+    "fribidi": "8509ef7fdecd81cce30f0831067a8f33453f836ec560a73809ccef32d6a8e1b6",
+    "gettext": "982f3a3cc24df4f552efc1b6ed6303d2920b2d5b1c1975fe3d9bd7418b8fa532",
+    "glib": "ff7ee35893db3adf21e2b7cf7e98d62e105b0fea948e8338b5f02ffb3d076930",
+    "graphite2": "bcbf8282acc59c6ed6a0c9a7cf076935735c21de1495bb4e22c3d6bf32f31ee0",
+    "harfbuzz": "7880dae1bc51f51c14be6c2d7deae49b6ff82079dac12c8bca544cf3fe39f476",
+    "libass": "a066041fedbe188a5330faff55c9e3baac12f5d2ca156b7ae7d4cb1826ed8d84",
+    "libpng": "7e04225ac0bc048d2b12c603f678e5fa36459909812f2f1306dbd97af337cdec",
+    "libunibreak": "37e043da80de9d9cc918a656465cccae1fee285d44b493da83f0a98093b7a92a",
+    "pcre2": "5cac44323243138490ca74a2499fd347fa836df6b5fffa789944be12110e91ff"
+  },
+  "inputs": {
+    "LICENSE.txt": "f80329e58613ad669c0e73cb132d8060b9b2c55e339c73848068e4d1567f4627",
+    "embedded_patch.rb": "8f845e03b5625fc97947a50b35448a79aad0267d13406f02588acc988f4e1eec",
+    "formula.rb": "2196070b21985266052d7eabbfc0dde40df6ea8eb052f9e23871cc40e347e419",
+    "glib.rb": "f7216268c570188e60230392ab89a1a8078b009c81a95158be96f5399117ecdc",
+    "gobject-introspection.tar.xz": "920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae",
+    "hardcoded-paths.diff": "d846efd0bf62918350da94f850db33b0f8727fece9bfaf8164566e3094e80c97",
+    "local_patch.rb": "866c05dd5a1f6b8c2e8976af077e0689be04528fd24a231d3c6c0b19e720f9d0",
+    "manifest.json": "e8b585898fe52feb9cbd4b486a757ff8a3c061315b5518c3567b107ce5ada831",
+    "patch.rb": "f39dae0eeaffe1a110ddd21a285c48638e1b028cfe1ca6c35dfeb6dfe1d74985"
+  },
+  "frameworks": {
+    "libass.9.dylib": "121ea6cef2c79cad68e89ad885cf3836c575c0a202af0497b46e05f7b1da65b2",
+    "libavcodec.63.24.100.dylib": "a67758396578315d5de8afc310bf14c32471db95b97949aa8de077008e4fced8",
+    "libavfilter.12.8.100.dylib": "7e70a8e39ae4190bf79f4b5bbded8bf1f7405a081e14a3cc6fac492a2b4748cb",
+    "libavformat.63.16.100.dylib": "64ff7b10a4062be3f686a823c5ef2dc7f31506c04a24c9f611ba410ad4f4c13c",
+    "libavutil.61.19.100.dylib": "5e92704c4b5982adfa7b510d3ea3e25778c0b26ec339740c4206f76dbec7200e",
+    "libbrotlicommon.1.2.1.dylib": "3e7ef91fdfeab2de044b60deb2330088ca0cfbe92924573127fb8e9d6bdcdfb0",
+    "libbrotlidec.1.2.1.dylib": "61f310d358e4b68ac87fd6b7cc7dedbd02cef246be0a188dcd618f53b3b45a54",
+    "libdav1d.7.dylib": "a03d807e6836b6351231a633deee1a6ca9dfa49059e77e0591b8005e9c8235d8",
+    "libfreetype.6.dylib": "11dd0e0d5a0af1628e4c4977def5c1731df571d709036c144c4effc573d3df21",
+    "libfribidi.0.dylib": "c9b6677bc5433f08c64c44b9440dcf54e99910c1d97ca3b5076884614c1fd40b",
+    "libglib-2.0.0.dylib": "50cbf5020270e83ee98f54eded1c5edcc9873949a04d648416cf5bc072b09764",
+    "libgraphite2.3.3.1.dylib": "c42e1809a462320e5613e693762434f52f7c2ff107a123e59c667e39aa656fce",
+    "libharfbuzz.0.dylib": "9ad7bc8dc46328665aabbe96828f57315b2e0402401dd83395a4626b62c80ce9",
+    "libintl.8.dylib": "248db74fb25be47f112171f65646ce68f437bc950dae5928f57c672ba7e41b46",
+    "libmpv.2.dylib": "f8dd2c01b66282c1b327ca243e9e18b516d871c9ee8c92cd90e1a92658c9cf04",
+    "libpcre2-8.0.dylib": "aaa8724ff5759c0eba005bfca7714dd272ba297198e8f07d05a153afedab7819",
+    "libplacebo.387.dylib": "b165f57ba98b16e18b3533d574c5573bd2ee20765295c4e6e76f53d2ad8eb005",
+    "libpng16.16.dylib": "9a3032bd8c37884577368f610cb010dbd48fa1cefdadeb7793aa145e76805c04",
+    "libswresample.7.6.100.dylib": "69c53539a07b8d6a7fc8a5aff5a74d384bdff0e36e6729a631fbd6bf2b176d9f",
+    "libswscale.10.5.100.dylib": "2c2aea6bc34e4759b3e69398ee7e0b680b2d4e4ae2b781eba9e17412328fb6f7",
+    "libunibreak.8.dylib": "47abed617454a4e8f5df3347f5e3b959e4bbd13598f2f6f01fe9e6482d01a66c"
+  }
+}

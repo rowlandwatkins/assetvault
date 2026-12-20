@@ -4,11 +4,10 @@ use crate::civitai_download::downloader::Downloader;
 use crate::civitai_download::log;
 use crate::civitai_download::util;
 use serde_json::{Map, Value};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-const MEDIA_EXTENSIONS: [&str; 5] = [".jpeg", ".png", ".webp", ".mp4", ".webm"];
 const VIDEO_EXTENSIONS: [&str; 2] = [".mp4", ".webm"];
 
 fn csv_escape(field: &str) -> String {
@@ -28,7 +27,7 @@ fn relative_to(path: &Path, base: &Path) -> String {
     path.to_string_lossy().to_string()
 }
 
-/// Move a file with retries and verification, falling back to copy+delete.
+/// Move without replacing an existing file or copying across volumes.
 fn safe_move(src: &Path, dst: &Path) -> bool {
     let src_basename = src
         .file_name()
@@ -61,54 +60,13 @@ fn safe_move(src: &Path, dst: &Path) -> bool {
             ));
             return false;
         }
-        match std::fs::rename(src, dst) {
-            Ok(()) => {
-                if dst.exists() && !src.exists() {
-                    log::debug(format!(
-                        "Move successful: '{src_basename}' -> {}",
-                        dst.display()
-                    ));
-                    return true;
-                }
-                if dst.exists() && src.exists() {
-                    // A copy-like move left the source behind; remove it.
-                    if std::fs::remove_file(src).is_ok() && !src.exists() {
-                        return true;
-                    }
-                    return false;
-                }
-                log::error(format!(
-                    "Move completed for '{src_basename}' but destination '{}' is missing",
-                    dst.display()
-                ));
-                return false;
-            }
+        match crate::fsutil::rename_noreplace(src, dst) {
+            Ok(()) => return true,
             Err(rename_err) => {
-                if rename_err.kind() == std::io::ErrorKind::CrossesDevices {
-                    match std::fs::copy(src, dst) {
-                        Ok(_) => {
-                            if std::fs::remove_file(src).is_ok() && dst.exists() && !src.exists() {
-                                return true;
-                            }
-                            log::error(format!(
-                                "Failed to clean up source '{}' after copy move",
-                                src.display()
-                            ));
-                            return false;
-                        }
-                        Err(copy_err) => {
-                            if attempt < max_retries {
-                                log::debug(format!(
-                                    "Move attempt {attempt}/{max_retries} failed for '{src_basename}' ({copy_err}), retrying..."
-                                ));
-                            } else {
-                                log::error(format!(
-                                    "Failed to move '{src_basename}' after {max_retries} attempts: {copy_err}"
-                                ));
-                                return false;
-                            }
-                        }
-                    }
+                // Never fall back to a destructive copy/delete across volumes.
+                if matches!(rename_err.kind(), std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::CrossesDevices) {
+                    log::warn(format!("Leaving {src_basename} in place: {rename_err}"));
+                    return false;
                 } else if attempt < max_retries {
                     log::debug(format!(
                         "Move attempt {attempt}/{max_retries} failed for '{src_basename}' ({rename_err}), retrying..."
@@ -126,7 +84,38 @@ fn safe_move(src: &Path, dst: &Path) -> bool {
     false
 }
 
+#[test]
+fn sorting_does_not_replace_a_destination() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("a.jpg");
+    let dst = dir.path().join("existing.jpg");
+    std::fs::write(&src, b"source").unwrap();
+    std::fs::write(&dst, b"mine").unwrap();
+    assert!(!safe_move(&src, &dst));
+    assert_eq!(std::fs::read(src).unwrap(), b"source");
+    assert_eq!(std::fs::read(dst).unwrap(), b"mine");
+}
+
 impl Downloader {
+    pub(crate) fn record_sidecar(&self, media: PathBuf, result: std::io::Result<PathBuf>) {
+        use std::sync::atomic::Ordering;
+        match result {
+            Ok(path) if !self.cfg.no_sort => {
+                self.sort_pairs.lock().unwrap().insert(path, media);
+            }
+            Ok(_) => {}
+            Err(e) => {
+                let counter = if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    &self.sidecar_conflicts
+                } else {
+                    &self.sidecar_errors
+                };
+                counter.fetch_add(1, Ordering::Relaxed);
+                log::warn(format!("Media saved but sidecar not written: {e}"));
+            }
+        }
+    }
+
     /// Write the `_meta.txt` or `_no_meta.txt` sidecar next to a downloaded file.
     pub(crate) fn write_meta_data(
         &self,
@@ -135,7 +124,7 @@ impl Downloader {
         image_id: &str,
         username: Option<&str>,
         base_model: Option<&str>,
-    ) -> Option<PathBuf> {
+    ) -> std::io::Result<PathBuf> {
         let username = username.unwrap_or("unknown_user");
         let empty_meta = meta.is_empty()
             || meta
@@ -166,8 +155,9 @@ impl Downloader {
             ("_meta.txt", lines)
         };
 
-        let directory = base_output_path_no_ext.parent()?;
-        let base_filename = base_output_path_no_ext.file_name()?.to_string_lossy();
+        let invalid = || std::io::Error::other("Invalid metadata path");
+        let directory = base_output_path_no_ext.parent().ok_or_else(invalid)?;
+        let base_filename = base_output_path_no_ext.file_name().ok_or_else(invalid)?.to_string_lossy();
         let meta_filename = format!("{base_filename}{suffix}");
         let directory_len = directory.to_string_lossy().chars().count();
         let max_fname_len = self
@@ -175,34 +165,12 @@ impl Downloader {
             .max_path_length
             .saturating_sub(directory_len)
             .saturating_sub(1);
-        if max_fname_len < 10 {
-            log::error(format!(
-                "Error constructing metadata path for {base_filename}: base directory path too long"
-            ));
-            return None;
+        if max_fname_len < meta_filename.chars().count() {
+            return Err(std::io::Error::other("Metadata path too long"));
         }
-        let cleaned_meta_filename = util::clean_path_component(&meta_filename, max_fname_len);
-        let output_path_final = directory.join(cleaned_meta_filename);
-        if let Err(e) = std::fs::create_dir_all(directory) {
-            log::error(format!(
-                "Error writing metadata to {}: {e}",
-                output_path_final.display()
-            ));
-            return None;
-        }
-        match std::fs::write(&output_path_final, lines.join("\n")) {
-            Ok(()) => {
-                log::debug(format!("Wrote metadata: {}", output_path_final.display()));
-                Some(output_path_final)
-            }
-            Err(e) => {
-                log::error(format!(
-                    "Error writing metadata to {}: {e}",
-                    output_path_final.display()
-                ));
-                None
-            }
-        }
+        let path = directory.join(meta_filename);
+        super::publication::sidecar(&path, &lines.join("\n"))?;
+        Ok(path)
     }
 
     /// Sort downloaded media and sidecars into per-model subfolders.
@@ -221,30 +189,10 @@ impl Downloader {
         let no_meta_dir = base_dir.join("no_metadata");
         let invalid_meta_dir = base_dir.join("invalid_metadata");
 
-        let entries = match std::fs::read_dir(base_dir) {
-            Ok(entries) => entries,
-            Err(e) => {
-                log::error(format!(
-                    "Cannot list files in sort directory {}: {e}",
-                    base_dir.display()
-                ));
-                return;
-            }
-        };
-        let mut all_files: HashSet<String> = HashSet::new();
-        for entry in entries.flatten() {
-            if entry.path().is_file() {
-                all_files.insert(entry.file_name().to_string_lossy().to_string());
-            }
-        }
-
-        let mut meta_files: Vec<String> = all_files
-            .iter()
-            .filter(|f| f.ends_with("_meta.txt") || f.ends_with("_no_meta.txt"))
-            .cloned()
-            .collect();
-        meta_files.sort();
-        if meta_files.is_empty() {
+        // Never infer pairs from unrelated or conflicting files in the folder.
+        let pairs: BTreeMap<_, _> = self.sort_pairs.lock().unwrap()
+            .extract_if(|path, _| path.parent() == Some(base_dir)).collect();
+        if pairs.is_empty() {
             log::info(format!(
                 "No metadata files found to process in {}",
                 base_dir.display()
@@ -255,33 +203,20 @@ impl Downloader {
         let _ = std::fs::create_dir_all(&invalid_meta_dir);
         log::debug(format!(
             "Found {} meta files to process in {}",
-            meta_files.len(),
+            pairs.len(),
             base_dir.display()
         ));
 
-        let mut processed: HashSet<String> = HashSet::new();
-        for meta_file in &meta_files {
-            if processed.contains(meta_file) {
-                log::debug(format!("Skipping already processed file: {meta_file}"));
+        for (meta_path, media_path) in pairs {
+            let Some(meta_file) = meta_path.file_name().and_then(|n| n.to_str()) else { continue };
+            let Some(media_file) = media_path.file_name().and_then(|n| n.to_str()) else { continue };
+            if !meta_path.symlink_metadata().is_ok_and(|m| m.is_file())
+                || !media_path.symlink_metadata().is_ok_and(|m| m.is_file())
+            {
+                log::warn("Skipping missing or non-regular sort pair");
                 continue;
             }
-            let base_name = if let Some(stripped) = meta_file.strip_suffix("_no_meta.txt") {
-                stripped.to_string()
-            } else if let Some(stripped) = meta_file.strip_suffix("_meta.txt") {
-                stripped.to_string()
-            } else {
-                continue;
-            };
-            if base_name.is_empty() {
-                log::warn(format!(
-                    "Could not extract base name from meta file: {meta_file}. Skipping."
-                ));
-                continue;
-            }
-            let meta_path = base_dir.join(meta_file);
-            let is_video_pair = VIDEO_EXTENSIONS
-                .iter()
-                .any(|ext| all_files.contains(&format!("{base_name}{ext}")));
+            let is_video_pair = VIDEO_EXTENSIONS.iter().any(|ext| media_file.ends_with(ext));
 
             let target_dir = if meta_file.ends_with("_no_meta.txt") {
                 if is_video_pair {
@@ -330,89 +265,23 @@ impl Downloader {
                 meta_path.display(),
                 target_meta.display()
             ));
-            if safe_move(&meta_path, &target_meta) {
-                processed.insert(meta_file.clone());
-                for ext in MEDIA_EXTENSIONS {
-                    let media_file = format!("{base_name}{ext}");
-                    if all_files.contains(&media_file) && !processed.contains(&media_file) {
-                        let media_path = base_dir.join(&media_file);
-                        let target_media = target_dir.join(&media_file);
-                        if safe_move(&media_path, &target_media) {
-                            processed.insert(media_file);
-                        } else {
-                            log::warn(format!(
-                                "Failed to move media file {media_file} for meta {meta_file}"
-                            ));
-                        }
-                        break;
-                    }
-                }
+            let target_media = target_dir.join(media_file);
+            if target_dir.parent() != Some(base_dir)
+                || !target_dir.symlink_metadata().is_ok_and(|m| m.is_dir())
+                || target_media.symlink_metadata().is_ok()
+                || !safe_move(&meta_path, &target_meta)
+            {
+                log::warn("Skipping conflicting or unsafe sort destination");
+                continue;
+            }
+            if safe_move(&media_path, &target_media) {
+                self.db.moved_media(base_dir, &media_path, &target_media);
             } else {
-                log::warn(format!(
-                    "Failed to move meta file {meta_file}, skipping associated media move."
-                ));
+                safe_move(&target_meta, &meta_path);
+                log::warn(format!("Could not sort media {media_file}"));
             }
         }
 
-        // Check for media files left without a sidecar.
-        if let Ok(entries) = std::fs::read_dir(base_dir) {
-            let mut remaining: Vec<String> = entries
-                .flatten()
-                .filter(|e| e.path().is_file())
-                .map(|e| e.file_name().to_string_lossy().to_string())
-                .filter(|f| !processed.contains(f))
-                .filter(|f| !f.to_lowercase().ends_with(".csv"))
-                .collect();
-            remaining.sort();
-            let mut orphans = Vec::new();
-            for fname in remaining {
-                let path = Path::new(&fname);
-                let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
-                    continue;
-                };
-                let ext_with_dot = format!(".{}", ext.to_lowercase());
-                if !MEDIA_EXTENSIONS.contains(&ext_with_dot.as_str()) {
-                    continue;
-                }
-                let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
-                    continue;
-                };
-                if !stem.chars().all(|c| c.is_ascii_digit()) {
-                    continue;
-                }
-                let mut locations: Vec<PathBuf> =
-                    vec![base_dir.to_path_buf(), no_meta_dir.clone(), invalid_meta_dir.clone()];
-                if let Ok(subdirs) = std::fs::read_dir(base_dir) {
-                    for sub in subdirs.flatten() {
-                        if sub.path().is_dir() {
-                            let name = sub.file_name().to_string_lossy().to_string();
-                            if name != "no_metadata" && name != "invalid_metadata" {
-                                locations.push(sub.path());
-                            }
-                        }
-                    }
-                }
-                let mut meta_exists = false;
-                'outer: for suffix in ["_meta.txt", "_no_meta.txt"] {
-                    let possible = format!("{stem}{suffix}");
-                    for loc in &locations {
-                        if loc.join(&possible).exists() {
-                            meta_exists = true;
-                            break 'outer;
-                        }
-                    }
-                }
-                if !meta_exists {
-                    orphans.push(fname);
-                }
-            }
-            if !orphans.is_empty() {
-                log::warn(format!(
-                    "Found potential orphaned media files in {}: {orphans:?}",
-                    base_dir.display()
-                ));
-            }
-        }
         log::info(format!(
             "Finished sort process in: {}",
             base_dir.display()
@@ -437,15 +306,17 @@ impl Downloader {
         for tag in tags {
             let sanitized_tag = util::clean_path_component(&tag, self.cfg.max_path_length);
             let tag_dir = option_folder.join(&sanitized_tag);
+            let rows = match self.db.tag_summary_rows(&tag) {
+                Ok(rows) => rows,
+                Err(e) => {
+                    self.report_error(&tag, e);
+                    continue;
+                }
+            };
             if let Err(e) = std::fs::create_dir_all(&tag_dir) {
-                log::error(format!(
-                    "Failed to create CSV dir '{}': {e}",
-                    tag_dir.display()
-                ));
+                self.report_error(&tag, e);
                 continue;
             }
-            let csv_path = tag_dir.join(format!("summary_{sanitized_tag}_{date}.csv"));
-            let rows = self.db.tag_summary_rows(&tag);
             let mut processed: BTreeMap<String, (String, String, BTreeSet<String>)> =
                 BTreeMap::new();
             for (path, url, checkpoint, other_tag) in rows {
@@ -503,10 +374,16 @@ impl Downloader {
                 content.push_str(&line);
                 content.push('\n');
             }
-            match std::fs::write(&csv_path, content) {
-                Ok(()) => log::info(format!("Wrote summary CSV: {}", csv_path.display())),
-                Err(e) => log::error(format!("Failed to write CSV for '{tag}': {e}")),
+            let stem = format!("summary_{sanitized_tag}_{date}");
+            match super::publication::report(&tag_dir, &stem, &content) {
+                Ok(path) => log::info(format!("Wrote summary CSV: {}", path.display())),
+                Err(e) => self.report_error(&tag, e),
             }
         }
+    }
+
+    fn report_error(&self, tag: &str, error: impl std::fmt::Display) {
+        self.report_errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        log::error(format!("Failed to write CSV for '{tag}': {error}"));
     }
 }

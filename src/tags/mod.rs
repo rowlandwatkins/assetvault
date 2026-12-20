@@ -237,19 +237,8 @@ impl PhotosApp {
                 .file_name()
                 .map(|name| name.to_string_lossy().into_owned())
                 .unwrap_or_else(|| "image".into()),
-            TagSource::Vault(id) => self
-                .current_vault
-                .and_then(|vi| self.vaults.get(vi))
-                .and_then(|slot| slot.session.as_ref())
-                .and_then(|session| {
-                    session
-                        .items
-                        .all()
-                        .iter()
-                        .find(|item| item.id == *id)
-                        .map(|item| item.name.clone())
-                })
-                .unwrap_or_else(|| "vault item".into()),
+            // Activity history outlives an unlocked session.
+            TagSource::Vault(_) => "Encrypted image".into(),
         };
         let ml_job = self.ml_start(
             MlKind::Tags,

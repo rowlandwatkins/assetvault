@@ -6,6 +6,12 @@
 //! downloads the full archive. The manifest is Ed25519-signed with
 //! `ASSETVAULT_UPDATE_SIGNING_KEY` in the release workflow and verified against
 //! the public key below.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod exchange;
+mod recovery;
+mod routing;
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+mod portable;
 use super::*;
 use base64::Engine as _;
 use ed25519_dalek::{Signature, Verifier as _, VerifyingKey};
@@ -51,14 +57,18 @@ pub(crate) struct ModelHash {
 #[derive(Debug)]
 pub(crate) struct PreparedUpdate {
     pub(crate) version: String,
+    receipt: recovery::Receipt,
     /// Extracted replacement app bundle or directory.
     pub(crate) staged: PathBuf,
     /// Currently installed app bundle or directory.
     pub(crate) target: PathBuf,
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    packages: portable::Pair,
 }
 
 #[derive(Debug, Default)]
 pub(crate) struct UpdateState {
+    backup: Option<recovery::Receipt>,
     pub(crate) busy: bool,
     pub(crate) phase: String,
     pub(crate) message: String,
@@ -165,13 +175,12 @@ fn newer_version(candidate: &str, current: &str) -> bool {
     false
 }
 
-fn platform_key() -> &'static str {
-    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        "macos-arm64"
-    } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
-        "windows-x86_64"
-    } else {
-        "linux-x86_64"
+const INCOMPATIBLE_UPDATE: &str =
+    "No compatible in-app update. Check the full installation instructions on GitHub Releases.";
+
+impl Manifest {
+    fn compatible_assets(&self) -> Option<&PlatformAssets> {
+        routing::select(&self.platforms, std::env::consts::OS, std::env::consts::ARCH)
     }
 }
 
@@ -190,13 +199,16 @@ fn sha256_file(path: &std::path::Path) -> Result<String, String> {
     Ok(hex_encode(&hasher.finalize()))
 }
 
-fn installed_tag_models_match(manifest: &Manifest) -> bool {
+fn installed_tag_models_match(manifest: &Manifest, target: &std::path::Path) -> bool {
     if manifest.tag_models.is_empty() {
         return false;
     }
-    let Some(dir) = crate::tags::tag_models_dir() else {
-        return false;
-    };
+    // Check the same files we will copy, not an environment override or
+    // developer model directory found by the inference engine.
+    #[cfg(target_os = "macos")]
+    let dir = target.join("Contents/Resources/tags");
+    #[cfg(not(target_os = "macos"))]
+    let dir = target.join("tags");
     manifest.tag_models.iter().all(|model| {
         sha256_file(&dir.join(&model.file))
             .is_ok_and(|hash| hash.eq_ignore_ascii_case(&model.sha256))
@@ -238,30 +250,18 @@ fn installed_marker_file() -> PathBuf {
         .join("update-installed.json")
 }
 
-fn write_installed_marker(version: &str) {
-    let file = installed_marker_file();
-    if let Some(parent) = file.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(
-        file,
-        serde_json::json!({ "version": version }).to_string(),
-    );
-}
-
-/// Reads and removes the marker left when an update helper was launched, so
-/// the next launch can show a one-time success notification.
-pub(crate) fn take_installed_marker() -> Option<String> {
+/// Legacy version-only markers can notify, but never authorise cleanup.
+fn take_installed_marker() -> Option<String> {
     let file = installed_marker_file();
     let data = std::fs::read_to_string(&file).ok()?;
     let _ = std::fs::remove_file(&file);
-    let value: serde_json::Value = serde_json::from_str(&data).ok()?;
-    value
-        .get("version")?
-        .as_str()
-        .map(str::trim)
-        .filter(|version| !version.is_empty())
-        .map(str::to_string)
+    confirmed_version(&data)
+}
+
+fn confirmed_version(data: &str) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_str(data).ok()?;
+    let expected = value.get("version")?.as_str()?.trim().trim_start_matches('v');
+    (expected == env!("CARGO_PKG_VERSION")).then(|| expected.to_owned())
 }
 
 fn set_progress(
@@ -325,17 +325,19 @@ fn download_file(
     Ok(())
 }
 
-fn copy_existing_tag_models(from_root: &std::path::Path, to_root: &std::path::Path, manifest: &Manifest) {
+fn copy_existing_tag_models(from_root: &std::path::Path, to_root: &std::path::Path, manifest: &Manifest) -> Result<(), String> {
+    std::fs::create_dir_all(to_root).map_err(|e| format!("Cannot stage tag models: {e}"))?;
     for model in &manifest.tag_models {
         let src = from_root.join(&model.file);
         let dst = to_root.join(&model.file);
-        if src.is_file() && !dst.exists() {
-            if let Some(parent) = dst.parent() {
-                let _ = std::fs::create_dir_all(parent);
-            }
-            let _ = std::fs::copy(&src, &dst);
+        if !dst.exists() {
+            std::fs::copy(&src, &dst).map_err(|e| format!("Cannot copy {}: {e}", model.file))?;
+        }
+        if !sha256_file(&dst)?.eq_ignore_ascii_case(&model.sha256) {
+            return Err(format!("Staged model differs from the manifest: {}", model.file));
         }
     }
+    Ok(())
 }
 
 fn run_command(mut command: std::process::Command) -> Result<(), String> {
@@ -347,19 +349,40 @@ fn run_command(mut command: std::process::Command) -> Result<(), String> {
     }
 }
 
+#[cfg(any(target_os = "windows", test))]
+fn extract_update_zip(
+    archive: &std::path::Path,
+    destination: &std::path::Path,
+) -> Result<(), String> {
+    let file = std::fs::File::open(archive).map_err(|e| e.to_string())?;
+    let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("open update zip: {e}"))?;
+    zip.extract(destination)
+        .map_err(|e| format!("Could not extract update archive: {e}"))
+}
+
 fn stage_download(
     manifest: &Manifest,
-    assets: &PlatformAssets,
-    archive: &PathBuf,
-    staging_root: &std::path::Path,
+    archive: &std::path::Path,
+    #[cfg(any(target_os = "linux", target_os = "windows"))] installed: portable::Package,
     target: &std::path::Path,
     use_core: bool,
 ) -> Result<PreparedUpdate, String> {
-    let extract = staging_root.join("extract");
-    let _ = std::fs::remove_dir_all(&extract);
-    std::fs::create_dir_all(&extract).map_err(|e| format!("create staging folder: {e}"))?;
+    let mut builder = tempfile::Builder::new();
+    builder.prefix(".assetvault-update-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    let staging = builder.tempdir_in(target.parent().ok_or("Invalid app location")?)
+        .map_err(|e| format!("Cannot stage beside the installed app: {e}"))?;
+    #[cfg(not(target_os = "macos"))]
+    let extract = staging.path().join("candidate");
+    #[cfg(not(target_os = "macos"))]
+    std::fs::create_dir(&extract).map_err(|e| format!("create staging folder: {e}"))?;
     #[cfg(target_os = "macos")]
     {
+        let extract = staging.path();
         run_command({
             let mut cmd = std::process::Command::new("ditto");
             cmd.arg("-x").arg("-k").arg(archive).arg(&extract);
@@ -381,7 +404,7 @@ fn stage_download(
                 &target.join("Contents/Resources/tags"),
                 &staged_app.join("Contents/Resources/tags"),
                 manifest,
-            );
+            )?;
         }
         run_command({
             let mut cmd = std::process::Command::new("codesign");
@@ -390,7 +413,11 @@ fn stage_download(
             cmd
         })
         .map_err(|e| format!("Staged update failed codesign verification: {e}"))?;
+        let receipt = recovery::Receipt::prepare(target, &staged_app, &manifest.version)?;
+        // Keep the previous app outside the disposable download cache after exchange.
+        let _ = staging.keep();
         Ok(PreparedUpdate {
+            receipt,
             version: manifest.version.clone(),
             staged: staged_app,
             target: target.to_path_buf(),
@@ -404,61 +431,24 @@ fn stage_download(
             cmd
         })
         .map_err(|e| format!("Could not extract update archive: {e}"))?;
-        let staged_dir = if extract.join("assetvault").is_file() {
-            extract.clone()
-        } else {
-            extract
-                .read_dir()
-                .ok()
-                .and_then(|mut entries| {
-                    entries.find_map(|entry| {
-                        let path = entry.ok()?.path();
-                        path.join("assetvault").is_file().then_some(path)
-                    })
-                })
-                .ok_or("Update archive did not contain assetvault")?
-        };
-        if use_core {
-            copy_existing_tag_models(
-                &target.join("tags"),
-                &staged_dir.join("tags"),
-                manifest,
-            );
-        }
-        Ok(PreparedUpdate {
-            version: manifest.version.clone(),
-            staged: staged_dir,
-            target: target.to_path_buf(),
-        })
     }
     #[cfg(target_os = "windows")]
+    extract_update_zip(archive, &extract)?;
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     {
-        let file = std::fs::File::open(archive).map_err(|e| e.to_string())?;
-        let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("open update zip: {e}"))?;
-        zip.extract(&extract)
-            .map_err(|e| format!("Could not extract update archive: {e}"))?;
-        let staged_dir = if extract.join("assetvault.exe").is_file() {
-            extract.clone()
-        } else {
-            extract
-                .read_dir()
-                .ok()
-                .and_then(|mut entries| {
-                    entries.find_map(|entry| {
-                        let path = entry.ok()?.path();
-                        path.join("assetvault.exe").is_file().then_some(path)
-                    })
-                })
-                .ok_or("Update archive did not contain assetvault.exe")?
-        };
+        #[cfg(target_os = "linux")]
+        let staged_dir = extract.join("AssetVault-linux-x86_64");
+        #[cfg(target_os = "windows")]
+        let staged_dir = extract;
         if use_core {
-            copy_existing_tag_models(
-                &target.join("tags"),
-                &staged_dir.join("tags"),
-                manifest,
-            );
+            copy_existing_tag_models(&target.join("tags"), &staged_dir.join("tags"), manifest)?;
         }
+        let packages = portable::Pair::prepare(installed, target, &staged_dir)?;
+        let receipt = recovery::Receipt::prepare(target, &staged_dir, &manifest.version)?;
+        let _ = staging.keep();
         Ok(PreparedUpdate {
+            receipt,
+            packages,
             version: manifest.version.clone(),
             staged: staged_dir,
             target: target.to_path_buf(),
@@ -473,28 +463,50 @@ fn download_and_stage(
     shared: Arc<Mutex<SharedProgress>>,
 ) -> Result<PreparedUpdate, String> {
     set_progress(&shared, "preparing", 0, 0);
-    let use_core = installed_tag_models_match(&manifest);
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    let installed = portable::Package::installed(&target)?;
+    let use_core = installed_tag_models_match(&manifest, &target);
     let (file, sha, size) = if use_core {
         (&assets.core_file, &assets.core_sha256, assets.core_size)
     } else {
         (&assets.full_file, &assets.full_sha256, assets.full_size)
     };
-    let staging_root = cache_dir().join(&manifest.version);
-    let _ = std::fs::remove_dir_all(&staging_root);
-    let archive = staging_root.join(file);
+    let cache = cache_dir();
+    std::fs::create_dir_all(&cache).map_err(|e| format!("Cannot create update cache: {e}"))?;
+    let download = tempfile::tempdir_in(cache).map_err(|e| format!("Cannot stage download: {e}"))?;
+    let archive = download.path().join("release.archive");
     let url = format!("{RELEASE_BASE}/download/v{}/{file}", manifest.version);
     set_progress(&shared, "downloading", 0, size);
     download_file(&url, &archive, sha, &shared)?;
     set_progress(&shared, "extracting", size, size);
-    stage_download(&manifest, &assets, &archive, &staging_root, &target, use_core)
+    stage_download(
+        &manifest, &archive,
+        #[cfg(any(target_os = "linux", target_os = "windows"))]
+        installed,
+        &target, use_core,
+    )
 }
 
 impl PhotosApp {
+    pub(super) fn confirm_update(&mut self, cx: &mut Context<Self>) -> Option<String> {
+        let legacy = take_installed_marker();
+        let Some(launch) = recovery::launch() else { return legacy };
+        self.update.backup = Some(launch.current.clone());
+        if !launch.updated { return legacy; }
+        // Let the UI settle. Exiting early conservatively leaves older copies alone.
+        cx.spawn(async move |_, cx| {
+            cx.background_executor().timer(Duration::from_secs(30)).await;
+            cx.background_executor().spawn(async move { launch.retire() }).await;
+        }).detach();
+        Some(env!("CARGO_PKG_VERSION").into())
+    }
+
     pub(crate) fn check_for_updates(&mut self, cx: &mut Context<Self>) {
         if self.update.busy {
             return;
         }
         self.update = UpdateState {
+            backup: self.update.backup.take(),
             busy: true,
             phase: "checking".into(),
             message: "Checking for updates…".into(),
@@ -509,6 +521,13 @@ impl PhotosApp {
             this.update_in(cx, |app, window, cx| {
                 app.update.busy = false;
                 match result {
+                    Ok(manifest)
+                        if newer_version(&manifest.version, env!("CARGO_PKG_VERSION"))
+                            && manifest.compatible_assets().is_none() =>
+                    {
+                        app.update.error(INCOMPATIBLE_UPDATE);
+                        window.push_notification(Notification::error(INCOMPATIBLE_UPDATE), cx);
+                    }
                     Ok(manifest) => {
                         if newer_version(&manifest.version, env!("CARGO_PKG_VERSION")) {
                             app.update.phase = "available".into();
@@ -562,11 +581,8 @@ impl PhotosApp {
         let Some(manifest) = self.update.manifest.clone() else {
             return;
         };
-        let Some(assets) = manifest.platforms.get(platform_key()).cloned() else {
-            self.update.error(format!(
-                "No update archive is published for this platform ({}).",
-                platform_key()
-            ));
+        let Some(assets) = manifest.compatible_assets().cloned() else {
+            self.update.error(INCOMPATIBLE_UPDATE);
             cx.notify();
             return;
         };
@@ -681,7 +697,7 @@ impl PhotosApp {
         };
         match spawn_install_helper(&prepared) {
             Ok(()) => {
-                write_installed_marker(&prepared.version);
+                prepared.receipt.record(&prepared.target);
                 cx.quit();
             }
             Err(error) => {
@@ -706,6 +722,23 @@ impl PhotosApp {
                         "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
                     )),
             );
+        if let Some(backup) = &state.backup {
+            let backup = backup.clone();
+            content = content
+                .child(div().text_xs().text_color(cx.theme().muted_foreground)
+                    .child(format!("Recovery · v{} retained. Quit AssetVault before restoring the previous installation.", backup.previous)))
+                .child(Button::new("reveal-update-backup").small().outline()
+                    .label("Show previous installation")
+                    .on_click(cx.listener(move |app, _, _, cx| {
+                        if current_install_target().is_ok_and(|target| backup.available(&target)) {
+                            cx.reveal_path(&backup.backup);
+                        } else {
+                            app.update.backup = None;
+                            app.update.message = "The previous installation is no longer available.".into();
+                            cx.notify();
+                        }
+                    })));
+        }
         if !state.message.is_empty() {
             content = content.child(
                 div()
@@ -759,71 +792,33 @@ fn spawn_install_helper(prepared: &PreparedUpdate) -> Result<(), String> {
     let pid = std::process::id();
     let target = &prepared.target;
     let staged = &prepared.staged;
+    if !prepared.receipt.ready(target, staged) {
+        return Err("Installation or staged update changed. Download the update again.".into());
+    }
     #[cfg(target_os = "macos")]
     {
-        let script = r#"pid="$1"; target="$2"; staged="$3"
-while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
-rm -rf "$target" && ditto "$staged" "$target" && open "$target"
+        let script = r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+/usr/bin/open "$2" || /usr/bin/open "$3"
 "#;
-        std::process::Command::new("/bin/sh")
-            .arg("-c")
-            .arg(script)
-            .arg("sh")
-            .arg(pid.to_string())
-            .arg(target)
-            .arg(staged)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map_err(|e| format!("Could not start update helper: {e}"))?;
-        Ok(())
+        exchange::install(target, staged, || {
+            std::process::Command::new("/bin/sh")
+                .arg("-c").arg(script).arg("sh")
+                .arg(pid.to_string()).arg(target).arg(staged)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+                .map_err(|e| format!("Could not start update helper: {e}"))?;
+            Ok(())
+        })
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     {
-        let script = r#"pid="$1"; target="$2"; staged="$3"
-while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
-cp -a "$staged"/. "$target"/ && chmod +x "$target/assetvault" && "$target/assetvault" >/dev/null 2>&1 &
-"#;
-        std::process::Command::new("/bin/sh")
-            .arg("-c")
-            .arg(script)
-            .arg("sh")
-            .arg(pid.to_string())
-            .arg(target)
-            .arg(staged)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map_err(|e| format!("Could not start update helper: {e}"))?;
-        Ok(())
-    }
-    #[cfg(target_os = "windows")]
-    {
-        let script_path = staged.with_extension("update-helper.ps1");
-        let script = r#"param([int]$ProcessId,[string]$Source,[string]$Target)
-Wait-Process -Id $ProcessId -ErrorAction SilentlyContinue
-Copy-Item -Path (Join-Path $Source '*') -Destination $Target -Recurse -Force
-Start-Process (Join-Path $Target 'assetvault.exe')
-"#;
-        std::fs::write(&script_path, script).map_err(|e| format!("write update helper: {e}"))?;
-        use std::os::windows::process::CommandExt;
-        const DETACHED_PROCESS: u32 = 0x00000008;
-        const CREATE_NEW_PROCESS_GROUP: u32 = 0x00000200;
-        std::process::Command::new("powershell")
-            .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
-            .arg(&script_path)
-            .arg("-ProcessId")
-            .arg(pid.to_string())
-            .arg("-Source")
-            .arg(staged)
-            .arg("-Target")
-            .arg(target)
-            .creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP)
-            .spawn()
-            .map_err(|e| format!("Could not start update helper: {e}"))?;
-        Ok(())
+        prepared.packages.check(target, staged)?;
+        #[cfg(windows)]
+        return portable::install(pid, target, staged, &prepared.packages);
+        #[cfg(target_os = "linux")]
+        portable::install(pid, target, staged)
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
     {
@@ -837,12 +832,87 @@ mod tests {
     use super::*;
 
     #[test]
+    fn notification_requires_the_running_version() {
+        let running = env!("CARGO_PKG_VERSION");
+        let data = serde_json::json!({"version":running}).to_string();
+        assert_eq!(confirmed_version(&data).as_deref(), Some(running));
+        assert!(confirmed_version(r#"{"version":"999.0.0"}"#).is_none());
+        assert!(confirmed_version("invalid").is_none());
+    }
+
+    #[test]
+    fn core_update_requires_a_complete_matching_model() {
+        let temp = tempfile::tempdir().unwrap();
+        let target = temp.path().join("staged");
+        let file = temp.path().join("model.onnx");
+        std::fs::write(&file, b"test").unwrap();
+        let manifest = Manifest {
+            version: "1".into(), platforms: HashMap::new(),
+            tag_models: vec![ModelHash { file: "model.onnx".into(), sha256: sha256_file(&file).unwrap() }],
+        };
+        assert!(!installed_tag_models_match(&manifest, &target));
+        #[cfg(target_os = "macos")]
+        let tags = target.join("Contents/Resources/tags");
+        #[cfg(not(target_os = "macos"))]
+        let tags = target.join("tags");
+        copy_existing_tag_models(temp.path(), &tags, &manifest).unwrap();
+        assert!(installed_tag_models_match(&manifest, &target));
+        copy_existing_tag_models(temp.path(), &target, &manifest).unwrap();
+        std::fs::write(target.join("model.onnx"), b"bad").unwrap();
+        assert!(copy_existing_tag_models(temp.path(), &target, &manifest).is_err());
+        std::fs::remove_file(file).unwrap();
+        assert!(copy_existing_tag_models(temp.path(), &temp.path().join("empty"), &manifest).is_err());
+    }
+
+    #[test]
     fn version_comparison_handles_prerelease_and_missing_parts() {
         assert!(newer_version("0.5.0", "0.4.0"));
         assert!(!newer_version("0.4.0", "0.4.0"));
         assert!(!newer_version("0.3.9", "0.4.0"));
         assert!(newer_version("1.0.0-beta", "0.9.9"));
         assert!(newer_version("0.4.10", "0.4.9"));
+    }
+
+    #[test]
+    fn published_manifest_still_verifies_and_modified_bytes_do_not() {
+        // Public release assets, not a test-only verifier or signing key.
+        let bytes = include_bytes!("../tests/fixtures/v0.5.2/latest.json");
+        let signature = include_str!("../tests/fixtures/v0.5.2/latest.json.sig");
+        verify_manifest(bytes, signature).unwrap();
+        let manifest: Manifest = serde_json::from_slice(bytes).unwrap();
+        assert_eq!(manifest.version, "0.5.2");
+        assert_eq!(manifest.platforms.len(), 3);
+        assert!(manifest.compatible_assets().is_none());
+        let mut changed = bytes.to_vec();
+        changed.push(b' '); // Still valid JSON, but not the signed bytes.
+        assert!(verify_manifest(&changed, signature).is_err());
+    }
+
+    #[test]
+    fn windows_update_zip_extracts_nested_resources_and_rejects_truncation() {
+        use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
+        let tmp = tempfile::tempdir().unwrap();
+        let archive = tmp.path().join("release.zip");
+        let mut zip = ZipWriter::new(std::fs::File::create(&archive).unwrap());
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        let files = [
+            "assetvault.exe",
+            "tags/labels.txt",
+            "faces/licenses/test.txt",
+        ];
+        for name in files {
+            zip.start_file(name, options).unwrap();
+            zip.write_all(name.as_bytes()).unwrap();
+        }
+        drop(zip.finish().unwrap());
+        let dest = tmp.path().join("candidate");
+        std::fs::create_dir(&dest).unwrap();
+        extract_update_zip(&archive, &dest).unwrap();
+        for name in files {
+            assert_eq!(std::fs::read(dest.join(name)).unwrap(), name.as_bytes());
+        }
+        std::fs::write(&archive, b"PK").unwrap();
+        assert!(extract_update_zip(&archive, &tmp.path().join("invalid")).is_err());
     }
 
     #[test]

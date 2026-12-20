@@ -203,7 +203,7 @@ pub(crate) struct LibraryReader {
     file: File,
     library_id: LibraryId,
     keys: Keys,
-    blobs: HashMap<ItemId, (u64, u64)>,
+    blobs: Mutex<HashMap<ItemId, (u64, u64)>>,
     thumbs: Mutex<HashMap<ItemId, (u64, u64)>>,
     embeds: Mutex<HashMap<ItemId, (u64, u64)>>,
 }
@@ -212,7 +212,7 @@ impl std::fmt::Debug for LibraryReader {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
             .debug_struct("LibraryReader")
-            .field("items", &self.blobs.len())
+            .field("items", &self.blobs.lock().map(|blobs| blobs.len()).ok())
             .finish_non_exhaustive()
     }
 }
@@ -230,21 +230,26 @@ impl LibraryReader {
             file: File::open(path)?,
             library_id,
             keys,
-            blobs,
+            blobs: Mutex::new(blobs),
             thumbs: Mutex::new(thumbs),
             embeds: Mutex::new(embeds),
         })
     }
 
-    pub(crate) fn remember_embedding(&self, id: ItemId, offset: u64, len: u64) {
-        if let Ok(mut embeds) = self.embeds.lock() {
-            embeds.insert(id, (offset, len));
+    pub(super) fn remember_blob(&self, id: ItemId, offset: u64, len: u64) {
+        self.blobs.lock().unwrap_or_else(|e| e.into_inner()).insert(id, (offset, len));
+    }
+
+    pub(crate) fn remember_embeddings(&self, entries: &[super::StoredEmbedding]) {
+        let mut embeds = self.embeds.lock().unwrap_or_else(|e| e.into_inner());
+        for entry in entries {
+            embeds.insert(entry.id, (entry.embedding.offset, entry.embedding.len));
         }
     }
 
     pub(crate) fn embedding_bytes(&self, id: &ItemId) -> Option<Vec<u8>> {
         let (offset, len) = {
-            let embeds = self.embeds.lock().ok()?;
+            let embeds = self.embeds.lock().unwrap_or_else(|e| e.into_inner());
             *embeds.get(id)?
         };
 
@@ -275,7 +280,8 @@ impl LibraryReader {
     }
 
     pub(crate) fn bytes(&self, id: &ItemId) -> Result<Vec<u8>, LibraryError> {
-        let (offset, len) = *self.blobs.get(id).ok_or(LibraryError::NoSuchItem)?;
+        let (offset, len) = *self.blobs.lock().unwrap_or_else(|e| e.into_inner())
+            .get(id).ok_or(LibraryError::NoSuchItem)?;
 
         read_blob(&self.file, &self.library_id, &self.keys, offset, len)
     }

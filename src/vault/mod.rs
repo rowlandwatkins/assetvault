@@ -9,8 +9,11 @@
 pub mod platform;
 pub(crate) mod catalogue;
 pub(crate) mod compact;
+mod compaction_stage;
 pub(crate) mod crypto;
 pub(crate) mod format;
+mod import;
+pub(crate) use import::{ImportWriter, Imported};
 pub(crate) mod reader;
 pub(crate) mod writer;
 
@@ -136,7 +139,7 @@ struct AppendState {
     epoch: u64,
 }
 
-pub(crate) struct ThumbnailWriter {
+pub(crate) struct ItemWriter {
     file: File,
     library_id: LibraryId,
     keys: Keys,
@@ -172,6 +175,47 @@ impl std::fmt::Debug for Library {
             .field("path", &self.path)
             .field("entries", &self.catalogue.len())
             .finish_non_exhaustive()
+    }
+}
+
+/// Keep the writer lease on the physical file, including through cloned writer handles.
+/// Read-only LibraryReader snapshots use independent handles and never take a lease.
+fn open_writer(path: &Path, create: bool) -> Result<File, LibraryError> {
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).create_new(create);
+    let busy = || std::io::Error::new(std::io::ErrorKind::WouldBlock,
+        "This vault is already open for writing. Close it in the other window or application first.");
+    // Windows byte-range locks also block reads via separate decoder handles.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.share_mode(1 | 4); // FILE_SHARE_READ | FILE_SHARE_DELETE (compaction)
+    }
+    #[cfg(not(windows))]
+    {
+        // A concurrent fork can briefly inherit the final writer descriptor
+        // until exec closes it. Retry only contention, never bypass the lease.
+        // Reopen the path on each retry in case compaction exchanged the file.
+        for delay in [0, 1, 2, 4, 8, 16] {
+            if delay != 0 {
+                std::thread::sleep(std::time::Duration::from_millis(delay));
+            }
+            let file = options.open(path)?;
+            match file.try_lock() {
+                Ok(()) => return Ok(file),
+                Err(std::fs::TryLockError::WouldBlock) if !create => continue,
+                Err(std::fs::TryLockError::WouldBlock) => return Err(busy().into()),
+                Err(std::fs::TryLockError::Error(error)) => return Err(error.into()),
+            }
+        }
+        Err(busy().into())
+    }
+    #[cfg(windows)]
+    {
+        Ok(options.open(path).map_err(|error| {
+            if error.raw_os_error() == Some(32) { return busy(); } // ERROR_SHARING_VIOLATION
+            error
+        })?)
     }
 }
 
@@ -219,11 +263,7 @@ impl Library {
         header[WRAP_NONCE_AT..WRAP_NONCE_AT + NONCE_LEN].copy_from_slice(&wrap_nonce);
         header[WRAPPED_KEY_AT..WRAPPED_KEY_AT + WRAPPED_KEY_LEN].copy_from_slice(&wrapped);
 
-        let file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create_new(true)
-            .open(path)?;
+        let file = open_writer(path, true)?;
 
         write_all_at(&file, &header, 0)?;
 
@@ -244,7 +284,7 @@ impl Library {
     }
 
     pub(crate) fn unlock(path: &Path, password: &str) -> Result<Self, LibraryError> {
-        let file = OpenOptions::new().read(true).write(true).open(path)?;
+        let file = open_writer(path, false)?;
 
         let mut header = [0u8; HEADER_LEN];
         read_exact_at(&file, &mut header, 0).map_err(|_| LibraryError::NotALibrary)?;
@@ -294,8 +334,6 @@ impl Library {
         }
 
         let catalogue = replay(&file, &library_id, &keys, &commit)?;
-
-        compact::sweep_scratch(path);
 
         Ok(Self {
             path: path.to_path_buf(),
@@ -447,26 +485,54 @@ impl Library {
             .collect()
     }
 
+    #[cfg(test)]
     pub(crate) fn set_embedding(
         &mut self,
         write: EmbeddingWrite,
     ) -> Result<(u64, u64), LibraryError> {
-        if self.catalogue.find(&write.id).is_none() {
-            return Err(LibraryError::NoSuchItem);
-        }
-
         let stored = self
-            .embedding_writer()?
-            .store(vec![write])?
+            .set_embeddings(vec![write])?
             .into_iter()
             .next()
             .ok_or(LibraryError::Corrupt(
                 "embedding write returned no location",
             ))?;
 
-        self.remember_embedding(stored);
-
         Ok((stored.embedding.offset, stored.embedding.len))
+    }
+
+    /// Validate the entire edit before writing. The writer appends all pairs
+    /// under one lock and publishes one commit before we change the catalogue.
+    pub(crate) fn set_embeddings(
+        &mut self,
+        writes: Vec<EmbeddingWrite>,
+    ) -> Result<Vec<StoredEmbedding>, LibraryError> {
+        let writer = self.embedding_writer()?;
+        if let [write] = writes.as_slice() {
+            if self.catalogue.find(&write.id).is_none() {
+                return Err(LibraryError::NoSuchItem);
+            }
+            let stored = writer.store(writes)?;
+            self.remember_embedding(stored[0]);
+            return Ok(stored);
+        }
+        // Avoid scanning the entire catalogue for each photo in a large merge.
+        let mut pending: std::collections::HashMap<_, _> = writes.iter().enumerate()
+            .map(|(i, write)| (write.id, i)).collect();
+        let mut slots = Vec::with_capacity(writes.len());
+        for (id, slot) in self.catalogue.embedding_slots() {
+            if let Some(i) = pending.remove(&id) {
+                slots.push((i, slot));
+            }
+        }
+        if slots.len() != writes.len() {
+            return Err(LibraryError::NoSuchItem);
+        }
+        let stored = writer.store(writes)?;
+        for (i, slot) in slots {
+            *slot = Some(stored[i].embedding);
+        }
+        Ok(stored)
     }
 
     pub(crate) fn embedding_writer(&self) -> Result<EmbeddingWriter, LibraryError> {
@@ -494,10 +560,10 @@ impl Library {
             .count()
     }
 
-    pub(crate) fn thumbnail_writer(&self) -> Result<ThumbnailWriter, LibraryError> {
+    pub(crate) fn thumbnail_writer(&self) -> Result<ItemWriter, LibraryError> {
         let epoch = self.append_state()?.epoch;
 
-        Ok(ThumbnailWriter {
+        Ok(ItemWriter {
             file: self.file.try_clone()?,
             library_id: self.library_id,
             keys: self.keys.clone(),
@@ -547,42 +613,11 @@ impl Library {
             return Ok(existing.id);
         }
 
-        let mut append = self.append_state()?;
-        let blob_offset = append.commit.log_len;
-        let entry = EntryRecord {
-            id: new_item_id(),
-            blob_offset,
-            blob_len: bytes.len() as u64,
-            content_hash: hash,
-            added_at: now_seconds(),
-            original_mtime,
-            name: name.to_owned(),
-        };
-
-        let records = [
-            PendingRecord {
-                kind: RecordKind::Blob,
-                plaintext: bytes.to_vec(),
-            },
-            PendingRecord {
-                kind: RecordKind::Entry,
-                plaintext: entry.encode(),
-            },
-        ];
-
-        let id = entry.id;
-        let (commit, _) = append_group(
-            &self.file,
-            &self.library_id,
-            &self.keys,
-            append.commit,
-            &records,
-            self.pad_blobs,
+        let imported = self.thumbnail_writer()?.append_item(
+            name.to_owned(), original_mtime, bytes.to_vec(), hash, None,
         )?;
-        append.commit = commit;
-        drop(append);
-        self.catalogue.insert(entry);
-
+        let id = imported.entry.id;
+        self.catalogue.insert(imported.entry);
         Ok(id)
     }
 
@@ -669,17 +704,28 @@ impl Library {
         let mut append = append_state
             .lock()
             .map_err(|_| LibraryError::Corrupt("the library write state is unavailable"))?;
+        compaction_stage::check_file(&self.path, &self.file)?;
         let bytes_before = self.file_len();
 
         let mut header = [0u8; HEADER_LEN];
         read_exact_at(&self.file, &mut header, 0)?;
+        // A worker can release the append lock before the foreground receives
+        // its catalogue changes. Never rewrite from that older snapshot.
+        if read_commit(&header, &self.library_id, &self.keys)? != append.commit
+            || replay(&self.file, &self.library_id, &self.keys, &append.commit)?.entries()
+                != self.catalogue.entries()
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::WouldBlock,
+                "Vault changes are pending. Finish background work or reopen before compacting.",
+            ).into());
+        }
         header[COMMIT_BLOCK_AT..].fill(0);
         header[format::FLAGS_AT..format::FLAGS_AT + 4]
             .copy_from_slice(&(if self.pad_blobs { FLAG_PAD_BLOBS } else { 0 }).to_le_bytes());
 
-        let scratch = compact::scratch_path(&self.path);
-
-        let outcome = compact::rewrite(
+        let (stage, replacement) = compaction_stage::Stage::new(&self.path)?;
+        let (commit, entries) = compact::rewrite(
             compact::Rewrite {
                 source: &self.file,
                 header: &header,
@@ -689,23 +735,12 @@ impl Library {
                 padded: self.pad_blobs,
                 progress,
             },
-            &scratch,
-        );
+            &replacement,
+        )?;
+        stage.install(&self.file, &replacement)?;
 
-        let (commit, entries) = match outcome {
-            Ok(result) => result,
-            Err(error) => {
-                let _ = std::fs::remove_file(&scratch);
-                return Err(error);
-            }
-        };
-
-        if let Err(error) = std::fs::rename(&scratch, &self.path) {
-            let _ = std::fs::remove_file(&scratch);
-            return Err(LibraryError::Io(error));
-        }
-
-        self.file = OpenOptions::new().read(true).write(true).open(&self.path)?;
+        // The replacement was leased before publication; never reopen by name.
+        self.file = replacement;
         append.commit = commit;
         append.epoch = append.epoch.wrapping_add(1);
         drop(append);
@@ -754,7 +789,7 @@ impl Library {
     }
 }
 
-impl ThumbnailWriter {
+impl ItemWriter {
     pub(crate) fn store(
         self,
         thumbnails: Vec<ThumbnailWrite>,
@@ -929,6 +964,9 @@ fn now_seconds() -> u64 {
 }
 
 #[cfg(test)]
+mod face_edit_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::vault::catalogue::Entry;
@@ -985,6 +1023,45 @@ mod tests {
 
     fn unlock(temp: &TempLibrary) -> Result<Library, LibraryError> {
         Library::unlock(temp.path(), "correct horse")
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn reopening_tolerates_a_briefly_retained_writer_descriptor() {
+        let temp = TempLibrary::new();
+        let library = create(&temp);
+        let inherited = library.file.try_clone().unwrap();
+        drop(library);
+        std::thread::scope(|scope| {
+            scope.spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(3));
+                drop(inherited);
+            });
+            let reopened = unlock(&temp).unwrap();
+            assert!(reopened.is_empty());
+        });
+    }
+
+    #[test]
+    fn writer_lease_covers_aliases_and_compaction_but_allows_readers() {
+        let temp = TempLibrary::new();
+        let mut library = create(&temp);
+        let id = library.add("test", 1, b"file").unwrap();
+        let reader = library.reader().unwrap();
+        let busy = |path: &Path| assert!(matches!(Library::unlock(path, "correct horse"),
+            Err(LibraryError::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock));
+        busy(temp.path());
+        let alias = TempLibrary::new();
+        std::fs::hard_link(temp.path(), alias.path()).unwrap();
+        busy(alias.path());
+        std::fs::remove_file(alias.path()).unwrap();
+        library.compact().unwrap();
+        busy(temp.path());
+        assert_eq!(reader.bytes(&id).unwrap(), b"file");
+        drop(library);
+        let reopened = unlock(&temp).unwrap();
+        busy(temp.path());
+        assert_eq!(reopened.blob(&id).unwrap(), b"file");
     }
 
     #[test]
@@ -1388,6 +1465,7 @@ mod tests {
 
         assert_eq!(result.entries.len(), 5);
         assert!(result.bytes_after < result.bytes_before);
+        drop(library);
 
         let reopened = Library::unlock(temp.path(), "correct horse").unwrap();
 
@@ -1403,7 +1481,7 @@ mod tests {
             assert_eq!(found.original_mtime, entry.original_mtime);
             assert_eq!(
                 reopened.blob(&entry.id).unwrap(),
-                library.blob(&entry.id).unwrap()
+                vec![entry.original_mtime as u8; 900]
             );
         }
 
@@ -1439,13 +1517,14 @@ mod tests {
                 padded: false,
                 progress: &std::sync::atomic::AtomicUsize::new(0),
             },
-            &scratch,
+            &open_writer(&scratch, true).unwrap(),
         );
 
         assert!(failed.is_err(), "a bad offset should stop the rewrite");
         let _ = std::fs::remove_file(&scratch);
 
         assert_eq!(temp.bytes(), original, "the library must be byte-identical");
+        drop(library);
 
         let reopened = Library::unlock(temp.path(), "correct horse").unwrap();
         assert_eq!(reopened.len(), 2);
@@ -1460,6 +1539,7 @@ mod tests {
         let result = library.compact().unwrap();
 
         assert_eq!(result.entries.len(), 1);
+        drop(library);
         assert_eq!(
             Library::unlock(temp.path(), "correct horse").unwrap().len(),
             1
@@ -1476,6 +1556,7 @@ mod tests {
         library.compact().unwrap();
 
         assert_eq!(temp.len(), HEADER_LEN as u64);
+        drop(library);
         assert!(Library::unlock(temp.path(), "correct horse")
             .unwrap()
             .is_empty());
@@ -1571,6 +1652,7 @@ mod tests {
             Library::create_with(temp.path(), "correct horse", cheap(), true).unwrap();
         let id = library.add("a.png", 0, &awkward).unwrap();
         library.compact().unwrap();
+        drop(library);
 
         let reopened = Library::unlock(temp.path(), "correct horse").unwrap();
 
@@ -2153,6 +2235,7 @@ mod tests {
 
         let result = library.compact().unwrap();
         assert_eq!(result.entries.len(), 4);
+        drop(library);
 
         let reopened = Library::unlock(temp.path(), "correct horse").unwrap();
         let reader = reopened.reader().unwrap();

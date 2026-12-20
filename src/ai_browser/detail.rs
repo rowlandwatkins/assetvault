@@ -96,8 +96,7 @@ impl PhotosApp {
         let id = player.id;
         self.video_player = Some(player);
         cx.spawn(async move |this, cx| {
-            use futures::StreamExt as _;
-            while let Some(update) = updates.next().await {
+            while let Some(update) = updates.recv().await {
                 if this
                     .update(cx, |app, cx| app.apply_video_update(id, update, cx))
                     .is_err()

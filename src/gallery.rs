@@ -82,7 +82,7 @@ pub(super) struct FaceEdit {
     image_size: (u32, u32),
     scale: (f32, f32),
     drag: Option<FaceDrag>,
-    saving: bool,
+    saving: Option<Arc<()>>,
     error: Option<String>,
 }
 
@@ -250,7 +250,7 @@ impl PhotosApp {
             image_size: (0, 0),
             scale: (1.0, 1.0),
             drag: None,
-            saving: false,
+            saving: None,
             error: None,
         });
         self.show_controls(cx);
@@ -345,43 +345,7 @@ impl PhotosApp {
                     prompt.error = None;
                 }
                 cx.notify();
-                let Some(vi) = self.current_vault else {
-                    if let Some(prompt) = self.gallery.reassign.as_mut() {
-                        prompt.saving = false;
-                        prompt.error = Some("The vault is locked or closed.".into());
-                    }
-                    return;
-                };
-                let outcome = (|| -> Result<(), String> {
-                    let Some(session) = self
-                        .vaults
-                        .get_mut(vi)
-                        .and_then(|slot| slot.session.as_mut())
-                    else {
-                        return Err("The vault is locked or closed.".into());
-                    };
-                    let Some(affected) = (match session.vault_faces.move_face_to_person(
-                        *item,
-                        *index,
-                        target_id,
-                    ) {
-                        Ok(affected) => Some(affected),
-                        Err(error) => return Err(error),
-                    }) else {
-                        return Ok(());
-                    };
-                    for item_id in &affected {
-                        let records = session.vault_faces.records_for_item(item_id).to_vec();
-                        crate::faces::vault::persist_item(
-                            &mut session.library,
-                            &session.reader,
-                            *item_id,
-                            &records,
-                        )?;
-                    }
-                    Ok(())
-                })();
-                outcome
+                self.edit_vault_faces(|faces| faces.move_face_to_person(*item, *index, target_id))
             }
         };
         match result {
@@ -571,7 +535,7 @@ impl PhotosApp {
 
     fn start_face_drag(&mut self, kind: FaceDragKind, position: [f32; 2]) {
         if let Some(edit) = &mut self.face_edit {
-            if !edit.saving {
+            if edit.saving.is_none() {
                 edit.drag = Some(FaceDrag {
                     kind,
                     last: position,
@@ -646,7 +610,7 @@ impl PhotosApp {
         let Some(edit) = self.face_edit.as_ref() else {
             return;
         };
-        if edit.saving {
+        if edit.saving.is_some() {
             return;
         }
         let source = edit.source.clone();
@@ -667,8 +631,9 @@ impl PhotosApp {
             cx.notify();
             return;
         }
+        let request = Arc::new(());
         if let Some(edit) = &mut self.face_edit {
-            edit.saving = true;
+            edit.saving = Some(request.clone());
             edit.error = None;
             edit.drag = None;
         }
@@ -739,7 +704,9 @@ impl PhotosApp {
                 })
                 .await;
             this.update_in(cx, |app, window, cx| {
-                if !app.face_edit.as_ref().is_some_and(|edit| edit.saving) {
+                if !app.face_edit.as_ref().and_then(|edit| edit.saving.as_ref())
+                    .is_some_and(|pending| Arc::ptr_eq(pending, &request))
+                {
                     return;
                 }
                 let applied: Result<(), String> = match result {
@@ -754,43 +721,13 @@ impl PhotosApp {
                             })
                         }
                         FaceEditSource::Vault { item, index } => {
-                            let Some(reader) = &reader else {
-                                return;
-                            };
-                            let Some(vi) = app.vaults.iter().position(|slot| {
-                                slot.session
-                                    .as_ref()
-                                    .is_some_and(|session| Arc::ptr_eq(&session.reader, reader))
-                            }) else {
-                                if let Some(edit) = &mut app.face_edit {
-                                    edit.saving = false;
-                                    edit.error =
-                                        Some("The vault was locked or closed during the update.".into());
-                                }
-                                cx.notify();
-                                return;
-                            };
-                            let some_result = (|| -> Result<(), String> {
-                                let session = app.vaults[vi].session.as_mut().unwrap();
-                                let affected =
-                                    session
-                                        .vault_faces
-                                        .replace_face(*item, *index, &face, crop)?;
-                                for item_id in &affected {
-                                    let records = session
-                                        .vault_faces
-                                        .records_for_item(item_id)
-                                        .to_vec();
-                                    crate::faces::vault::persist_item(
-                                        &mut session.library,
-                                        &session.reader,
-                                        *item_id,
-                                        &records,
-                                    )?;
-                                }
-                                Ok(())
-                            })();
-                            some_result
+                            if app.active_vault().zip(reader.as_ref()).is_some_and(|(session, owner)| {
+                                Arc::ptr_eq(&session.reader, owner)
+                            }) {
+                                app.edit_vault_faces(|faces| faces.replace_face(*item, *index, &face, crop))
+                            } else {
+                                Err("The active vault changed during the update.".into())
+                            }
                         }
                     },
                     Err(error) => Err(error),
@@ -810,7 +747,7 @@ impl PhotosApp {
                     }
                     Err(error) => {
                         if let Some(edit) = &mut app.face_edit {
-                            edit.saving = false;
+                            edit.saving = None;
                             edit.error = Some(error);
                         }
                     }
@@ -1460,7 +1397,7 @@ impl PhotosApp {
             }))
             .child(content);
         if let Some(edit) = &self.face_edit {
-            let saving = edit.saving;
+            let saving = edit.saving.is_some();
             let error = edit.error.clone();
             let mut bar = v_flex()
                 .absolute()

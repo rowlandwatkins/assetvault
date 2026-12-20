@@ -1,0 +1,71 @@
+{
+  "packages": {
+    "mingw-w64-gcc": {
+      "version": "16.2.0-2",
+      "archive": "mingw-w64-gcc-16.2.0-2-x86_64.pkg.tar.zst",
+      "sha256": "9fde71b655105ed8704fb1494a39f3b94d0a138df9dface881588e6cef4886f1",
+      "signature_sha256": "da45c9ac9f019887d23ded41e15504d9f53a358dcb2c10ac26e1987a2431a391",
+      "signer": "B5971F2C5C10A9A08C60030F786C63F330D7CB92",
+      "recipe": "https://gitlab.archlinux.org/archlinux/packaging/packages/mingw-w64-gcc/-/raw/16.2.0-2/PKGBUILD",
+      "recipe_sha256": "d19a304fbd66ffc0a4deeb937525f09b44258b4a649a9b0b155805799b0aaa54",
+      "source": "gcc",
+      "dlls": {
+        "libgcc_s_seh-1.dll": "5f813df94a08b93cf92d6afe06030037a4751ef16de23d499657b354b69c7ad1",
+        "libstdc++-6.dll": "5b1960159935ad8b44502ca1e0e67b10b47b24b9247614c1a7713bdf6f6cfe29"
+      }
+    },
+    "mingw-w64-winpthreads": {
+      "version": "14.0.0-1",
+      "archive": "mingw-w64-winpthreads-14.0.0-1-any.pkg.tar.zst",
+      "sha256": "21a4dd95e8a5f0b802d8585e59024f2cfbbd435cee31ed31b511159d9d10579b",
+      "signature_sha256": "95ebd3c4ad1a68b1562336f898371ed955dbc91baf2098b48c1e2fab7cd3fc7e",
+      "signer": "D2E95FEC015CF1F911AAAB0C3D4C5008BB5C8D29",
+      "recipe": "https://gitlab.archlinux.org/archlinux/packaging/packages/mingw-w64-winpthreads/-/raw/14.0.0-1/PKGBUILD",
+      "recipe_sha256": "c46dd98678fc53ac101a3368ebfb4fd28aa10efc17d575f8501a3bc252c79da1",
+      "source": "mingw",
+      "dlls": {
+        "libwinpthread-1.dll": "9230fabfb5b5909d6f223327d2ac72cf17e161dfe51e9c7537517ae61a05e62e"
+      }
+    },
+    "mingw-w64-headers": {
+      "version": "14.0.0-1",
+      "archive": "mingw-w64-headers-14.0.0-1-any.pkg.tar.zst",
+      "sha256": "5b8d6e83aa5c3b456d96a12a4af51518ddd71600d66048ced4b34c0b40a3fb19",
+      "signature_sha256": "f0a3832f932193de5570f989d0576a1343f3fa8b756e8f85267b40573a54c176",
+      "signer": "D2E95FEC015CF1F911AAAB0C3D4C5008BB5C8D29",
+      "recipe": "https://gitlab.archlinux.org/archlinux/packaging/packages/mingw-w64-headers/-/raw/14.0.0-1/PKGBUILD",
+      "recipe_sha256": "d6bf61ddf1fd5a9df1c58adb6e06ca227cfee9160f1bbe585e4d5765f6754aeb",
+      "source": "mingw",
+      "dlls": {}
+    },
+    "mingw-w64-crt": {
+      "version": "14.0.0-1",
+      "archive": "mingw-w64-crt-14.0.0-1-any.pkg.tar.zst",
+      "sha256": "a809d9b6608235e5b693f1ebda97aa6c3539783c84509cb8db3306ef56ad0a4f",
+      "signature_sha256": "709e4e0d6aeaad51dbd7e01092b5e1ae91f11b52364fc0893e56480091830e5e",
+      "signer": "D2E95FEC015CF1F911AAAB0C3D4C5008BB5C8D29",
+      "recipe": "https://gitlab.archlinux.org/archlinux/packaging/packages/mingw-w64-crt/-/raw/14.0.0-1/PKGBUILD",
+      "recipe_sha256": "8499b2c7f08605f2939ca00591e17ad00b7c9d7da334a2c44e045902c051ffd5",
+      "source": "mingw",
+      "dlls": {}
+    }
+  },
+  "sources": {
+    "gcc": {
+      "url": "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz",
+      "sha256": "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e",
+      "signature_sha256": "43d73202dcede15d31001c6ba0d28723014ef57e4dc815631772daadbe23bcd2",
+      "signer": "13975A70E63C361C73AE69EF6EEB81F8981C74C7",
+      "key_url": "https://gitlab.archlinux.org/archlinux/packaging/packages/mingw-w64-gcc/-/raw/16.2.0-2/keys/pgp/13975A70E63C361C73AE69EF6EEB81F8981C74C7.asc",
+      "key_sha256": "84160a0e1a2c6069b90835656f9f16f54300f0caee1cc2338f158eb53f13878e"
+    },
+    "mingw": {
+      "url": "https://downloads.sourceforge.net/project/mingw-w64/mingw-w64/mingw-w64-release/mingw-w64-v14.0.0.tar.bz2",
+      "sha256": "6eaf921d9eb987d3820b364ea9775bc19b965ec81490b6fdd716526c28e1995c",
+      "signature_sha256": "38888bc87505296dec98fd0695faeaf81dfda6ff0ca48102ddf959213038b2a7",
+      "signer": "CAF5641F74F7DFBA88AE205693BDB53CD4EBC740",
+      "key_url": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xCAF5641F74F7DFBA88AE205693BDB53CD4EBC740",
+      "key_sha256": "99bd983539cb98b31a9dddd2db339445ea642f9c81e5fe7ffeecf1e20fa0a7f8"
+    }
+  }
+}

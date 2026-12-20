@@ -23,6 +23,7 @@ pub enum Outcome {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum MlKind {
+    Import,
     Faces,
     Tags,
 }
@@ -31,6 +32,7 @@ pub enum MlKind {
 pub enum MlState {
     Running,
     Completed,
+    Partial,
     Failed,
     Cancelled,
 }
@@ -40,6 +42,7 @@ impl MlState {
         match self {
             Self::Running => "Running",
             Self::Completed => "Completed",
+            Self::Partial => "Partial",
             Self::Failed => "Failed",
             Self::Cancelled => "Cancelled",
         }
@@ -50,6 +53,7 @@ impl MlState {
 pub struct MlJob {
     pub id: usize,
     pub kind: MlKind,
+    cancel: Option<Arc<std::sync::atomic::AtomicBool>>,
     pub label: String,
     pub state: MlState,
     pub detail: String,
@@ -212,11 +216,34 @@ impl Activity {
         self.ml_jobs.push_front(MlJob {
             id,
             kind,
+            cancel: None,
             label: label.into(),
             state: MlState::Running,
             detail: detail.into(),
         });
-        self.ml_jobs.truncate(30);
+        self.trim_local_jobs();
+        id
+    }
+
+    fn trim_local_jobs(&mut self) {
+        let mut finished = 0;
+        self.ml_jobs.retain(|job| {
+            if job.state == MlState::Running {
+                return true;
+            }
+            finished += 1;
+            finished <= 30
+        });
+    }
+
+    pub(crate) fn start_import(
+        &mut self,
+        total: usize,
+        cancel: Arc<std::sync::atomic::AtomicBool>,
+    ) -> usize {
+        let id = self.ml_start(MlKind::Import, "Vault import", format!("0/{total}"));
+        self.ml_jobs[0].cancel = Some(cancel);
+        self.open = true;
         id
     }
 
@@ -232,9 +259,11 @@ impl Activity {
         if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id) {
             if job.state == MlState::Running {
                 job.state = state;
+                job.cancel = None;
                 job.detail = detail.into();
             }
         }
+        self.trim_local_jobs();
     }
 
     pub(crate) fn ml_running_count(&self) -> usize {
@@ -398,13 +427,13 @@ impl PhotosApp {
         })
         .detach();
     }
-    pub(crate) fn finish_download(&mut self, state: Outcome, cx: &mut Context<Self>) {
+    pub(crate) fn finish_download(&mut self, state: Outcome, warning: &str, cx: &mut Context<Self>) {
         if let Some((job, _)) = self.activity.current.take() {
             self.activity.record(
                 job,
                 state,
                 format!(
-                    "{} downloaded · {} skipped",
+                    "{} downloaded · {} skipped{warning}",
                     self.ai_browser.downloaded, self.ai_browser.skipped
                 ),
             );
@@ -469,21 +498,11 @@ impl PhotosApp {
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
                     .child({
-                        let ml = a.ml_running_count();
-                        if ml > 0 {
-                            format!(
-                                "{} running · {} queued · {} ML running",
-                                usize::from(a.current.is_some()),
-                                a.queued.len(),
-                                ml
-                            )
-                        } else {
-                            format!(
-                                "{} running · {} queued",
-                                usize::from(a.current.is_some()),
-                                a.queued.len()
-                            )
-                        }
+                        format!(
+                            "{} running · {} queued",
+                            usize::from(a.current.is_some()) + a.ml_running_count(),
+                            a.queued.len()
+                        )
                     }),
             )
             .child(div().flex_1())
@@ -494,7 +513,7 @@ impl PhotosApp {
                     .xsmall()
                     .ghost()
                     .label("Clear history")
-                    .tooltip("Clear finished transfers and ML jobs")
+                    .tooltip("Clear finished transfers and local tasks")
                     .on_click(cx.listener(|app, _, _, cx| {
                         app.activity.history.clear();
                         app.activity.clear_finished_ml();
@@ -656,9 +675,9 @@ impl PhotosApp {
                     .font_weight(gpui_kit::FontWeight::BOLD)
                     .text_color(cx.theme().secondary_foreground)
                     .child(if running > 0 {
-                        format!("ML · {running} running")
+                        format!("Local tasks · {running} running")
                     } else {
-                        "ML".into()
+                        "Local tasks".into()
                     }),
             );
             for job in &a.ml_jobs {
@@ -682,7 +701,17 @@ impl PhotosApp {
                                     _ => cx.theme().foreground,
                                 })
                                 .child(format!("{} · {}", job.state.label(), job.detail)),
-                        ),
+                        )
+                        .children(job.cancel.clone().map(|flag| {
+                            let stopping = flag.load(Relaxed);
+                            Button::new(("cancel-import", job.id)).xsmall().outline()
+                                .label(if stopping { "Stopping…" } else { "Cancel" })
+                                .disabled(stopping)
+                                .on_click(cx.listener(move |_, _, _, cx| {
+                                    flag.store(true, Relaxed);
+                                    cx.notify();
+                                }))
+                        })),
                 );
             }
         }
@@ -754,6 +783,23 @@ mod tests {
         a.current.take();
         assert!(a.start_next().unwrap().label().ends_with(" · 3"));
     }
+    #[test]
+    fn import_cancellation_survives_history_pressure() {
+        let mut a = Activity::default();
+        let flag = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let id = a.start_import(10, flag.clone());
+        for _ in 0..40 {
+            let tag = a.ml_start(MlKind::Tags, "Tags", "");
+            a.ml_finish(tag, MlState::Completed, "Done");
+        }
+        a.clear_finished_ml();
+        assert_eq!(a.ml_jobs.len(), 1);
+        a.ml_jobs[0].cancel.as_ref().unwrap().store(true, Relaxed);
+        assert!(flag.load(Relaxed));
+        a.ml_finish(id, MlState::Cancelled, "Cancelled");
+        assert!(a.ml_jobs[0].cancel.is_none());
+    }
+
     #[test]
     fn ml_jobs_start_update_finish_and_clear() {
         let mut a = Activity::default();
