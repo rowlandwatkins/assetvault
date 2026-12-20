@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Double macOS title bar height and icon toggles** (2026-12-19) — `TITLE_HEIGHT` 34 → 68 (traffic lights re-centred automatically); title-bar activity toggle and properties toggle use 48 px buttons with 36 px icons (double the 24 px small icon-button standard), 12 px radius; toolbar/rail toggles elsewhere unchanged. 265 tests green; local Mac rebuild.
+
 - [x] **Move properties pane toggle to top bar far right** (2026-12-19) — shared `PhotosApp::metadata_toggle`; on macOS the icon now sits at the far right of the custom title bar (where the appearance toggle used to be), while non-macOS keeps it at the far right of the top toolbar; hidden in AI Browser. 265 tests green; local Mac rebuild.
 
 - [x] **Top-right properties pane collapse icon** (2026-12-19) — Image Browser toolbar now ends with a ghost icon button using `PanelRightClose` (hide) / `PanelRightOpen` (show), wired to `toggle_inspector` with tooltip/⌥⌘I hint; hidden in AI Browser (no property pane). Existing divider toggle retained. 265 tests green; local Mac rebuild.
