@@ -8,7 +8,8 @@ use crate::vault::reader::{read_blob, read_embed, read_thumb};
 use crate::vault::writer::{append_group, write_commit, PendingRecord};
 use crate::vault::LibraryError;
 use crate::vault::platform::write_all_at;
-use std::fs::{File, OpenOptions};
+use std::fs::File;
+#[cfg(test)]
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -19,10 +20,7 @@ pub(crate) struct Compacted {
     pub(crate) bytes_after: u64,
 }
 
-pub(crate) fn sweep_scratch(path: &Path) {
-    let _ = std::fs::remove_file(scratch_path(path));
-}
-
+#[cfg(test)]
 pub(crate) fn scratch_path(path: &Path) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".compacting");
@@ -41,7 +39,7 @@ pub(crate) struct Rewrite<'a> {
 
 pub(crate) fn rewrite(
     plan: Rewrite<'_>,
-    destination: &Path,
+    target: &File,
 ) -> Result<(Commit, Vec<Entry>), LibraryError> {
     let Rewrite {
         source,
@@ -53,14 +51,7 @@ pub(crate) fn rewrite(
         progress,
     } = plan;
 
-    let target = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .open(destination)?;
-
-    write_all_at(&target, header, 0)?;
+    write_all_at(target, header, 0)?;
 
     let mut commit = Commit::empty();
     let mut rebuilt = Vec::with_capacity(entries.len());
@@ -131,7 +122,7 @@ pub(crate) fn rewrite(
             });
         }
 
-        let (next, offsets) = append_group(&target, library_id, keys, commit, &group, padded)?;
+        let (next, offsets) = append_group(target, library_id, keys, commit, &group, padded)?;
         commit = next;
 
         let moved_thumb = match (carried_thumb, offsets.last()) {
@@ -168,7 +159,7 @@ pub(crate) fn rewrite(
             })
             .collect();
 
-        let (next, _) = append_group(&target, library_id, keys, commit, &group, padded)?;
+        let (next, _) = append_group(target, library_id, keys, commit, &group, padded)?;
         commit = next;
     }
 
@@ -181,7 +172,7 @@ pub(crate) fn rewrite(
             })
             .collect();
 
-        let (next, offsets) = append_group(&target, library_id, keys, commit, &vectors, padded)?;
+        let (next, offsets) = append_group(target, library_id, keys, commit, &vectors, padded)?;
         commit = next;
 
         let mut entry_records = Vec::with_capacity(embeddings.len());
@@ -211,11 +202,11 @@ pub(crate) fn rewrite(
             rebuilt[*index].embed = Some(moved);
         }
 
-        let (next, _) = append_group(&target, library_id, keys, commit, &entry_records, padded)?;
+        let (next, _) = append_group(target, library_id, keys, commit, &entry_records, padded)?;
         commit = next;
     }
 
-    write_commit(&target, library_id, keys, &commit)?;
+    write_commit(target, library_id, keys, &commit)?;
 
     Ok((commit, rebuilt))
 }

@@ -7,7 +7,10 @@ mod downloader;
 mod flow;
 mod http;
 mod log;
+mod publication;
 mod sort;
+#[cfg(test)]
+mod tests;
 mod util;
 
 use anyhow::Result;
@@ -58,8 +61,26 @@ pub struct Summary {
     pub downloaded: u64,
     pub skipped: u64,
     pub no_meta: u64,
+    pub sidecar_conflicts: u64,
+    pub sidecar_errors: u64,
+    pub report_errors: u64,
     pub api_items: u64,
     pub statuses: Vec<ItemStatus>,
+}
+
+impl Summary {
+    pub fn output_warning(&self) -> String {
+        let mut warning = match (self.sidecar_conflicts, self.sidecar_errors) {
+            (0, 0) => String::new(),
+            (c, 0) => format!(" · Sidecars: {c} already existed"),
+            (0, e) => format!(" · Sidecars: {e} failed"),
+            (c, e) => format!(" · Sidecars: {c} already existed, {e} failed"),
+        };
+        if self.report_errors > 0 {
+            warning.push_str(&format!(" · CSV reports: {} failed", self.report_errors));
+        }
+        warning
+    }
 }
 
 /// Configure logging. Pass `None` to skip the log file.

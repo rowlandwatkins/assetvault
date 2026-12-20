@@ -102,6 +102,13 @@ impl VaultView {
             )
         };
     }
+    /// The global person chip is dismissed when a source is selected. Keep the
+    /// session's own query and sort, but never leave an invisible restriction.
+    pub(super) fn reset_person(&mut self) {
+        if self.person.take().is_some() {
+            self.filter();
+        }
+    }
     fn change(&mut self, change: Change, selection: &mut Option<usize>) {
         let id = selection.and_then(|i| self.get(i)).map(|item| item.id);
         match change {
@@ -276,6 +283,18 @@ mod tests {
         assert_eq!(view.count_label(), "3 items");
     }
 
+    #[test]
+    fn reselecting_a_source_drops_only_the_person_restriction() {
+        let mut view = VaultView::new(data());
+        let mut selection = None;
+        view.change(Change::Query("a".into()), &mut selection);
+        let expected = ids(&view);
+        assert!(!expected.is_empty());
+        view.change(Change::Person(Some(HashSet::new())), &mut selection);
+        assert_eq!(view.len(), 0);
+        view.reset_person();
+        assert_eq!(ids(&view), expected);
+    }
     #[test]
     fn separate_and_reopened_views_start_unfiltered() {
         let mut first = VaultView::new(data());

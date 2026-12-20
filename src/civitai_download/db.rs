@@ -1,4 +1,5 @@
 //! SQLite download-tracking store.
+mod artifacts;
 
 use crate::civitai_download::log;
 use anyhow::{Context, Result};
@@ -39,6 +40,11 @@ impl TrackingDb {
                 target_value TEXT
             );
             CREATE INDEX IF NOT EXISTS idx_tracked_images_key ON tracked_images (image_key);
+            CREATE TABLE IF NOT EXISTS media_artifacts (
+                image_key TEXT NOT NULL, root TEXT NOT NULL, path TEXT NOT NULL,
+                stamp TEXT NOT NULL, PRIMARY KEY(image_key, root)
+            ) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS idx_artifact_path ON media_artifacts(root, path);
             CREATE TABLE IF NOT EXISTS image_tags (
                 image_key TEXT NOT NULL,
                 tag TEXT NOT NULL,
@@ -80,28 +86,6 @@ impl TrackingDb {
         Ok(Self {
             conn: Mutex::new(conn),
         })
-    }
-
-    pub fn is_downloaded(&self, image_id: &str, quality: &str, context: Option<&str>) -> bool {
-        let key = image_key(image_id, quality, context);
-        let conn = match self.conn.lock() {
-            Ok(conn) => conn,
-            Err(_) => return false,
-        };
-        match conn.query_row(
-            "SELECT 1 FROM tracked_images WHERE image_key = ? LIMIT 1",
-            params![key],
-            |_| Ok(()),
-        ) {
-            Ok(()) => true,
-            Err(rusqlite::Error::QueryReturnedNoRows) => false,
-            Err(e) => {
-                log::error(format!(
-                    "DB error checking if image {key} downloaded: {e}"
-                ));
-                false
-            }
-        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -203,46 +187,25 @@ impl TrackingDb {
     pub fn tag_summary_rows(
         &self,
         tag: &str,
-    ) -> Vec<(String, Option<String>, Option<String>, Option<String>)> {
-        let conn = match self.conn.lock() {
-            Ok(conn) => conn,
-            Err(_) => return Vec::new(),
-        };
-        let mut rows = Vec::new();
-        let mut stmt = match conn.prepare(
+    ) -> Result<Vec<(String, Option<String>, Option<String>, Option<String>)>> {
+        let conn = self.conn.lock().map_err(|_| anyhow::anyhow!("Tracking database unavailable"))?;
+        let mut stmt = conn.prepare(
             "SELECT T1.path, T1.url, T1.checkpoint_name, T2_All.tag
              FROM tracked_images T1
              JOIN image_tags T_Current
                ON T1.image_key = T_Current.image_key AND T_Current.tag = ?1
              LEFT JOIN image_tags T2_All
                ON T1.image_key = T2_All.image_key AND T2_All.tag != ?1",
-        ) {
-            Ok(stmt) => stmt,
-            Err(e) => {
-                log::error(format!("DB query error for tag '{tag}': {e}"));
-                return Vec::new();
-            }
-        };
-        let iter = match stmt.query_map(params![tag], |row| {
+        )?;
+        let iter = stmt.query_map(params![tag], |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, Option<String>>(1)?,
                 row.get::<_, Option<String>>(2)?,
                 row.get::<_, Option<String>>(3)?,
             ))
-        }) {
-            Ok(iter) => iter,
-            Err(e) => {
-                log::error(format!("DB query error for tag '{tag}': {e}"));
-                return Vec::new();
-            }
-        };
-        for row in iter {
-            match row {
-                Ok(r) => rows.push(r),
-                Err(e) => log::error(format!("DB query error for tag '{tag}': {e}")),
-            }
-        }
-        rows
+        })?;
+        // A failed row must not silently become an incomplete report.
+        Ok(iter.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 }

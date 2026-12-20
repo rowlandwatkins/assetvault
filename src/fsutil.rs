@@ -1,6 +1,8 @@
 //! Small cross-platform filesystem primitives shared by model records and
 //! archives. Unix uses openat-style no-follow semantics; Windows uses the
 //! equivalent symlink checks, file identity and MoveFileExW without replace.
+mod publication;
+pub(crate) use publication::Publication;
 use std::fs::{File, Metadata};
 use std::io;
 use std::path::Path;
@@ -174,13 +176,15 @@ pub fn open_nofollow_read(path: &Path) -> io::Result<File> {
 /// A handle/identity guard for a directory that must not be replaced while an
 /// archive update is in progress.
 pub struct DirGuard {
-    #[cfg(unix)]
     file: File,
-    #[cfg(not(unix))]
-    id: FileId,
 }
 
 impl DirGuard {
+    #[cfg(unix)]
+    pub(crate) fn handle(&self) -> &File {
+        &self.file
+    }
+
     pub fn open(path: &Path) -> io::Result<Self> {
         let meta = path.symlink_metadata()?;
         if !meta.is_dir() || meta.file_type().is_symlink() {
@@ -196,12 +200,25 @@ impl DirGuard {
             let file = File::from(open(path, flags, Mode::empty())?);
             Ok(Self { file })
         }
-        #[cfg(not(unix))]
+        #[cfg(windows)]
         {
-            Ok(Self {
-                id: file_id_of_path(path)?,
-            })
+            use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+            use windows_sys::Win32::Storage::FileSystem::{
+                FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS,
+                FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES,
+            };
+            let file = File::options()
+                .access_mode(FILE_READ_ATTRIBUTES)
+                .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+                .open(path)?;
+            let meta = file.metadata()?;
+            if !meta.is_dir() || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                return Err(io::Error::other("Unsafe archive directory"));
+            }
+            Ok(Self { file })
         }
+        #[cfg(not(any(unix, windows)))]
+        Err(io::Error::from(io::ErrorKind::Unsupported))
     }
 
     pub fn matches(&self, path: &Path) -> bool {
@@ -211,18 +228,10 @@ impl DirGuard {
         if !now.is_dir() || now.file_type().is_symlink() {
             return false;
         }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            let Ok(open_meta) = self.file.metadata() else {
-                return false;
-            };
-            (open_meta.dev(), open_meta.ino()) == (now.dev(), now.ino())
-        }
-        #[cfg(not(unix))]
-        {
-            file_id_of_path(path).is_ok_and(|id| id == self.id)
-        }
+        let Ok(id) = file_id_of_file(&self.file) else {
+            return false;
+        };
+        file_id_of_path(path).is_ok_and(|current| current == id)
     }
 }
 

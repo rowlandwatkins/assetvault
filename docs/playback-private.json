@@ -1,0 +1,15 @@
+{
+  "libass.9.dylib": "514f98363e12c3e728d27c5148317a0c3c8ac139cd1c564d37ed67a714059105",
+  "libavcodec.63.24.100.dylib": "e477d4de24fd78cc9eaef00f81cafbe2a34034e3e49a48d8f65c2b093549b6db",
+  "libavfilter.12.8.100.dylib": "b94153a1038c850437687b89d497f34f9cd7ccff7e0ed0850abb265384e07938",
+  "libavformat.63.16.100.dylib": "83251ecae003246ed693f5a6cd21b8765c953c30b1fffaccc26806c582401808",
+  "libavutil.61.19.100.dylib": "3bacd35c7c2e8e5129ddc83df6b80ddba4b49ace2483c21344a0c94daf3c43da",
+  "libdav1d.7.dylib": "7133d0e7af454529b1abb22ebd590952d529cd5f80860a1bb70b4393826dad87",
+  "libfreetype.6.dylib": "7f4d4e814188f7db686f2d4a944961c1715ca1a7094a2eb63385e4eb40185665",
+  "libfribidi.0.dylib": "bf1250d2a8d9bb01c7bd0233bedb1781689dccc3a45bdd19e37f327cabcb1a2e",
+  "libharfbuzz.0.dylib": "bb87f998b2253e7124548296258bc4d55de3f95a131ccc1ae35a2dbaf6627d87",
+  "libmpv.2.dylib": "450be3c5361ca41d36cc231a36c2b63381a72e79309bbff326a4152cacb600f0",
+  "libplacebo.387.dylib": "b165f57ba98b16e18b3533d574c5573bd2ee20765295c4e6e76f53d2ad8eb005",
+  "libswresample.7.6.100.dylib": "bcabd5d49b336424d9f03c083449d8828694fcad727d2dcaa8a1ac928b726afc",
+  "libswscale.10.5.100.dylib": "72294a20b0c1558ccb7b64d9ccdc0f6a451e65cac0b5cecc7642724a48d3721b"
+}

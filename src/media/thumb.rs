@@ -6,8 +6,30 @@
 use image::{DynamicImage, ImageDecoder, ImageReader, metadata::Orientation};
 use std::io::Cursor;
 use std::path::Path;
-#[cfg(target_os = "macos")]
-use std::sync::atomic::{AtomicU64, Ordering};
+
+#[cfg(any(target_os = "macos", all(test, unix)))]
+fn conversion_dir() -> std::io::Result<tempfile::TempDir> {
+    use std::os::unix::fs::PermissionsExt;
+    tempfile::Builder::new()
+        .prefix(".assetvault-image-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir()
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn nested_image_conversions_are_private_and_independently_cleaned_up() {
+    use std::os::unix::fs::PermissionsExt;
+    let input = conversion_dir().unwrap();
+    let output = conversion_dir().unwrap();
+    assert_ne!(input.path(), output.path());
+    assert_eq!(input.path().metadata().unwrap().permissions().mode() & 0o077, 0);
+    let original = input.path().to_owned();
+    drop(output);
+    assert!(original.is_dir());
+    drop(input);
+    assert!(!original.exists());
+}
 
 /// Maximum edge length of a generated thumbnail.
 const THUMB_MAX: u32 = 256;
@@ -55,9 +77,26 @@ pub fn make_preview(path: &Path) -> Option<Vec<u8>> {
     sips_jpeg(path, PREVIEW_MAX)
 }
 
+/// Generate a thumbnail from the exact snapshot being imported, not a second
+/// read of a path that may have been moved or changed since selection.
+pub fn import_thumb(path: &Path, bytes: &[u8]) -> Option<Vec<u8>> {
+    if is_3d(path) {
+        let mesh = crate::media::mesh::Mesh::from_bytes(path, bytes).ok()?;
+        return render_mesh(mesh, THUMB_MAX);
+    }
+    ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format().ok()
+        .and_then(|reader| reader.into_decoder().ok())
+        .and_then(thumbnail_from_decoder)
+        .or_else(|| sips_jpeg_bytes(bytes, image_extension_hint(bytes), THUMB_MAX))
+}
+
 /// Render a 3D model (STL/OBJ) to a JPEG with the software renderer.
 fn render_3d_jpeg(path: &Path, size: u32) -> Option<Vec<u8>> {
-    let mesh = crate::media::mesh::Mesh::load(path).ok()?;
+    render_mesh(crate::media::mesh::Mesh::load(path).ok()?, size)
+}
+
+fn render_mesh(mesh: crate::media::mesh::Mesh, size: u32) -> Option<Vec<u8>> {
     let mut renderer = crate::media::render3d::Renderer::new(size, size);
     renderer.load_mesh(mesh);
     // Frame the model: the renderer's camera distance is absolute, so scale it
@@ -244,17 +283,9 @@ mod orientation_tests {
 /// linger on disk.
 #[cfg(target_os = "macos")]
 fn sips_jpeg(path: &Path, max_dim: u32) -> Option<Vec<u8>> {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("assetvault-{}-{}", std::process::id(), n));
-    std::fs::create_dir_all(&dir).ok()?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
-    }
-    let out_file = dir.join("out.jpg");
-    let result = std::process::Command::new("sips")
+    let dir = conversion_dir().ok()?;
+    let out_file = dir.path().join("out.jpg");
+    std::process::Command::new("sips")
         .args(["-s", "format", "jpeg", "-Z", &max_dim.to_string()])
         .arg(path)
         .arg("--out")
@@ -262,9 +293,7 @@ fn sips_jpeg(path: &Path, max_dim: u32) -> Option<Vec<u8>> {
         .output()
         .ok()
         .filter(|out| out.status.success())
-        .and_then(|_| std::fs::read(&out_file).ok());
-    let _ = std::fs::remove_dir_all(&dir);
-    result
+        .and_then(|_| std::fs::read(&out_file).ok())
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -278,28 +307,15 @@ fn sips_jpeg(_path: &Path, _max_dim: u32) -> Option<Vec<u8>> {
 /// immediately afterwards.
 #[cfg(target_os = "macos")]
 pub fn sips_jpeg_bytes(bytes: &[u8], ext: &str, max_dim: u32) -> Option<Vec<u8>> {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("assetvault-{}-{}", std::process::id(), n));
-    std::fs::create_dir_all(&dir).ok()?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
-    }
+    let dir = conversion_dir().ok()?;
     let safe_ext = if ext.chars().all(|c| c.is_ascii_alphanumeric()) && !ext.is_empty() {
         ext
     } else {
         "img"
     };
-    let in_file = dir.join(format!("in.{safe_ext}"));
-    if std::fs::write(&in_file, bytes).is_err() {
-        let _ = std::fs::remove_dir_all(&dir);
-        return None;
-    }
-    let result = sips_jpeg(&in_file, max_dim);
-    let _ = std::fs::remove_dir_all(&dir);
-    result
+    let in_file = dir.path().join(format!("in.{safe_ext}"));
+    std::fs::write(&in_file, bytes).ok()?;
+    sips_jpeg(&in_file, max_dim)
 }
 
 #[cfg(not(target_os = "macos"))]

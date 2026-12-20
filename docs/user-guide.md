@@ -1,15 +1,17 @@
 # AssetVault — User Guide
 
-AssetVault is a native macOS digital asset manager for image folders, 3D
-models and encrypted `.pvlib` vaults, with metadata, AI-generation detection,
-GPS location and offline maps, plus an AI Browser and download Activity for
-Civitai. This guide covers the current feature set.
+AssetVault is a native desktop digital asset manager for macOS, Windows and
+Linux. It browses image folders, 3D models and encrypted `.pvlib` vaults, with
+metadata, AI-generation detection, GPS location and offline maps, local face
+recognition and tags, plus an AI Browser, tag/user viewers and download Activity
+for Civitai. This guide covers the current feature set.
 
 > The same guide is available inside the app: **Help → AssetVault User Guide**
-> (or ⌘?). The Image Browser screenshots use a set of 20 synthetic sample files
-> in `~/Documents/Examples` and a synthetic demo vault (no personal data); the
-> AI Browser screenshots show public Civitai listings with the default PG
-> filter.
+> (or ⌘? on Mac, Ctrl+? on Linux/Windows). The Image Browser screenshots use a
+> set of 20 synthetic sample files in `~/Documents/Examples` and a synthetic
+> demo vault (no personal data); the AI Browser screenshots show public Civitai
+> listings with the default PG filter. Shortcut names below use ⌘ on macOS;
+> substitute Ctrl on Windows and Linux unless noted.
 
 ![The in-app User Guide](../assets/guide/13-user-guide.jpg)
 
@@ -17,53 +19,57 @@ Civitai. This guide covers the current feature set.
 
 ![AssetVault main window](../assets/guide/01-overview.jpg)
 
-- **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches. Click the highlighted Image Browser icon to show or hide the source list (⌘1 on Mac, Ctrl+1 on Linux), or the sparkles icon to open **AI Browser**. Settings and User Guide stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
+- **Activity bar** (far left) — on macOS the native window buttons sit above the workspace icons. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux). This hides just the vertical icon strip and is remembered across launches, with a smooth width/divider animation. Click the highlighted Image Browser icon to show or hide the source list (⌘1 / Ctrl+1), or switch from another workspace back to Image Browser. The sparkles icon opens **AI Browser** and the person icon opens **People**. **Settings**, **User Guide** and the light/dark **appearance** toggle stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser icon to bring it back.
+- **Title bar** — on macOS the 51-point top bar carries the activity-bar toggle at the left, the app title, and the properties-pane toggle at the far right. Double-clicking either toggle does not zoom the window; double-clicking empty title/text space does. Windows and Linux use their system title bar and place the activity toggle in the toolbar.
 - **Toolbar** — **Open** (⌘O) opens a folder, a `.pvlib` vault or a model record; **+ New**
   creates a new vault (⌘N) or folder (⇧⌘N).
 - **Left pane** — *Folders* and *Vaults* lists. Click a folder or unlocked vault
   to show it in the grid; click a locked vault to unlock it. Close a row with
   × (vault files are left on disk). Toggle the pane with the Image Browser icon
-  or **View → Toggle Sidebar** (⌥⌘S).
+  or **View → Toggle Sidebar** (⌥⌘S). Hiding/showing sources animates the panel
+  and resizes the grid continuously.
 - **Search and sort** share the main toolbar by default. They apply only to the current folder or unlocked vault.
-- **Grid** — virtualized thumbnails whose column count adapts to the window
-  width (including full screen and compacted side panels, so the grid always
-  fills the available space). Drag the status-bar slider to resize thumbnails
-  (88–240 px), or use **− / +** for 16 px steps. Click the pixel value beside **+**
-  to reset to 120 px. Folders and vaults share the size. Single-click selects
-  an item (blue ring + bold filename, metadata updates); double-click opens it.
-  Hovering a card shows its full name in a pill at the bottom of the grid and
-  expands the pin badge. Arrow keys move the selection and **Enter** / **Space**
-  opens the selected item.
-- **Metadata pane** (right, default open) — **File** and **EXIF** tabs, plus a
-  location mini-map when the selected item has GPS data. Toggle with
+- **Grid** — virtualized thumbnails fixed at **five columns per row**, with card
+  width scaling smoothly to fill the available space as the window, sources
+  pane or properties pane changes size. Folders and vaults share the grid.
+  Single-click selects an item (blue ring + bold filename, metadata updates);
+  double-click opens it. Hovering a card shows its full name in a pill at the
+  bottom of the grid and expands the pin badge. Arrow keys move the selection
+  and **Enter** / **Space** opens the selected item. The AI Browser Models,
+  Images and Videos grids also use five columns; the offline Model Library keeps
+  its own model-card size slider.
+- **Metadata pane** (right, default open) — with no selection it shows a
+  folder/vault overview; selecting an item shows **File**, **EXIF** and **Tags**
+  tabs, plus a location mini-map when the selected item has GPS data. Toggle with
   the **properties collapse icon** at the far right of the Mac title bar
-  (or top toolbar),
-  **View → Toggle Metadata Panel** (⌥⌘I), or the divider handle.
-- **Status bar** — thumbnail size, item count and the
-  folder scan status. Processing progress (`done/total` and percentage) appears
-  here only for jobs lasting longer than 400 ms and disappears on completion.
+  (or top toolbar), **View → Toggle Metadata Panel** (⌥⌘I), or the divider
+  handle. Opening and closing animates smoothly while the grid resizes with it.
+- **Status bar** — item count, folder scan status and the **Activity** button
+  for transfers and local tasks. Processing progress (`done/total` and
+  percentage) appears here only for jobs lasting longer than 400 ms and
+  disappears on completion.
 
 ## Folder and vault overview
 
-With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
+With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF / Tags** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
 
 Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten.
 
 ## Resize and restore the layout
 
-Drag the right edge of Sources or the left edge of the inspector, above or below the toggle arrow. Double-click a divider to restore just that width (160 px for Sources, 300 px for the inspector). The browser remembers widths and explicit visibility choices across restarts. A narrow window may temporarily reduce the widths or hide the inspector to protect the grid.
+Drag the right edge of Sources or the left edge of the inspector, above or below the toggle arrow. Double-click a divider to restore just that width (160 px for Sources, 300 px for the inspector). The browser remembers widths and explicit visibility choices across restarts. A narrow window may temporarily reduce the widths or hide the inspector to protect the grid. Source and inspector visibility transitions are animated and reversible; the five-column grid scales continuously with either panel.
 
-**View → Restore Default Layout** or **Settings → Layout → Restore Default Layout** reopens both side panels at their default widths and returns search and sort to the main toolbar. It leaves thumbnail size and badges alone. **Restore Defaults** resets all Image Browser preferences, including the layout.
+**View → Restore Default Layout** or **Settings → Layout → Restore Default Layout** reopens both side panels at their default widths and returns search and sort to the main toolbar. It leaves display preferences and badges alone. **Restore Defaults** resets all Image Browser preferences, including the layout.
 
 ## Image Browser settings and grid badges
 
 Open **AssetVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.
 
-**Restore Defaults** sets thumbnails to 120 px, turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them.
+**Restore Defaults** turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them. The Image Browser grid is always five columns, so there is no Image Browser thumbnail-size slider; use the slider in the offline Model Library to change its model cards.
 
 For quick changes click the **Display Options** sliders icon. Toggle filenames, file extensions, extra format badges, AI indicators and location indicators independently. GIF and 3D badges remain visible. **Fit thumbnails without cropping** shows the entire thumbnail inside its square. Hover still reveals the full filename; hiding badges does not turn off metadata processing.
 
-The app remembers these settings and thumbnail size across launches in `assetvault/display.json` under the system configuration directory. The file contains only display settings, not names, paths or vault content.
+The app remembers these display settings and the Model Library card size across launches in `assetvault/display.json` under the system configuration directory. The file contains only display settings, not names, paths or vault content.
 
 | Badge | Position | Meaning |
 |---|---|---|
@@ -84,7 +90,9 @@ vault by filename. Matching ignores case and includes the extension (try `.jpg`)
 The status bar shows `N of M items`. Clear with × or, when nothing matches,
 **Clear search**. Gallery arrows and the filmstrip follow only matching items.
 
-Each unlocked vault keeps its own search and sort while you switch sources.
+Each unlocked vault keeps its own search and sort while you switch sources. Reselecting a vault clears the temporary People restriction along with its filter chip.
+
+A vault permits one cooperating writer at a time. If it is already open elsewhere, close that session before unlocking it again. This is not a synchronisation protocol: do not edit copies of the same vault concurrently through a cloud drive. Closing a vault releases its session and clears related viewing state; an in-flight read can finish, but its results are discarded. Activity uses generic encrypted-item labels instead of decrypted filenames.
 Switching away does **not** lock the vault. Close its sidebar row with × to
 discard the session. Reopening requires the password and starts unfiltered.
 There is no saved search history or separate vault index. See [search and indexing](search-and-indexing.md).
@@ -98,12 +106,13 @@ Date/Size descending (newest/largest first).
 
 Click the **People** icon in the activity rail (between AI Browser and Settings) to open the native People workspace for the current folder or unlocked vault. It runs entirely on this computer: YuNet detects faces with five landmarks and SFace creates 128-dimensional embeddings via ONNX Runtime on the CPU. Nothing is uploaded.
 
-Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF and AVIF; HEIC/HEIF/AVIF use macOS ImageIO on Mac). Progress shows the number of photos and faces found; unchanged folder files are skipped on later scans, and already-scanned vault items are skipped. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
+Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF and AVIF; HEIC/HEIF/AVIF use macOS ImageIO on Mac). Later scans skip unchanged folder files and saved vault results. In a vault, progress counts photos and faces only after the encrypted result is saved. A photo with no faces still counts as scanned. Unreadable photos are skipped; a save failure stops the scan. If **Activity → Local tasks** shows **Partial** or **Failed**, resolve the problem and choose **Scan faces** again. Saved results are kept, and unsaved photos are retried. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
 
 - Folder face data lives in the local SQLite index (`faces.sqlite` in the app data directory). Vault face boxes, embeddings, cover crops and names are stored encrypted inside `.pvlib` as face embedding bundles; they are loaded only in memory while the vault is unlocked and never written to the plaintext SQLite index. Renaming or merging in a vault rewrites the affected encrypted bundles.
 - Clicking a person card in a vault filters the unlocked vault grid to that person's items; the same filter chip clears it. Locked vaults show no face data.
 
 - Click a person card to switch back to the Image Browser filtered to that person's photos in the current folder. A **Person: Name** chip beside the search box clears the filter.
+- In an unlocked vault, a rename, merge or removal saves all affected photos together. Gallery corrections and reassignments use the same encrypted save path. If a save fails, the previous face data stays visible. Resolve the problem and retry the edit; there is no need to scan again. Removing the last face from a photo does not mark it for rescanning.
 - **Drag a person card onto another card** and drop it to merge the two clusters into one person: the target card keeps its name (or adopts the dragged card's name if the target is unnamed). The target card highlights while a compatible card is dragged over it; dragging a card onto itself is ignored. This works for both folders and unlocked vaults (vault bundles are rewritten encrypted).
 - **Click the person's name** (or **Unnamed person**) on a card to edit it inline: type a name, then press Enter or click **Save**; **Cancel** or Esc leaves it unchanged. The pencil icon and "click the name to edit" hint mark the editable field. Names and merges stay in the local face index (`faces.sqlite` in the app data directory) or encrypted vault bundles.
 - Click the **…** button on a person card to rename the cluster or merge it into another person cluster from a menu as well.
@@ -119,7 +128,7 @@ Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, 
 
 ![AI Browser — Models](../assets/guide/15-ai-models.jpg)
 
-Select **AI Browser → Discover** to contact Civitai. To browse offline without starting Discover, use **File → Model Library** (⇧⌘L). The Models, Images and Videos tabs in Discover browse each feed. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
+Select **AI Browser → Discover** to contact Civitai. To browse offline without starting Discover, use **File → Model Library** (⇧⌘L). The Models, Images and Videos tabs in Discover browse each feed in a fixed five-column grid whose cards resize smoothly with the window. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
 
 - **Models:** model text, tag or creator username.
 - **Images / Videos:** uploader username (letters, digits and underscores). This is not a prompt search. Choose base models in **Filters**, not in the search box.
@@ -134,11 +143,17 @@ For example, select **LoRA**, type `krea` in the panel, select **Krea 2**, then 
 
 **Settings → AI Browser** (⌘, or Ctrl+,) controls the catalogue site and shared Images/Videos ratings. Select one or more of PG, PG-13, R, X and XXX. **PG only** is the default. **NSFW only** selects R, X and XXX; adult ratings are for adults only. To browse by rating alone, clear the search box and active filters. Do not type `NSFW` as a username. Civitai may restrict results for anonymous callers or by region. Model listings and their previews remain PG-filtered. These settings do not control the folder downloader.
 
-Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local thumbnail settings.
+Preferences save automatically. Changing the site or applicable ratings clears the current results and reloads when online browsing resumes. **Restore Defaults** on the AI Browser tab resets the site to `.red` and ratings to PG only, without changing local display settings.
 
 For **Images** and **Videos**, selecting a result lazily loads its tag names from Civitai’s internal tag endpoint and shows them under **Tags** in the inspector as clickable links (filtered by the selected ratings and cached per image ID for the session). The public listing API does not include these tags; if the tag request fails, the inspector shows **Unavailable** and the remaining metadata still works. Click any tag to open the **Tag Viewer** — an Images feed filtered to that tag by its numeric Civitai tag ID — with **Back** to return to the previous AI Browser search and **Refresh** to reload the tag feed. Tags from tag-viewer results are clickable too, letting you jump from tag to tag while retaining the original Back destination.
 
+![AI Browser — clickable image tags and creator](../assets/guide/22-ai-image-tags.jpg)
+
+![Tag Viewer — images with the same tag](../assets/guide/23-ai-tag-viewer.jpg)
+
 The **Creator** value in an AI Browser result’s inspector is also a clickable link. It opens the **User Viewer** — an Images feed for that uploader’s `username` — with the same **Back** and **Refresh** controls. Clicking a creator from a tag or user viewer switches to that user while keeping the original Back destination.
+
+![User Viewer — images by the same creator](../assets/guide/24-ai-user-viewer.jpg)
 
 Choose a sort order beside the search field. The next page loads automatically near the end of the grid or image filmstrip. **Retry page** appears only if paging fails or stalls and keeps earlier results. The count is the number loaded, not the full catalogue. HTTP 451 means the service is unavailable in your region.
 
@@ -155,7 +170,7 @@ The footer’s **Library** total covers listed SafeTensors across the scan, even
 Choose **File → Model Library** (⇧⌘L on macOS, Ctrl+Shift+L on Linux) to enter Library directly, or switch from **Discover** to **Library** in AI Browser. Click **Choose folder…** and select a folder containing saved `.assetvault.json` records. Subfolders are included. Hidden entries and symbolic links are skipped. Weights alone do not create cards. The status bar counts matching versions and records, and warns about unreadable records or scan limits.
 
 - **One card per model version.** If several records describe the same version, the newest matching preview appears first. Use the numbered arrow at the bottom of the card to cycle through the other snapshots, including metadata-only records. Click the card to open the displayed record. Esc returns to the grid.
-- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The size slider uses the same preference as Discover’s model cards.
+- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The Model Library’s size slider (160–340 px) controls its model-card size; Discover’s Models, Images and Videos grids remain fixed at five columns.
 - **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by AssetVault.
 
 Library does not send queries or paths to the provider. Switching modes does not cancel transfers you already started or recall requests already sent. Discover retains its own separate search and filters.
@@ -178,7 +193,7 @@ Open **Archive model…** for the same version, choose the original **library fo
 
 AssetVault checks selected existing files against the current listing before downloading anything missing. A mismatch stops the update. Previews already present by image ID are skipped, even if you now request prompts. Existing records and personal files stay untouched. A preview without a stable ID cannot be matched reliably; a filename conflict stops publication rather than replacing it.
 
-Activity reports additions or **Already up to date**. Updates stage all transfers first, then add complete files individually. If publication is interrupted, refresh Library and retry to check what is already there and complete missing items. This is not a way to replace damaged files or refresh existing metadata.
+Activity reports additions or **Already up to date**. Updates stage all transfers first, then add complete files individually. Keep the library and archive folders in place until Activity finishes. If AssetVault reports that the archive folder changed, check the original folder and reselect the correct library before retrying. If publication is interrupted, refresh Library and retry to check what is already there and complete missing items. This is not a way to replace damaged files or refresh existing metadata.
 
 ### Save and open a model record
 
@@ -206,7 +221,15 @@ Select a model and version. For eligible `.safetensors` weights, **Download mode
 
 Activity shows bytes transferred, percentage and average speed. AssetVault checks space and refuses to replace existing files. It publishes the file only if its size and SHA-256 match the listing. This checks integrity, not safety or licensing. **Retry** starts over in the same folder. If a file already exists, choose a different folder from the model menu instead. This saves just the file, not an offline archive.
 
+Media downloads use temporary files and refuse to overwrite existing media or metadata sidecars. A failed transfer can be retried; choose a separate empty destination if filenames conflict. Sorting leaves conflicts and cross-volume moves in place. Interrupted transfers can leave hidden `.assetvault-media-*.part` files.
+
 **Download version media…** opens a review form for images and videos, not model weights. Nothing transfers until **Start Download**. The folder downloader can include mature content and saves unencrypted files, metadata and tracking information. This is not a vault archive.
+
+The downloader skips a tracked item only when the same quality and download context still have a matching file in that destination. Choosing another folder or deleting the file makes it eligible again. **Allow re-download** bypasses tracking but never authorises overwriting. Older history without file identity may cause a fresh transfer attempt. These checks are not checksum verification.
+
+Tag downloads save a dated CSV summary in each tag folder with matching history. If a report already exists, the next one uses `-2.csv`, `-3.csv` and so on, leaving the earlier report intact. **CSV reports: … failed** means a report could not be generated or saved. Check the destination and permissions; successfully downloaded media is still available.
+
+If Activity reports **Sidecars: … already existed** or **… failed**, the downloaded media was saved but its new metadata text file was not. Existing files are preserved. Only newly saved pairs are sorted into model folders. Check the output folder before retrying: a tracked media file is not downloaded again just to repair a missing sidecar.
 
 ### Image and model gallery
 
@@ -214,7 +237,7 @@ Activity shows bytes transferred, percentage and average speed. AssetVault check
 
 In **Images**, double-click a card or select **Open gallery**. The same gallery used for models now shows the image results in their current order. Navigate with ← / → or the filmstrip. Esc returns with the current image selected. Videos open in the native player instead: double-click a video card or select **Play video** in the inspector.
 
-The video viewer uses libmpv for playback. Controls below the picture: **play/pause** (or click the picture / press Space), **−5s** / **+5s** (or ← / →), the **seek bar**, elapsed/total time, and **Mute/Unmute**. Esc or the back arrow closes the player and stops playback. Video playback is native and does not create a vault entry or save the clip. The macOS release app bundles libmpv; the Linux archive needs `libmpv2`/`mpv` installed (source builds on macOS need `brew install mpv`).
+The video viewer uses libmpv for playback. If the interface falls behind, it shows the newest available frame rather than replaying a backlog. Controls below the picture: **play/pause** (or click the picture / press Space), **−5s** / **+5s** (or ← / →), the **seek bar**, elapsed/total time, and **Mute/Unmute**. Esc or the back arrow closes the player and stops playback. Video playback is native and does not create a vault entry or save the clip. The macOS release app bundles libmpv; the Linux archive needs `libmpv2`/`mpv` installed (source builds on macOS need `brew install mpv`).
 
 **Copy all metadata** at the top of the inspector copies its available fields as grouped text, including multiline prompts and repeated file entries. For local assets the scope is the current inspector tab. This writes to the system clipboard, including when viewing an unlocked vault. Individual copy actions remain available.
 
@@ -232,19 +255,27 @@ Open **Activity** in either browser’s status bar or in the media download form
 
 The integrated folder downloader uses **civitai.com** independently of the catalogue selector. Check the destination and limits before starting. During a transfer, **Add to queue** saves the form’s current settings for the next job. One transfer runs at a time. Activity shows counts, average files per second when available, and Cancel or Retry controls. Cancel requests a stop; it does not remove files already written. Retry starts another run with the same settings, not a byte-range resume.
 
-The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished transfer rows and finished ML jobs, not downloaded files, the transfer log or the downloader’s tracking database. On macOS the Dock tile shows a count badge while transfers are active or queued, and clears when the queue is idle.
+The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished transfers and local tasks, not downloaded files, the transfer log or the downloader’s tracking database. On macOS the Dock tile shows a count badge while transfers are active or queued, and clears when the queue is idle.
 
-The Activity panel also includes an **ML** section listing face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 face(s)`), completed summaries, failures and cancellations. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
+The Activity panel also includes a **Local tasks** section listing vault imports, face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 face(s)`), completed or **Partial** summaries, failures and cancellations. Running imports can be cancelled from Activity; `Clear history` keeps running tasks and clears finished ones. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
+
+![Activity — Local tasks](../assets/guide/25-activity-local-tasks.jpg)
 
 ## Updates
 
-**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and extracted, **Restart & Install** closes AssetVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to AssetVault X.Y.Z” notification appears after the restarted app launches.
+**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and staged, **Restart & Install** closes AssetVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to AssetVault X.Y.Z” notification appears after the restarted app launches.
 
-Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation. See [docs/updates.md](updates.md) for the manifest schema, signing key and platform limitations.
+Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation, and core models are rechecked after copying. On Linux and Windows, keep the portable app in its own dedicated folder, separate from personal files, downloads and vaults. The updater refuses mixed-use folders, unknown files and incomplete replacement packages. It needs write permission and free space to stage the complete replacement beside the installation. On macOS the staged app bundle is checked with `codesign --verify --deep --strict` before the old and new bundles are exchanged atomically.
+
+![Settings — Updates and recovery](../assets/guide/26-settings-updates.jpg)
+
+After a confirmed update, **Show previous installation** in Updates reveals the retained backup; quit AssetVault before restoring it. Do not modify `.assetvault-update-*` staging folders while an update is pending. The latest previous installation is kept; on macOS and Linux, an older unchanged updater-managed copy may be moved to the system Trash after three tracked successful launches (never permanently emptied; Windows cleanup remains manual). See [update recovery and retention](updates.md#recovery-and-retention) before restoring or deleting a backup.
+
+> **Upgrading from AssetVault 0.5.0–0.5.2:** those versions shipped an older installer that cannot safely replace itself. Do not use **Restart & Install** in the old app. Quit it, back up vaults separately, download the **full** archive for your system, verify its SHA-256, and install it in a **new, separate folder** (or separate Mac app location). Open the new copy, check its version and location, then update shortcuts; keep the old copy until satisfied and never open the same vault in both versions at once. This one-time installation does not create an automatic backup. Subsequent compatible releases can use the in-app updater. See the [upgrade note](update-release-note.md).
 
 ## Grid
 
-The Image Browser grid (folders and unlocked vaults) and the AI Browser **Models**, **Images** and **Videos** result grids always show **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows or the sidebar / properties pane is collapsed, instead of jumping between column counts. The offline Model Library keeps its model-card size slider.
+The Image Browser grid (folders and unlocked vaults) and the AI Browser **Models**, **Images** and **Videos** result grids always show **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows, the activity bar collapses, or the sources/properties panes are hidden or shown, instead of jumping between column counts. Card transitions are reversible mid-animation and respect the system Reduce Motion setting. The offline Model Library keeps its model-card size slider.
 
 ## Gallery
 
@@ -357,8 +388,10 @@ stored). Click a locked vault to enter its password (press **Enter** to submit).
 When unlocked, the vault shows its items in the grid with the same badges:
 
 - **Add Photos…** or **drag files from Finder onto the grid** (the grid border
-  turns blue while dragging) to encrypt files into the vault. Each file is
-  stored as an encrypted blob plus a 256 px encrypted thumbnail.
+  turns blue while dragging) to encrypt files into the vault. **Activity → Local tasks** opens automatically. Additional drops onto the same vault join the current import. Each original and its available thumbnail are committed together. Committed items appear in the grid as the import progresses, subject to search and filters.
+- **Cancel** stops further work. A write already underway can finish. Previously committed items stay in the vault. Closing the vault cancels pending paths; switching sources does not. To continue later, select the files again: identical content is skipped even under a different filename.
+- The summary counts new items, duplicates, unreadable or changed sources, oversized files and originals saved without thumbnails. **Partial** means some items were saved but others failed. **Failed** means none were added and at least one failed. A vault write error stops the batch; unreadable inputs do not. History contains no source filenames or paths.
+- Select regular files, not symlinks or folders. The photo importer currently accepts **up to 512 MiB per original**. This is not a total memory limit; decoding and encryption require additional memory. Large AI model files still belong in the folder-based Library.
 - Selecting a vault item fills the metadata pane (File: name/kind/size/
   modified/AI indicators/location/vault; EXIF parsed from the decrypted blob).
 - **AI detection, GPS extraction and EXIF are computed from the decrypted data
@@ -374,9 +407,11 @@ temporary directory that is deleted immediately).
 ![Dark mode](assets/guide/14-dark-mode.jpg)
 
 Switch between light and dark themes with the **moon / sun** button at the
-right of the Mac title bar, or **View → Appearance → Light / Dark** in the menu bar.
-The grid, metadata pane, dialogs and the offline map all adapt (the map uses a
-dark palette in dark mode).
+bottom of the activity rail (under **User Guide**), or **View → Appearance →
+Light / Dark** in the menu bar. In the Gallery (where the activity rail is not
+shown), the same toggle is at the right of the Mac gallery title bar. The grid,
+metadata pane, dialogs and the offline map all adapt (the map uses a dark
+palette in dark mode). The choice applies for the current session.
 
 ## Menus, shortcuts and About
 
@@ -393,7 +428,7 @@ dark palette in dark mode).
 | Settings (Image Browser / AI Browser) | ⌘, |
 | Toggle light/dark appearance | moon/sun at bottom of activity rail (under User Guide) / View → Appearance |
 | Move selection (grid) | ← ↑ → ↓ |
-| Resize grid cards | − / + keys or status-bar slider; click the pixel value to reset |
+| Model Library card size | Use the Model Library size slider (160–340 px) |
 | Open selected item | Enter / Space |
 | Switch item in gallery | ← / → (or ‹ / ›) |
 | Filmstrip / inspector / immersive view | T / I / F |
@@ -419,6 +454,15 @@ All, Quit), **File**, **Edit** (Undo/Redo/Cut/Copy/Paste/Delete/Select All),
 **Help → About AssetVault** shows the app icon, version, current build short hash
 and author (`Rowland Watkins`).
 
+## Licensing and third-party notices
+
+AssetVault’s own code is MIT licensed (see `LICENSE`). Bundled libraries,
+models and other assets have separate terms. Release packages include an
+offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside
+`Contents/Resources` on macOS; at the package root on Windows and Linux).
+See [the distribution review](distribution-review.md) for the dependency
+inventory and outstanding redistribution items.
+
 ## Tips and limitations
 
 - Background processing (AI flags, thumbnails, GPS) runs per folder and is
@@ -428,5 +472,17 @@ and author (`Rowland Watkins`).
   **Open in Maps** for full detail.
 - There is no folder watcher — re-open or re-select a folder to refresh after
   files change on disk.
-- Vault items can be browsed and viewed; removing items, changing the password
-  or exporting files back out are not yet available in the UI.
+- Vault photo imports process one original at a time into a vault (512 MiB
+  limit per original) with background Activity progress and cancellation.
+  This is not a streaming-encryption or process-wide memory limit. Large AI
+  model weights belong in the unencrypted folder-based Model Library.
+- A vault permits one cooperating writer at a time; do not open or edit copies
+  concurrently in two app instances or through a cloud-synced folder. This is
+  not a synchronisation protocol.
+- Vault items can be browsed, viewed and imported; removing items, changing the
+  password or exporting files back out are not yet available in the UI.
+- Updates from 0.5.0–0.5.2 require the one-time separate full installation
+  described above; later portable updates need a dedicated app folder. Keep
+  backups until you have confirmed the new version launches and opens your data.
+- HEIC/HEIF/AVIF analysis and decoding use macOS ImageIO on Mac; on Windows and
+  Linux those formats work only when a cached JPEG preview exists.

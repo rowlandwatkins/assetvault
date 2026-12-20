@@ -1,0 +1,282 @@
+{
+  "SPIRV-Headers": {
+    "resource_of": "shaderc",
+    "sha256": "392a1bdee677e72186fa1bebca50231bc66a3c266ea3288a8aec5f2ff61e0074",
+    "source": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/fb1379425b16e58dcbdda7be0f8604a7f5cdce78",
+    "texts": [
+      "LICENSE",
+      "LICENSES/CC-BY-4.0.txt",
+      "LICENSES/MIT.txt"
+    ],
+    "version": "fb1379425b16e58dcbdda7be0f8604a7f5cdce78"
+  },
+  "SPIRV-Tools": {
+    "resource_of": "shaderc",
+    "sha256": "a8dc95612d2d8f75b3b5a71030043f3bfb72e5038c446d6ca49a997b50482521",
+    "source": "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/bae21b0eccf2959ae63addd37723403a30eb1070",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "bae21b0eccf2959ae63addd37723403a30eb1070"
+  },
+  "brotli": {
+    "formula_license": "MIT",
+    "formula_sha256": "5e2f806ea663cf0b0e8d403236e043855619c22e0c646a23fbbb716461a872b3",
+    "libraries": {
+      "libbrotlicommon.1.2.1.dylib": "F055F233-8F52-3485-8D00-0A51B6EBB2C1",
+      "libbrotlidec.1.2.1.dylib": "F335EF0F-0AEE-3443-B346-CACAC596AF2B"
+    },
+    "sha256": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
+    "source": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "1.2.1"
+  },
+  "dav1d": {
+    "formula_license": "BSD-2-Clause",
+    "formula_sha256": "057fd3418d3e015b098fd1504209328a741adbe16ce333e5d3cf1b9b5d5ae7ef",
+    "libraries": {
+      "libdav1d.7.dylib": "52954EA4-9055-3609-A5E0-918B95CA6A79"
+    },
+    "sha256": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
+    "source": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+    "texts": [
+      "COPYING"
+    ],
+    "version": "1.5.5"
+  },
+  "ffmpeg": {
+    "libraries": {
+      "libavcodec.63.24.100.dylib": "FDF4C036-E619-324D-B183-7C0606CB4912",
+      "libavfilter.12.8.100.dylib": "758F9F7E-897D-3486-BBB0-448232428B81",
+      "libavformat.63.16.100.dylib": "4DFDF21C-28A9-34D7-B28B-9E25F0F973D9",
+      "libavutil.61.19.100.dylib": "482D22B1-85A6-37F4-A947-89125506967B",
+      "libswresample.7.6.100.dylib": "E5EA3994-646D-38CD-89B5-1102BC58C8A3",
+      "libswscale.10.5.100.dylib": "F5F58C6C-1663-3C6F-92DE-AE6394786250"
+    },
+    "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "source": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+    "texts": [
+      "LICENSE.md",
+      "COPYING.LGPLv2.1"
+    ],
+    "version": "9.1"
+  },
+  "freetype": {
+    "formula_license": "FTL",
+    "formula_sha256": "996aaa19623ee3f24f686922b0ca977fff33c9c2cf39f68ef688b7f9a338bb12",
+    "libraries": {
+      "libfreetype.6.dylib": "B780F53E-4D94-3E1D-8761-DDFA7A0BAB30"
+    },
+    "sha256": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
+    "source": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+    "texts": [
+      "LICENSE.TXT",
+      "docs/FTL.TXT"
+    ],
+    "version": "2.15.0"
+  },
+  "fribidi": {
+    "formula_license": "all_of: [\"GPL-2.0-or-later\", \"LGPL-2.1-or-later\"]",
+    "formula_sha256": "aebb8b26fdaacbc188660b4b765705c1f22b45fc30914ca3e027a7de545704c3",
+    "libraries": {
+      "libfribidi.0.dylib": "0D925131-1D95-373B-84EF-14469CF3CCBD"
+    },
+    "sha256": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+    "source": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+    "texts": [
+      "COPYING"
+    ],
+    "version": "1.0.18"
+  },
+  "gettext": {
+    "formula_license": "all_of: [\"GPL-3.0-or-later\", \"LGPL-2.1-or-later\"]",
+    "formula_sha256": "170f5a29d2eb95b9dd1f1f754c0f9b90692c3d5dcf6db02c199c93e2c445177d",
+    "libraries": {
+      "libintl.8.dylib": "EC7405AD-C6DD-353F-AC21-A1553D22F30D"
+    },
+    "sha256": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
+    "source": "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.gz",
+    "texts": [
+      "gettext-runtime/intl/COPYING.LIB"
+    ],
+    "version": "1.0"
+  },
+  "glib": {
+    "formula_license": "LGPL-2.1-or-later",
+    "formula_sha256": "a3f0dd2461f07b56abfd00d166974b9fc656c0b201045c30c9a6d2dba2045baf",
+    "libraries": {
+      "libglib-2.0.0.dylib": "0D6A6022-9AD4-35CC-BEE4-649B7BE7BBDE"
+    },
+    "sha256": "edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd",
+    "source": "https://download.gnome.org/sources/glib/2.90/glib-2.90.2.tar.xz",
+    "texts": [
+      "LICENSES/LGPL-2.1-or-later.txt"
+    ],
+    "version": "2.90.2"
+  },
+  "glslang": {
+    "resource_of": "shaderc",
+    "sha256": "74806a9792383a064bff66be49fa205aaef241a13b4fb517ccb3a41b0a089413",
+    "source": "https://codeload.github.com/KhronosGroup/glslang/tar.gz/d1af4663be4afac702c852479b233a93272165b9",
+    "texts": [
+      "LICENSE.txt",
+      "LICENSES/AML-glslang.txt",
+      "LICENSES/Apache-2.0.txt",
+      "LICENSES/BSD-2-Clause.txt",
+      "LICENSES/BSD-3-Clause.txt",
+      "LICENSES/Bison-exception-2.2.txt",
+      "LICENSES/GPL-3.0-or-later.txt",
+      "LICENSES/MIT-Khronos-old.txt",
+      "LICENSES/MIT.txt"
+    ],
+    "version": "d1af4663be4afac702c852479b233a93272165b9"
+  },
+  "graphite2": {
+    "formula_license": "any_of: [\"GPL-2.0-or-later\", \"LGPL-2.1-or-later\", \"MPL-1.1+\"]",
+    "formula_sha256": "dc60f1784330fbf36c320a92dbf31b0f4f5ed83bab6b252963cdade7b87f6d49",
+    "libraries": {
+      "libgraphite2.3.3.1.dylib": "869B6AE6-F82B-3FE7-904D-D1AE97255561"
+    },
+    "sha256": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1",
+    "source": "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
+    "texts": [
+      "COPYING",
+      "LICENSE"
+    ],
+    "version": "1.3.15"
+  },
+  "harfbuzz": {
+    "formula_license": "MIT",
+    "formula_sha256": "458898a2cea6434480a664aa8a399b13b23b61f8caef60baeb9da686a4f4f178",
+    "libraries": {
+      "libharfbuzz.0.dylib": "E2384028-6063-3D39-94A2-0B04CA084022"
+    },
+    "sha256": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+    "source": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+    "texts": [
+      "COPYING",
+      "src/ms-use/COPYING"
+    ],
+    "version": "15.2.0"
+  },
+  "libass": {
+    "formula_license": "ISC",
+    "formula_sha256": "4caf85bb4b72ada675b82248eece7061286aba93b6ea4f7828d8f85ab64b8311",
+    "libraries": {
+      "libass.9.dylib": "25B1BFDE-CE8A-352B-8E99-350D3F706FCC"
+    },
+    "sha256": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
+    "source": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+    "texts": [
+      "COPYING"
+    ],
+    "version": "0.17.5_1"
+  },
+  "libplacebo": {
+    "formula_license": "LGPL-2.1-or-later",
+    "formula_sha256": "f1e1887d4defd6d0b7d768daacaf66403e279664220311d5b3131e9a94376c0b",
+    "libraries": {
+      "libplacebo.387.dylib": "D87C74E4-3313-3F0B-AEBD-41493ADD0F22"
+    },
+    "sha256": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2",
+    "source": "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.bz2",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "7.387.0"
+  },
+  "libpng": {
+    "formula_license": "libpng-2.0",
+    "formula_sha256": "3ef2e9c5f499c302dc8e9f1f76980732ad850618a00606fbfac2522080632b37",
+    "libraries": {
+      "libpng16.16.dylib": "4CC26026-4CD3-3266-8F77-BA6679FA1D42"
+    },
+    "sha256": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389",
+    "source": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "1.6.59"
+  },
+  "libunibreak": {
+    "formula_license": "Zlib",
+    "formula_sha256": "83c93c86f66720c66596dc2750f151c1559d440fab43092a98aeb43edefc3d08",
+    "libraries": {
+      "libunibreak.8.dylib": "297658B7-DD60-31E2-A5B1-C6A71288CA22"
+    },
+    "sha256": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b",
+    "source": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz",
+    "texts": [
+      "LICENCE"
+    ],
+    "version": "8.0.1"
+  },
+  "little-cms2": {
+    "formula_license": "MIT",
+    "formula_sha256": "cae38ed90fbf0bb4eef129bc0ae28582f208fd5f094414ff07754a3c4dcaeb47",
+    "libraries": {
+      "liblcms2.2.dylib": "1D89F537-198C-3D1E-9777-6931B1A0C317"
+    },
+    "sha256": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9",
+    "source": "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "2.20"
+  },
+  "mpv": {
+    "libraries": {
+      "libmpv.2.dylib": "D5DCF5AC-5234-3FA0-A0AE-7D0FEB8D1F06"
+    },
+    "sha256": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd",
+    "source": "https://codeload.github.com/mpv-player/mpv/tar.gz/refs/tags/v0.42.0",
+    "texts": [
+      "Copyright",
+      "LICENSE.LGPL",
+      "LICENSE.GPL"
+    ],
+    "version": "0.42.0"
+  },
+  "pcre2": {
+    "formula_license": "BSD-3-Clause",
+    "formula_sha256": "94c19a0d869da4990a8f3f371e37c986ad72124d2d94032e061c4a9019f9e174",
+    "libraries": {
+      "libpcre2-8.0.dylib": "D5E8721E-717E-33FA-AFC2-43784CD7EE3A"
+    },
+    "sha256": "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384",
+    "source": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2",
+    "texts": [
+      "COPYING",
+      "LICENCE.md"
+    ],
+    "version": "10.49"
+  },
+  "shaderc": {
+    "formula_license": "Apache-2.0",
+    "formula_sha256": "cb09ab7a4a7efe219d711319a024486abeddfc1af5b30ca46674aa91c0751c6f",
+    "libraries": {
+      "libshaderc_shared.1.dylib": "B144B1A7-0B2F-34A1-8B80-BADDD9E2DCB3"
+    },
+    "sha256": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b",
+    "source": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+    "texts": [
+      "LICENSE"
+    ],
+    "version": "2026.5"
+  },
+  "vulkan-loader": {
+    "formula_license": "Apache-2.0",
+    "formula_sha256": "87ebe5451f96caa57e30dbd3b2f189ee01112fe5c99f093c465e37ccca5dcd44",
+    "libraries": {
+      "libvulkan.1.4.363.dylib": "AEAFA852-4619-3908-B1DC-FC38930416AB"
+    },
+    "sha256": "941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7",
+    "source": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+    "texts": [
+      "LICENSE.txt"
+    ],
+    "version": "1.4.363.0"
+  }
+}

@@ -6,7 +6,8 @@
 #   ./build-app.sh              # debug build
 #   ./build-app.sh release      # release build
 #
-# Output: target/AssetVault.app
+# Output: target/AssetVault.app. With ASSETVAULT_PLAYBACK_PREFIX set, use
+# a fresh target/playback.XXXXXXXX directory, never the normal app bundle.
 
 set -euo pipefail
 
@@ -35,12 +36,19 @@ fi
 BIN_NAME="assetvault"
 BIN_PATH="target/${PROFILE}/${BIN_NAME}"
 DIST_DIR="$SCRIPT_DIR/target"
+PLAYBACK="${ASSETVAULT_PLAYBACK_PREFIX:-}"
+if [[ -n "$PLAYBACK" ]]; then
+    PLAYBACK="$(cd "$PLAYBACK" && pwd -P)"
+    test -f "$PLAYBACK/lib/libmpv.2.dylib" || { echo 'Missing experimental libmpv' >&2; exit 1; }
+    mkdir -p "$DIST_DIR"
+    DIST_DIR="$(mktemp -d "$DIST_DIR/playback.XXXXXXXX")"
+fi
 APP_DIR="${DIST_DIR}/${APP_NAME}.app"
 MACOS_DIR="${APP_DIR}/Contents/MacOS"
 RESOURCES_DIR="${APP_DIR}/Contents/Resources"
 
 echo "▸ Building ${APP_NAME} (${PROFILE})…"
-cargo build $CARGO_PROFILE_FLAG
+cargo build --locked $CARGO_PROFILE_FLAG
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "✗ Binary not found at $BIN_PATH"
@@ -51,6 +59,8 @@ echo "▸ Creating ${APP_NAME}.app bundle…"
 rm -rf "$APP_DIR"
 # Clean up the legacy bundle from before the rename.
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+cp "$SCRIPT_DIR/LICENSE" "$RESOURCES_DIR/LICENSE"
+python3 "$SCRIPT_DIR/scripts/package-notices.py" "$RESOURCES_DIR"
 
 # Info.plist
 cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
@@ -158,11 +168,16 @@ fi
 
 if [[ -n "$DYLIBS_BUNDLER" ]]; then
     echo "▸ Bundling dynamic libraries (libmpv and dependencies)…"
+    search=/opt/homebrew/lib
+    if [[ -n "$PLAYBACK" ]]; then
+        search="$PLAYBACK/lib"
+        python3 scripts/playback-bundle.py select "$APP_DIR" "$PLAYBACK"
+    fi
     "$DYLIBS_BUNDLER" -od -b -ns \
         -x "${MACOS_DIR}/${BIN_NAME}" \
         -d "$FRAMEWORKS_DIR" \
         -p "@executable_path/../Frameworks" \
-        -s /opt/homebrew/lib \
+        -s "$search" \
         -s /usr/local/lib
     if ! find "$FRAMEWORKS_DIR" -type f -name '*.dylib' | grep -q .; then
         echo "✗ No dynamic libraries were bundled into ${FRAMEWORKS_DIR}" >&2
@@ -195,8 +210,8 @@ if [[ -n "$DYLIBS_BUNDLER" ]]; then
     while IFS= read -r -d '' lib; do
         dedupe_rpaths "$lib"
     done < <(find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -print0)
-elif [[ "$PROFILE" == "release" ]]; then
-    echo "✗ dylibbundler is required for release builds (brew install dylibbundler)" >&2
+elif [[ "$PROFILE" == "release" || -n "$PLAYBACK" ]]; then
+    echo "✗ dylibbundler is required for release and experimental builds (brew install dylibbundler)" >&2
     exit 1
 else
     echo "  (dylibbundler not found; skipping library bundling — brew install dylibbundler)"
@@ -208,10 +223,7 @@ if [[ ! -f "$SCRIPT_DIR/assets/faces/face_detection_yunet_2026may.onnx" || ! -f 
     echo "▸ Fetching face models…"
     "$SCRIPT_DIR/scripts/fetch-face-models.sh"
 fi
-if [[ ! -f "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" ]]; then
-    echo "▸ Fetching ONNX Runtime…"
-    "$SCRIPT_DIR/scripts/fetch-ort.sh"
-fi
+"$SCRIPT_DIR/scripts/fetch-ort.sh"
 mkdir -p "${RESOURCES_DIR}/faces"
 cp "$SCRIPT_DIR/assets/faces/"*.onnx "${RESOURCES_DIR}/faces/"
 cp "$SCRIPT_DIR/assets/faces/README.md" "$SCRIPT_DIR/assets/faces/NOTICES.md" "${RESOURCES_DIR}/faces/"
@@ -232,6 +244,9 @@ cp "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" "${FRAMEWORKS_DIR}/
 # libraries first, then the bundle itself; --verify fails the build on any
 # signature problem.
 echo "▸ Codesigning (ad-hoc)…"
+if [[ -n "$PLAYBACK" ]]; then
+    python3 scripts/playback-bundle.py check "$APP_DIR" "$PLAYBACK"
+fi
 if [[ -d "$FRAMEWORKS_DIR" ]]; then
     find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -exec codesign --force --sign - {} \;
 fi

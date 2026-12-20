@@ -1,5 +1,7 @@
 //! One reviewed version per job. Stage all content before publishing.
 mod review;
+mod stage;
+use stage::Stage;
 #[cfg(test)]
 mod tests;
 mod update;
@@ -136,35 +138,29 @@ impl Archive {
         if needed == 0 {
             return plan.validate(&target);
         }
-        let mut stage_builder = tempfile::Builder::new();
-        stage_builder.prefix(".assetvault-archive-");
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            stage_builder.permissions(std::fs::Permissions::from_mode(0o700));
-        }
-        let stage = stage_builder
-            .tempdir_in(&self.root)
-            .map_err(|_| Failure::error("Cannot create archive in this folder"))?;
+        let mut stage = Stage::new(&self.root)?;
         let mut record = self.record.clone();
         record.saved_at = chrono::Utc::now().to_rfc3339();
         if plan.metadata {
-            record.save(stage.path()).map_err(Failure::error)?;
+            stage.completed(record.save(stage.path()).map_err(Failure::error)?)?;
         }
         for &still in &plan.stills {
             progress.check()?;
             let selected = fetch(still)?;
             progress.check()?;
             record.attach(selected).map_err(Failure::error)?;
-            record.save(stage.path()).map_err(Failure::error)?;
+            stage.validate()?;
+            stage.completed(record.save(stage.path()).map_err(Failure::error)?)?;
             progress.previews_done.fetch_add(1, Relaxed);
         }
         for &source in &plan.files {
             progress.check()?;
+            stage.validate()?;
             download(Download {
                 source: source.clone(),
                 folder: stage.path().to_owned(),
             })?;
+            stage.completed(stage.path().join(&source.name))?;
         }
         progress.check()?;
         let added = plan.stills.len() + plan.files.len() + usize::from(plan.metadata);
@@ -173,10 +169,20 @@ impl Archive {
         Ok(())
     }
 }
-fn publish(stage: tempfile::TempDir, target: &Path) -> Result<(), Failure> {
+fn publish(stage: Stage, target: &Path) -> Result<(), Failure> {
+    stage.validate()?;
+    for file in &stage.files {
+        file.validate()?;
+    }
+    let entries = stage
+        .path()
+        .read_dir()
+        .map_err(|_| Failure::error(update::CHANGED))?;
+    if entries.count() != stage.files.len() {
+        return Err(Failure::error(update::CHANGED));
+    }
     // An ordinary rename could replace a directory created after preflight.
     crate::fsutil::rename_noreplace(stage.path(), target)
         .map_err(|_| Failure::error("Cannot publish archive without replacing existing data"))?;
-    let _ = stage.keep();
     Ok(())
 }

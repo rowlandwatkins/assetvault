@@ -65,6 +65,11 @@ impl Catalogue {
         }
     }
 
+    /// Allow a grouped write to resolve all affected catalogue slots in one pass.
+    pub(super) fn embedding_slots(&mut self) -> impl Iterator<Item = (ItemId, &mut Option<Embedding>)> {
+        self.entries.iter_mut().map(|e| (e.id, &mut e.embed))
+    }
+
     pub(crate) fn set_embedding(&mut self, id: &ItemId, embedding: Embedding) {
         if let Some(entry) = self.entries.iter_mut().find(|entry| &entry.id == id) {
             entry.embed = Some(embedding);

@@ -54,13 +54,35 @@ A logical asset can comprise many files. Keep project identity separate from a s
 - Example acceptance test: browse a large folder, select a file halfway down, start a download elsewhere, inspect a 3D project, then return to the same selection and scroll position. Background jobs belong to services, not visible panels. Route completion by stable source and generation, not whichever workspace is visible.
 - **Recommendation:** vaults are a storage capability across workspaces, not a fourth content type. Keep existing encrypted format and lifecycle unchanged during shell work. Require explicit consent for exporting, external applications or network access. Never leak private queries, previews, paths or metadata into other workspaces, persisted layouts, regular caches or online search. Locking must invalidate sensitive state and stale job results, even in hidden workspaces. Review temporary files and reader lifetimes before adding automatic locking.
 
+### Vault compaction (storage API only)
+
+Compaction holds the append lock through publication. It compares the on-disk commit with the shared cursor and replays the committed catalogue before rewriting. If a worker committed an import, thumbnail or embedding that the foreground has not applied, compaction refuses rather than omitting it. Apply pending changes or reopen and retry. Replay reads metadata and bulk record tags, not all originals, but adds work and temporarily retains a second catalogue. Successful replacement invalidates old writers; existing readers remain snapshots. Any future UI integration must refresh readers and background owners after success.
+
+`src/vault/compaction_stage.rs` checks the leased file and private staging identities. Linux and macOS exchange names relative to open directory handles and check the displaced file before cleanup. Unsupported exchange fails rather than falling back to overwrite. Windows moves the original to `previous.pvlib` in the adjacent `.assetvault-compact-*` directory, then installs without replacement. A failed install attempts restoration without overwrite. **This is not atomic on Windows**: interruption can leave the original in that directory. Preserve all copies, quit writers and inspect them before manually restoring to an unused path. Never recursively delete an abandoned compaction directory. On Unix, an interrupted exchange can leave the old vault under `replacement`.
+
+These checks address cooperating writers and accidental file moves, not arbitrary simultaneous filesystem manipulation, cloud sync conflicts or guaranteed recovery after power loss. The operation remains unavailable in the UI.
+
 ## AI Browser modes
 
 Discover and Library share one activity-bar workspace and a model card width preference. Discover owns the online catalogue and Civitai scope. Library owns a session-only folder scan, local query, grouped version cards, scroll position and in-memory thumbnails. File → Model Library (⇧⌘L) enters directly without requesting the catalogue. The record viewer is shared with Image Browser → Open. Switching modes is not a transfer cancellation or vault lock. See [AI Browser design](ai-browser-design.md).
 
+## Playback and vault scan ownership
+
+Each libmpv worker publishes to a single pending snapshot (`src/video/mailbox.rs`). A capacity-one wakeup carries no pixels. New frames replace pending frames; status-only updates keep the pending frame, latest playback state and any unread error. Delivery never waits for GPUI to consume a frame, so shutdown can join the worker. GPUI still checks the player ID. This bounds queued frames, not decoder or renderer memory.
+
+Vault face scans check the scan generation and unlocked reader identity before applying each chunk. `VaultFaceIndex::commit_scan` stages only affected clusters, writes one encrypted bundle (including empty detections), then publishes the cluster changes and scanned flag. `src/people/scan_progress.rs` counts saved items, not attempted inputs. Analysis failures leave individual items eligible for retry; persistence failure stops the batch. Scanning commits one photo at a time.
+
+Manual People and Gallery edits use `VaultFaceIndex::commit_edit` (`src/faces/vault/edit.rs`). A temporary index shares unmodified photo bundles with the live index. The vault validates every affected item and appends all changed bundles as one existing `.pvlib` commit group. Only then are the catalogue offsets, shared reader map and live face index updated. An empty bundle preserves the scanned marker after a last-face removal. Gallery corrections check both the pending request and the active reader before applying a background result.
+
+Face writes still run on the foreground thread. Large merges can allocate a draft cluster map and encoded bundles for all affected photos; measure peak memory and UI latency before moving this path into a worker. Grouped edits use the existing commit mechanism, not a new recovery protocol for interrupted header writes.
+
 ## Shared Activity panel
 
 The bottom Activity drawer is distinct from the vertical activity bar. Both browser status bars and the media download form control the same session queue. It starts closed; a submitted job opens it. Its GPUI divider stores the desired height independently of viewport clamping. Double-click and Restore Default Layout reset the height. Galleries omit the drawer while jobs continue. Confirming an individual model file from detail returns to the grid so the shared drawer is visible. Media downloads, model downloads, coordinated version archives and local checksum verification use the same serial queue. Successful archives trigger a rescan only if the destination library is still open. A record shows verification status and cancellation inline while open; closing it leaves the job running in Activity. See [AI Browser stages 4–8](ai-browser-design.md) for transfer and verification semantics.
+
+**Local tasks** share the drawer but not the serial downloader queue. Vault imports have one pending path queue per unlocked session, keyed by its editor entity rather than a sidebar position. `src/vault_import.rs` schedules one file at a time, updates the foreground catalogue only after a successful commit and refreshes the visible grid on the first item, periodically (500 ms) and at completion. Additional drops join that session’s import. Closing a session or pressing Cancel stops pending work; an append that has already begun can finish. Activity retains anonymous counts, not decrypted names or paths.
+
+`src/vault/import.rs` uses the existing vault append lock, epoch and record types. The original and optional thumbnail share one commit. The reader learns the new offsets without replacing its identity, so active readers can continue. A content-hash set skips duplicates within and across batches. Original bytes, encryption buffers and decoded pixels are still whole-file allocations; the 512 MiB input limit applies per file, not to aggregate process memory. This path is not intended for multi-gigabyte model weights.
 
 ## Panels and toolbar customisation
 

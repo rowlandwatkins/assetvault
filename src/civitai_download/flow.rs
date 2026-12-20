@@ -72,22 +72,6 @@ impl Downloader {
             );
         }
 
-        if !is_continuation_pass && self.cfg.allow_redownload {
-            if let Some(key) = &parent_result_key {
-                if let Some((target_type, target_value)) = key.split_once(':') {
-                    let cleared = self.db.clear_target_history(target_type, target_value);
-                    if cleared > 0 {
-                        println!(
-                            "Cleared {cleared} previous downloads for {target_type}: {target_value}"
-                        );
-                        log::info(format!(
-                            "Cleared {cleared} tracked images before re-downloading {key}"
-                        ));
-                    }
-                }
-            }
-        }
-
         let mut identifier_status = "Pending".to_string();
         let mut identifier_reason: Option<String> = None;
         let mut identifier_api_items: u64 = 0;
@@ -404,7 +388,7 @@ impl Downloader {
                 && !self.cfg.allow_redownload
                 && self
                     .db
-                    .is_downloaded(&image_id, self.cfg.quality.as_str(), parent_result_key)
+                    .is_downloaded(&image_id, self.cfg.quality.as_str(), parent_result_key, target_dir)
             {
                 should_skip = true;
                 skip_reason = Some("Already tracked".to_string());
@@ -572,13 +556,17 @@ impl Downloader {
                     checkpoint_name.as_deref(),
                     parent_result_key,
                 );
-                self.write_meta_data(
+                self.db.remember_media(
+                    &image_id, self.cfg.quality.as_str(), parent_result_key, target_dir, &final_path,
+                );
+                let result = self.write_meta_data(
                     &meta,
                     &base_path_no_ext,
                     &image_id,
                     username,
                     model_name_for_meta.as_deref(),
                 );
+                self.record_sidecar(final_path, result);
                 let empty_meta = meta.is_empty()
                     || meta
                         .values()
@@ -617,20 +605,6 @@ impl Downloader {
             "=".repeat(60),
             "=".repeat(60)
         );
-        if self.cfg.allow_redownload {
-            if let Some((target_type, target_value)) = parent_result_key.split_once(':') {
-                let cleared = self.db.clear_target_history(target_type, target_value);
-                if cleared > 0 {
-                    println!(
-                        "Cleared {cleared} previous downloads for {target_type}: {target_value}"
-                    );
-                    log::info(format!(
-                        "Cleared {cleared} tracked images before re-downloading {parent_result_key}"
-                    ));
-                }
-            }
-        }
-
         let versions = self.get_model_versions(model_id).await;
         if versions.is_empty() {
             self.set_entry_status(

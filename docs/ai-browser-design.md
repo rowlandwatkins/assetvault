@@ -10,6 +10,12 @@ Select a card and choose a version in the inspector. The card remains a model su
 
 The folder downloader is integrated in `src/civitai_download/` (no external checkout). Its `run_with_observer` handles media retrieval, progress and cooperative cancellation. This is a **plaintext folder operation**: images/videos, metadata sidecars and a separate `assetvault/civitai-tracking.sqlite` in the configuration directory. It does not fetch model weights, archive a model or write to a vault. Do not point it at a vault as a staging area. The tracking database is not the AssetVault catalogue.
 
+`media_artifacts` records the canonical target directory, current media path, file identity, byte length and modification time per image/quality/context. A skip requires a non-empty, matching regular file under that directory. The sorter updates its location after a successful move and only considers pairs published by this run. Historical `tracked_images` and tag summaries are separate: legacy paths alone cannot establish presence. Missing or changed files and unsupported path encodings cause a transfer attempt, never an overwrite. This is a presence check, not content authentication or a guarantee against concurrent filesystem changes. Re-download bypasses the check without deleting history.
+
+Media success, absent provider metadata, sidecar conflicts and sidecar write errors are distinct. The final Activity message reports the latter two independently of media counts. No automatic sidecar repair or rollback of saved media.
+
+Tag summaries retain the existing CSV columns and history scope. A database error aborts that report rather than publishing a partial query. Stage and sync once in the tag folder, then publish exclusively using the dated name and suffixes `-2` through `-1000` on conflicts. Reject linked tag folders and report failures separately from sidecars and media totals. Directory identity checks do not lock the full ancestor chain against concurrent renames.
+
 ### Verification and limits
 
 - Synthetic catalogue tests cover duplicate listings, multiple versions and previews, missing covers, malformed IDs, version targeting and pagination link validation. A Linux GPUI smoke test switched versions 101 → 201 and inspected the prefilled form without starting a transfer.
@@ -43,6 +49,8 @@ Image results and model stills share the gallery in `src/ai_browser/detail.rs`. 
 Settings opens on the active workspace tab. The site selector and the search prefix share one preference. The Images/Videos rating mask is opt-in beyond PG and independent of the local browser and folder downloader. A scope change invalidates pending results, preview state and forward history. Reload waits until the AI catalogue is visible and Settings is dismissed, so changing preferences from Image Browser does not initiate online discovery. See [rating semantics and validation](civitai-api-capabilities.md).
 
 ## Video playback — native libmpv (review)
+
+The [experimental playback profile](playback-build.md) omits script engines. The player still disables scripts and the on-screen controller where supported; only missing `load-scripts` and `osc` options are tolerated. Other option failures stop the player.
 
 The Videos tab's results open in a native viewer (`src/video.rs`, `render_video_detail` in `src/ai_browser/detail.rs`). A dedicated player thread owns a libmpv handle and uses the **software render API** (`MPV_RENDER_API_TYPE_SW`) to decode into a bounded BGRA buffer (max 960 px edge, aspect preserved from `dwidth`/`dheight`). Frames are sent to the GPUI UI as ordinary `RenderImage`s over an unbounded futures channel; mpv handles audio on its own thread. No GPU/window-handle embedding or WebView is involved, so playback works the same way on macOS and Linux/X11.
 
@@ -86,7 +94,9 @@ After all items succeed and cancellation is checked, `renameat_with(NOREPLACE)` 
 
 The opt-in update planner requires an existing non-symlink directory with at least one readable record and no conflicting model/version identities. It skips existing preview IDs without rewriting generation data. It hashes selected existing weights against the **current listing**, not the saved record. Unrelated files are left alone. Progress includes bytes checked locally; the free-space budget excludes reused items.
 
-New content is staged first. The worker rechecks directory identity and verified files, checks destination names, then publishes weights before records using exclusive renames relative to the open directory descriptor. This is atomic per file, not for the whole update. Concurrent edits or interruption can leave some complete additions. Refresh and retry; an ID-less preview collision requires manual review. No cross-folder deduplication, deletion, metadata refresh or automatic repair.
+New content is staged first. `archive/stage.rs` retains the staging directory handle from creation and tracks only completed files, their identities and metadata. The worker rechecks the archive directory, verified files, staged files and destination names, then publishes weights before records. It skips recursive cleanup if the staging path no longer matches its original directory. These checks do not authenticate concurrent edits to a staged file.
+
+`fsutil/publication.rs` uses exclusive renames relative to both open directory descriptors on Linux and macOS. On Windows, it opens the canonical parent chain and both sibling directories without delete sharing during publication and uses no-replacement moves. Unavailable guards stop the update. The worker rechecks the destination after publication. A concurrent rename can leave a complete file in the original, now moved, directory. This is atomic per file, not for the whole update. Concurrent edits or interruption can leave some complete additions. Refresh and retry; an ID-less preview collision requires manual review. No cross-folder deduplication, deletion, metadata refresh or automatic repair.
 
 ## Stage 10 — local availability and storage (review)
 

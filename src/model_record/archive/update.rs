@@ -6,7 +6,7 @@ use crate::{
 };
 use std::{collections::HashSet, path::Path, sync::atomic::Ordering::Relaxed};
 
-const CHANGED: &str = "Archive folder changed · review the destination again";
+pub(super) const CHANGED: &str = "Archive folder changed · review the destination again";
 const CONFLICT: &str = "Archive does not match this model and version";
 
 pub(super) struct Plan<'a> {
@@ -36,9 +36,8 @@ impl<'a> Plan<'a> {
                 Err(_) => return Err(Failure::error("Cannot inspect archive destination")),
             }
         }
-        let folder = crate::fsutil::DirGuard::open(target).map_err(|_| {
-            Failure::error("Select the library containing the existing archive")
-        })?;
+        let folder = crate::fsutil::DirGuard::open(target)
+            .map_err(|_| Failure::error("Select the library containing the existing archive"))?;
         let mut found = false;
         let mut images = HashSet::new();
         let entries = target.read_dir().map_err(|_| Failure::error(CHANGED))?;
@@ -110,24 +109,22 @@ impl<'a> Plan<'a> {
         }
         Ok(())
     }
-    pub fn publish(self, stage: tempfile::TempDir, target: &Path) -> Result<(), Failure> {
+    pub fn publish(self, mut stage: super::Stage, target: &Path) -> Result<(), Failure> {
         self.validate(target)?;
-        if self.folder.is_none() {
+        let Some(folder) = &self.folder else {
             return super::publish(stage, target);
-        }
-        // All verification and transfers have finished. Publish each complete file
-        // exclusively. If interrupted here, a retry can safely fill the gaps.
-        let mut paths = stage
-            .path()
-            .read_dir()
-            .map_err(|_| Failure::error(CHANGED))?
-            .map(|e| e.map(|v| v.path()))
-            .collect::<std::io::Result<Vec<_>>>()
-            .map_err(|_| Failure::error(CHANGED))?;
+        };
+        let publication =
+            crate::fsutil::Publication::open(&stage.guard, stage.path(), folder, target)
+                .map_err(|_| Failure::error(CHANGED))?;
         // Detect known collisions before publishing anything. NOREPLACE also
         // protects against a new conflict after this check.
-        for path in &paths {
-            let name = path.file_name().ok_or_else(|| Failure::error(CHANGED))?;
+        for file in &stage.files {
+            file.validate()?;
+            let name = file
+                .path
+                .file_name()
+                .ok_or_else(|| Failure::error(CHANGED))?;
             if !matches!(
                 target.join(name).symlink_metadata(),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound
@@ -137,13 +134,21 @@ impl<'a> Plan<'a> {
                 ));
             }
         }
-        paths.sort_by_key(|path| is_record(path));
-        for path in paths {
-            let name = path.file_name().ok_or_else(|| Failure::error(CHANGED))?;
-            crate::fsutil::rename_noreplace(&path, &target.join(name)).map_err(|_| {
+        stage.files.sort_by_key(|file| is_record(&file.path));
+        for file in &stage.files {
+            stage.validate()?;
+            file.validate()?;
+            if !folder.matches(target) {
+                return Err(Failure::error(CHANGED));
+            }
+            let name = file
+                .path
+                .file_name()
+                .ok_or_else(|| Failure::error(CHANGED))?;
+            publication.move_file(name).map_err(|_| {
                 Failure::error("Update interrupted · refresh Library and review existing files")
             })?;
         }
-        Ok(())
+        self.validate(target)
     }
 }

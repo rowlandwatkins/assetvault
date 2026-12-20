@@ -4,6 +4,21 @@
 
 ## In Progress
 
+- [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the seven unmaintained warnings separately.
+- [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
+- [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.
+- [ ] Review [Windows compiler runtime evidence](docs/windows-toolchain.md) against final link maps. Establish GCC exception coverage and notice/source obligations for the three DLLs, CRT, winpthreads bootstrap objects, Vulkan-Headers and FreeType/HarfBuzz embedded inputs. Preserve exact build and data-generation inputs before distributing.
+- [ ] Repeat the [working-tree Windows transition](docs/updates.md#windows-runtime-transition-working-tree-only) on disposable native installs. Test released-client compatibility, locked DLLs, junctions, interrupted moves, PowerShell 5.1 and restoration. Verify the [v2-only migration](docs/update-migration.md) on actual released binaries and rehearse the next signed full/core upgrade after a manual full install. Client and pre-signing gate implemented; native and live CI checks pending.
+- [ ] Test [private Mac playback](docs/playback-private.md) on a clean machine with no Homebrew or optional font assets. Resolve automatic Japanese fallback failure with optional fonts blocked; verify wrapping, colour fonts and shaping. [Private candidate](docs/candidate-packaging.md) played two live previews with thumbnails. Verify A/V sync and long-session teardown before promotion.
+- [ ] Reconcile the [candidate multimedia catalogues, notices and source archives](docs/multimedia.md) with final link maps, repeat [native](docs/playback-build.md#native-build-comparison) and [Windows](docs/playback-windows.md#windows-rebuild-comparison) byte comparisons on independently provisioned hosts, close generated-data gaps, and repeat the [offline replacement rehearsal](docs/multimedia.md#offline-rebuild-and-replacement-rehearsal) on clean recipient machines with release signing constraints. Obtain qualified distribution review; complete Rust and native notices. Review the new full/core notice packaging, Windows runtime pins and installer checks on Windows hardware.
+- [ ] [v0.5.3 follow-ups](docs/v0.5.3-readiness.md): v0.5.3 is released; remaining checks include native Windows compaction interruption and `previous.pvlib` recovery, packaged upgrades on disposable installations, advisory and redistribution review.
+
+- [ ] Review guarded archive updates on Windows hardware: competing folder renames, junctions, restricted parent access and cleanup on failure. Confirm retry after partial publication with a disposable library.
+
+- [ ] Review the background vault importer with native file selection, Finder drops and large real-world photo collections. Confirm cancellation, failure summaries, filtering and continuing after close/reopen. Keep the 512 MiB per-original limit visible until streaming storage is available.
+
+- [ ] **v0.5.3 stability follow-ups** — verify vault writer exclusion, teardown and People filtering, media collisions, concurrent image conversions and macOS update exchange with disposable data. Test Windows sharing behaviour on a native host. v0.5.3 is released; these native/manual checks remain follow-ups.
+
 - [ ] Review native Civitai video playback (libmpv) on macOS, Linux and Windows: open Videos → Play video / double-click, confirm play/pause, seek slider, ±5 s, mute, audio, landscape/vertical aspect, loading/error states, Esc closes and stops audio.
 - [ ] Review Windows build on real hardware: launch from the zip, check GPUI rendering, folder/file picker, vaults, AI Browser, libmpv video playback and model downloads; confirm SmartScreen and required Vulkan runtime behaviour.
 
@@ -48,6 +63,11 @@
       macOS in light and dark appearances.
 
 ## Next
+
+- [ ] Verify the Windows portable update helper on native Windows: run `update::portable::tests`, test locked files, interrupted moves and failed launch in a disposable installation. Verify real release layouts on Linux and Windows. Verify a full sequence of signed updates in a disposable installation, including native Trash behaviour and manual restore. Keep Windows backup management manual until a reliable non-destructive recycling path is verified.
+- [ ] Review single-frame video delivery during rapid seeks and clip switches, and vault scan retries during imports and source changes. Automated stall and failed-write tests added.
+- [ ] Review manual face edits in a disposable vault: retry inline naming after failure, cancel and restart a Gallery correction, and measure memory and UI latency during a large multi-photo merge.
+- [ ] Review destination-aware tracking and separate sidecar warnings in Activity with an approved small transfer. Check legacy history, removed files, changed folders and sorted outputs. Consider explicit sidecar-only repair.
 
 - [ ] **Face recognition phase 3b — GPU runtime packaging & settings** — verify CoreML (GPU/ANE) on-device with `ASSETVAULT_FACE_BACKEND=gpu|ane` and benchmark; bundle a DirectML/WinML-enabled ORT runtime for Windows and an OpenVINO/CUDA option for Linux; Settings status is done, add interactive backend selection if desired.
 - [ ] **Face recognition later polish** — person search syntax, Activity-panel scan job integration/logging, encrypted-vault rescan/refresh controls, and merge/split refinements.
@@ -101,6 +121,10 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Release v0.5.3** (2026-12-20) — version bumped in `Cargo.toml`/`Cargo.lock`; committed working-tree updates (background vault import/Local tasks, vault writer exclusion and compaction resilience, safe media/sidecar publication and numbered CSV reports, update staging/recovery/v2 routes, dependency upgrades and notices, refreshed 26-image User Guide) and pushed/tagged `v0.5.3`; release workflow publishes the signed v2 manifest and all six archives. Full suite 336 passed, 0 failed, 4 ignored on Linux; docs and release notes updated.
+
+- [x] **Refresh user guide and screenshots for working-tree features** (2026-12-20) — updated `docs/user-guide.md` and the in-app 24-section User Guide for the current UI and features: fixed five-column Image Browser/AI Browser grids with smooth source/properties/rail animations, 51-pt Mac title bar and toggle placement, background vault import and Activity Local tasks, tag/User viewers, hash/CSV/sidecar download details, update recovery and 0.5.0–0.5.2 migration, licensing/notices and limitations. Captured and converted 26 `assets/guide/*.jpg` screenshots (900×600) on macOS with the GPUI driver using synthetic sample data; added 22–26 for image/video tags, Tag Viewer, User Viewer, Local tasks and Updates.
 
 - [x] **Release v0.5.2** (2026-12-19) — version bumped in `Cargo.toml`/`Cargo.lock`; progress/update docs refreshed for the post-v0.5.1 work (fixed five-column AI Browser Models/Images/Videos grids, image/video tags via Civitai tRPC with caching/fallback, clickable tag chips + Tag Viewer, clickable Creator + User Viewer, smooth sources-panel hide/show grid resize). Full suite 267 passed, 0 failed, 3 ignored; local Mac release rebuilt as 0.5.2; tag `v0.5.2` release workflow run 50609497769 succeeded and published macOS/Windows/Linux core+full archives, checksums, `latest.json` + `.sig` at https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.2.
 
@@ -365,7 +389,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **226 passed, 0 failed, 3 ignored** on Linux and macOS. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **313 passed on Linux, 308 on macOS; 0 failed, 3 ignored** on each platform. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

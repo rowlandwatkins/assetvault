@@ -19,6 +19,7 @@ use gpui_kit::{IntoElement, ParentElement, Styled, div, img, px};
 
 const PEOPLE_SCAN_CHUNK: usize = 6;
 const VAULT_SCAN_CHUNK: usize = 3;
+mod scan_progress;
 const ICON_PENCIL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>"#;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -84,6 +85,7 @@ pub(crate) struct PeopleState {
     pub(crate) loaded_vault: Option<PathBuf>,
     pub(crate) scanning: bool,
     pub(crate) scan_generation: u64,
+    pub(crate) scan_owner: Option<gpui_kit::EntityId>,
     pub(crate) scan_done: usize,
     pub(crate) scan_total: usize,
     pub(crate) scan_faces: usize,
@@ -111,6 +113,7 @@ impl PeopleState {
             loaded_vault: None,
             scanning: false,
             scan_generation: 0,
+            scan_owner: None,
             scan_done: 0,
             scan_total: 0,
             scan_faces: 0,
@@ -150,6 +153,7 @@ impl PhotosApp {
         self.people.loaded_vault = None;
         self.people.error = None;
         self.people.scan_error = None;
+        self.people.scan_notes = None;
         self.focus_handle.focus(window, cx);
         cx.notify();
     }
@@ -467,6 +471,7 @@ impl PhotosApp {
             cx.notify();
             return;
         }
+        self.people.scan_owner = None;
         let folder_label = self
             .current_folder_key()
             .and_then(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
@@ -583,7 +588,7 @@ impl PhotosApp {
             cx.notify();
             return;
         };
-        let (todo, reader) = {
+        let (todo, reader, owner) = {
             let Some(session) = self.vaults.get(vi).and_then(|slot| slot.session.as_ref()) else {
                 return;
             };
@@ -597,7 +602,7 @@ impl PhotosApp {
                 })
                 .map(|item| item.id)
                 .collect();
-            (todo, session.reader.clone())
+            (todo, session.reader.clone(), session.search.entity_id())
         };
         if todo.is_empty() {
             self.people.scan_notes =
@@ -606,16 +611,12 @@ impl PhotosApp {
             cx.notify();
             return;
         }
-        let vault_label = self
-            .vaults
-            .get(vi)
-            .map(|slot| slot.name.clone())
-            .unwrap_or_else(|| "Vault".into());
         let ml_job = self.ml_start(
             MlKind::Faces,
-            format!("Faces · {vault_label}"),
+            "Faces · Encrypted vault",
             format!("0/{} photos", todo.len()),
         );
+        self.people.scan_owner = Some(owner);
         self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
         let generation = self.people.scan_generation;
         self.people.scanning = true;
@@ -628,18 +629,11 @@ impl PhotosApp {
         cx.notify();
 
         cx.spawn(async move |this, cx| {
-            let chunks: Vec<Vec<ItemId>> = todo
-                .chunks(VAULT_SCAN_CHUNK)
-                .map(|chunk| chunk.to_vec())
-                .collect();
-            let mut failed = false;
-            for chunk in chunks {
-                if failed {
-                    break;
-                }
+            let mut progress = scan_progress::Progress::default();
+            for items in todo.chunks(VAULT_SCAN_CHUNK) {
+                let chunk = items.to_vec();
                 let models = models.clone();
                 let chunk_reader = reader.clone();
-                let len = chunk.len();
                 let res: Result<VaultScanReport, String> = cx
                     .background_executor()
                     .spawn(async move { scan_vault_chunk(chunk_reader, chunk, Some(&models)) })
@@ -649,81 +643,25 @@ impl PhotosApp {
                         if app.people.scan_generation != generation {
                             return false;
                         }
-                        let report = match res {
-                            Ok(report) => report,
-                            Err(e) => {
-                                app.people.scanning = false;
-                                app.ml_finish(ml_job, MlState::Failed, e.clone());
-                                app.people.scan_error = Some(e);
-                                failed = true;
-                                cx.notify();
-                                return false;
-                            }
-                        };
-                        let Some(vi) = app.vaults.iter().position(|slot| {
-                            slot.session
-                                .as_ref()
-                                .is_some_and(|session| Arc::ptr_eq(&session.reader, &reader))
-                        }) else {
-                            app.people.scanning = false;
-                            app.ml_finish(
-                                ml_job,
-                                MlState::Failed,
-                                "The vault was locked or closed during scanning.",
-                            );
-                            app.people.scan_error =
-                                Some("The vault was locked or closed during scanning.".into());
+                        let Some(session) = app.vaults.iter_mut()
+                            .filter_map(|slot| slot.session.as_mut())
+                            .find(|session| Arc::ptr_eq(&session.reader, &reader))
+                        else {
+                            progress.error = Some("The vault was closed during scanning.".into());
                             return false;
                         };
-                        let mut persist_error = None;
-                        {
-                            let session = app.vaults[vi].session.as_mut().unwrap();
-                            for item in &report.items {
-                                let records =
-                                    session.vault_faces.apply_scanned_item(item.id, &item.faces);
-                                if let Err(e) = persist_item(
-                                    &mut session.library,
-                                    &session.reader,
-                                    item.id,
-                                    &records,
-                                ) {
-                                    persist_error = Some(e);
-                                    break;
-                                }
-                            }
-                        }
-                        app.people.scan_done += len;
-                        app.people.scan_faces += report
-                            .items
-                            .iter()
-                            .map(|item| item.faces.len())
-                            .sum::<usize>();
-                        app.ml_update(
-                            ml_job,
-                            format!(
-                                "{}/{} photos · {} face(s)",
-                                app.people.scan_done,
-                                app.people.scan_total,
-                                app.people.scan_faces
+                        match res {
+                            Ok(report) => progress.commit_chunk(
+                                &mut session.vault_faces, report,
+                                |id, records| persist_item(&mut session.library, &reader, id, records),
                             ),
-                        );
-                        let mut notes = Vec::new();
-                        if report.errors > 0 {
-                            notes.push(format!(
-                                "{} vault photo(s) could not be decoded for face scanning.",
-                                report.errors
-                            ));
+                            Err(error) => progress.error = Some(error),
                         }
-                        if let Some(e) = persist_error {
-                            app.people.scanning = false;
-                            app.ml_finish(ml_job, MlState::Failed, e.clone());
-                            app.people.scan_error = Some(e);
-                            failed = true;
-                        } else if !notes.is_empty() {
-                            app.people.scan_notes = Some(notes.join(" "));
-                        }
+                        app.people.scan_done = progress.saved;
+                        app.people.scan_faces = progress.faces;
+                        app.ml_update(ml_job, progress.summary(todo.len()));
                         cx.notify();
-                        !failed && app.people.scan_generation == generation
+                        progress.error.is_none()
                     })
                     .unwrap_or(false);
                 if !keep_going {
@@ -733,16 +671,17 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.people.scan_generation == generation {
                     app.people.scanning = false;
-                    app.ml_finish(
-                        ml_job,
-                        MlState::Completed,
-                        format!(
-                            "{} photos · {} face(s)",
-                            app.people.scan_done, app.people.scan_faces
-                        ),
-                    );
-                    app.people.vault_overlay_cache = None;
-                    app.refresh_people(cx);
+                    let summary = progress.summary(todo.len());
+                    app.ml_finish(ml_job, progress.state(), summary.clone());
+                    // A scan may finish after switching to another vault or folder.
+                    if app.active_vault().is_some_and(|s| Arc::ptr_eq(&s.reader, &reader)) {
+                        if progress.state() != MlState::Completed {
+                            app.people.scan_notes = Some(summary);
+                        }
+                        app.people.scan_error = progress.error;
+                        app.people.vault_overlay_cache = None;
+                        app.refresh_people(cx);
+                    }
                 } else {
                     app.ml_finish(ml_job, MlState::Cancelled, "Superseded");
                 }
@@ -790,22 +729,13 @@ impl PhotosApp {
                 }
             }
             PersonKey::Vault(id) => {
-                let Some(vi) = self.current_vault else { return };
-                let affected = {
-                    let Some(session) = self
-                        .vaults
-                        .get_mut(vi)
-                        .and_then(|slot| slot.session.as_mut())
-                    else {
-                        return;
-                    };
-                    if all {
-                        session.vault_faces.remove_person(id)
+                match self.edit_vault_faces(|index| {
+                    Ok(if all {
+                        index.remove_person(id)
                     } else {
-                        session.vault_faces.remove_cover_face(id)
-                    }
-                };
-                match self.persist_vault_people(&affected) {
+                        index.remove_cover_face(id)
+                    })
+                }) {
                     Ok(()) => {
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
@@ -878,22 +808,15 @@ impl PhotosApp {
         }
     }
 
-    fn persist_vault_people(&mut self, affected: &[ItemId]) -> Result<(), String> {
-        let Some(vi) = self.current_vault else {
-            return Ok(());
-        };
-        let Some(session) = self
-            .vaults
-            .get_mut(vi)
-            .and_then(|slot| slot.session.as_mut())
-        else {
-            return Ok(());
-        };
-        for item_id in affected {
-            let records = session.vault_faces.records_for_item(item_id).to_vec();
-            persist_item(&mut session.library, &session.reader, *item_id, &records)?;
-        }
-        Ok(())
+    pub(super) fn edit_vault_faces(
+        &mut self,
+        edit: impl FnOnce(&mut VaultFaceIndex) -> Result<Vec<ItemId>, String>,
+    ) -> Result<(), String> {
+        let session = self.current_vault
+            .and_then(|vi| self.vaults.get_mut(vi)?.session.as_mut())
+            .filter(|session| session.vault_faces_loaded)
+            .ok_or("The vault face index is no longer available.")?;
+        session.vault_faces.commit_edit(&mut session.library, &session.reader, edit)
     }
 
     pub(super) fn save_people_rename(&mut self, cx: &mut Context<Self>) {
@@ -920,18 +843,12 @@ impl PhotosApp {
                 }
             }
             PersonKey::Vault(id) => {
-                let affected = {
-                    let Some(vi) = self.current_vault else { return };
-                    let Some(session) = self
-                        .vaults
-                        .get_mut(vi)
-                        .and_then(|slot| slot.session.as_mut())
-                    else {
-                        return;
-                    };
-                    session.vault_faces.rename_person(id, Some(&name))
-                };
-                match self.persist_vault_people(&affected) {
+                match self.edit_vault_faces(|index| {
+                    if name.trim().len() > u16::MAX as usize {
+                        return Err("Face name is too long to save in the vault.".into());
+                    }
+                    Ok(index.rename_person(id, Some(&name)))
+                }) {
                     Ok(()) => {
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
@@ -975,27 +892,11 @@ impl PhotosApp {
                 }
             }
             (PersonKey::Vault(from_id), PersonKey::Vault(into_id)) => {
-                let affected = {
-                    let Some(vi) = self.current_vault else { return };
-                    let Some(session) = self
-                        .vaults
-                        .get_mut(vi)
-                        .and_then(|slot| slot.session.as_mut())
-                    else {
-                        return;
-                    };
-                    session.vault_faces.merge_people(from_id, into_id)
-                };
-                if self
-                    .people
-                    .filter
-                    .as_ref()
-                    .is_some_and(|f| !f.vault_items.is_empty())
-                {
-                    self.people.filter = None;
-                }
-                match self.persist_vault_people(&affected) {
+                match self.edit_vault_faces(|index| Ok(index.merge_people(from_id, into_id))) {
                     Ok(()) => {
+                        if self.people.filter.as_ref().is_some_and(|f| !f.vault_items.is_empty()) {
+                            self.clear_people_filter(cx);
+                        }
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
                         self.people.vault_overlay_cache = None;
@@ -1193,9 +1094,16 @@ impl PhotosApp {
         let scan_total = self.people.scan_total;
         let scan_faces = self.people.scan_faces;
         let scan_error = self.people.scan_error.clone();
-        let scan_notes = self.people.scan_notes.clone();
-        let error = self.people.error.clone();
+        let mut error = self.people.error.clone();
         let summaries = self.people.summaries.clone();
+        // A failed edit leaves valid cards and an inline editor to retry.
+        // Don't replace them with the scan setup screen.
+        let edit_error = if in_vault && !summaries.is_empty() {
+            error.take()
+        } else {
+            None
+        };
+        let scan_notes = self.people.scan_notes.clone();
         let person_count = summaries.len();
         let dark = cx.theme().mode.is_dark();
 
@@ -1229,7 +1137,11 @@ impl PhotosApp {
                     .on_click(cx.listener(|app, _, _, cx| app.start_people_scan(cx))),
             );
 
-        let status = if scanning {
+        let status = if let Some(message) = edit_error {
+            Some(div().px_3().py_2().text_sm()
+                .text_color(cx.theme().danger)
+                .child(message).into_any_element())
+        } else if scanning {
             let pct = if scan_total > 0 {
                 (scan_done * 100 / scan_total).min(100)
             } else {

@@ -193,12 +193,105 @@ fn update_rejects_unknown_archive_and_conflicting_file_before_download() {
     assert_eq!(folder.read_dir().unwrap().count(), 1);
 }
 #[test]
+fn update_rejects_a_destination_replaced_during_download() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut r = review(dir.path());
+    r.update = true;
+    r.files.insert(0);
+    let job = r.plan().unwrap();
+    let target = dir.path().join("civitai-5-42");
+    let original = dir.path().join("original");
+    fs::create_dir(&target).unwrap();
+    job.record.save(&target).unwrap();
+    let p = Progress::default();
+    let result = job.execute(
+        &p,
+        |_| panic!(),
+        |d| {
+            d.receive(&b"abc"[..], &p)?;
+            fs::rename(&target, &original).unwrap();
+            fs::create_dir(&target).unwrap();
+            // Even a matching record is not authority to switch folders.
+            job.record.save(&target).unwrap();
+            Ok(())
+        },
+    );
+    assert!(matches!(result, Err(Failure::Error(s)) if s.contains("folder changed")));
+    assert_eq!(p.archive_additions.load(Relaxed), 0);
+    assert_eq!(target.read_dir().unwrap().count(), 1);
+    assert_eq!(original.read_dir().unwrap().count(), 1);
+    assert_eq!(dir.path().read_dir().unwrap().count(), 2);
+}
+
+#[test]
+fn replaced_staging_directory_is_neither_published_nor_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut r = review(dir.path());
+    r.update = true;
+    r.files.insert(0);
+    let job = r.plan().unwrap();
+    let target = dir.path().join("civitai-5-42");
+    fs::create_dir(&target).unwrap();
+    job.record.save(&target).unwrap();
+    let mut replacement = PathBuf::new();
+    let p = Progress::default();
+    let result = job.execute(
+        &p,
+        |_| panic!(),
+        |d| {
+            replacement = d.folder.clone();
+            d.receive(&b"abc"[..], &p)?;
+            fs::rename(&replacement, dir.path().join("moved")).unwrap();
+            fs::create_dir(&replacement).unwrap();
+            fs::write(replacement.join("a.safetensors"), b"mine").unwrap();
+            Ok(())
+        },
+    );
+    assert!(matches!(result, Err(Failure::Error(s)) if s.contains("folder changed")));
+    assert_eq!(
+        fs::read(replacement.join("a.safetensors")).unwrap(),
+        b"mine"
+    );
+    assert_eq!(target.read_dir().unwrap().count(), 1);
+}
+
+#[test]
+fn changed_staged_weight_stops_update_before_any_publication() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut r = review(dir.path());
+    r.update = true;
+    r.files.extend([0, 1]);
+    let job = r.plan().unwrap();
+    let target = dir.path().join("civitai-5-42");
+    fs::create_dir(&target).unwrap();
+    job.record.save(&target).unwrap();
+    let p = Progress::default();
+    let mut previous = None;
+    let result = job.execute(
+        &p,
+        |_| panic!(),
+        |d| {
+            if let Some(path) = previous.take() {
+                fs::write(path, b"changed").unwrap();
+            }
+            previous = Some(d.folder.join(&d.source.name));
+            d.receive(&b"abc"[..], &p)
+        },
+    );
+    assert!(matches!(result, Err(Failure::Error(s)) if s.contains("folder changed")));
+    assert_eq!(target.read_dir().unwrap().count(), 1);
+    assert_eq!(dir.path().read_dir().unwrap().count(), 1);
+}
+
+#[test]
 fn refuses_a_directory_created_during_publication() {
     let dir = tempfile::tempdir().unwrap();
-    let stage = tempfile::tempdir_in(dir.path()).unwrap();
+    let mut stage = Stage::new(dir.path()).ok().unwrap();
     let target = dir.path().join("existing");
     fs::create_dir(&target).unwrap();
-    fs::write(stage.path().join("test"), b"a").unwrap();
+    let file = stage.path().join("test");
+    fs::write(&file, b"a").unwrap();
+    assert!(stage.completed(file).is_ok());
     assert!(publish(stage, &target).is_err());
     assert_eq!(target.read_dir().unwrap().count(), 0);
 }
