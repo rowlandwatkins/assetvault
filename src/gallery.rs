@@ -651,6 +651,7 @@ impl PhotosApp {
         }
         let source = edit.source.clone();
         let bbox = edit.bbox;
+        let image_size = edit.image_size;
         let reader = match &source {
             FaceEditSource::Folder { .. } => None,
             FaceEditSource::Vault { .. } => self
@@ -678,21 +679,62 @@ impl PhotosApp {
             let result = cx
                 .background_executor()
                 .spawn(async move {
-                    let bytes = match &source_bg {
-                        FaceEditSource::Folder { path, .. } => std::fs::read(path)
-                            .map_err(|e| format!("Could not read image: {e}"))?,
-                        FaceEditSource::Vault { item, .. } => reader_bg
-                            .expect("checked above")
-                            .bytes(item)
-                            .map_err(|e| format!("Could not decrypt image: {e}"))?,
+                    let (bytes, path_for_fallback) = match &source_bg {
+                        FaceEditSource::Folder { path, .. } => {
+                            let bytes = std::fs::read(path)
+                                .map_err(|e| format!("Could not read image: {e}"))?;
+                            (bytes, Some(path.clone()))
+                        }
+                        FaceEditSource::Vault { item, .. } => {
+                            let reader = reader_bg.as_ref().expect("checked above");
+                            let bytes = reader
+                                .bytes(item)
+                                .map_err(|e| format!("Could not decrypt image: {e}"))?;
+                            (bytes, None)
+                        }
                     };
-                    let decoded = crate::media::thumb::decode_bytes_for_analysis(&bytes, 1600)
-                        .ok_or_else(|| "Could not decode image for face correction.".to_string())?;
+                    let decoded = if let Some(path) = &path_for_fallback {
+                        crate::media::thumb::decode_path_bytes_for_analysis(
+                            path,
+                            &bytes,
+                            crate::media::thumb::PREVIEW_MAX,
+                        )
+                    } else {
+                        crate::media::thumb::decode_bytes_for_analysis(
+                            &bytes,
+                            crate::media::thumb::PREVIEW_MAX,
+                        )
+                        .or_else(|| {
+                            let reader = reader_bg.as_ref()?;
+                            let item = match &source_bg {
+                                FaceEditSource::Vault { item, .. } => item,
+                                _ => return None,
+                            };
+                            let thumb = reader.thumbnail_bytes(item)?;
+                            crate::media::thumb::decode_oriented(&thumb)
+                        })
+                    };
+                    let decoded = decoded.ok_or_else(|| {
+                        "Could not decode image for face correction. The file format may be unsupported or its preview is unavailable."
+                            .to_string()
+                    })?;
                     let rgb = decoded.to_rgb8();
-                    let face = crate::faces::recognize_corrected_face(&rgb, bbox)?;
+                    let (viewer_w, viewer_h) = (image_size.0.max(1) as f32, image_size.1.max(1) as f32);
+                    let sx = rgb.width() as f32 / viewer_w;
+                    let sy = rgb.height() as f32 / viewer_h;
+                    let analysis_bbox = [
+                        bbox[0] * sx,
+                        bbox[1] * sy,
+                        bbox[2] * sx,
+                        bbox[3] * sy,
+                    ];
+                    let mut face =
+                        crate::faces::recognize_corrected_face(&rgb, analysis_bbox)?;
                     let crop = crate::faces::face_crop_rgb(&rgb, face.bbox, 96)
                         .and_then(|crop| crate::faces::encode_jpeg(&crop, 80))
                         .unwrap_or_default();
+                    // Persist the rectangle in the viewer's coordinate space.
+                    face.bbox = bbox;
                     Ok::<(crate::faces::Face, Vec<u8>), String>((face, crop))
                 })
                 .await;

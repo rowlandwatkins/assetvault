@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Fix face correction decode/coordinate handling for HEIC/preview images** (2026-12-19) — face scans/vault scans now decode previews at PREVIEW_MAX (2560) matching the Gallery preview coordinate space; folder correction falls back to cached/generated preview when direct decode fails, vault correction falls back to encrypted thumbnail; corrected bbox is scaled between viewer coordinates and decoded image dimensions before recognition/embedding, then stored in viewer coordinates. Broader ftyp brand hint (all non-AVIF ftyp → heic), clearer decode error. 265 tests green; local Mac rebuild.
+
 - [x] **Scrollable dropdown lists for rename/merge and face reassignment** (2026-12-19) — rename/merge modal's person list and face "Move to another person" picker now use full-width vertical rows in a bounded scrollable list instead of wrapping buttons. 265 tests green; local Mac rebuild.
 
 - [x] **Rename/reassign person from a gallery face box** (2026-12-19) — right-click a face box for native context menu: **Rename person…** reuses the People rename/merge dialog; **Move face to another person…** opens a native picker listing current folder/vault people plus "Move to new unnamed person", moving only that face and rewriting folder SQLite or encrypted vault bundles, updating overlays/cover and showing a success toast. Added `person_id` to NamedFace, `FaceIndex::move_face_to_person`, `VaultFaceIndex::move_face_to_person`, unit tests; verified with Linux GPUI driver (rename saved; move to new person split cluster). 265 tests green.
