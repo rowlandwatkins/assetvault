@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Animate Activity pane open/collapse** (2026-12-19) — `activity_panel` now always participates in a stable height transition (`activity-panel-progress`, 180 ms ease-in-out, reversible, reduced-motion aware) instead of mounting/unmounting abruptly; wrapper height animates from 0 to the preferred/constrained panel height while the fixed-height inner header/list/resize handle are clipped; the main content flex area grows/shrinks smoothly above the status bar. Applies in Image Browser, AI downloads and Model Library views. 265 tests green; local Mac rebuild.
+
 - [x] **Animate right properties pane open/collapse** (2026-12-19) — replaced the one-shot width animation with a stable value transition (`meta-panel-progress`, 180 ms ease-in-out, reversible mid-flight, respects reduced motion); right pane width and the five-column grid width are derived from the same interpolated progress, so the pane slides smoothly while thumbnails resize continuously and the divider handle follows the animated edge. 265 tests green; local Mac rebuild.
 
 - [x] **Prevent title-bar toggles from triggering window zoom** (2026-12-19) — wrapped the macOS title-bar activity and properties toggles in stateful guard `div`s whose `on_click` calls `cx.stop_propagation()`, so double-clicking either button no longer reaches `TitleBar::on_double_click` (`window.titlebar_double_click()`). Double-clicking the title text/background still zooms normally. 265 tests green; local Mac build.

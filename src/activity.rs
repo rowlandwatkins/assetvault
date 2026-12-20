@@ -430,13 +430,26 @@ impl PhotosApp {
     }
     pub(crate) fn activity_panel(
         &self,
-        window: &Window,
-        cx: &Context<Self>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
         let a = &self.activity;
-        if !a.open {
+        let target_h = height(
+            self.display.activity_height,
+            window.viewport_size().height.as_f32(),
+        );
+        let progress = gpui_kit::base::transition(
+            "activity-panel-progress",
+            if a.open { 1_f32 } else { 0_f32 },
+            gpui_kit::base::Transition::new(Duration::from_millis(180))
+                .ease(ease_in_out_cubic),
+            window,
+            cx,
+        );
+        if !a.open && progress <= 0.001 {
             return None;
         }
+        let anim_h = target_h * progress;
         let ai = &self.ai_browser;
         let header = h_flex()
             .w_full()
@@ -683,29 +696,36 @@ impl PhotosApp {
             );
         }
         Some(
-            v_flex()
+            div()
                 .relative()
                 .w_full()
                 .flex_shrink_0()
-                .h(px(height(
-                    self.display.activity_height,
-                    window.viewport_size().height.as_f32(),
-                )))
                 .overflow_hidden()
-                .bg(cx.theme().background)
-                .border_t_1()
-                .border_color(cx.theme().border)
-                .child(header)
+                .h(px(anim_h))
                 .child(
-                    div()
-                        .id("transfer-list")
-                        .flex_1()
-                        .min_h_0()
-                        .px_3()
-                        .overflow_y_scroll()
-                        .child(rows),
+                    v_flex()
+                        .relative()
+                        .w_full()
+                        .flex_shrink_0()
+                        .h(px(target_h))
+                        .overflow_hidden()
+                        .bg(cx.theme().background)
+                        .border_t_1()
+                        .border_color(cx.theme().border)
+                        .child(header)
+                        .child(
+                            div()
+                                .id("transfer-list")
+                                .flex_1()
+                                .min_h_0()
+                                .px_3()
+                                .overflow_y_scroll()
+                                .child(rows),
+                        )
+                        .children(a.open.then(|| {
+                            self.resize_handle(panels::Panel::Activity, cx)
+                        })),
                 )
-                .child(self.resize_handle(panels::Panel::Activity, cx))
                 .into_any_element(),
         )
     }
