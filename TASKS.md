@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Move properties pane toggle to top bar far right** (2026-12-19) — shared `PhotosApp::metadata_toggle`; on macOS the icon now sits at the far right of the custom title bar (where the appearance toggle used to be), while non-macOS keeps it at the far right of the top toolbar; hidden in AI Browser. 265 tests green; local Mac rebuild.
+
 - [x] **Top-right properties pane collapse icon** (2026-12-19) — Image Browser toolbar now ends with a ghost icon button using `PanelRightClose` (hide) / `PanelRightOpen` (show), wired to `toggle_inspector` with tooltip/⌥⌘I hint; hidden in AI Browser (no property pane). Existing divider toggle retained. 265 tests green; local Mac rebuild.
 
 - [x] **Move light/dark appearance toggle under User Guide in activity rail** (2026-12-19) — removed from Mac title bar / non-Mac top toolbar; now a 36px rail button below User Guide with tooltip/action hint, matching other rail buttons. All platforms use bottom-left rail placement; docs/guide/menu description updated. 265 tests green; local Mac rebuild.

@@ -1,5 +1,5 @@
 //! Shared application chrome. Viewers and modal dialogs stay above the entire shell.
-use super::{OpenSettings, PhotosApp, ToggleActivityBar, ToggleSidebar, UserGuide};
+use super::{OpenSettings, PhotosApp, ToggleActivityBar, ToggleMetadata, ToggleSidebar, UserGuide};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, Sizable as _,
@@ -75,10 +75,28 @@ impl PhotosApp {
             .on_click(|_, window, cx| window.dispatch_action(Box::new(super::ToggleAppearance), cx))
     }
 
+    pub(super) fn metadata_toggle(&self, inspector: bool, cx: &Context<Self>) -> Button {
+        let (icon, label) = if inspector {
+            (IconName::PanelRightClose, "Hide properties")
+        } else {
+            (IconName::PanelRightOpen, "Show properties")
+        };
+        Button::new("toolbar-toggle-metadata")
+            .ghost()
+            .small()
+            .icon(Icon::new(icon))
+            .tooltip_with_action(label, &ToggleMetadata, None)
+            .on_click(cx.listener(|app, _, window, cx| app.toggle_inspector(window, cx)))
+    }
+
     // Keep Toolbar outside TitleBar: Toolbar consumes even blank mouse presses,
     // preventing GPUI from initiating a native window move.
     #[cfg(target_os = "macos")]
-    pub(super) fn app_title_bar(&self, cx: &Context<Self>) -> impl IntoElement {
+    pub(super) fn app_title_bar(
+        &self,
+        inspector: Option<bool>,
+        cx: &Context<Self>,
+    ) -> impl IntoElement {
         // When the rail disappears the traffic lights still occupy the same space.
         let inset = RAIL_WIDTH - self.display.panels.rail_width();
         gpui_kit::component::TitleBar::new()
@@ -99,7 +117,8 @@ impl PhotosApp {
                 h_flex()
                     .w(px(RAIL_WIDTH + 32.))
                     .pr_1()
-                    .justify_end(),
+                    .justify_end()
+                    .children(inspector.map(|visible| self.metadata_toggle(visible, cx))),
             )
     }
 

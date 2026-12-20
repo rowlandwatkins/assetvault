@@ -3692,20 +3692,10 @@ impl PhotosApp {
                                 weak.update(cx, |app, cx| app.show_settings(window, cx)).ok();
                             }))
                     })
-            })
-            .children((!vault_mode).then(|| {
-                let (icon, label) = if layout.inspector {
-                    (IconName::PanelRightClose, "Hide properties")
-                } else {
-                    (IconName::PanelRightOpen, "Show properties")
-                };
-                Button::new("toolbar-toggle-metadata")
-                    .ghost()
-                    .small()
-                    .icon(Icon::new(icon))
-                    .tooltip_with_action(label, &ToggleMetadata, None)
-                    .on_click(cx.listener(|app, _, window, cx| app.toggle_inspector(window, cx)))
-            }));
+            });
+        #[cfg(not(target_os = "macos"))]
+        let top_bar = top_bar
+            .children((!vault_mode).then(|| self.metadata_toggle(layout.inspector, cx)));
         // ── Left panel: Folder list ──
         let mut folder_items: Vec<gpui_kit::AnyElement> = if vault_mode {
             Vec::new()
@@ -4681,7 +4671,7 @@ impl PhotosApp {
         let main = v_flex().size_full()
             .on_drag_move::<panels::Panel>(cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)));
         #[cfg(target_os = "macos")]
-        let main = main.child(self.app_title_bar(cx));
+        let main = main.child(self.app_title_bar((!vault_mode).then_some(layout.inspector), cx));
         let main = main
             .child(top_bar)
             .children(search_bar)
