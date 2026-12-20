@@ -40,7 +40,7 @@ shows metadata with an offline mini-map.
 - Shared folder/vault display preferences: thumbnail size slider, fit or crop,
   captions, extensions and independent format, AI and location indicators
 - Responsive grid columns, arrow-key navigation (Enter/Space opens), ⌘F search
-- Light & dark appearance (Mac title-bar toggle or View → Appearance)
+- Light & dark appearance (activity-rail toggle under User Guide or View → Appearance)
 - Encrypted vaults (`.pvlib`): create, unlock, add photos, drag & drop, lock
   icons, in-memory metadata (AI/EXIF/3D/GPS), persisted vault list
 - Background folder scan + processing pipeline (AI flags, thumbnails, GPS

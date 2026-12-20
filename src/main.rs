@@ -611,7 +611,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Appearance (light & dark)",
-        body: "Switch between the light and dark themes with the moon/sun button at the top right of the window, or via View → Appearance in the menu bar. The grid, metadata pane, dialogs and offline maps all adapt to the active theme. The choice applies for the current session.",
+        body: "Switch between the light and dark themes with the moon/sun button at the bottom of the activity rail (under User Guide), or via View → Appearance in the menu bar. The grid, metadata pane, dialogs and offline maps all adapt to the active theme. The choice applies for the current session.",
         image: include_bytes!("../assets/guide/14-dark-mode.jpg"),
     },
     GuideSection {
@@ -3693,10 +3693,6 @@ impl PhotosApp {
                             }))
                     })
             });
-        // Other platforms use system decorations without a custom title row.
-        #[cfg(not(target_os = "macos"))]
-        let top_bar = top_bar.child(self.appearance_toggle(cx));
-
         // ── Left panel: Folder list ──
         let mut folder_items: Vec<gpui_kit::AnyElement> = if vault_mode {
             Vec::new()
