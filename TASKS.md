@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Release v0.5.1** (2026-12-19) — version bumped in `Cargo.toml`/`Cargo.lock`; progress/update docs refreshed for the post-v0.5.0 work (update toasts, five-column smooth grid, animated left rail/right properties/Activity panes, 51-pt Mac title bar with 1.5× toggles and double-click guards, moved appearance/properties toggles, HEIC face-correction fix, face move/resize/rename/reassign). Full suite 265 passed, 0 failed, 3 ignored; local Mac release rebuilt; tag `v0.5.1` triggers the signed release workflow.
+
 - [x] **Animate left activity rail collapse/expand** (2026-12-19) — `rail_progress` (`activity-rail-progress`, 180 ms ease-in-out, reversible/reduced-motion aware) drives shell rail wrapper width and sliding contents; right border divider slides smoothly left under the Mac traffic lights; `app_title_bar` tracks animated rail width so title-bar controls stay fixed at their window positions; `render_workspace` uses `PanelPreferences::layout_with_rail` with the animated rail width so the five-column grid scales continuously too. 265 tests green; local Mac rebuild.
 
 - [x] **Remove “5 per row” status-bar text** (2026-12-19) — Image Browser’s `grid_zoom_controls` now returns an empty element instead of the “5 per row” label; grid remains fixed at five columns. Docs/TASKS updated. 265 tests green; local Mac rebuild.
