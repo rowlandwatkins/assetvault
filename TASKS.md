@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Move light/dark appearance toggle under User Guide in activity rail** (2026-12-19) — removed from Mac title bar / non-Mac top toolbar; now a 36px rail button below User Guide with tooltip/action hint, matching other rail buttons. All platforms use bottom-left rail placement; docs/guide/menu description updated. 265 tests green; local Mac rebuild.
+
 - [x] **Five-column Image Browser grid with smooth resizing** (2026-12-19) — folder/vault Image Browser now fixes 5 columns and computes card width continuously from available grid width (`Layout::fixed_grid_metrics`), so enlarging the window or collapsing the inspector smoothly scales thumbnails/captions instead of adding columns; status/Settings show "5 per row" instead of the unused thumbnail-size slider for Image Browser (AI Browser result grids keep their slider). Added panels assertions; 265 tests green.
 
 - [x] **Fix face correction decode/coordinate handling for HEIC/preview images** (2026-12-19) — face scans/vault scans now decode previews at PREVIEW_MAX (2560) matching the Gallery preview coordinate space; folder correction falls back to cached/generated preview when direct decode fails, vault correction falls back to encrypted thumbnail; corrected bbox is scaled between viewer coordinates and decoded image dimensions before recognition/embedding, then stored in viewer coordinates. Broader ftyp brand hint (all non-AVIF ftyp → heic), clearer decode error. 265 tests green; local Mac rebuild.

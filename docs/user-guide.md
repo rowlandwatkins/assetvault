@@ -385,7 +385,7 @@ dark palette in dark mode).
 | Toggle Metadata Panel | ⌥⌘I |
 | Offline Model Library | ⇧⌘L |
 | Settings (Image Browser / AI Browser) | ⌘, |
-| Toggle light/dark appearance | moon/sun in title bar / View → Appearance |
+| Toggle light/dark appearance | moon/sun at bottom of activity rail (under User Guide) / View → Appearance |
 | Move selection (grid) | ← ↑ → ↓ |
 | Resize grid cards | − / + keys or status-bar slider; click the pixel value to reset |
 | Open selected item | Enter / Space |

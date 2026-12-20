@@ -66,10 +66,12 @@ impl PhotosApp {
         };
         Button::new("toggle-appearance")
             .ghost()
-            .small()
-            .icon(Icon::new(icon))
+            .w(px(36.))
+            .h(px(36.))
+            .rounded(px(8.))
+            .icon(Icon::new(icon).with_size(px(20.)))
             .accessibility_label(label)
-            .tooltip(label)
+            .tooltip_with_action(label, &super::ToggleAppearance, None)
             .on_click(|_, window, cx| window.dispatch_action(Box::new(super::ToggleAppearance), cx))
     }
 
@@ -97,8 +99,7 @@ impl PhotosApp {
                 h_flex()
                     .w(px(RAIL_WIDTH + 32.))
                     .pr_1()
-                    .justify_end()
-                    .child(self.appearance_toggle(cx)),
+                    .justify_end(),
             )
     }
 
@@ -210,6 +211,7 @@ impl PhotosApp {
                     .tooltip_with_action("User Guide", &UserGuide, None)
                     .on_click(cx.listener(|app, _, window, cx| app.show_guide(window, cx))),
             )
+            .child(self.appearance_toggle(cx))
     }
 
     pub(super) fn render_shell(
