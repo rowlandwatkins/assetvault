@@ -102,6 +102,8 @@
 
 ## Done (recent)
 
+- [x] **Rename/reassign person from a gallery face box** (2026-12-19) — right-click a face box for native context menu: **Rename person…** reuses the People rename/merge dialog; **Move face to another person…** opens a native picker listing current folder/vault people plus "Move to new unnamed person", moving only that face and rewriting folder SQLite or encrypted vault bundles, updating overlays/cover and showing a success toast. Added `person_id` to NamedFace, `FaceIndex::move_face_to_person`, `VaultFaceIndex::move_face_to_person`, unit tests; verified with Linux GPUI driver (rename saved; move to new person split cluster). 265 tests green.
+
 - [x] **Move/resize face boxes to correct face positions** (2026-12-19) — click a face box in the Gallery to enter edit mode; drag the box to move, drag corner handles to resize, Confirm or Cancel/Esc. Confirm re-runs YuNet/SFace (with five-point landmark fallback if detector misses), replaces the face in folder SQLite or encrypted vault bundles, re-clusters (carrying old name when the cluster had one face), updates cover/overlays and shows a success toast. Added `FaceIndex::replace_face`, `VaultFaceIndex::replace_face`, `faces::recognize_corrected_face`, tests; verified with Linux GPUI driver (bbox moved from 207.8,182.5 to 242.5,209.4 and persisted). 263 tests green.
 
 - [x] **People scan includes HEIC/HEIF/AVIF/GIF** (2026-12-19) — fixed People/vault face scan extension filter (was jpg/jpeg/png/webp/bmp/tif/tiff), which excluded iPhone HEIC photos and explained 221 vs 1463 in Pictures; enabled image crate gif feature; remaining difference is 3D files. Docs updated; 261 tests green.

@@ -508,6 +508,8 @@ struct PhotosApp {
     update: update::UpdateState,
     /// Gallery face-position editor state.
     face_edit: Option<gallery::FaceEdit>,
+    /// Rename dialog requested from a gallery face context menu.
+    pending_people_rename: Option<people::PersonKey>,
     /// Seek bar for the video viewer.
     video_slider: Entity<SliderState>,
 }
@@ -569,7 +571,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Gallery",
-        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Face boxes can be toggled with B or the eye button in the gallery bar; named faces show their name on hover. Click a face box to move or resize it, then Confirm position to re-embed and save the corrected face. Press Esc or Space to return to the grid with the current item selected.",
+        body: "Double-click an image or press Space to open the gallery. Browse with ←/→ or the filmstrip (T), toggle the inspector (I) or hide the controls (F). Drag either divider to resize, or double-click it to reset. Native full screen (⌃⌘F) is independent. Scroll or press +/− to zoom, drag to pan. Double-click to switch between fit (0) and actual pixels (1). Face boxes can be toggled with B or the eye button in the gallery bar; named faces show their name on hover. Click a face box to move or resize it, then Confirm position to re-embed and save the corrected face; right-click a face box to rename its person or move just that face to another or a new person. Press Esc or Space to return to the grid with the current item selected.",
         image: include_bytes!("../assets/guide/04-viewer.jpg"),
     },
     GuideSection {
@@ -1446,6 +1448,7 @@ impl PhotosApp {
             tags: Default::default(),
             update: Default::default(),
             face_edit: None,
+            pending_people_rename: None,
         };
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
@@ -1464,6 +1467,7 @@ impl PhotosApp {
     fn open_viewer(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.gallery.start_item();
         self.face_edit = None;
+        self.gallery.reassign = None;
         self.viewer = Some(index);
         self.selected = Some(index);
         self.meta_cache = None;
@@ -5569,6 +5573,9 @@ impl PhotosApp {
 
 impl Render for PhotosApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(key) = self.pending_people_rename.take() {
+            self.begin_people_rename(key, window, cx);
+        }
         let workspace = self.render_workspace(window, cx);
         let window_h = window.viewport_size().height;
         let overlay = if self.map_overlay.is_some() {
@@ -5583,6 +5590,7 @@ impl Render for PhotosApp {
         let archive_modal = self.render_archive_review(window_h.as_f32(), cx);
         let guide_modal = self.render_user_guide(cx);
         let people_rename_modal = self.render_people_rename_modal(cx);
+        let face_reassign_modal = self.render_face_reassign_modal(cx);
 
         div()
             .relative()
@@ -5600,6 +5608,11 @@ impl Render for PhotosApp {
                 }
                 if app.people.rename_target.is_some() || app.people.inline_rename.is_some() {
                     app.close_people_rename(cx);
+                    app.focus_handle.focus(window, cx);
+                    return;
+                }
+                if app.gallery.reassign.is_some() {
+                    app.close_face_reassign(cx);
                     app.focus_handle.focus(window, cx);
                     return;
                 }
@@ -5723,6 +5736,7 @@ impl Render for PhotosApp {
             .children(overlay)
             .children(vault_modal)
             .children(people_rename_modal)
+            .children(face_reassign_modal)
             .children(about_modal)
             .children(guide_modal)
             .children(settings_modal)

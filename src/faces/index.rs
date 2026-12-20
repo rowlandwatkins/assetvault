@@ -50,6 +50,8 @@ pub struct NamedFace {
     pub id: Option<i64>,
     /// Position in the face list for the image.
     pub index: usize,
+    /// Cluster/person id (folder SQLite id or vault random u64).
+    pub person_id: Option<u64>,
     pub bbox: [f32; 4],
     pub score: f32,
     pub name: Option<String>,
@@ -499,7 +501,7 @@ impl FaceIndex {
         let mut stmt = self
             .conn
             .prepare(
-                "SELECT f.id, f.x, f.y, f.w, f.h, f.score, p.name
+                "SELECT f.id, f.person_id, f.x, f.y, f.w, f.h, f.score, p.name
                  FROM faces f
                  LEFT JOIN people p ON p.id = f.person_id
                  WHERE f.path = ?1
@@ -511,9 +513,12 @@ impl FaceIndex {
                 Ok(NamedFace {
                     id: Some(row.get(0)?),
                     index: 0,
-                    bbox: [row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?],
-                    score: row.get(5)?,
-                    name: row.get(6)?,
+                    person_id: row
+                        .get::<_, Option<i64>>(1)?
+                        .map(|value| value.max(0) as u64),
+                    bbox: [row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?],
+                    score: row.get(6)?,
+                    name: row.get(7)?,
                 })
             })
             .map_err(map_err("query named faces"))?;
@@ -525,6 +530,57 @@ impl FaceIndex {
                 face
             })
             .collect())
+    }
+
+    /// Moves one face to an existing person, or creates a new unnamed person
+    /// when `target_person` is None. Recomputes both clusters.
+    pub fn move_face_to_person(
+        &mut self,
+        path_key: &str,
+        face_id: i64,
+        target_person: Option<i64>,
+    ) -> Result<(), String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin move face transaction"))?;
+        let old: Option<(Option<i64>, Vec<u8>)> = tx
+            .query_row(
+                "SELECT person_id, embedding FROM faces WHERE id = ?1 AND path = ?2",
+                params![face_id, path_key],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(map_err("read moved face"))?;
+        let Some((old_person, embedding_bytes)) = old else {
+            return Err("That face is no longer in the index.".into());
+        };
+        let target_id = match target_person {
+            Some(id) => id,
+            None => {
+                tx.execute(
+                    "INSERT INTO people (name, centroid, face_count, created_at) VALUES (NULL, ?1, 0, ?2)",
+                    params![embedding_bytes, unix_now()],
+                )
+                .map_err(map_err("insert new reassigned person"))?;
+                tx.last_insert_rowid()
+            }
+        };
+        if old_person == Some(target_id) {
+            tx.commit().map_err(map_err("commit no-op move"))?;
+            return Ok(());
+        }
+        tx.execute(
+            "UPDATE faces SET person_id = ?1 WHERE id = ?2",
+            params![target_id, face_id],
+        )
+        .map_err(map_err("move face to person"))?;
+        if let Some(old_id) = old_person {
+            recompute_person(&tx, old_id)?;
+        }
+        recompute_person(&tx, target_id)?;
+        tx.commit().map_err(map_err("commit move face"))?;
+        Ok(())
     }
 
     /// Replaces one existing face record (by SQLite row id) with a corrected
@@ -900,6 +956,34 @@ mod tests {
         assert!(index.people().unwrap().is_empty());
         assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
         assert!(index.faces_for_path("/photos/b.jpg").unwrap().is_empty());
+    }
+
+    #[test]
+    fn moving_a_face_between_people_and_to_a_new_person() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0), face([0.0, 1.0, 0.0, 0.0], 20.0)],
+            )
+            .unwrap();
+        let people = index.people().unwrap();
+        assert_eq!(people.len(), 2);
+        let faces = index.named_faces_for_path("/photos/a.jpg").unwrap();
+        let first_face = faces[0].id.unwrap();
+        let target = faces[1].person_id.unwrap() as i64;
+        index
+            .move_face_to_person("/photos/a.jpg", first_face, Some(target))
+            .unwrap();
+        assert_eq!(index.people().unwrap().len(), 1);
+        assert_eq!(index.people().unwrap()[0].face_count, 2);
+        index
+            .move_face_to_person("/photos/a.jpg", first_face, None)
+            .unwrap();
+        assert_eq!(index.people().unwrap().len(), 2);
+        assert_eq!(index.people().unwrap().iter().filter(|p| p.name.is_none()).count(), 2);
     }
 
     #[test]
