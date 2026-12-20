@@ -19,6 +19,13 @@ pub(super) enum Section {
     People,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) enum MediaTags {
+    Loading,
+    Ready(Vec<String>),
+    Failed,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum RetryAction {
     Search,
@@ -71,6 +78,7 @@ pub(super) struct AiBrowserState {
     empty_pages: u8,
     pub(crate) failed_previews: HashSet<String>,
     pub(super) selected_result: Option<usize>,
+    pub(crate) media_tags: HashMap<String, MediaTags>,
     pub(super) thumbs: HashMap<String, Arc<gpui_kit::RenderImage>>,
     pub(super) thumb_pending: HashSet<String>,
     pub(super) retry_remaining: Option<u64>,
@@ -241,6 +249,7 @@ impl AiBrowserState {
             empty_pages: 0,
             failed_previews: HashSet::new(),
             selected_result: None,
+            media_tags: HashMap::new(),
             thumbs: HashMap::new(),
             thumb_pending: HashSet::new(),
             retry_remaining: None,

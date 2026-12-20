@@ -871,7 +871,7 @@ impl PhotosApp {
                     );
                 }
             }
-            entries.extend(row.inspector_rows(version));
+            entries.extend(row.inspector_rows(version, None));
             let waiting = active
                 .and_then(|p| p.lookup_id)
                 .is_some_and(|id| !self.ai_browser.detail.metadata.contains_key(&id));

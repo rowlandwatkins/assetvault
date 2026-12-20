@@ -1,13 +1,78 @@
 //! Native catalogue cards and inspector. Only provider IDs cross the boundary
 //! into the existing folder downloader, and only after an explicit click.
 use super::*;
-use crate::ai_search::Resource;
+use crate::ai_search::{Ratings, Resource, Site};
 
 pub(crate) const MODEL_WIDTH: f32 = 220.;
+
+fn media_tags_key(site: Site, ratings: Ratings, result: &AiResult) -> Option<String> {
+    if matches!(result.resource, Resource::Model(_)) {
+        return None;
+    }
+    result
+        .id
+        .parse::<u64>()
+        .ok()
+        .map(|id| format!("{}:{id}:{}", site.host(), u8::from(ratings)))
+}
+
+impl PhotosApp {
+    pub(crate) fn request_ai_media_tags(
+        &mut self,
+        result: &AiResult,
+        cx: &mut Context<Self>,
+    ) {
+        let site = self.display.ai_site;
+        let ratings = self.display.ai_ratings;
+        let Some(key) = media_tags_key(site, ratings, result) else {
+            return;
+        };
+        let Ok(id) = result.id.parse::<u64>() else {
+            return;
+        };
+        if self.ai_browser.media_tags.contains_key(&key) {
+            return;
+        }
+        if self.ai_browser.media_tags.len() >= 512 {
+            self.ai_browser.media_tags.clear();
+        }
+        self.ai_browser
+            .media_tags
+            .insert(key.clone(), MediaTags::Loading);
+        cx.spawn(async move |this, cx| {
+            let tags = cx
+                .background_executor()
+                .spawn(async move { crate::ai_search::fetch_image_tags(site, id, ratings) })
+                .await;
+            this.update(cx, |app, cx| {
+                let state = match tags {
+                    Ok(names) => MediaTags::Ready(names),
+                    Err(_) => MediaTags::Failed,
+                };
+                app.ai_browser.media_tags.insert(key, state);
+                if app.active_section == Section::AiBrowser {
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+}
 pub(crate) const MODEL_MIN: f32 = 160.;
 pub(crate) const MODEL_MAX: f32 = 340.;
 
 impl AiBrowserState {
+    pub(crate) fn media_tags_state(
+        &self,
+        site: Site,
+        ratings: Ratings,
+        result: &AiResult,
+    ) -> Option<&MediaTags> {
+        let key = media_tags_key(site, ratings, result)?;
+        self.media_tags.get(&key)
+    }
+
     pub(crate) fn models_visible(&self) -> bool {
         self.results
             .first()
@@ -38,7 +103,11 @@ impl AiResult {
             .map(|v| (Mode::ModelVersion, v.id))
     }
 
-    pub(crate) fn inspector_rows(&self, index: usize) -> Vec<MetaEntry> {
+    pub(crate) fn inspector_rows(
+        &self,
+        index: usize,
+        media_tags: Option<&MediaTags>,
+    ) -> Vec<MetaEntry> {
         use MetaEntry::{Heading, Row};
         let mut rows = vec![
             Heading(self.label.clone()),
@@ -88,6 +157,16 @@ impl AiResult {
         }
         if !self.tags.is_empty() {
             rows.push(Row("Tags".into(), self.tags.join(", ")));
+        } else if let Some(tags) = media_tags {
+            match tags {
+                MediaTags::Loading => rows.push(Row("Tags".into(), "Loading…".into())),
+                MediaTags::Ready(names) if !names.is_empty() => {
+                    rows.push(Row("Tags".into(), names.join(", ")))
+                }
+                MediaTags::Ready(_) | MediaTags::Failed => {
+                    rows.push(Row("Tags".into(), "Unavailable".into()))
+                }
+            }
         }
         if let Resource::Image(p) = &self.resource {
             if !p.generation.is_empty() {

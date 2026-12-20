@@ -4026,7 +4026,11 @@ impl PhotosApp {
         };
         let inspecting_item = meta_file.is_some() || vault_sel.is_some();
         if let Some(result) = &ai_selected {
-            entries = result.inspector_rows(self.ai_browser.version_index);
+            self.request_ai_media_tags(result, cx);
+            let site = self.display.ai_site;
+            let ratings = self.display.ai_ratings;
+            let media_tags = self.ai_browser.media_tags_state(site, ratings, result);
+            entries = result.inspector_rows(self.ai_browser.version_index, media_tags);
         } else if vault_mode {
             entries.push(MetaEntry::Heading("Civitai".into()));
             entries.push(MetaEntry::Row("Loaded".into(), self.ai_browser.results.len().to_string()));
