@@ -240,7 +240,7 @@ Updates normally download a small core archive and preserve the installed tag mo
 
 ## Grid
 
-The Image Browser grid (folders and unlocked vaults) always shows **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows or the sidebar / properties pane is collapsed, instead of jumping between column counts. The thumbnail-size slider is only used in the AI Browser result grids.
+The Image Browser grid (folders and unlocked vaults) and the AI Browser **Models**, **Images** and **Videos** result grids always show **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows or the sidebar / properties pane is collapsed, instead of jumping between column counts. The offline Model Library keeps its model-card size slider.
 
 ## Gallery
 
