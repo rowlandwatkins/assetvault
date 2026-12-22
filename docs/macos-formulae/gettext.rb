@@ -9,21 +9,9 @@ class Gettext < Formula
     "GPL-3.0-or-later",
     "LGPL-2.1-or-later", # libintl, libasprintf
   ]
-  compatibility_version 1
 
-  bottle do
-    sha256 arm64_tahoe:   "1f98400343132c8e469ed475157f8f4d0f516ea86bd4600552e8b75ab638fcf9"
-    sha256 arm64_sequoia: "982f3a3cc24df4f552efc1b6ed6303d2920b2d5b1c1975fe3d9bd7418b8fa532"
-    sha256 arm64_sonoma:  "f9ea4eed738746ea4150a4f83e8dd11ca21ca3de5bb113995c25eec409bb5749"
-    sha256 sonoma:        "2cc112cce103be3beb13cc8ba67f521d4e972c4082fd69868d34920d63120c09"
-    sha256 arm64_linux:   "0d24ef468ab6683610fb866973cbdf899165be653b42c68689b70743be5ce695"
-    sha256 x86_64_linux:  "ed30be09f5f328a974e51e34966a502496e0623c7ecde0faf7559143cbd02255"
-  end
-
-  depends_on "json-c" # for spit
   depends_on "libunistring"
 
-  uses_from_macos "curl" # for spit
   uses_from_macos "libxml2"
   uses_from_macos "ncurses"
 
@@ -40,7 +28,7 @@ class Gettext < Formula
     ENV["am_cv_func_iconv_works"] = "yes" if OS.mac? && MacOS.version >= :sequoia
 
     args = [
-      "--with-libunistring-prefix=#{formula_opt_prefix("libunistring")}",
+      "--with-libunistring-prefix=#{Formula["libunistring"].opt_prefix}",
       "--disable-silent-rules",
       "--with-included-glib",
       "--with-included-libcroco",
@@ -61,7 +49,7 @@ class Gettext < Formula
       # your system somehow.
       "--with-included-gettext"
     else
-      "--with-libxml2-prefix=#{formula_opt_prefix("libxml2")}"
+      "--with-libxml2-prefix=#{Formula["libxml2"].opt_prefix}"
     end
 
     system "./configure", *std_configure_args, *args
@@ -72,6 +60,5 @@ class Gettext < Formula
 
   test do
     system bin/"gettext", "test"
-    assert_match "spit: missing --model option\n", shell_output("#{bin}/spit 2>&1", 1)
   end
 end

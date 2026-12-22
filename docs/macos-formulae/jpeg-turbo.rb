@@ -16,15 +16,6 @@ class JpegTurbo < Formula
     strategy :github_latest
   end
 
-  bottle do
-    manifest_sha256 "a91da628cbab210b7d1a47826e410d91f2963b3a5da803d99370494a5fe4018b"
-    sha256 cellar: :any, arm64_golden_gate: "3f245f1914445713bba97fbee6b4f7cb379b4e9c91237d12e76ee52c1975ce0e"
-    sha256 cellar: :any, arm64_tahoe:       "d11374b84a9782d88a6f33409c564e92e172a3fb8658eb09aa297063c8271e61"
-    sha256 cellar: :any, arm64_sequoia:     "802413c7772789ae8c9d0444042e9a766bcff1beae3919ea5716022aa9dafce7"
-    sha256 cellar: :any, arm64_linux:       "afdfacef775a3d4468cd8ff4f6c2cf3587e9de8abf66bd18c16e3f12c1822ebb"
-    sha256 cellar: :any, x86_64_linux:      "8873de526f6a410fb8a77077905d4dec1b807d93bc1b5252d1f3ba748b3756fd"
-  end
-
   depends_on "cmake" => :build
 
   on_intel do

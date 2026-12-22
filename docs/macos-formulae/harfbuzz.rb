@@ -7,15 +7,6 @@ class Harfbuzz < Formula
   compatibility_version 1
   head "https://github.com/harfbuzz/harfbuzz.git", branch: "main"
 
-  bottle do
-    manifest_sha256 "0d7f9ca96921bad23c2617276748ba40370c883e486a0d4befe4fbf3abe9262b"
-    sha256 cellar: :any, arm64_golden_gate: "7880dae1bc51f51c14be6c2d7deae49b6ff82079dac12c8bca544cf3fe39f476"
-    sha256 cellar: :any, arm64_tahoe:       "e3e72f48df09d84ff1cc5f7857c123f8ca89158374a206cc8d5f549558b6e1b6"
-    sha256 cellar: :any, arm64_sequoia:     "2ff0502456c4f74bed13cba420f13e25e4ddf511f91259958eeda940df48475e"
-    sha256 cellar: :any, arm64_linux:       "c3f9f6e2586025e24643c4bb94cd13e5ba8a1435950f5a96abb16dac091900b1"
-    sha256 cellar: :any, x86_64_linux:      "e5286009da75d3d5584337ef66e85a150c4e61cdd2ecad50a9da95040b9ad301"
-  end
-
   depends_on "gobject-introspection" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build

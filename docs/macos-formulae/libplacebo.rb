@@ -9,15 +9,6 @@ class Libplacebo < Formula
   compatibility_version 2
   head "https://code.videolan.org/videolan/libplacebo.git", branch: "master"
 
-  bottle do
-    manifest_sha256 "2c47ea830a9446d35f4752bc87ce179a774a5c003d8e9ca2f7e4657993057efe"
-    sha256 cellar: :any, arm64_golden_gate: "0e9ea5b942841c88eb8941ea2a38a5cafddd7a1210a482adf18196db40bd99f3"
-    sha256 cellar: :any, arm64_tahoe:       "ef19764cff218aade9c8cfadb88c9899efaac51c701b756cadb83d79164a8ce9"
-    sha256 cellar: :any, arm64_sequoia:     "a96048b194f3423ef6fc5c888fa349ea70979fb3135719b8c5290889ff6e44cd"
-    sha256 cellar: :any, arm64_linux:       "fc08a0bf041c5aa11c06a8e0802448f0f96292b372a45a41b9426f3ff5dec0bf"
-    sha256 cellar: :any, x86_64_linux:      "894e1ba117e487d7edabdd5b1e05a6ce38f07efbd39859c2c3239214b2adc864"
-  end
-
   depends_on "fast_float" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
@@ -28,9 +19,6 @@ class Libplacebo < Formula
   depends_on "little-cms2"
   depends_on "shaderc"
   depends_on "vulkan-loader"
-
-  pypi_packages package_name:   "",
-                extra_packages: %w[glad2 jinja2]
 
   resource "glad2" do
     url "https://files.pythonhosted.org/packages/6e/5a/d62b24fe1c7c2f34e15c2aa4418a5327a8550fdc272999a59e0dddebc3ee/glad2-2.0.8.tar.gz"
@@ -46,8 +34,6 @@ class Libplacebo < Formula
     url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
     sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
   end
-
-  allow_network_access! :build
 
   def install
     resources.each do |r|

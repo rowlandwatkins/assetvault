@@ -45,15 +45,6 @@ class Shaderc < Formula
     end
   end
 
-  bottle do
-    manifest_sha256 "b8416ded5dbe21054003c3223298c119703cbb39cac44e456f04da238df2f80a"
-    sha256 cellar: :any, arm64_golden_gate: "c5e698726ddd1d198bed0bb98629a368d806734807693cbdb6a4442e44013249"
-    sha256 cellar: :any, arm64_tahoe:       "4779bec027f8999f8809b0b5e9ffef6f9828e732edf3f3dc9e175db6a55a237a"
-    sha256 cellar: :any, arm64_sequoia:     "30d5ab5629449818562e3b09e75e545978a2111ec7074e3b9fc3af2e44a89d62"
-    sha256 cellar: :any, arm64_linux:       "c159abd6ffd984748184f02860f9bf3758d84b4c1af0d1cd560c2762fb519d00"
-    sha256 cellar: :any, x86_64_linux:      "e20a788ddde11316b348aa619e19581b203e393e8be0123647699667c397e66d"
-  end
-
   head do
     url "https://github.com/google/shaderc.git", branch: "main"
 
@@ -73,8 +64,6 @@ class Shaderc < Formula
   depends_on "cmake" => :build
 
   uses_from_macos "python" => :build
-
-  deny_network_access!
 
   def install
     resources.each do |res|

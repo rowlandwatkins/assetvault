@@ -7,15 +7,6 @@ class X265 < Formula
   compatibility_version 3
   head "https://github.com/Multicorewareinc/x265.git", branch: "master"
 
-  bottle do
-    manifest_sha256 "fe4eeaf107050a3366b992adee0d0a5ff2648c0815bdefce7500ca31a8e07435"
-    sha256 cellar: :any, arm64_golden_gate: "6d34d210d20ba4503be93f1bc758e3b20f82b8080d938efc77e13903bf924137"
-    sha256 cellar: :any, arm64_tahoe:       "5e6cf8ee46f344d17fcfb1a2d5c5ac80b08e109d4b02f4965f8b5257175df5be"
-    sha256 cellar: :any, arm64_sequoia:     "7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555"
-    sha256 cellar: :any, arm64_linux:       "661891756857071d477a642f23ad838bb43bc9ea66a7b1fca3214fdbc55db936"
-    sha256 cellar: :any, x86_64_linux:      "3bf8bfd9219635346ad4499a347efff176680f578e72d59778741a08b3a6c8e3"
-  end
-
   depends_on "cmake" => :build
 
   on_intel do

@@ -8,15 +8,6 @@ class Mpv < Formula
   compatibility_version 1
   head "https://github.com/mpv-player/mpv.git", branch: "master"
 
-  bottle do
-    manifest_sha256 "bd11f66caf07e13d17c7f8d000fd27cb5545bfa4b7f1905ae8e6a3540a7b4c8e"
-    sha256 arm64_golden_gate: "20f3540339b3d73a174c3661d9388e2c7bc9f972acbfc3b6e771f7042b47745d"
-    sha256 arm64_tahoe:       "6a1b54f165edafb7b4a7b3d09b5e88097d6fcfb1dd91f94a1bea9dc1803f2d2d"
-    sha256 arm64_sequoia:     "05850494459b51fee48c8b5c394257b616318cf226d58a108a2eb0232b233601"
-    sha256 arm64_linux:       "925ff4382a3289fc919924ffa8796dba503d48b99c4026a40ab40c3c039c5f7a"
-    sha256 x86_64_linux:      "6ce1761d1f9a30bf856bfa370f79ecf0c4ef009d72c54fb369557c8b8257461d"
-  end
-
   depends_on "docutils" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
@@ -60,8 +51,6 @@ class Mpv < Formula
     depends_on "wayland-protocols" => :no_linkage # needed by mpv.pc
     depends_on "zlib-ng-compat"
   end
-
-  deny_network_access!
 
   def install
     args = %W[

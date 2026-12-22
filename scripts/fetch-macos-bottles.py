@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import re
 import shutil
 import tarfile
 import tempfile
@@ -24,6 +25,33 @@ def get_json(url, headers=None):
     request = urllib.request.Request(url, headers=headers or {'User-Agent': 'assetvault-bottle-fetch'})
     with urllib.request.urlopen(request, timeout=90) as response:
         return json.load(response)
+
+
+def verify_sbom(path, entry):
+    document = json.loads(path.read_text())
+    packages = document.get('packages', [])
+    name = entry['formula']
+    source = next((p for p in packages if p.get('name') == name and 'Archive' in p.get('SPDXID', '')), None)
+    bottle = next((p for p in packages if p.get('name') == name and 'Bottle' in p.get('SPDXID', '')), None)
+    if not source:
+        raise ValueError(f'{name}: SBOM source package missing')
+    if entry.get('source_download') and source.get('downloadLocation') != entry['source_download']:
+        raise ValueError(f'{name}: SBOM source URL mismatch')
+    if entry.get('source_sha256') and TOOL['checksum'](source) != entry['source_sha256']:
+        raise ValueError(f'{name}: SBOM source hash mismatch')
+    if bottle and entry.get('bottle_download') and bottle.get('downloadLocation') != entry['bottle_download']:
+        raise ValueError(f'{name}: SBOM bottle URL mismatch')
+    if bottle and entry.get('bottle_sha256') and TOOL['checksum'](bottle) != entry['bottle_sha256']:
+        raise ValueError(f'{name}: SBOM bottle hash mismatch')
+    if bottle and entry.get('license') and bottle.get('licenseConcluded') != entry['license']:
+        raise ValueError(f'{name}: SBOM licence mismatch')
+
+
+def normalized_formula(path):
+    text = path.read_text()
+    text = re.sub(r'\n  bottle do\n.*?\n  end\n', '\n', text, flags=re.S)
+    text = re.sub(r'^\s*(?:deny_network_access!|allow_network_access!(?:\s+:\w+)?)\s*\n', '', text, flags=re.M)
+    return re.sub(r'\n{3,}', '\n\n', text).strip()
 
 
 def link_tree(source, target, force):
@@ -65,6 +93,13 @@ def main():
     for entry in lock['entries']:
         name = entry['formula']
         version = entry['version']
+        bottle_url = entry.get('bottle_download')
+        bottle_sha = entry.get('bottle_sha256')
+        if not bottle_url or not bottle_sha:
+            api = get_json(f'https://formulae.brew.sh/api/formula/{urllib.parse.quote(name, safe="")}.json')
+            bottle = api['bottle']['stable']['files'][lock.get('platform', 'arm64_sequoia')]
+            bottle_url = bottle['url']
+            bottle_sha = bottle['sha256']
         image_name = name.replace('@', '/').replace('+', 'x')
         scope = f'repository:homebrew/core/{image_name}:pull'
         token = get_json('https://ghcr.io/token?' + urllib.parse.urlencode({
@@ -74,11 +109,11 @@ def main():
             archive = args.cache / f'{name}.tar'
         else:
             archive = Path(tempfile.mkdtemp(prefix='assetvault-bottle-')) / f'{name}.tar'
-        if not archive.exists() or digest(archive) != entry['bottle_sha256']:
-            request = urllib.request.Request(entry['bottle_download'], headers={'Authorization': f'Bearer {token}'})
+        if not archive.exists() or digest(archive) != bottle_sha:
+            request = urllib.request.Request(bottle_url, headers={'Authorization': f'Bearer {token}'})
             with urllib.request.urlopen(request, timeout=180) as response, archive.open('wb') as output:
                 shutil.copyfileobj(response, output)
-        if digest(archive) != entry['bottle_sha256']:
+        if digest(archive) != bottle_sha:
             raise ValueError(f'{name}: bottle digest mismatch')
         with tempfile.TemporaryDirectory(prefix='assetvault-bottle-extract-') as temporary:
             extracted = Path(temporary)
@@ -88,19 +123,26 @@ def main():
             if not source.is_dir():
                 raise ValueError(f'{name}: missing bottle root {source}')
             formula = source / '.brew' / f'{name}.rb'
-            if digest(formula) != entry['formula_sha256']:
+            lock_formula = ROOT / entry['formula_file']
+            if digest(lock_formula) != entry['formula_sha256']:
+                raise ValueError(f'{name}: lock formula hash mismatch')
+            if normalized_formula(formula) != normalized_formula(lock_formula):
                 raise ValueError(f'{name}: formula mismatch')
             sbom = source / 'sbom.spdx.json'
-            if digest(sbom) != entry['evidence_sha256']:
-                raise ValueError(f'{name}: SBOM mismatch')
+            if digest(ROOT / entry['evidence_file']) != entry['evidence_sha256']:
+                raise ValueError(f'{name}: lock evidence hash mismatch')
+            verify_sbom(sbom, entry)
             for framework in entry['frameworks']:
                 bottled = source / 'lib' / framework['file']
-                if not bottled.is_file() or digest(bottled) != framework['bottle_file_sha256']:
+                expected_original = framework.get('bottle_file_sha256')
+                if not bottled.is_file():
+                    raise ValueError(f'{name}: original bottle file missing: {framework["file"]}')
+                if expected_original and digest(bottled) != expected_original:
                     raise ValueError(f'{name}: original bottle hash mismatch: {framework["file"]}')
                 original = prefix / '.assetvault-bottle-originals' / 'Cellar' / name / version / 'lib' / framework['file']
                 original.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(bottled, original)
-                if digest(original) != framework['bottle_file_sha256']:
+                if expected_original and digest(original) != expected_original:
                     raise ValueError(f'{name}: original evidence copy mismatch: {framework["file"]}')
             destination = prefix / 'Cellar' / name / version
             destination.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Package deterministic macOS playback sources and exact bottles for restoration."""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import tomllib
+import urllib.parse
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent.parent
+PLATFORMS = {
+    'golden': ('docs/macos-playback-source-lock.json', 'arm64_golden_gate'),
+    'sequoia': ('docs/macos-sequoia-playback-source-lock.json', 'arm64_sequoia'),
+}
+SCRIPTS = [
+    'fetch-macos-bottles.py', 'macho_relocate.py',
+    'verify-macos-playback.py', 'package-notices.py', 'playback-bundle.py',
+    'package-macos-source.py',
+]
+DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'macos-bottles.md']
+README = '''AssetVault macOS playback source candidate
+==========================================
+
+This archive contains exact Golden Gate and Sequoia bottle archives, upstream
+source archives, formula recipes, SBOM evidence, lock files and restoration
+scripts. It is a source candidate, not legal clearance.
+
+Offline bottle restoration (use a new directory for --prefix):
+
+  python3 scripts/fetch-macos-bottles.py \
+    --lock docs/macos-sequoia-playback-source-lock.json \
+    --prefix /tmp/assetvault-restored --relocate-prefix /opt/homebrew \
+    --cache bottles/sequoia --skip-uuid
+
+On macOS, omit --skip-uuid to verify Mach-O UUIDs too. Use
+ docs/macos-playback-source-lock.json and bottles/golden for the Golden Gate
+set. The fetch script checks bottle blobs, original framework hashes, formula
+and SBOM hashes, relocation and installed UUIDs. Original unmodified evidence
+copies are preserved under .assetvault-bottle-originals.
+
+For a disposable CI-style build, pour into /opt/homebrew with --force, then:
+
+  bash build-app.sh release
+  python3 scripts/verify-macos-playback.py \
+    --lock docs/macos-sequoia-playback-source-lock.json \
+    --app target/AssetVault.app
+
+Use the Golden Gate lock on the matching local platform. Do not pour into a
+real workstation Homebrew without reviewing --force carefully. Original source
+archives are included for source review and rebuilding; a complete clean-host
+AssetVault/Rust/toolchain rebuild and qualified distribution review remain
+release gates. See docs/licensing.md and SHA256SUMS for inventory and limits.
+'''
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            value.update(block)
+    return value.hexdigest()
+
+
+def get_json(url, headers=None):
+    request = urllib.request.Request(url, headers=headers or {'User-Agent': 'assetvault-macos-source'})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        return json.load(response)
+
+
+def download(url, destination, expected, bearer=None):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    headers = {'User-Agent': 'assetvault-macos-source'}
+    if bearer:
+        headers['Authorization'] = f'Bearer {bearer}'
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=180) as response, destination.open('wb') as output:
+        shutil.copyfileobj(response, output)
+    if digest(destination) != expected:
+        raise ValueError(f'SHA-256 mismatch: {url}')
+
+
+def bottle_credentials(formula):
+    image = formula.replace('@', '/').replace('+', 'x')
+    scope = f'repository:homebrew/core/{image}:pull'
+    token = get_json('https://ghcr.io/token?' + urllib.parse.urlencode({
+        'service': 'ghcr.io', 'scope': scope,
+    }))['token']
+    return token
+
+
+def copy(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+
+
+def write_deterministic_tar(root, output):
+    with output.open('wb') as raw:
+        with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode='w') as archive:
+                for path in sorted(root.rglob('*')):
+                    info = archive.gettarinfo(str(path), arcname=str(path.relative_to(root.parent)))
+                    info.uid = info.gid = 0
+                    info.uname = info.gname = ''
+                    info.mtime = 0
+                    if path.is_file():
+                        info.mode = 0o755 if path.suffix in ('.sh', '.py') else 0o644
+                        with path.open('rb') as stream:
+                            archive.addfile(info, stream)
+                    else:
+                        info.mode = 0o755
+                        archive.addfile(info)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--version')
+    parser.add_argument('--cache', type=Path, default=Path('/tmp/av-macos-source-cache'))
+    parser.add_argument('--platforms', choices=['golden', 'sequoia', 'both'], default='both')
+    parser.add_argument('--fetch', action='store_true', help='download missing bottles and original sources')
+    args = parser.parse_args()
+    if args.output.exists() or args.output.is_symlink():
+        raise ValueError('Output already exists')
+    version = args.version
+    if not version:
+        with (ROOT / 'Cargo.toml').open('rb') as stream:
+            version = tomllib.load(stream)['package']['version']
+    selected = ['golden', 'sequoia'] if args.platforms == 'both' else [args.platforms]
+    args.cache.mkdir(parents=True, exist_ok=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix='.macos-source-', dir=args.output.parent))
+    root = staging / f'AssetVault-{version}-macos-playback-source'
+    root.mkdir()
+    manifest = {'schema': 1, 'status': 'source candidate; qualified review remains', 'platforms': []}
+    try:
+        for platform in selected:
+            lock_relative, bottle_tag = PLATFORMS[platform]
+            lock_path = ROOT / lock_relative
+            subprocess.run(['python3', str(ROOT / 'scripts/verify-macos-playback.py'), '--lock', lock_relative], cwd=ROOT, check=True)
+            lock = json.loads(lock_path.read_text())
+            copy(lock_path, root / lock_relative)
+            platform_record = {'platform': platform, 'bottle_tag': bottle_tag, 'lock': lock_relative, 'formulae': []}
+            for entry in lock['entries']:
+                name = entry['formula']
+                version = entry['version']
+                bottle_url = entry.get('bottle_download')
+                bottle_sha = entry.get('bottle_sha256')
+                if not bottle_url or not bottle_sha:
+                    api = get_json(f'https://formulae.brew.sh/api/formula/{urllib.parse.quote(name, safe="")}.json')
+                    bottle = api['bottle']['stable']['files'][bottle_tag]
+                    bottle_url = bottle['url']
+                    bottle_sha = bottle['sha256']
+                bottle_cache = args.cache / 'bottles' / platform / f'{name}.tar'
+                if not bottle_cache.exists() or digest(bottle_cache) != bottle_sha:
+                    if not args.fetch:
+                        raise ValueError(f'Missing bottle {bottle_cache}; use --fetch')
+                    download(bottle_url, bottle_cache, bottle_sha, bottle_credentials(name))
+                if digest(bottle_cache) != bottle_sha:
+                    raise ValueError(f'Bottle mismatch: {name}')
+                bottle_target = root / 'bottles' / platform / f'{name}.tar'
+                copy(bottle_cache, bottle_target)
+
+                source_url = entry.get('source_download')
+                source_sha = entry.get('source_sha256')
+                revision = entry.get('source_revision')
+                source_record = {'url': source_url, 'sha256': source_sha, 'revision': revision}
+                if revision:
+                    source_cache = args.cache / 'sources' / platform / f'{name}-{version}.tar.gz'
+                    if not source_cache.exists():
+                        if not args.fetch:
+                            raise ValueError(f'Missing Git source {name}; use --fetch')
+                        with tempfile.TemporaryDirectory(prefix='assetvault-git-source-') as temporary:
+                            checkout = Path(temporary) / name
+                            subprocess.run(['git', 'clone', '--filter=tree:0', '--quiet', source_url, str(checkout)], check=True)
+                            actual = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', revision], text=True).strip()
+                            if actual != revision:
+                                raise ValueError(f'{name}: Git revision mismatch: {actual}')
+                            source_cache.parent.mkdir(parents=True, exist_ok=True)
+                            archived = subprocess.check_output(['git', '-C', str(checkout), 'archive', '--format=tar',
+                                                                f'--prefix={name}-{version}/', revision])
+                            source_cache.write_bytes(gzip.compress(archived, mtime=0))
+                    source_sha = digest(source_cache)
+                    source_record['sha256'] = source_sha
+                else:
+                    if not source_url or not source_sha:
+                        raise ValueError(f'{name}: missing original source URL/hash')
+                    filename = source_url.rsplit('/', 1)[-1]
+                    source_cache = args.cache / 'sources' / platform / filename
+                    if not source_cache.exists() or digest(source_cache) != source_sha:
+                        if not args.fetch:
+                            raise ValueError(f'Missing source {source_cache}; use --fetch')
+                        download(source_url, source_cache, source_sha)
+                    if digest(source_cache) != source_sha:
+                        raise ValueError(f'Source mismatch: {name}')
+                source_target = root / 'sources' / platform / source_cache.name
+                copy(source_cache, source_target)
+                source_record['archive'] = str(source_target.relative_to(root))
+                source_record['archive_sha256'] = digest(source_target)
+
+                for key in ('formula_file', 'evidence_file'):
+                    relative = entry[key]
+                    copy(ROOT / relative, root / relative)
+                platform_record['formulae'].append({
+                    'formula': name,
+                    'version': version,
+                    'bottle': {'url': bottle_url, 'sha256': bottle_sha,
+                               'archive': str(bottle_target.relative_to(root)),
+                               'archive_sha256': digest(bottle_target)},
+                    'source': source_record,
+                    'formula_file': entry['formula_file'],
+                    'evidence_file': entry['evidence_file'],
+                })
+                print(f'{platform}: {name} {version}', flush=True)
+            manifest['platforms'].append(platform_record)
+
+        for name in SCRIPTS:
+            copy(ROOT / 'scripts' / name, root / 'scripts' / name)
+        copy(ROOT / 'build-app.sh', root / 'build-app.sh')
+        for name in DOCS:
+            copy(ROOT / 'docs' / name, root / 'docs' / name)
+        copy(ROOT / 'LICENSE', root / 'LICENSE')
+        copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
+        (root / 'README-SOURCE.txt').write_text(README)
+        (root / 'source-manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+        sums = []
+        for path in sorted(root.rglob('*')):
+            if path.is_file() and path.name != 'SHA256SUMS':
+                sums.append(f'{digest(path)}  {path.relative_to(root)}')
+        (root / 'SHA256SUMS').write_text('\n'.join(sums) + '\n')
+        write_deterministic_tar(root, args.output)
+        checksum = digest(args.output)
+        args.output.with_suffix(args.output.suffix + '.sha256').write_text(f'{checksum}  {args.output.name}\n')
+        print(f'{args.output}\nSHA-256: {checksum}\nBytes: {args.output.stat().st_size}')
+    finally:
+        shutil.rmtree(staging)
+
+
+if __name__ == '__main__':
+    main()

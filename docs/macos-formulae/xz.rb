@@ -12,15 +12,6 @@ class Xz < Formula
   version_scheme 1
   compatibility_version 1
 
-  bottle do
-    manifest_sha256 "c483ef0168b0dd53c7252e67b0ba8a56bbea6b4a63b42d8263c2d1c9c627c91f"
-    sha256 cellar: :any, arm64_golden_gate: "39fe47cad9e769942d14213adb4a58823a6b71670563a2a4b3d1434f315e222f"
-    sha256 cellar: :any, arm64_tahoe:       "58830f1135725271937d2a70246d6dfc63dc87212a55d0722709798f9a12686a"
-    sha256 cellar: :any, arm64_sequoia:     "b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd"
-    sha256 cellar: :any, arm64_linux:       "261e036ddd1634931d5fb0bc3a4a14b761c0e65e34afae711940f9fa58277cfe"
-    sha256 cellar: :any, x86_64_linux:      "60fa9e09e59eef224c09287035db7e09c36820b8bf876cf4d6ac8657541de4e3"
-  end
-
   deny_network_access!
 
   def install

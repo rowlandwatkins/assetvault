@@ -6,7 +6,6 @@ class X264 < Formula
       revision: "b35605ace3ddf7c1a5d67a2eb553f034aef41d55"
   version "r3222"
   license "GPL-2.0-or-later"
-  compatibility_version 1
   head "https://code.videolan.org/videolan/x264.git", branch: "master"
 
   # Cross-check the abbreviated commit hashes from the release filenames with
@@ -41,24 +40,19 @@ class X264 < Formula
 
   no_autobump! because: :incompatible_version_format
 
-  bottle do
-    manifest_sha256 "6b87e5155cec20dcd72ba08ecf9e23a64c0b50958a6f3e90ee5c8696dc72cada"
-    sha256 cellar: :any,                 arm64_golden_gate: "e5a7b434d9bd236891bdf8ec5621ec092d358922f9b4a3417059b201fdfd870d"
-    sha256 cellar: :any,                 arm64_tahoe:       "b631667b5ad55c6c3ae383484f658c5b4ba14da8a2fbb1d537975695852529ca"
-    sha256 cellar: :any,                 arm64_sequoia:     "a613d44ead5d3999270970f41283eadfad8001061faf063945def6b8fb5145f4"
-    sha256 cellar: :any,                 arm64_sonoma:      "6a932a218451e42a2678ea041e7453e7836249eb6b7013f8d2a3e8bfbb80a574"
-    sha256 cellar: :any,                 arm64_ventura:     "2f620df0464c5bce04ab31c0ad8a4c0ecc8a2684b94815b41795125ba3a62415"
-    sha256 cellar: :any,                 sonoma:            "3a260293e96e74afe7c763841d42085092f66711b6cec8aa693a1458e26eae3a"
-    sha256 cellar: :any,                 ventura:           "ae46d51d6cfe33e0af6dae3b8e71e622903f2cce96000abda646e5a37d0f2fb7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:       "ebafe98d77b8826fcf5412762db4dfce34bb491e4bd658eedc25a1e49f18f040"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:      "4ec18379e16e4e5fd740518dd8964472392725b10dcde1e726f02a34bcba813e"
+  on_macos do
+    depends_on "gcc" if DevelopmentTools.clang_build_version <= 902
   end
 
   on_intel do
     depends_on "nasm" => :build
   end
 
-  deny_network_access!
+  # https://code.videolan.org/videolan/x264/-/commit/b5bc5d69c580429ff716bafcd43655e855c31b02
+  fails_with :clang do
+    build 902
+    cause "Stack realignment requires newer Clang"
+  end
 
   def install
     args = %W[
