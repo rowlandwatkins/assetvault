@@ -6018,7 +6018,7 @@ impl PhotosApp {
                             cx.notify();
                         },
                     ))
-                    .on_scroll_wheel(cx.listener(
+                    .on_scroll(cx.listener(
                         |app, event: &gpui_kit::ScrollEvent, _, cx| {
                             if app.map_overlay.is_none() {
                                 return;

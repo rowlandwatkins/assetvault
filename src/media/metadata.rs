@@ -445,7 +445,7 @@ mod tests {
         let tmp = std::env::temp_dir().join("ai_test_civitai.jpg");
         let mut data = vec![0xFF, 0xD8, 0xFF, 0xE0];
         data.extend_from_slice(b"Civitai");
-        data.extend_from_slice(&vec![0u8; 100]);
+        data.extend_from_slice(&[0u8; 100]);
         std::fs::write(&tmp, &data).unwrap();
         assert!(is_ai_image(&tmp));
         std::fs::remove_file(&tmp).ok();
@@ -456,7 +456,7 @@ mod tests {
         let tmp = std::env::temp_dir().join("ai_test_normal.jpg");
         let mut data = vec![0xFF, 0xD8, 0xFF, 0xE0];
         data.extend_from_slice(b"Canon EOS R5");
-        data.extend_from_slice(&vec![0u8; 200]);
+        data.extend_from_slice(&[0u8; 200]);
         std::fs::write(&tmp, &data).unwrap();
         assert!(!is_ai_image(&tmp));
         std::fs::remove_file(&tmp).ok();

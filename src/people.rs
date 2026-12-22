@@ -1480,11 +1480,9 @@ impl PhotosApp {
                 .into_any_element()
         };
 
-        let mut main = v_flex().size_full().bg(cx.theme().background);
+        let main = v_flex().size_full().bg(cx.theme().background);
         #[cfg(target_os = "macos")]
-        {
-            main = main.child(self.app_title_bar(window, cx));
-        }
+        let main = main.child(self.app_title_bar(window, cx));
         let merge_hint = (person_count > 1 && !scanning).then(|| {
             div()
                 .px_3()

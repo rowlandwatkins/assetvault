@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     fn render_empty_mesh_returns_none() {
-        let mut r = Renderer::new(128, 128);
+        let r = Renderer::new(128, 128);
         assert!(r.render().is_none());
     }
 

@@ -9,10 +9,9 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants as _},
     h_flex, v_flex,
 };
-use gpui_kit::{
-    Context, InteractiveElement as _, IntoElement, ParentElement, StatefulInteractiveElement as _,
-    Styled, Window, div, px,
-};
+use gpui_kit::{Context, IntoElement, ParentElement, Styled, Window, div, px};
+#[cfg(target_os = "macos")]
+use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _};
 
 // Match GPUI's native traffic-light allowance on Mac. Elsewhere the OS
 // title bar is outside the workspace, so the compact rail needs no inset.

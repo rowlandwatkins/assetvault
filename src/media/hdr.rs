@@ -32,7 +32,7 @@ impl Default for HdrInfo {
 /// Only reads the first 64KB (enough for the `meta` box), not the full `mdat`.
 /// Returns `None` if the file can't be read or doesn't contain a `meta` box.
 pub fn detect_heic_hdr(path: &Path) -> Option<HdrInfo> {
-    let mut file = File::open(path).ok()?;
+    let file = File::open(path).ok()?;
     let mut buf = Vec::with_capacity(64 * 1024);
     file.take(64 * 1024).read_to_end(&mut buf).ok()?;
 

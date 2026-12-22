@@ -985,7 +985,7 @@ mod tests {
         assert_eq!(index.people.get(&person).unwrap().face_count, 1);
         let affected = index.remove_cover_face(person);
         assert_eq!(affected, vec![item_a]);
-        assert!(index.people.get(&person).is_none());
+        assert!(!index.people.contains_key(&person));
 
         let records = index.apply_scanned_item(item_b, &[scanned(0, 0.0, -1.0)]);
         let other = records[0].person_id;
@@ -1007,7 +1007,7 @@ mod tests {
         let affected = index.move_face_to_person(item, 1, Some(first)).unwrap();
         assert_eq!(affected, vec![item]);
         assert_eq!(index.people.get(&first).unwrap().face_count, 2);
-        assert!(index.people.get(&second).is_none());
+        assert!(!index.people.contains_key(&second));
         let affected = index.move_face_to_person(item, 0, None).unwrap();
         assert_eq!(affected, vec![item]);
         assert_eq!(index.people.len(), 2);
@@ -1028,7 +1028,7 @@ mod tests {
             score: 0.95,
             embedding: vec![1.0, 0.0, 0.0, 0.0]
                 .into_iter()
-                .chain(std::iter::repeat(0.0).take(sface::EMBEDDING_DIM - 4))
+                .chain(std::iter::repeat_n(0.0, sface::EMBEDDING_DIM - 4))
                 .collect(),
         };
         let affected = index

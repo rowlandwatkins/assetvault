@@ -1007,7 +1007,7 @@ mod tests {
             score: 0.95,
             embedding: vec![1.0, 0.0, 0.0, 0.0]
                 .into_iter()
-                .chain(std::iter::repeat(0.0).take(EMBEDDING_DIM - 4))
+                .chain(std::iter::repeat_n(0.0, EMBEDDING_DIM - 4))
                 .collect(),
         };
         index.replace_face(key, first_id, &updated).unwrap();

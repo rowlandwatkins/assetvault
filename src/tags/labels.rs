@@ -1,6 +1,8 @@
 //! The SigLIP label vocabulary file (`labels.bin`, VLBL format).
 
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
+#[cfg(test)]
+use std::io::Write;
 
 const MAGIC: [u8; 4] = *b"VLBL";
 
