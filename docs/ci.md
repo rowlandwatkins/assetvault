@@ -88,8 +88,7 @@ plus a single publish job:
    `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
    `AssetVault.desktop`, PNG icon) + sha256, then build
    `AssetVault-<version>-linux-amd64.deb` and the full
-   `AssetVault-<version>-x86_64.AppImage`; verify the AUR `PKGBUILD` version and
-   source hash match the tarball
+   `AssetVault-<version>-x86_64.AppImage`
 5. **Arch Linux** (`archlinux:base-devel` container, after Linux): run
    `scripts/package-pacman.sh` with `makepkg` to produce
    `AssetVault-<version>-1-x86_64.pkg.tar.zst` + sha256

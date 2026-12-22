@@ -106,9 +106,9 @@ first launch), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
 plus `.deb`, `.pkg.tar.zst` pacman and full `.AppImage` packages), each with a
 SHA-256 checksum. The Linux builds need X11/XWayland and Vulkan; portable/deb/
 pacman packages use the system libmpv runtime, while the full AppImage bundles
-playback libraries and is updated manually via GitHub Releases. AUR
-`PKGBUILD`/`.SRCINFO` files live in [`packaging/aur`](packaging/aur); see
-[docs/packaging.md](docs/packaging.md).
+playback libraries and is updated manually via GitHub Releases. AUR is not
+part of the release process; see [docs/packaging.md](docs/packaging.md) for the
+supported Linux formats.
 
 Development driving (debug builds only):
 

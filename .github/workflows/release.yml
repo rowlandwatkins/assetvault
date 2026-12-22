@@ -297,19 +297,6 @@ jobs:
           tar -czf "$CORE" -C staging-core "$STAGE"
           sha256sum "$CORE" | tee "${CORE}.sha256"
 
-      - name: Verify AUR packaging is current
-        run: |
-          set -euo pipefail
-          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          TAR="AssetVault-${VERSION}-linux-x86_64.tar.gz"
-          AUR_VER="$(sed -n 's/^pkgver=\(.*\)$/\1/p' packaging/aur/PKGBUILD | head -1)"
-          AUR_SHA="$(sed -n "s/^sha256sums=('\{0,1\}\([0-9a-f]*\)'.*/\1/p" packaging/aur/PKGBUILD | head -1)"
-          TAR_SHA="$(sha256sum "$TAR" | awk '{print $1}')"
-          test "$AUR_VER" = "$VERSION" && test "$AUR_SHA" = "$TAR_SHA" || {
-            echo "::error title=AUR PKGBUILD out of date::Run scripts/update-aur.sh $VERSION $TAR_SHA before tagging"
-            exit 1
-          }
-
       - name: Build Debian package and AppImage
         run: |
           set -euo pipefail

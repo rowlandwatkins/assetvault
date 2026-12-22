@@ -1,4 +1,4 @@
-# Linux packaging: .deb, pacman/AUR and AppImage
+# Linux packaging: .deb, pacman and AppImage
 
 Linux release packaging is built from the same full Linux release tarball as
 the existing `AssetVault-<version>-linux-x86_64.tar.gz`. The core/full v2
@@ -10,7 +10,6 @@ in-app updater remains authoritative for the portable tarball installation.
 | --- | --- | --- |
 | Debian/Ubuntu | `AssetVault-<version>-linux-amd64.deb` | Installs `/usr/lib/assetvault/`, a `/usr/bin/assetvault` launcher, desktop/icon/metainfo and docs. Depends on system `libmpv2`, `libvulkan1` and graphics stack; models and ONNX Runtime are bundled. |
 | Arch/pacman | `AssetVault-<version>-1-x86_64.pkg.tar.zst` | Same installed layout; built with `makepkg` in an `archlinux:base-devel` container in release CI. |
-| AUR | `packaging/aur/PKGBUILD` + `.SRCINFO` | Source PKGBUILD downloads the GitHub full Linux tarball and installs the same layout. Push these files to `aur.archlinux.org` with the normal AUR git workflow; CI does not publish to AUR. |
 | AppImage | `AssetVault-<version>-x86_64.AppImage` | Full-only, single-file image with `libmpv`/FFmpeg dependencies, ONNX Runtime, models and resources bundled. **Manual updates only**; the in-app updater detects `$APPIMAGE` and offers a release-page link instead of self-install. |
 
 The `.deb` and pacman packages depend on the distribution’s `libmpv` and
@@ -40,14 +39,12 @@ downloads pinned SHA-256 `linuxdeploy`/`appimagetool` tools into
 `ASSETVAULT_PACKAGE_TOOLS`); it verifies that the image extracts without FUSE
 and contains `libmpv`, then writes a SHA-256 checksum.
 
-## Updating the AUR files
+## AUR status
 
-Before tagging a release, update the AUR source hash from the full Linux
-tarball (the release workflow checks that these match):
-
-```sh
-scripts/update-aur.sh <version> <sha256-of-linux-full-tarball>
-```
+AUR is intentionally skipped and is not a supported release format. The
+historical files under `packaging/aur/` and `scripts/update-aur.sh` are kept
+for reference only; they are not maintained or checked by release CI. Use the
+pacman package, portable tarball, `.deb`, or AppImage instead.
 
 The release workflow builds and uploads `.deb`, AppImage and pacman packages
 alongside the existing tarballs/zip files. They are **not** added to the v2

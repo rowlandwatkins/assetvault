@@ -1,6 +1,6 @@
 # Migrating from the v0.5.x updater
 
-**One manual full installation in a separate location is required for v0.5.0–v0.5.2.** No in-app bridge, even if playback packaging stays unchanged. The working-tree client and release workflow now use v2 routes. Nothing has been published. **Do not tag** until native verification and the other [release gates](v0.5.3-readiness.md) have been resolved.
+**One manual full installation in a separate location is required for v0.5.0–v0.5.2.** No in-app bridge, even if playback packaging stays unchanged. **v0.5.3 is published with v2-only routes.** The historical “do not tag” hold applied before that release; native released-binary and live upgrade verification remain follow-up checks, not a reason to describe v0.5.3 as unpublished.
 
 ## Why the first hop matters
 
@@ -29,7 +29,7 @@ The trusted public key, signature over the exact `latest.json` bytes, JSON struc
 1. Old clients detect a newer version first. They may show **Download update**. On click, a missing exact key yields **No update archive is published for this platform (…)** before target selection, download or installation. These clients cannot display new migration instructions; put them prominently in release notes, README and support material. Do not describe this as suppressing the update notification.
 2. `src/update/routing.rs` requires exactly the three v2 routes and a supported OS/architecture. Both update availability and download use this selector. The old signed manifest remains a verifier fixture, not an installable new-format update. A `minimum_updater` field alone is ignored. Publishing both keys reopens the unsafe route.
 3. Before signing, `scripts/update-manifest.py --verify` requires exactly the approved keys and compares the unsigned bytes with a fresh reconstruction from all six files and the model pins. Generation requires a numeric release newer than 0.5.2 and refuses to overwrite `latest.json`. Apply this gate to every future latest release, including reuploads. An older workflow or release promoted to latest can re-expose old routes. No manifest change can recall a previously staged update.
-4. Test disposable copies of each **released binary** for refusal before transfer, including a skipped release. Then test the manually installed new client against the next signed full and core updates on each native OS. Confirm receipt, restoration and recovery. Keep the publishing hold until these and the distribution review pass.
+4. For future releases, test disposable copies of each **released binary** for refusal before transfer, including a skipped release. Then test the manually installed new client against the next signed full and core updates on each native OS. Confirm receipt, restoration and recovery. Native released-binary verification and the distribution review remain open follow-ups; do not treat the synthetic checks below as substitutes for them.
 
 ## Migration instructions
 

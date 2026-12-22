@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Cut the next release tag for Linux packaging** — HEAD `4db3788` (deb/pacman/AppImage) is committed+pushed but untagged. AUR is intentionally skipped, so there is no `update-aur.sh` prerequisite; complete the normal native/release gates before tagging so CI builds `.deb`/AppImage/pacman. See [review](docs/review-2026-12-21.md).
+- [ ] **Triage remaining clippy/dead-code warnings from review** — the confirmed unused direct `arboard` + `notify` deps are removed and the full suite passes. Review the remaining style/dead-code warnings in focused changes; do not bulk-apply clippy fixes or delete the currently unwired HDR/directory-cache code without a product decision. See [review](docs/review-2026-12-21.md).
 - [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the seven unmaintained warnings separately.
 - [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
 - [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.
@@ -81,14 +83,17 @@
 - [ ] **Vault management UI** — remove items from a vault, change password,
       export/decrypt a file back out (format/compaction APIs exist in
       `src/vault/`).
-- [ ] **Folder watcher** — the `notify` dependency is present but unused;
-      auto-refresh the grid when the open folder changes on disk.
+- [ ] **Folder watcher** — add a file-notification backend and auto-refresh
+      the grid when the open folder changes on disk. The previously unused
+      direct `notify` dependency was removed during review cleanup.
 - [ ] **Inspector** — copy affordances. See the [review](docs/design-review.md#delivery-order-and-acceptance).
 - [ ] **Vault privacy** — audit session and cache lifetimes before implementing
       explicit and automatic lock controls.
 
 ## Later / Ideas
 
+- [ ] **Harden `src/video.rs` libmpv FFI** — fuzz/ASAN the `render_frame` size/pointer math against malformed video dimensions (16 unsafe blocks, riskiest surface). See [review](docs/review-2026-12-21.md).
+- [ ] **Split `src/main.rs` (6,100 lines)** — extract app-state/workspace wiring to improve reviewability.
 - [ ] **Derived tag persistence (deliberately deferred)** — decision recorded in [docs/semantic-tags.md](docs/semantic-tags.md): semantic/Danbooru tag results stay session-memory-only; do not persist them in folders or vaults unless tag search/instant-restart requirements justify a model/vocabulary-hash cache. Face clusters/embeddings remain encrypted-persisted in vaults.
 
 - [ ] **macOS Dock Tile Plug-in (potential feature)** — `.docktileplugin` bundle in `Contents/Library/DockTile/` implementing `NSDockTilePlugIn`, loaded by the Dock when AssetVault is not running, for persistent badge state and/or a Dock menu. Only worthwhile if a background helper/daemon continues work while closed; in-app `NSDockTile` badge (active/queued Activity count) is implemented now.
@@ -122,7 +127,9 @@
 
 ## Done (recent)
 
-- [x] **Linux `.deb`, pacman/AUR and AppImage packaging** (2026-12-20) — added reusable packaging scripts and static desktop/AppStream/AppRun files; Linux release job builds `.deb` and full AppImage (pinned linuxdeploy/appimagetool, bundled libmpv/FFmpeg + models/ORT, extract-and-verify no FUSE), new Arch container job builds `.pkg.tar.zst`; AUR PKGBUILD/.SRCINFO generated for v0.5.3 with update script and CI freshness check; AppImage detects `$APPIMAGE` and disables self-install in favour of the release page. Locally built/validated all three formats from a release-layout tarball. No release tag yet for these additions; packaging docs updated.
+- [x] **Skip AUR and complete the first review cleanup** (2026-12-21) — removed the AUR release gate and marked its historical files unsupported; removed unused direct `arboard`/`notify` dependencies and regenerated `Cargo.lock`; reconciled the stale updater migration text. `cargo test --locked --offline`: **336 passed, 0 failed, 4 ignored**. Clippy exits successfully with no unused-dependency warnings; remaining style/dead-code warnings are tracked separately. No tag or push.
+
+- [x] **Linux `.deb`, pacman and AppImage packaging** (2026-12-20; AUR skipped in the 2026-12-21 review follow-up) — added reusable packaging scripts and static desktop/AppStream/AppRun files; Linux release job builds `.deb` and full AppImage (pinned linuxdeploy/appimagetool, bundled libmpv/FFmpeg + models/ORT, extract-and-verify no FUSE), and the Arch container job builds `.pkg.tar.zst`. AppImage detects `$APPIMAGE` and disables self-install in favour of the release page. Locally built/validated all three formats from a release-layout tarball. No release tag yet for these additions; AUR is retained only as unsupported historical reference and is not checked by CI.
 
 - [x] **Release v0.5.3** (2026-12-20) — version bumped in `Cargo.toml`/`Cargo.lock`; committed working-tree updates (background vault import/Local tasks, vault writer exclusion and compaction resilience, safe media/sidecar publication and numbered CSV reports, update staging/recovery/v2 routes, dependency upgrades and notices, refreshed 26-image User Guide) and pushed/tagged `v0.5.3` (`9e5fce2`). Full suite 336 passed, 0 failed, 4 ignored on Linux; local Mac release rebuilt as 0.5.3; release workflow run 50667924301 succeeded and published all six full/core archives, checksums, signed v2 `latest.json` + `.sig` with the one-time 0.5.0–0.5.2 migration notes at https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.3.
 
@@ -415,7 +422,7 @@ bash build-app.sh release   # then open the .app in target/
 
 ## Known Limitations
 
-- No folder watcher / auto-refresh (`notify` unused).
+- No folder watcher / auto-refresh; a notification backend still needs to be selected and integrated.
 - HDR detection (`media/hdr.rs`) and embeddings (`media/embedding.rs`) are not
   exposed in the UI.
 - Mini-map uses 1:110m Natural Earth coastlines/countries only (no roads/labels);

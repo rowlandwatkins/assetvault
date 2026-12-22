@@ -20,8 +20,6 @@ zeroize = "1"
 rand = "0.9"
 argon2 = "0.6"
 chacha20poly1305 = "0.11"
-notify = "7"
-arboard = "3"
 dirs = "6"
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 chrono = "0.4"

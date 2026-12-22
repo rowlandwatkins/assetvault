@@ -17,7 +17,7 @@ for Civitai. This guide covers the current feature set.
 
 ## Installing on Linux
 
-Linux releases are available as a portable `.tar.gz` (with the in-app updater), a `.deb` package for Debian/Ubuntu, an Arch pacman package (and AUR `PKGBUILD` in the repository), and a full `.AppImage` for download-and-run use. The `.deb` and pacman packages install a `/usr/bin/assetvault` launcher and use the distribution’s `libmpv2` and Vulkan stack; the AppImage bundles `libmpv`/codec libraries and is **updated manually** via GitHub Releases (its in-app Updates panel links to the release page instead of self-installing). All Linux packages need X11/XWayland, a Vulkan-capable driver and a glibc at least as new as the build distribution. If FUSE2 is unavailable, run an AppImage with `--appimage-extract-and-run`.
+Linux releases are available as a portable `.tar.gz` (with the in-app updater), a `.deb` package for Debian/Ubuntu, an Arch pacman package, and a full `.AppImage` for download-and-run use. The `.deb` and pacman packages install a `/usr/bin/assetvault` launcher and use the distribution’s `libmpv2` and Vulkan stack; the AppImage bundles `libmpv`/codec libraries and is **updated manually** via GitHub Releases (its in-app Updates panel links to the release page instead of self-installing). All Linux packages need X11/XWayland, a Vulkan-capable driver and a glibc at least as new as the build distribution. If FUSE2 is unavailable, run an AppImage with `--appimage-extract-and-run`.
 
 ## Overview
 
