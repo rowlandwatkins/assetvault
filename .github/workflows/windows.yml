@@ -42,7 +42,9 @@ jobs:
       - name: Verify pinned playback and install ONNX Runtime
         shell: pwsh
         run: |
-          if ((Get-FileHash playback/evidence/report.json).Hash -ne (Get-FileHash docs/windows-playback-lock.json).Hash) {
+          $actual = (Get-Content -Raw playback/evidence/report.json) -replace "`r`n", "`n"
+          $expected = (Get-Content -Raw docs/windows-playback-lock.json) -replace "`r`n", "`n"
+          if ($actual.TrimEnd() -ne $expected.TrimEnd()) {
             throw 'Downloaded playback report does not match the reviewed lock.'
           }
           $dir = (Resolve-Path playback/runtime/lib).Path
