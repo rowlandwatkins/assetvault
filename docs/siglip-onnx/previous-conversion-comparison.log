@@ -1,0 +1,19 @@
+vision {
+  "cosine": 0.9999998595841522,
+  "max_abs": 0.00390625,
+  "mean_abs": 0.00010399116824070613,
+  "relative_l2": 0.0006080573271052874
+}
+text cosine min/mean/max 0.9999999999999998 1.0 1.0000000000000002
+text max_abs max 0.0 mean_abs mean 0.0
+text relative_l2 min/mean/max 0.0 0.0 0.0
+worst portrait {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst cat {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst dog {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst wildlife {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst plant {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst rainfall {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst coffee cup {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst bridge {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst office workspace {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}
+worst kitchen {'cosine': 0.9999999999999998, 'max_abs': 0.0, 'mean_abs': 0.0, 'relative_l2': 0.0}

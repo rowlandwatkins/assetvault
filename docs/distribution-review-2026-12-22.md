@@ -30,7 +30,7 @@ A later same-day audit reviewed and hash-pinned all 26 guide JPEGs. It replaced 
 
 The byte-for-byte AssetVault vocabulary was replaced with an original 140-label AssetVault list. Two embedding builds were byte-identical and real semantic inference passed. Natural Earth `src/media/land.txt` now regenerates byte-for-byte from pinned commit `ca96624a56bd078437bca8184e78163e5039ad19` using `scripts/build-land-data.py`; its input, terms and test are retained. Package notices now include guide/MakeHuman, Natural Earth and explicit model-provenance status.
 
-These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Six offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The ONNX conversion and WebLI/Danbooru dataset questions remain open. A new source comparison also found that `src/tags/labels.rs` closely mirrors AssetVault' VLBL reader/writer and ranking code, while `src/tags/mod.rs` explicitly identifies a AssetVault port; no explicit upstream AssetVault licence was found. Permission or a clean-room replacement is required for that code. **The release remains on HOLD.**
+These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Seven offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The onnx-community converter has since been replaced by a reproducible canonical export; WebLI/Danbooru evidence is packaged in `docs/siglip-onnx/`, but qualified dataset and derived-model review remains open. A new source comparison also found that `src/tags/labels.rs` closely mirrors AssetVault' VLBL reader/writer and ranking code, while `src/tags/mod.rs` explicitly identifies a AssetVault port; no explicit upstream AssetVault licence was found. Permission or a clean-room replacement is required for that code. **The release remains on HOLD.**
 
 ## Executive findings
 
@@ -41,7 +41,7 @@ These steps resolve the affected **guide images, copied vocabulary and map-data 
 | Blocker | `THIRD_PARTY_NOTICES.txt` is deliberately limited to icons, models and ONNX Runtime. It is not a Rust, native playback, AppImage or complete asset notice roll-up. | Expand and verify notices for the actual files shipped in each package. |
 | High | The AppImage collects a rolling host's dependency closure: 182 top-level runtime files and 872 MiB extracted. linuxdeploy rewrites RPATH to `$ORIGIN`; there is no pinned clean build root or recipient-ready source manifest. | Rebuild in a pinned, minimal environment with an explicit dependency policy and generated SBOM/source inventory. |
 | High | Existing Mac review evidence is stale for important current binaries; the default Windows shinchiro stack is not the experimental stack covered by the private review packets. | Do not reuse those packets as corresponding source for the current artifacts. |
-| High | Initial review found undocumented SigLIP conversion/vocabulary/dataset rights and public Civitai guide material. Guide images and the copied vocabulary have since been replaced; conversion/dataset rights and newly confirmed AssetVault source-code provenance remain open. | Keep the release held for conversion/dataset review and AssetVault permission or clean-room replacement; see the provenance update above. |
+| High | Initial review found undocumented SigLIP conversion/vocabulary/dataset rights and public Civitai guide material. Guide images and the copied vocabulary have been replaced, and the onnx-community converter has been replaced by a canonical export. Qualified WebLI/Danbooru review and AssetVault source-code provenance remain open. | Keep the release held for qualified dataset/derived-model review and AssetVault permission or clean-room replacement; see `docs/siglip-onnx/README.md`. |
 | Medium | Codec patents, vendored downloader provenance and file-level native licence choices still need review. | Track explicitly; package-manager licence metadata alone is insufficient. |
 
 ## Exact artifact evidence
@@ -131,7 +131,7 @@ Merely linking dynamically, listing project names, linking to an upstream home p
 ## Models, images and other assets
 
 - ONNX Runtime 1.32.0 archive pins and shipped notices matched. This does not clear other components.
-- SigLIP 2 and WD ViT have exact model-card provenance, but the ONNX conversion has no separate licence field and WD identifies Danbooru training images. The copied vocabulary was replaced with an original 140-label list; conversion and associated dataset rights still require review.
+- SigLIP 2 ONNX towers are now exported directly from Google's canonical Apache-2.0 checkpoint with repeated cross-platform hash matches; the onnx-community converter is no longer used. WD identifies Danbooru training images. WebLI and Danbooru terms, limitations, export hashes and numerical validation are packaged in `docs/siglip-onnx/`; qualified dataset and derived-model review is still required.
 - All ten affected AI Browser/People guide captures were replaced with original synthetic/programmatic media and fictional metadata. Generators, licence evidence and capture hashes are in `assets/guide/provenance/`.
 - `src/civitai_download/` originates from Rowland Watkins' separate MIT-licensed `civitaidownloader`; this does not resolve the separate AssetVault semantic-tag port.
 - `src/tags/labels.rs` closely mirrors `AssetVault/src/lib.rs` and `AssetVault/src/media/labels.rs` at `ef79030b63b68d31ec58a4983e9d33ba940bd715`; `src/tags/mod.rs` explicitly identifies a AssetVault port. No explicit original-code licence was found. Obtain permission or complete a clean-room replacement.
@@ -156,7 +156,7 @@ Complete and test the GPL/LGPL corresponding-source and notice package for the e
 
 - Maintainer selects Path A or Path B and decides whether AppImage is deferred.
 - Complete package-specific notices and source-delivery evidence for the chosen path.
-- Resolve ONNX conversion and WebLI/Danbooru dataset rights, and obtain AssetVault permission or complete a clean-room semantic-tag source replacement. Guide-image and copied-vocabulary replacement is complete but does not clear these items.
+- Complete qualified WebLI/Danbooru dataset and derived-model review, and obtain AssetVault permission or complete a clean-room semantic-tag source replacement. The canonical SigLIP export, guide-image replacement and copied-vocabulary replacement are complete but do not clear these items.
 - Confirm remaining asset licences and generated inputs.
 - Rebuild in a reproducible, minimally provisioned environment; generate an SBOM from that environment.
 - Recheck exact final artifacts, native security advisories, codec/patent questions and recipient source restoration/rebuild instructions with a qualified reviewer.

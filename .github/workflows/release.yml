@@ -15,6 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            target/siglip-venv
+            target/siglip-canonical
+            assets/tags/vision_model_fp16.onnx
+            assets/tags/text_model_int8.onnx
+            assets/tags/tokenizer.json
+          key: siglip-onnx-${{ hashFiles('scripts/export-siglip-onnx.py', 'scripts/validate-siglip-export.py', 'scripts/siglip-export-requirements.txt') }}
+
       - name: Install pinned playback bottles and dylibbundler
         run: |
           brew install dylibbundler
@@ -37,7 +51,7 @@ jobs:
         run: |
           ./scripts/fetch-face-models.sh
           ./scripts/fetch-ort.sh
-          ./scripts/fetch-tag-models.sh
+          ./scripts/fetch-tag-models.sh --with-builder
 
       - name: Show toolchain
         run: |
@@ -106,6 +120,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            target/siglip-venv
+            target/siglip-canonical
+            assets/tags/vision_model_fp16.onnx
+            assets/tags/text_model_int8.onnx
+            assets/tags/tokenizer.json
+          key: siglip-onnx-${{ hashFiles('scripts/export-siglip-onnx.py', 'scripts/validate-siglip-export.py', 'scripts/siglip-export-requirements.txt') }}
 
       - uses: actions/download-artifact@v8
         with:
@@ -176,22 +204,9 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target x86_64-pc-windows-gnu
 
-      - name: Fetch semantic tag model
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path assets\tags | Out-Null
-          $out = "assets\tags\vision_model_fp16.onnx"
-          $sha = "fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db"
-          if (-not (Test-Path $out) -or (Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) {
-            Invoke-WebRequest -Uri "https://huggingface.co/onnx-community/siglip2-base-patch16-256-ONNX/resolve/main/onnx/vision_model_fp16.onnx" -OutFile $out
-            if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "checksum mismatch for vision_model_fp16.onnx" }
-          }
-          $out = "assets\tags\wd-vit-tagger-v3.onnx"
-          $sha = "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6"
-          if (-not (Test-Path $out) -or (Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) {
-            Invoke-WebRequest -Uri "https://huggingface.co/SmilingWolf/wd-vit-tagger-v3/resolve/main/model.onnx" -OutFile $out
-            if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "checksum mismatch for wd-vit-tagger-v3.onnx" }
-          }
+      - name: Fetch semantic tag models
+        shell: bash
+        run: ./scripts/fetch-tag-models.sh --with-builder
 
       - name: Package Windows archive
         shell: pwsh
@@ -248,6 +263,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            target/siglip-venv
+            target/siglip-canonical
+            assets/tags/vision_model_fp16.onnx
+            assets/tags/text_model_int8.onnx
+            assets/tags/tokenizer.json
+          key: siglip-onnx-${{ hashFiles('scripts/export-siglip-onnx.py', 'scripts/validate-siglip-export.py', 'scripts/siglip-export-requirements.txt') }}
+
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -273,7 +302,7 @@ jobs:
         run: |
           ./scripts/fetch-face-models.sh
           ./scripts/fetch-ort.sh
-          ./scripts/fetch-tag-models.sh
+          ./scripts/fetch-tag-models.sh --with-builder
 
       - name: Show toolchain
         run: |

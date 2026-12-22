@@ -19,7 +19,7 @@ REVIEW = runpy.run_path(str(SCRIPTS / 'playback-review.py'))
 PE = runpy.run_path(str(SCRIPTS / 'playback-pe.py'))
 NOTICES = runpy.run_path(str(SCRIPTS / 'package-notices.py'))
 MODELS = {
-    'tags/vision_model_fp16.onnx': 'fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db',
+    'tags/vision_model_fp16.onnx': 'bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3',
     'tags/wd-vit-tagger-v3.onnx': '35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6',
     'faces/face_detection_yunet_2026may.onnx': 'ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0',
     'faces/face_recognition_sface_2021dec_int8.onnx': '2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a',

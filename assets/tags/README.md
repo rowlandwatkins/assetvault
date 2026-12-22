@@ -26,9 +26,9 @@ Fetched and git-ignored (pins verified by `scripts/fetch-tag-models.sh`):
 
 | File | Approximate size | SHA-256 |
 |---|---:|---|
-| `vision_model_fp16.onnx` (SigLIP 2) | 178 MB | `fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db` |
+| `vision_model_fp16.onnx` (SigLIP 2) | 186 MB | `bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3` |
 | `wd-vit-tagger-v3.onnx` (WD14 Danbooru) | 378 MB | `35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6` |
-| `text_model_int8.onnx` (builder only) | 283 MB | `6f59b39d880c413042314b79302b74d0dd93b273caf8fbfdb1eb2df61a7fefd4` |
+| `text_model_int8.onnx` (builder only) | 284 MB | `5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d` |
 | `tokenizer.json` (builder only) | 34 MB | `cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322` |
 
 Run:
@@ -56,9 +56,11 @@ The real inference test passed; its output is retained at
 - **Google SigLIP 2 base patch16-256**, Apache-2.0, commit
   `3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab`. Its card identifies WebLI as the
   pretraining dataset.
-- **ONNX conversion by onnx-community**, commit
-  `d1114256522a37ffa257a0a58017348ab0058db2`. The card identifies the Google
-  base model but has no separate licence field.
+- **ONNX export by AssetVault**, using `scripts/export-siglip-onnx.py` and the
+  canonical Google checkpoint above. No third-party ONNX conversion is
+  downloaded. Repeated Linux and Apple Silicon exports are byte-identical;
+  numerical and Rust inference checks pass. See `docs/siglip-onnx/README.md`
+  and `docs/siglip-onnx/reproducibility.json`.
 - **SmilingWolf WD ViT Tagger v3**, Apache-2.0, commit
   `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f`. `danbooru_tags.csv` matches the
   upstream `selected_tags.csv` (SHA-256
@@ -77,10 +79,12 @@ to a separate conversion.
 
 **HOLD — not legal clearance.** The following remain open:
 
-1. Rights and notices for the separate onnx-community ONNX conversion, and
-   associated WebLI/dataset review.
+1. The onnx-community conversion dependency has been removed and replaced by a
+   reproducible canonical export. WebLI and Danbooru source terms and their
+   limitations are packaged in `docs/siglip-onnx/`; qualified dataset and
+   derived-model review is still required and is not legal clearance.
 2. Qualified review of WD/Danbooru model and tag distribution, including the
-   underlying dataset material.
+   underlying dataset material and Danbooru's uploader-warranty limitation.
 3. Ported source-code provenance. `src/tags/mod.rs` explicitly identifies a
    AssetVault port; `src/tags/labels.rs` closely mirrors `AssetVault/src/lib.rs`
    and `AssetVault/src/media/labels.rs`, and `scripts/make-tag-labels.py`

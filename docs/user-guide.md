@@ -282,6 +282,8 @@ Updates normally download a small core archive and preserve the installed tag mo
 After a confirmed update, **Show previous installation** in Updates reveals the retained backup; quit AssetVault before restoring it. Do not modify `.assetvault-update-*` staging folders while an update is pending. The latest previous installation is kept; on macOS and Linux, an older unchanged updater-managed copy may be moved to the system Trash after three tracked successful launches (never permanently emptied; Windows cleanup remains manual). See [update recovery and retention](updates.md#recovery-and-retention) before restoring or deleting a backup.
 
 > **Upgrading from AssetVault 0.5.0–0.5.2:** those versions shipped an older installer that cannot safely replace itself. Do not use **Restart & Install** in the old app. Quit it, back up vaults separately, download the **full** archive for your system, verify its SHA-256, and install it in a **new, separate folder** (or separate Mac app location). Open the new copy, check its version and location, then update shortcuts; keep the old copy until satisfied and never open the same vault in both versions at once. This one-time installation does not create an automatic backup. Subsequent compatible releases can use the in-app updater. See the [upgrade note](update-release-note.md).
+>
+> **SigLIP model-pin transition:** the next candidate changes `vision_model_fp16.onnx`, so **AssetVault 0.5.3 and earlier also need one full archive once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest; the WD model pin is unchanged.
 
 ## Grid
 
@@ -494,7 +496,7 @@ for source-delivery status and outstanding redistribution items.
   not a synchronisation protocol.
 - Vault items can be browsed, viewed and imported; removing items, changing the
   password or exporting files back out are not yet available in the UI.
-- Updates from 0.5.0–0.5.2 require the one-time separate full installation
+- Updates from 0.5.0–0.5.2 require the one-time separate full installation; the SigLIP vision-pin transition also requires 0.5.3 and earlier to install one full archive once
   described above; later portable updates need a dedicated app folder. Keep
   backups until you have confirmed the new version launches and opens your data.
 - HEIC/HEIF/AVIF analysis and decoding use macOS ImageIO on Mac; on Windows and

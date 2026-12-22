@@ -40,7 +40,18 @@ class ReleaseBoundary(unittest.TestCase):
     def test_expected_routes_files_and_model_pins(self):
         new = json.loads(self.data)
         self.assertEqual(new['version'], VERSION)
-        self.assertEqual(new['tag_models'], self.old['tag_models'])
+        expected_pins = [
+            {'file': name, 'sha256': digest}
+            for name, digest in producer['MODELS'].items()
+        ]
+        self.assertEqual(new['tag_models'], expected_pins)
+        # The published v0.5.2 fixture remains unchanged. A different current
+        # vision pin intentionally requires the full migration path rather
+        # than a core update that preserves the old model.
+        self.assertEqual(
+            self.old['tag_models'][0]['sha256'],
+            'fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db',
+        )
         self.assertEqual(set(new['platforms']), {k + '-v2' for k in self.old['platforms']})
         for key, entry in self.old['platforms'].items():
             actual = new['platforms'][key + '-v2']

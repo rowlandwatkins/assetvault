@@ -23,7 +23,12 @@ SCRIPTS = [
     'verify-macos-playback.py', 'package-notices.py', 'playback-bundle.py',
     'package-macos-source.py', 'package-rust-notices.py', 'package-native-notices.py',
     'dependency-inventory.py', 'build-land-data.py', 'test-build-land-data.py',
-    'test-guide-provenance.py',
+    'test-guide-provenance.py', 'export-siglip-onnx.py', 'validate-siglip-export.py',
+    'setup-siglip-exporter.sh', 'fetch-tag-models.sh', 'make-tag-labels.py',
+    'siglip-export-requirements.txt', 'siglip-export-requirements.in',
+    'update-manifest.py', 'test-update-manifest.py', 'test-update-migration.py',
+    'package-candidate.py', 'test-package-candidate.py', 'playback-review.py',
+    'playback-pe.py',
 ]
 DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'macos-bottles.md',
         'dependency-inventory.json', 'rust-notice-inventory.json', 'native-notice-inventory.json',
@@ -31,7 +36,19 @@ DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'macos-bottle
         'distribution-review-2026-12-22.md', 'semantic-tags.md',
         'natural-earth/provenance.json', 'natural-earth/ne_110m_land.geojson',
         'natural-earth/terms-of-use.html', 'provenance/upstream/upstream-commit.txt',
-        'provenance/upstream/comparison.md', 'provenance/upstream/api-license-response.json']
+        'provenance/upstream/comparison.md', 'provenance/upstream/api-license-response.json',
+        'siglip-onnx/README.md', 'siglip-onnx/export-manifest.json',
+        'siglip-onnx/validation.json', 'siglip-onnx/reproducibility.json',
+        'siglip-onnx/canonical-README.md', 'siglip-onnx/canonical-config.json',
+        'siglip-onnx/webli-paper.html', 'siglip-onnx/danbooru-terms.erb',
+        'siglip-onnx/danbooru-LICENSE', 'siglip-onnx/big-vision-LICENSE',
+        'siglip-onnx/google-model-api.json', 'siglip-onnx/wd-model-api.json',
+        'siglip-onnx/onnx-community-model-api.json',
+        'siglip-onnx/previous-conversion-comparison.log', 'siglip-onnx/rust-inference.log',
+        'siglip-onnx/canonical-validation.log',
+        'update-migration.md', 'update-release-note.md', 'updates.md',
+        'user-guide.md', 'ci.md', 'multimedia.json', 'playback-private.json',
+        'playback-software.json', 'playback-macos.json']
 README = '''AssetVault macOS playback source candidate
 ==========================================
 
@@ -72,6 +89,7 @@ Notice regeneration (after cargo fetch --locked and with the recorded caches):
   python3 scripts/package-notices.py <staging-directory>
   python3 scripts/test-guide-provenance.py
   python3 scripts/test-build-land-data.py
+  python3 scripts/fetch-tag-models.sh --with-builder
 The native script accepts --mac-cache, --windows-sources and --toolchain-cache
 for the exact archives included here. Notice inventories are evidence, not
 legal clearance; review gaps remain documented in the reports.
@@ -248,9 +266,12 @@ def main():
         for directory in ('notices', 'faces/licenses', 'tags/licenses'):
             shutil.copytree(ROOT / 'assets' / directory, root / 'assets' / directory)
         copy(ROOT / 'src/media/land.txt', root / 'src/media/land.txt')
+        copy(ROOT / 'src/update/windows-playback.txt', root / 'src/update/windows-playback.txt')
         shutil.copytree(ROOT / 'assets/guide', root / 'assets/guide')
-        for name in ('README.md', 'labels.bin', 'labels.txt'):
+        for name in ('README.md', 'labels.bin', 'labels.txt', 'danbooru_tags.csv'):
             copy(ROOT / 'assets/tags' / name, root / 'assets/tags' / name)
+        for name in ('latest.json', 'latest.json.sig'):
+            copy(ROOT / 'tests/fixtures/v0.5.2' / name, root / 'tests/fixtures/v0.5.2' / name)
         (root / 'README-SOURCE.txt').write_text(README)
         (root / 'source-manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
         sums = []

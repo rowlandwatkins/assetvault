@@ -1,3 +1,7 @@
+### SigLIP model-pin transition — full package required once
+
+The next candidate replaces `vision_model_fp16.onnx` with a reproducible export from Google's canonical checkpoint. Its SHA-256 changes, so **AssetVault 0.5.3 and earlier installations must install the full package once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest. The WD model pin is unchanged. Back up separately, download the **full** archive (not `-core-`), verify its checksum, and install it in a new location as described below.
+
 ### AssetVault 0.5.3
 
 - Import photos into encrypted vaults in the background. **Activity → Local tasks** shows progress, duplicates, skipped files and cancellation; already committed photos stay in the vault, and individual originals over 512 MiB are skipped.

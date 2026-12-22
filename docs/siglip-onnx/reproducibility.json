@@ -1,0 +1,37 @@
+{
+  "canonical_repo": "google/siglip2-base-patch16-256",
+  "canonical_commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+  "canonical_safetensors_sha256": "6125cacc01fa93bdc98a0c5101cefcd69b2ed1f8ab4f38d86f4ad5984f5dc863",
+  "canonical_tokenizer_sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322",
+  "exports": {
+    "linux_first": {
+      "vision_model_fp16.onnx": "bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3",
+      "text_model_int8.onnx": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d"
+    },
+    "linux_second": {
+      "vision_model_fp16.onnx": "bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3",
+      "text_model_int8.onnx": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d"
+    },
+    "macos_arm64": {
+      "vision_model_fp16.onnx": "bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3",
+      "text_model_int8.onnx": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d"
+    }
+  },
+  "byte_identical_across_repeated_exports_and_platforms": true,
+  "previous_conversion_comparison": {
+    "vision_cosine": 0.9999998595841522,
+    "vision_max_abs": 0.00390625,
+    "vision_mean_abs": 0.00010399116824070613,
+    "text_embeddings_bit_identical": 140,
+    "labels_bin_byte_identical": true,
+    "evidence": "previous-conversion-comparison.log"
+  },
+  "assetvault_rust_inference": {
+    "passed": true,
+    "top_labels": ["3D render", "person", "face close-up", "portrait", "smooth texture"],
+    "scores_rounded_to_three_decimals": [0.109, 0.098, 0.098, 0.086, 0.081],
+    "evidence": "rust-inference.log"
+  },
+  "labels_bin_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+  "validation_report": "validation.json"
+}

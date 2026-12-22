@@ -1,0 +1,25 @@
+{
+  "canonical_commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+  "canonical_repo": "google/siglip2-base-patch16-256",
+  "label_count": 140,
+  "labels_bin_byte_identical": true,
+  "text_fp32_vs_canonical": {
+    "cosine_mean": 0.9999999999998059,
+    "cosine_min": 0.9999999999994881,
+    "max_abs_max": 9.5367431640625e-06,
+    "relative_l2_max": 1.0145430758795745e-06
+  },
+  "text_int8_vs_fp32": {
+    "cosine_mean": 0.9655120341214535,
+    "cosine_min": 0.8840613818329797,
+    "max_abs_max": 3.611196517944336,
+    "relative_l2_max": 0.49304911951970315
+  },
+  "transformers_version": "4.49.0.dev0",
+  "vision": {
+    "cosine": 0.9999985194030124,
+    "max_abs": 0.006307125091552734,
+    "mean_abs": 0.0005565068325571095,
+    "relative_l2": 0.0018043398970091235
+  }
+}

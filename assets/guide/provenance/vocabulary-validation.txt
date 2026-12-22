@@ -1,4 +1,4 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.45s
      Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
 
 running 1 test
@@ -9,5 +9,5 @@ portrait: 0.086
 smooth texture: 0.081
 test tags::tests::describes_a_reference_photo_when_models_are_available ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 1.91s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 346 filtered out; finished in 1.98s
 

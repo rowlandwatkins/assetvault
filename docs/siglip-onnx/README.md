@@ -1,0 +1,119 @@
+# SigLIP ONNX export and dataset provenance
+
+## Engineering result
+
+AssetVault no longer downloads or depends on the `onnx-community` SigLIP ONNX
+conversion. `scripts/export-siglip-onnx.py` exports the separate vision and text
+towers directly from Google's canonical **Apache-2.0** checkpoint at commit
+`3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab`.
+
+The canonical Safetensors SHA-256 is
+`6125cacc01fa93bdc98a0c5101cefcd69b2ed1f8ab4f38d86f4ad5984f5dc863`.
+The canonical tokenizer is byte-identical to the previous tokenizer:
+`cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322`.
+
+New output pins:
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `vision_model_fp16.onnx` | 186,131,935 | `bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3` |
+| `text_model_int8.onnx` | 283,512,059 | `5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d` |
+| `labels.bin` | 431,635 | `e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a` |
+
+Repeated Linux exports and an Apple Silicon export produced byte-identical
+files for both towers. `labels.bin` is also byte-identical, so the original
+140-label vocabulary does not change. See `reproducibility.json`,
+`export-manifest.json`, and `validation.json`.
+
+### Numerical and application validation
+
+- New vision versus previous vision: cosine **0.9999998596**, maximum absolute
+  difference **0.00390625**.
+- New vision versus canonical FP32 PyTorch: cosine **0.9999985194**, maximum
+  absolute difference **0.00630713**.
+- All **140** new INT8 text embeddings are bit-for-bit identical to the
+  previous INT8 model.
+- FP32 text export versus canonical PyTorch: minimum cosine above
+  **0.999999999999**.
+- INT8 versus FP32 has the expected quantization error: minimum cosine
+  **0.88406138**, mean cosine **0.96551203**, maximum relative L2 **0.49304912**.
+  The validator records these bounds rather than hiding them.
+- Regenerated `labels.bin` is byte-identical to the reviewed file.
+- AssetVault's Rust inference test passes with the new vision model and the
+  same rounded top-five labels and scores: `3D render` 0.109, `person` 0.098,
+  `face close-up` 0.098, `portrait` 0.086, `smooth texture` 0.081.
+
+The previous converter is used only as a historical numerical comparison; it
+is not downloaded by the build or used as the validation reference.
+
+## Reproduction
+
+`./scripts/fetch-tag-models.sh --with-builder` creates an isolated environment,
+installs the hash-locked requirements, downloads the canonical checkpoint,
+exports both towers, and runs validation. A default fetch exports only the
+vision tower needed by the application. `--wd-only` fetches just WD ViT when a
+verified SigLIP export is supplied separately.
+
+The equivalent explicit commands are:
+
+```shell
+python3.13 -m venv target/siglip-venv
+target/siglip-venv/bin/python -m pip install --require-hashes \
+  --extra-index-url https://download.pytorch.org/whl/cpu \
+  -r scripts/siglip-export-requirements.txt
+target/siglip-venv/bin/python scripts/export-siglip-onnx.py \
+  --canonical-dir target/siglip-canonical \
+  --output-dir assets/tags --with-text
+```
+
+`scripts/siglip-export-requirements.txt` is a universal, hash-locked dependency
+set generated from `scripts/siglip-export-requirements.in`. CI uses Python
+3.13 and caches `target/siglip-venv`, `target/siglip-canonical`, and the
+exported models. The exporter fails if canonical or output hashes differ.
+
+## WebLI evidence and limits
+
+- Google's model card declares **Apache-2.0** for the canonical model weights.
+- The PaLI paper is marked **CC BY 4.0**. That label applies to the paper, not
+  automatically to every image or to the WebLI dataset.
+- The WebLI datasheet's Distribution answer says the dataset will **not** be
+  distributed to third parties. AssetVault does not distribute WebLI or its
+  images; it distributes model weights and a locally reproduced ONNX format.
+- The datasheet also describes web-collected images and texts, filtering, and
+  the absence of an ethical review process. Those facts do not prove that every
+  underlying image is public domain or independently licensed.
+
+Accordingly, the opaque converter question is closed, but no claim is made
+that WebLI's underlying images have been independently cleared. The canonical
+model licence, datasheet, paper, and this distinction are preserved for
+qualified review in `canonical-README.md`, `webli-paper.html`,
+`google-model-api.json`, and `big-vision-LICENSE`.
+
+## Danbooru evidence and limits
+
+- SmilingWolf's WD ViT Tagger v3 card declares **Apache-2.0** at commit
+  `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f` and identifies Danbooru training
+  images.
+- Danbooru's Terms of Service grant a worldwide, royalty-free, perpetual,
+  irrevocable, non-exclusive, transferable, and sublicensable licence to use,
+  copy, modify, adapt, distribute, create derivative works from, allow
+  downloads of, and display user content.
+- The same terms require uploaders to represent that they have the necessary
+  rights and disclaim Danbooru's responsibility for user content. This is not a
+  guarantee that every uploader actually owned or licensed every image.
+- The terms also say factual information is generally not copyrightable and
+  explicitly include tags among examples. AssetVault distributes no Danbooru
+  images; `danbooru_tags.csv` contains tag names, categories, and counts.
+
+The model card, API metadata, Danbooru terms, and Danbooru's separate software
+licence are retained in `wd-model-api.json`, `danbooru-terms.erb`, and
+`danbooru-LICENSE`. These sources are evidence for qualified review, not a
+legal conclusion that all training images or derived weights are cleared.
+
+## Status
+
+The **onnx-community conversion dependency is removed** and the reproduction
+path is tested. WebLI and Danbooru evidence is now explicit and packaged, but
+**qualified distribution review is still required**. This document is not
+legal advice or legal clearance. The separate AssetVault source-code provenance
+issue remains independent of this work.

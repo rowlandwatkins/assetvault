@@ -3,12 +3,26 @@ Semantic tag models — attribution and provenance status
 
 Google SigLIP 2 base patch16-256 is marked Apache-2.0 at upstream commit
 3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab; its model card identifies WebLI.
-The separate onnx-community ONNX conversion is pinned at
-d1114256522a37ffa257a0a58017348ab0058db2 and has no separate licence field
-in its card. SmilingWolf WD ViT Tagger v3 is marked Apache-2.0 at commit
+AssetVault now exports the ONNX towers directly from that canonical checkpoint
+with scripts/export-siglip-onnx.py; no onnx-community conversion is downloaded.
+Repeated Linux and Apple Silicon exports are byte-identical:
+  vision_model_fp16.onnx  bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3
+  text_model_int8.onnx    5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d
+The WebLI datasheet says the dataset itself is not distributed to third parties.
+AssetVault distributes model weights, not WebLI images. The paper's CC BY 4.0
+label applies to the paper, not automatically to the dataset or its images.
+
+SmilingWolf WD ViT Tagger v3 is marked Apache-2.0 at commit
 7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f; its card identifies Danbooru
-training images. These statements do not clear every conversion, dataset,
-image, tag, or ported source file.
+training images. Danbooru's Terms of Service grant a worldwide, royalty-free,
+perpetual, irrevocable, non-exclusive, transferable, and sublicensable licence
+to use, copy, modify, adapt, distribute, create derivative works from, allow
+downloads of, and display user content. Uploaders warrant that they have the
+necessary rights; Danbooru disclaims responsibility for user content. The terms
+also describe tags and other factual information as generally not copyrightable.
+AssetVault distributes no Danbooru images. These statements do not prove every
+uploader's rights or clear every derived model, dataset, tag, or source file.
+Exact evidence and limitations are in docs/siglip-onnx/.
 
 The semantic vocabulary is an original 140-label AssetVault list authored
 2026-12-22. labels.txt SHA-256:
@@ -16,11 +30,12 @@ The semantic vocabulary is an original 140-label AssetVault list authored
 labels.bin SHA-256:
   e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a
 
-DISTRIBUTION HOLD: ONNX conversion and dataset rights, WD/Danbooru review,
-and ported AssetVault source-code provenance remain open. See assets/tags/README.md
+DISTRIBUTION HOLD: the onnx-community converter is removed, but qualified
+WebLI/Danbooru dataset and derived-model review and ported AssetVault source-code
+provenance remain open. See assets/tags/README.md, docs/siglip-onnx/README.md,
 and docs/licensing.md. The Apache-2.0 text below is reproduced for the models
-whose model cards declare that licence; it is not a licence grant from the
-ONNX converter, dataset contributors, or AssetVault authors.
+whose model cards declare that licence; it is not a licence grant from
+dataset contributors or AssetVault authors.
 
 
 --- Apache License 2.0 ---

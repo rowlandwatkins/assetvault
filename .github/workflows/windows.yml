@@ -39,6 +39,20 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            target/siglip-venv
+            target/siglip-canonical
+            assets/tags/vision_model_fp16.onnx
+            assets/tags/text_model_int8.onnx
+            assets/tags/tokenizer.json
+          key: siglip-onnx-${{ hashFiles('scripts/export-siglip-onnx.py', 'scripts/validate-siglip-export.py', 'scripts/siglip-export-requirements.txt') }}
+
       - name: Verify pinned playback and install ONNX Runtime
         shell: pwsh
         run: |
@@ -69,6 +83,10 @@ jobs:
               if ((Get-FileHash $out -Algorithm SHA256).Hash.ToLower() -ne $m.sha) { throw "checksum mismatch for $($m.name)" }
             }
           }
+
+      - name: Fetch semantic tag models
+        shell: bash
+        run: ./scripts/fetch-tag-models.sh --with-builder
 
       - name: Show toolchain
         run: |

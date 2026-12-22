@@ -151,7 +151,7 @@ Natural Earth is separate from these guide images. Its pinned GeoJSON,
 terms evidence, generator, and byte-identical regeneration test are in
 `docs/natural-earth/` and `scripts/build-land-data.py`.
 
-Offline checks: `python3 scripts/test-guide-provenance.py` (6 tests) and
+Offline checks: `python3 scripts/test-guide-provenance.py` (7 tests) and
 `python3 scripts/test-build-land-data.py` (1 test). The former pins all 26
 JPEGs, all 34 mock images and loopback URLs, all 20 examples, and the original
 vocabulary without requiring Pillow.
@@ -174,10 +174,11 @@ The real inference test passed and ranked `3D render`, `person`,
 Do not interpret the replacements above as clearing every model or source
 right:
 
-- Google SigLIP 2 declares Apache-2.0 and WebLI training data, but the pinned
-  `onnx-community` ONNX conversion at `d1114256522a37ffa257a0a58017348ab0058db2`
-  has no separate licence field. Conversion and associated dataset rights
-  still need resolution.
+- Google SigLIP 2 declares Apache-2.0 and WebLI training data. The pinned
+  `onnx-community` conversion is no longer used: `scripts/export-siglip-onnx.py`
+  now exports the canonical checkpoint directly with matching cross-platform
+  hashes. WebLI and Danbooru evidence and limitations are in `docs/siglip-onnx/`;
+  qualified dataset and derived-model review is still required.
 - WD ViT Tagger v3 declares Apache-2.0 at
   `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f`, but its card identifies
   Danbooru training images. That statement does not establish rights in every

@@ -55,13 +55,16 @@ installed).
 
 ## Semantic tag model
 
-macOS/Linux CI and release jobs run `scripts/fetch-tag-models.sh` for the
-pinned SigLIP 2 vision model (`vision_model_fp16.onnx`) and WD ViT Tagger v3
-(`wd-vit-tagger-v3.onnx`); Windows release jobs download the same
-SHA-256-pinned models in PowerShell. Releases bundle both ONNX models,
+macOS/Linux CI and release jobs run `scripts/fetch-tag-models.sh --with-builder`
+for WD ViT Tagger v3 and a reproducible SigLIP export from Google's canonical
+checkpoint. Windows jobs use the same script through Bash. The hash-locked
+Python 3.13 environment is created by `scripts/setup-siglip-exporter.sh`; CI
+caches the environment, canonical checkpoint and exported models. No
+onnx-community conversion is downloaded. Releases bundle both ONNX models,
 `labels.bin`, `labels.txt`, `danbooru_tags.csv`, the licence notice and the
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
-committed under `assets/tags/`. The current vocabulary is an original
+committed under `assets/tags/`. Export evidence and dataset terms are in
+`docs/siglip-onnx/`. The current vocabulary is an original
 140-label AssetVault list; ONNX conversion/dataset rights and the ported AssetVault
 source code remain explicit distribution holds, not cleared by the model cards.
 
@@ -71,7 +74,7 @@ Run these from the project root (the first two need only the Python standard
 library):
 
 ```shell
-python3 scripts/test-guide-provenance.py   # 6 tests: all 26 guides, mock media, examples, vocabulary
+python3 scripts/test-guide-provenance.py   # 7 tests: guides, mock media, examples, vocabulary, SigLIP evidence
 python3 scripts/test-build-land-data.py    # byte-identical Natural Earth regeneration
 python3 scripts/test-update-manifest.py
 python3 scripts/test-update-migration.py

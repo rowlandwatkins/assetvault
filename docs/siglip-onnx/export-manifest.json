@@ -1,0 +1,96 @@
+{
+  "canonical_commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+  "canonical_config_sha256": "7b5aedcb8893e31376e129c1ffd7a5392f1a806dbc793ce53eda220c2ec59edf",
+  "canonical_repo": "google/siglip2-base-patch16-256",
+  "canonical_safetensors_sha256": "6125cacc01fa93bdc98a0c5101cefcd69b2ed1f8ab4f38d86f4ad5984f5dc863",
+  "canonical_tokenizer_sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322",
+  "files": {
+    "labels.bin": {
+      "bytes": 431635,
+      "sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a"
+    },
+    "text_model_int8.onnx": {
+      "bytes": 283512059,
+      "inputs": [
+        [
+          "input_ids",
+          [
+            "batch_size",
+            "sequence_length"
+          ],
+          "tensor(int64)"
+        ]
+      ],
+      "outputs": [
+        [
+          "last_hidden_state",
+          [
+            "batch_size",
+            "sequence_length",
+            768
+          ],
+          "tensor(float)"
+        ],
+        [
+          "pooler_output",
+          [
+            "batch_size",
+            768
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "sha256": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d"
+    },
+    "tokenizer.json": {
+      "bytes": 34363039,
+      "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"
+    },
+    "vision_model_fp16.onnx": {
+      "bytes": 186131935,
+      "inputs": [
+        [
+          "pixel_values",
+          [
+            "batch_size",
+            "num_channels",
+            "height",
+            "width"
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "outputs": [
+        [
+          "last_hidden_state",
+          [
+            "floor(batch_size*floor(height/16)*floor(width/16)/256)",
+            256,
+            768
+          ],
+          "tensor(float)"
+        ],
+        [
+          "pooler_output",
+          [
+            "floor(batch_size*floor(height/16)*floor(width/16)/256)",
+            768
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "sha256": "bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3"
+    }
+  },
+  "packages": {
+    "huggingface-hub": "0.36.2",
+    "numpy": "2.5.5",
+    "onnx": "1.24.0",
+    "onnxruntime": "1.32.0",
+    "pillow": "13.0.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.21.4",
+    "torch": "2.16.0+cpu",
+    "transformers": "4.55.2"
+  }
+}

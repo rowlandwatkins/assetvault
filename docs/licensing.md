@@ -56,9 +56,13 @@ These are engineering inputs, **not legal clearance**. Guide captures now use
 original synthetic/programmatic media and fictional metadata, with generators,
 hashes and licence evidence in `assets/guide/provenance/`; the copied AssetVault
 vocabulary was replaced with an original AssetVault list. Natural Earth input
-is pinned and regenerates `src/media/land.txt` byte-for-byte. ONNX conversion
-and WebLI/Danbooru dataset rights, the ported AssetVault source code, remaining
-generated inputs and qualified distribution review remain open.
+is pinned and regenerates `src/media/land.txt` byte-for-byte. SigLIP ONNX files
+are now exported directly from Google's canonical checkpoint with repeated
+cross-platform hash matches; the onnx-community converter is no longer used.
+WebLI and Danbooru source terms and their limitations are packaged in
+`docs/siglip-onnx/`. Qualified dataset/derived-model review, the ported AssetVault
+source code, remaining generated inputs and qualified distribution review
+remain open.
 
 **Do not tag or publish a GPL binary release until those gates are complete.**
 AppImage remains discontinued.

@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import runpy
 import struct
 import sys
 import unittest
@@ -99,6 +100,32 @@ class GuideProvenanceTests(unittest.TestCase):
         self.assertEqual(data[:4], b'VLBL')
         self.assertEqual(struct.unpack('<HI', data[4:10]), (768, 140))
 
+    def test_siglip_export_evidence(self):
+        manifest = json.loads((ROOT / 'docs/siglip-onnx/export-manifest.json').read_text())
+        self.assertEqual(
+            manifest['files']['vision_model_fp16.onnx']['sha256'],
+            'bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3',
+        )
+        self.assertEqual(
+            manifest['files']['text_model_int8.onnx']['sha256'],
+            '5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d',
+        )
+        producer = runpy.run_path(str(ROOT / 'scripts/update-manifest.py'))
+        self.assertEqual(
+            producer['MODELS']['vision_model_fp16.onnx'],
+            manifest['files']['vision_model_fp16.onnx']['sha256'],
+        )
+        validation = json.loads((ROOT / 'docs/siglip-onnx/validation.json').read_text())
+        self.assertTrue(validation['labels_bin_byte_identical'])
+        reproducibility = json.loads((ROOT / 'docs/siglip-onnx/reproducibility.json').read_text())
+        self.assertTrue(reproducibility['byte_identical_across_repeated_exports_and_platforms'])
+        vision = ROOT / 'assets/tags/vision_model_fp16.onnx'
+        if vision.exists():
+            self.assertEqual(
+                sha256(vision),
+                'bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3',
+            )
+
     def test_provenance_python_sources_parse(self):
         paths = list(PROVENANCE.glob('*.py')) + [
             ROOT / 'scripts/build-land-data.py',
@@ -106,6 +133,10 @@ class GuideProvenanceTests(unittest.TestCase):
             ROOT / 'scripts/package-notices.py',
             ROOT / 'scripts/package-playback-source.py',
             ROOT / 'scripts/package-macos-source.py',
+            ROOT / 'scripts/export-siglip-onnx.py',
+            ROOT / 'scripts/validate-siglip-export.py',
+            ROOT / 'scripts/update-manifest.py',
+            ROOT / 'scripts/test-update-manifest.py',
         ]
         for path in paths:
             # Windows and macOS source archives intentionally carry different
