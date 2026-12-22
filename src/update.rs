@@ -344,6 +344,7 @@ fn copy_existing_tag_models(from_root: &std::path::Path, to_root: &std::path::Pa
     Ok(())
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn run_command(mut command: std::process::Command) -> Result<(), String> {
     let output = command.output().map_err(|e| e.to_string())?;
     if output.status.success() {
