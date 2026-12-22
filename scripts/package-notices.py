@@ -8,10 +8,12 @@ ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 # Explicit inputs only: never sweep local models or unrelated files into packages.
 SECTIONS = (
     ('Lucide and Feather icons (gpui-kit-assets 1.0.0)', 'notices/LUCIDE.txt'),
+    ('Natural Earth 1:110m land (public domain)', 'notices/NATURAL_EARTH.txt'),
+    ('Synthetic guide media and MakeHuman/MPFB notices', 'notices/GUIDE_MEDIA.txt'),
     ('YuNet face detection (OpenCV Zoo)', 'faces/licenses/yunet-LICENSE.txt'),
     ('SFace face recognition (OpenCV Zoo)', 'faces/licenses/sface-LICENSE.txt'),
-    ('SigLIP 2 base patch16-256 (Google, ONNX conversion by onnx-community)\n'
-     'and WD ViT Tagger v3 (SmilingWolf)', 'tags/licenses/wd-vit-tagger-v3-LICENSE.txt'),
+    ('Semantic tag models; conversion, dataset and source review outstanding',
+     'notices/TAG_MODELS.txt'),
     ('Microsoft ONNX Runtime 1.32.0', 'notices/onnxruntime-LICENSE.txt'),
     ('ONNX Runtime 1.32.0 third-party notices', 'notices/onnxruntime-ThirdPartyNotices.txt'),
     ('Rust dependency attributions and licence texts (829 package versions)', 'notices/rust-dependencies.txt'),

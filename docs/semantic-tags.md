@@ -24,4 +24,10 @@ Face clusters/embeddings ARE persisted encrypted inside `.pvlib` using existing 
 
 ## Custom vocabularies
 
-`assets/tags/labels.txt` is replaceable; regenerate `labels.bin` with `scripts/make-tag-labels.py` (needs the SigLIP 2 text tower; fetch with `scripts/fetch-tag-models.sh --with-builder`) and Python `onnxruntime`, `numpy`, `tokenizers<1.0`. Danbooru tags come from the dedicated WD14 model rather than SigLIP labels.
+`assets/tags/labels.txt` is replaceable; regenerate `labels.bin` with `scripts/make-tag-labels.py` (needs the SigLIP 2 text tower; fetch with `scripts/fetch-tag-models.sh --with-builder`) and Python `onnxruntime`, `numpy`, `tokenizers<1.0`. Danbooru tags come from the dedicated WD14 model rather than SigLIP labels. The committed list is now an original 140-label AssetVault vocabulary; its text and deterministic embedding hashes are recorded in `assets/tags/README.md`.
+
+## Provenance and distribution hold
+
+Model cards and exact commits are recorded in `assets/tags/README.md` and packaged in `assets/notices/TAG_MODELS.txt`. The Google base and WD model cards declare Apache-2.0, but the separate onnx-community conversion has no licence field and the WD card identifies Danbooru training images. Those labels do not clear conversion or underlying dataset rights.
+
+The former byte-for-byte AssetVault vocabulary was replaced, but `src/tags/mod.rs` and `src/tags/labels.rs` still have ported-code provenance to resolve against `AssetVault` at `ef79030b63b68d31ec58a4983e9d33ba940bd715`; `scripts/make-tag-labels.py` also needs comparison with `AssetVault/src/bin/make-labels.rs`. No explicit original-code licence was found. Obtain permission, complete a clean-room replacement, or keep the release held. See `docs/licensing.md` and `assets/guide/provenance/README.md`.

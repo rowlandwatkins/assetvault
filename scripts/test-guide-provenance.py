@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Offline regression checks for the reviewed guide and vocabulary assets."""
+import ast
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import sys
+import unittest
+import urllib.parse
+import zipfile
+
+sys.dont_write_bytecode = True
+
+ROOT = Path(__file__).resolve().parents[1]
+PROVENANCE = ROOT / 'assets/guide/provenance'
+SPEC = importlib.util.spec_from_file_location('guide_inventory', PROVENANCE / 'build-guide-inventory.py')
+INVENTORY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(INVENTORY)
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(name):
+    return json.loads((PROVENANCE / name).read_text(encoding='utf-8'))
+
+
+class GuideProvenanceTests(unittest.TestCase):
+    def test_every_guide_jpeg_matches_the_reviewed_inventory(self):
+        records = load('guide-inventory.json')['files']
+        self.assertEqual(len(records), 26)
+        expected = {record['file'] for record in records}
+        actual = {str(path.relative_to(ROOT)) for path in (ROOT / 'assets/guide').glob('*.jpg')}
+        self.assertEqual(actual, expected)
+        for record in records:
+            path = ROOT / record['file']
+            data = path.read_bytes()
+            self.assertEqual(sha256(path), record['sha256'], path)
+            self.assertEqual(len(data), record['bytes'], path)
+            self.assertEqual(list(INVENTORY.jpeg_size(data)), record['dimensions'], path)
+            self.assertEqual(record['dimensions'], [900, 600], path)
+
+    def test_new_capture_hashes_match_the_inventory(self):
+        inventory = {record['file']: record['sha256'] for record in load('guide-inventory.json')['files']}
+        captures = load('capture-manifest.json')['captures']
+        self.assertEqual(len(captures), 10)
+        for record in captures:
+            self.assertEqual(inventory[record['file']], record['jpeg_sha256'], record['file'])
+
+    def test_mock_catalogue_is_fictional_loopback_and_complete(self):
+        catalogue = load('mock-catalogue.json')
+        self.assertEqual(len(catalogue['models']), 16)
+        self.assertEqual(len(catalogue['images']), 34)
+        media = PROVENANCE / 'media'
+        self.assertEqual(len(list(media.glob('*.png'))), 34)
+        urls = [image['url'] for image in catalogue['images']]
+        for model in catalogue['models']:
+            self.assertRegex(model['creator']['username'], r'^[a-z]+_lab$')
+            for version in model['modelVersions']:
+                urls.extend(image['url'] for image in version['images'])
+        for raw in urls:
+            parsed = urllib.parse.urlsplit(raw)
+            self.assertEqual(parsed.scheme, 'http', raw)
+            self.assertEqual(parsed.hostname, '127.0.0.1', raw)
+            self.assertEqual(parsed.port, 8765, raw)
+            self.assertIsNone(parsed.username, raw)
+            self.assertIsNone(parsed.password, raw)
+            self.assertEqual(parsed.query, '', raw)
+            self.assertEqual(parsed.fragment, '', raw)
+            self.assertTrue(parsed.path.startswith('/media/'), raw)
+            self.assertTrue((media / Path(parsed.path).name).is_file(), raw)
+
+    def test_original_examples_match_hashes_and_zip_entries(self):
+        records = load('examples-manifest.json')['files']
+        self.assertEqual(len(records), 20)
+        directory = PROVENANCE / 'examples'
+        self.assertEqual({path.name for path in directory.iterdir()}, {record['file'] for record in records})
+        for record in records:
+            path = directory / record['file']
+            self.assertFalse(path.is_symlink(), path)
+            self.assertEqual(path.stat().st_size, record['bytes'], path)
+            self.assertEqual(sha256(path), record['sha256'], path)
+            if record['file'] == '19-pyramid.3mf':
+                with zipfile.ZipFile(path) as archive:
+                    entries = {name: hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist()}
+                self.assertEqual(entries, record['entries'])
+
+    def test_original_vocabulary_and_embedding_header(self):
+        labels = ROOT / 'assets/tags/labels.txt'
+        binary = ROOT / 'assets/tags/labels.bin'
+        self.assertEqual(sha256(labels), '040ce6ce911aa1999e000c337671f9ec937893e17ae0f6e0940ad26d4e3954c4')
+        self.assertEqual(sha256(binary), 'e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a')
+        lines = [line for line in labels.read_text(encoding='utf-8').splitlines() if line.strip() and not line.lstrip().startswith('#')]
+        self.assertEqual(len(lines), 140)
+        data = binary.read_bytes()
+        self.assertEqual(data[:4], b'VLBL')
+        self.assertEqual(struct.unpack('<HI', data[4:10]), (768, 140))
+
+    def test_provenance_python_sources_parse(self):
+        paths = list(PROVENANCE.glob('*.py')) + [
+            ROOT / 'scripts/build-land-data.py',
+            ROOT / 'scripts/test-build-land-data.py',
+            ROOT / 'scripts/package-notices.py',
+            ROOT / 'scripts/package-playback-source.py',
+            ROOT / 'scripts/package-macos-source.py',
+        ]
+        for path in paths:
+            # Windows and macOS source archives intentionally carry different
+            # platform packagers; every shared input above remains mandatory.
+            if not path.exists() and path.name in {
+                'package-playback-source.py', 'package-macos-source.py'
+            }:
+                continue
+            self.assertTrue(path.is_file(), path)
+            ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+
+
+if __name__ == '__main__':
+    unittest.main()

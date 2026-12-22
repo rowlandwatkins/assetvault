@@ -15,13 +15,18 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     'build-playback.sh', 'playback-mingw.sh', 'mingw64.ini', 'playback-pe.py',
     'playback-repro.py', 'playback-tools-requirements.txt', 'package-playback-source.py',
-    'package-rust-notices.py', 'package-native-notices.py', 'dependency-inventory.py',
+    'package-notices.py', 'package-rust-notices.py', 'package-native-notices.py', 'dependency-inventory.py',
+    'build-land-data.py', 'test-build-land-data.py', 'test-guide-provenance.py',
 ]
 DOCS = [
     'playback-macos.json', 'playback-windows.md', 'windows-toolchain.json',
     'windows-toolchain.md', 'windows-playback-build.json', 'windows-playback-lock.json',
     'licensing.md', 'dependency-inventory.json', 'rust-notice-inventory.json', 'native-notice-inventory.json',
     'macos-notice-inventory.json', 'windows-notice-inventory.json',
+    'distribution-review-2026-12-22.md', 'semantic-tags.md',
+    'natural-earth/provenance.json', 'natural-earth/ne_110m_land.geojson',
+    'natural-earth/terms-of-use.html', 'provenance/upstream/upstream-commit.txt',
+    'provenance/upstream/comparison.md', 'provenance/upstream/api-license-response.json',
 ]
 NOTICE_README = '''
 Notice regeneration (after cargo fetch --locked and with the recorded caches):
@@ -29,6 +34,8 @@ Notice regeneration (after cargo fetch --locked and with the recorded caches):
   python3 scripts/package-rust-notices.py docs/dependency-inventory.json --fetch
   python3 scripts/package-native-notices.py
   python3 scripts/package-notices.py <staging-directory>
+  python3 scripts/test-guide-provenance.py
+  python3 scripts/test-build-land-data.py
 The native script accepts --mac-cache, --windows-sources and --toolchain-cache
 for the exact archives included here. Notice inventories are evidence, not
 legal clearance; review gaps remain documented in the reports.
@@ -139,6 +146,10 @@ def main():
         copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
         for directory in ('notices', 'faces/licenses', 'tags/licenses'):
             shutil.copytree(ROOT / 'assets' / directory, root / 'assets' / directory)
+        copy(ROOT / 'src/media/land.txt', root / 'src/media/land.txt')
+        shutil.copytree(ROOT / 'assets/guide', root / 'assets/guide')
+        for name in ('README.md', 'labels.bin', 'labels.txt'):
+            copy(ROOT / 'assets/tags' / name, root / 'assets/tags' / name)
         (root / 'README-SOURCE.txt').write_text(README)
 
         toolchain = json.loads((ROOT / 'docs/windows-toolchain.json').read_text())

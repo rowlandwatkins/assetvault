@@ -5,7 +5,7 @@
 Runs on GitHub Actions for `rowlandwatkins/assetvault` (branch `master`,
 pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 
-0. `brew install mpv dylibbundler` (libmpv for native video playback; dylibbundler copies its dylibs into the .app)
+0. Fetch the exact Sequoia playback bottles with `scripts/fetch-macos-bottles.py` into the runner's disposable `/opt/homebrew`, relocate them and verify all locked UUIDs. Never pour with `--force` into a real workstation Homebrew.
 1. `cargo test`
 2. `bash build-app.sh release`
 3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
@@ -27,9 +27,11 @@ Runs on `windows-latest` for pushes, pull requests and manual dispatch:
    matters: with the default MSVC-host toolchain, build scripts (notably
    `embed-resource` in `gpui`) compile as MSVC and emit a resource `.lib`
    that MinGW's `ld` rejects with `file format not recognized`
-3. download the shinchiro `mpv-dev-x86_64` archive, extract `libmpv.dll.a` and
-   `libmpv-2.dll`, and expose the directory as `LIBMPV_LIB_DIR` (link) and on
-   `PATH` (runtime DLL)
+3. build or download the pinned 16-DLL playback runtime through
+   `.github/workflows/windows-playback.yml`, verify `evidence/report.json`
+   against `docs/windows-playback-lock.json`, and expose the runtime as
+   `LIBMPV_LIB_DIR` (link) and on `PATH` (runtime DLL). The opaque shinchiro
+   DLL is no longer used.
 4. `cargo test --locked --target x86_64-pc-windows-gnu`
 5. `cargo build --release --locked --target x86_64-pc-windows-gnu`
 6. zip `assetvault.exe`, `libmpv-2.dll`, README and LICENSE with a SHA-256
@@ -59,7 +61,29 @@ pinned SigLIP 2 vision model (`vision_model_fp16.onnx`) and WD ViT Tagger v3
 SHA-256-pinned models in PowerShell. Releases bundle both ONNX models,
 `labels.bin`, `labels.txt`, `danbooru_tags.csv`, the licence notice and the
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
-committed under `assets/tags/`.
+committed under `assets/tags/`. The current vocabulary is an original
+140-label AssetVault list; ONNX conversion/dataset rights and the ported AssetVault
+source code remain explicit distribution holds, not cleared by the model cards.
+
+## Offline provenance and package checks
+
+Run these from the project root (the first two need only the Python standard
+library):
+
+```shell
+python3 scripts/test-guide-provenance.py   # 6 tests: all 26 guides, mock media, examples, vocabulary
+python3 scripts/test-build-land-data.py    # byte-identical Natural Earth regeneration
+python3 scripts/test-update-manifest.py
+python3 scripts/test-update-migration.py
+python3 scripts/test-windows-toolchain.py
+python3 scripts/test-package-candidate.py
+actionlint .github/workflows/*.yml
+```
+
+Both deterministic playback-source archives include the guide/map inputs and
+these offline tests. Clean extraction must pass them before the archives are
+treated as recipient evidence. This is provenance validation, not legal
+clearance or a clean recipient application rebuild.
 
 ## Updates — core/full archives and signed manifest
 
@@ -77,12 +101,13 @@ Pushing a `v*` tag builds and publishes a GitHub Release with three platform job
 plus a single publish job:
 
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
-2. **macOS arm64** (`macos-15`): `brew install mpv dylibbundler`, `cargo test --locked`,
-   `build-app.sh release` (version from `Cargo.toml`),
-   `AssetVault-<version>-macOS-arm64.zip` + sha256
+2. **macOS arm64** (`macos-15`): fetch exact Sequoia bottles, `cargo test --locked`,
+   `build-app.sh release` (version from `Cargo.toml`), verify every locked UUID,
+   then `AssetVault-<version>-macOS-arm64.zip` + sha256
 3. **Windows x86-64** (`windows-latest`): MinGW + `x86_64-pc-windows-gnu`,
-   shinchiro `mpv-dev` for libmpv, test, build and package `assetvault.exe` +
-   `libmpv-2.dll` as `AssetVault-<version>-windows-x86_64.zip` + sha256
+   the pinned 16-DLL runtime from `windows-playback.yml`, test, build and package
+   `assetvault.exe` + runtime DLLs as `AssetVault-<version>-windows-x86_64.zip`
+   + sha256 and the deterministic Windows playback-source archive
 4. **Linux x86-64** (`ubuntu-24.04`): install X11/Wayland/Vulkan dev packages
    and `libmpv-dev`, `cargo test --locked`, `cargo build --release --locked`, package
    `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
@@ -113,7 +138,8 @@ The workflow publishes these assets on the GitHub Release:
 
 - `AssetVault-<version>-macOS-arm64.zip` and `.sha256`
 - `AssetVault-<version>-windows-x86_64.zip` and `.sha256` (contains
-  `assetvault.exe` + `libmpv-2.dll`; unsigned, so SmartScreen may warn)
+  `assetvault.exe` + the pinned runtime DLLs; unsigned, so SmartScreen may warn)
+- `AssetVault-<version>-windows-playback-source.tar.gz` and `.sha256`
 - `AssetVault-<version>-linux-x86_64.tar.gz` and `.sha256` (full + `-core-`)
 - `AssetVault-<version>-linux-amd64.deb` and `.sha256`
 - `AssetVault-<version>-1-x86_64.pkg.tar.zst` and `.sha256`

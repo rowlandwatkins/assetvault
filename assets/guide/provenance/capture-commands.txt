@@ -1,0 +1,111 @@
+AssetVault synthetic guide capture commands (2026-12-22)
+=========================================================
+Coordinates are logical 1200x800 GPUI driver coordinates. Verify framing after
+any UI change. Use a debug build only; never point the mock variable at a
+non-loopback host. Do not start the media downloader.
+
+Loopback fixture
+----------------
+cp mock-catalogue.json /tmp/av-mock-data.json
+cp -a media /tmp/av-mock-media
+python3 serve-mock-catalogue.py --port 8765
+
+AI scratch HOME
+---------------
+SCRATCH=/tmp/avshot-ai-final-20261222
+mkdir -p "$SCRATCH/.config" "$SCRATCH/Pictures" \
+  "$SCRATCH/Library/Application Support/assetvault" \
+  "$SCRATCH/Library/Caches/assetvault" "$SCRATCH/shots"
+cp media/person-[1-8].png media/space-[1-8].png "$SCRATCH/Pictures/"
+printf 'XDG_PICTURES_DIR="$HOME/Pictures"\n' > "$SCRATCH/.config/user-dirs.dirs"
+
+APP=$HOME/development/assetvault/target/AssetVault.app/Contents/MacOS/AssetVault
+COMMON_ENV=(HOME="$SCRATCH" XDG_CONFIG_HOME="$SCRATCH/.config"
+  XDG_CACHE_HOME="$SCRATCH/Library/Caches"
+  XDG_DATA_HOME="$SCRATCH/Library/Application Support"
+  ASSETVAULT_CIVITAI_MOCK=http://127.0.0.1:8765 GPUI_KIT_DRIVER=stdin)
+
+Models, filters, and details (one driver session)
+-------------------------------------------------
+printf '%s\n' \
+  'wait 4000' 'click label:"AI Browser"' 'wait 22000' 'move 600 30' \
+  "screenshot $SCRATCH/shots/15-ai-models.png" \
+  'click label:Filters' 'wait 1500' 'move 600 30' \
+  "screenshot $SCRATCH/shots/16-ai-filters.png" \
+  'click label:Cancel' 'wait 800' 'click 170 280 count=2' 'wait 7000' \
+  'move 600 30' "screenshot $SCRATCH/shots/17-ai-details.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+Settings (fresh driver session)
+-------------------------------
+printf '%s\n' 'wait 4000' 'click label:Settings' 'wait 1200' \
+  'click label:"AI Browser" role:tab' 'wait 1000' 'move 600 30' \
+  "screenshot $SCRATCH/shots/18-ai-settings.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+Download form; fictional values only, and never click Start Download
+-------------------------------------------------------------------
+printf '%s\n' 'wait 4000' 'click label:"AI Browser"' 'wait 6000' \
+  'click label:"Media downloads"' 'wait 1500' \
+  'click 635 347' 'type avery_lab' 'click 635 437' 'type portrait' \
+  'click 430 507' 'type 1' 'click 568 507' 'type 4' \
+  'click 620 604' 'key cmd-a' 'type ~/Documents/Civitai' \
+  'move 600 30' 'wait 800' "screenshot $SCRATCH/shots/19-ai-downloads.png" \
+  'quit' | env "${COMMON_ENV[@]}" "$APP"
+
+Image details and tags
+----------------------
+printf '%s\n' 'wait 4000' 'click label:"AI Browser"' 'wait 7000' \
+  'click label:Images role:tab' 'wait 15000' 'click 170 280' 'wait 6000' \
+  'move 600 30' "screenshot $SCRATCH/shots/22-ai-image-tags.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+Tag viewer: select the first image, then the portrait tag at (1118,376)
+----------------------------------------------------------------------
+printf '%s\n' 'wait 4000' 'click label:"AI Browser"' 'wait 7000' \
+  'click label:Images role:tab' 'wait 12000' 'click 170 280' 'wait 5000' \
+  'click 1118 376' 'wait 12000' 'move 600 30' \
+  "screenshot $SCRATCH/shots/23-ai-tag-viewer.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+Creator viewer: select the first image, then avery_lab at (1054,296)
+------------------------------------------------------------------
+printf '%s\n' 'wait 4000' 'click label:"AI Browser"' 'wait 7000' \
+  'click label:Images role:tab' 'wait 10000' 'click 170 280' 'wait 5000' \
+  'click 1054 296' 'wait 8000' 'move 600 30' \
+  "screenshot $SCRATCH/shots/24-ai-user-viewer.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+People scratch HOME and captures
+--------------------------------
+python3 build-people-guide.py --source /tmp/av-mpfb/people \
+  --output /tmp/av-mpfb/people-guide
+SCRATCH=/tmp/avshot-people-final-20261222
+mkdir -p "$SCRATCH/.config" "$SCRATCH/Pictures" \
+  "$SCRATCH/Library/Application Support/assetvault" \
+  "$SCRATCH/Library/Caches/assetvault" "$SCRATCH/shots"
+cp /tmp/av-mpfb/people-guide/person-*.png "$SCRATCH/Pictures/"
+printf 'XDG_PICTURES_DIR="$HOME/Pictures"\n' > "$SCRATCH/.config/user-dirs.dirs"
+
+# First session: scan four images (two identities, two views each).
+printf '%s\n' 'wait 4000' 'click label:People' 'wait 2000' \
+  'click label:"Scan faces" role:button nth=0' 'wait 45000' 'move 600 30' \
+  "screenshot $SCRATCH/shots/20-people.png" 'quit' \
+  | env HOME="$SCRATCH" XDG_CONFIG_HOME="$SCRATCH/.config" \
+      XDG_CACHE_HOME="$SCRATCH/Library/Caches" \
+      XDG_DATA_HOME="$SCRATCH/Library/Application Support" \
+      GPUI_KIT_DRIVER=stdin "$APP"
+
+# Second session: person card -> filtered gallery -> first image overlay.
+printf '%s\n' 'wait 4000' 'click label:People' 'wait 3500' \
+  'click 186 240 count=2' 'wait 2500' 'click 312 180 count=2' 'wait 3500' \
+  'move 600 30' "screenshot $SCRATCH/shots/21-people-overlay.png" 'quit' \
+  | env HOME="$SCRATCH" XDG_CONFIG_HOME="$SCRATCH/.config" \
+      XDG_CACHE_HOME="$SCRATCH/Library/Caches" \
+      XDG_DATA_HOME="$SCRATCH/Library/Application Support" \
+      GPUI_KIT_DRIVER=stdin "$APP"
+
+Final conversion
+----------------
+Copy the ten final PNGs to the names in build-capture-manifest.py, then run:
+python3 build-capture-manifest.py --png-dir /tmp --repo /path/to/assetvault

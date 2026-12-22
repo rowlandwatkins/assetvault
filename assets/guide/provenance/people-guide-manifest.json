@@ -1,0 +1,23 @@
+{
+  "identities": [
+    {
+      "derivative": "person-3-alt.png",
+      "derivative_sha256": "206fb075476c45844a71093c0f953af6069d742bf35e64f13748d032744037de",
+      "identity": "synthetic-person-3",
+      "operation": "horizontal mirror",
+      "original": "person-3.png",
+      "original_sha256": "b174a6c541b2585967de3441ea6f38772467d45c3dc69ae5a2238bcd07713c63"
+    },
+    {
+      "derivative": "person-7-alt.png",
+      "derivative_sha256": "2255651f8e316366e2a8614131563350033f67b5b61fca5ade1b4a5a5ff389a7",
+      "identity": "synthetic-person-7",
+      "operation": "horizontal mirror",
+      "original": "person-7.png",
+      "original_sha256": "cb5040ed93c321240b0aa0235f30c80ab1448bc3f03041809d8a6618edca027e"
+    }
+  ],
+  "license": "CC0 1.0 Universal bundled assets; MakeHuman excludes renders/exports from its claims; MPFB2 source GPL-3.0-or-later",
+  "selection_note": "Two synthetic identities selected for the People guide; the full eight-identity scan grouped seven together, so those results are not presented as accurate grouping.",
+  "source_render_manifest": "/tmp/av-mpfb/people/manifest.json"
+}

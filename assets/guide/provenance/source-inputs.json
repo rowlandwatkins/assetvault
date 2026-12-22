@@ -1,0 +1,51 @@
+{
+  "capture_date": "2026-12-22",
+  "mpfb": {
+    "version": "2.0.8",
+    "release_tag": "v2.0.8",
+    "source_commit": "fc43cd5b9bb68878185e0aec43491f1005679f7b",
+    "release_asset": "https://github.com/makehumancommunity/mpfb2/releases/download/v2.0.8/mpfb-2.0.8.zip",
+    "release_asset_sha256": "9762c5b478fa3b76e57594f42168cddfec0876d18ab4641df75571b9786ca667",
+    "repacked_extension_sha256": "b207fc9e7d0266efb720a29106d397da39cc62a3e337fbff8a21429d21ac21e8",
+    "repack_note": "Added the mpfb/ prefix required by Blender's extension layout. All 2,217 files have identical names after prefix removal and identical uncompressed bytes.",
+    "license_evidence_commit": "fc43cd5b9bb68878185e0aec43491f1005679f7b"
+  },
+  "makehuman_system_assets": {
+    "download": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+    "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+    "catalogue_evidence": "license-evidence/makehuman_system_assets.html",
+    "catalogue_evidence_sha256": "f9c6307552f9242d8e0d6ad2e3923c855e0cca10db496ac55b8482e56e2c8933"
+  },
+  "original_examples": {
+    "generator": "generate-examples.py",
+    "generator_sha256": "b7ef02adb7b2bc0d3a72385495eff3de4908dc4e05e97d8e913d3ea18ce7a085",
+    "camera_update_sha256": "b87d04f15df353c303cb116ed010aa9692db84b49d16c491472c564bfa729bd7",
+    "source_session_id": "01a27681-a8f3-731f-bb82-97723ff8fa2d",
+    "source_lines": [6493, 7287],
+    "font": "Aileron Regular 1.102 (Pillow embedded fallback)",
+    "font_official_page": "https://dotcolon.net/font/aileron",
+    "font_terms": "CC0 1.0 / No Rights Reserved",
+    "font_official_otf_sha256": "2762f4fc2ebad8323264aea52ffa2260b86c9677493d3ce2dc4f34e5851d2aa2",
+    "font_pillow_subset_sha256": "69853909b940023570964e29cffe30da95aea8de3627736b5cd15ab30143169f",
+    "pillow_source_archive_sha256": "edf59ba26a21ea6d7e6a3755fe139a57297704591c4113ad470dac9ac2ccaf5e",
+    "sips_platform": "macOS 27.2.1 (26B131)",
+    "regeneration": "19 byte-identical files; 3MF entries identical with timestamps varying"
+  },
+  "render_tools": {
+    "blender": "5.3.0",
+    "python": "3.14.10",
+    "pillow": "13.0.0",
+    "numpy": "2.5.5",
+    "cycles_device": "CPU",
+    "cycles_samples": 32
+  },
+  "application_capture": {
+    "platform": "macOS arm64",
+    "source_head": "f2f051b3f3829e5aeaf0222649f8f6597b61d733b6b46fa417170df78acd1f29",
+    "ai_search_debug_mock_diff_sha256": "68087dd449ec9a6fa34246d5297edb555d56ab3b81d89bd50019cb0cbfe87f3b",
+    "debug_app_binary_sha256": "724c2b1e4e1ad4648829ee047fe82901f0ca5eb92233978f4022f8a8a29a3141",
+    "driver": "GPUI_KIT_DRIVER=stdin; offscreen 2400x1600 PNG at scale 2.0",
+    "mock_root": "http://127.0.0.1:8765",
+    "release_build_behavior": "The loopback mock is compiled only with debug_assertions; release host and HTTPS allowlists are unchanged."
+  }
+}

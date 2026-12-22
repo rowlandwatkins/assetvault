@@ -1,0 +1,3982 @@
+{
+  "images": [
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "c491e85e37b94180",
+      "height": 640,
+      "id": 3011,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126011,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126011,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2001
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11011,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 21
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-1.png",
+      "username": "avery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "1be34fb87d31fcab",
+      "height": 640,
+      "id": 3012,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126012,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2001
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11012,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 22
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-1-alt1.png",
+      "username": "avery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "e8af6c925bf1fb09",
+      "height": 640,
+      "id": 3013,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126013,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2001
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11013,
+      "stats": {
+        "commentCount": 3,
+        "heartCount": 33,
+        "likeCount": 23
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-1-alt2.png",
+      "username": "avery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "e368fe1573a15f2a",
+      "height": 640,
+      "id": 3014,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126014,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2001
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11014,
+      "stats": {
+        "commentCount": 4,
+        "heartCount": 34,
+        "likeCount": 24
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-1-alt3.png",
+      "username": "avery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "ba1b4361df93e677",
+      "height": 640,
+      "id": 3021,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126021,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126021,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2002
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11021,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 41,
+        "likeCount": 31
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-2.png",
+      "username": "blake_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "a01c2a0ed608e11a",
+      "height": 640,
+      "id": 3022,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126022,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2002
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11022,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 42,
+        "likeCount": 32
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-2-alt.png",
+      "username": "blake_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "f900322abb133be9",
+      "height": 640,
+      "id": 3031,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126031,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126031,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2003
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11031,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 21,
+        "likeCount": 41
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-3.png",
+      "username": "casey_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "dd4e5258dc84673a",
+      "height": 640,
+      "id": 3032,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126032,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2003
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11032,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 22,
+        "likeCount": 42
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-3-alt.png",
+      "username": "casey_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "bc1e8e6c5bd7098a",
+      "height": 640,
+      "id": 3041,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126041,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126041,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2004
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11041,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 51
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-4.png",
+      "username": "devon_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "36b3cdf2ecb242c2",
+      "height": 640,
+      "id": 3042,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126042,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2004
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11042,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 52
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-4-alt.png",
+      "username": "devon_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "4ec3bf02ecc22c23",
+      "height": 640,
+      "id": 3051,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126051,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126051,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2005
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11051,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 41,
+        "likeCount": 11
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-5.png",
+      "username": "emery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "f0db6e5e5e2866f9",
+      "height": 640,
+      "id": 3052,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126052,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2005
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11052,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 42,
+        "likeCount": 12
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-5-alt.png",
+      "username": "emery_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "6cd104f5e184a38c",
+      "height": 640,
+      "id": 3061,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126061,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126061,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2006
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11061,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 21,
+        "likeCount": 21
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-6.png",
+      "username": "finley_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "575ccfee6f247f2f",
+      "height": 640,
+      "id": 3062,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126062,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2006
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11062,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 22,
+        "likeCount": 22
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-6-alt.png",
+      "username": "finley_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "63afd7a1817af462",
+      "height": 640,
+      "id": 3071,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126071,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126071,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2007
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11071,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 31
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-7.png",
+      "username": "gray_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "ccc1198bc7ee6747",
+      "height": 640,
+      "id": 3072,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126072,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2007
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11072,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 32
+      },
+      "tagIds": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-7-alt.png",
+      "username": "gray_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "785619a3b04ec975",
+      "height": 640,
+      "id": 3081,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "640x640",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126081,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126081,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2008
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11081,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 41,
+        "likeCount": 41
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-8.png",
+      "username": "harper_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "SDXL 1.0",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "bad29d34314b12a1",
+      "height": 640,
+      "id": 3082,
+      "meta": {
+        "Size": "640x640",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126082,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2008
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11082,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 42,
+        "likeCount": 42
+      },
+      "tagIds": [
+        1,
+        2,
+        3
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/person-8-alt.png",
+      "username": "harper_lab",
+      "width": 640
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "9ebdb247d31344ff",
+      "height": 600,
+      "id": 3091,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126091,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126091,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2009
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11091,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 21,
+        "likeCount": 51
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-1.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "7ecbb7c1ea13bd86",
+      "height": 600,
+      "id": 3092,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126092,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2009
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11092,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 22,
+        "likeCount": 52
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-1-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "5e420c412f9a85eb",
+      "height": 600,
+      "id": 3101,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126101,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126101,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2010
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11101,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 11
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-2.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "8511c19578844b47",
+      "height": 600,
+      "id": 3102,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126102,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2010
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11102,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 12
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-2-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "c2e6be251b46d551",
+      "height": 600,
+      "id": 3111,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126111,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126111,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2011
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11111,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 41,
+        "likeCount": 21
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-3.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "be3b8972e27d68c1",
+      "height": 600,
+      "id": 3112,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126112,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2011
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11112,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 42,
+        "likeCount": 22
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-3-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "b37103cfbff60244",
+      "height": 600,
+      "id": 3121,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126121,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126121,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2012
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11121,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 21,
+        "likeCount": 31
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-4.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "5381b3ddcb341bbe",
+      "height": 600,
+      "id": 3122,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126122,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2012
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11122,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 22,
+        "likeCount": 32
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-4-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "0821714ca530c767",
+      "height": 600,
+      "id": 3131,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126131,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126131,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2013
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11131,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 41
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-5.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "a8626732e1273ba6",
+      "height": 600,
+      "id": 3132,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126132,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2013
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11132,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 42
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-5-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "1ee63938a69bf079",
+      "height": 600,
+      "id": 3141,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126141,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126141,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2014
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11141,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 41,
+        "likeCount": 51
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-6.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "fa9609924d50612e",
+      "height": 600,
+      "id": 3142,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126142,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2014
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11142,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 42,
+        "likeCount": 52
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-6-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "7a801dece95190f8",
+      "height": 600,
+      "id": 3151,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126151,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126151,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2015
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11151,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 21,
+        "likeCount": 11
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-7.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "c0a412c6fc56a95a",
+      "height": 600,
+      "id": 3152,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126152,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2015
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11152,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 22,
+        "likeCount": 12
+      },
+      "tagIds": [
+        1,
+        4,
+        5
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-7-alt.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": true,
+      "hash": "42ca8e7416c7127f",
+      "height": 600,
+      "id": 3161,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "meta": {
+          "Size": "900x600",
+          "cfgScale": 6.5,
+          "negativePrompt": "real person, third-party artwork, text, watermark",
+          "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+          "sampler": "DPM++ 2M Karras",
+          "seed": 126161,
+          "steps": 30
+        },
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126161,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2016
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11161,
+      "stats": {
+        "commentCount": 1,
+        "heartCount": 31,
+        "likeCount": 21
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-8.png",
+      "username": "space_lab",
+      "width": 900
+    },
+    {
+      "baseModel": "Original Render",
+      "browsingLevel": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "hasMeta": false,
+      "hash": "2e7efaf1415ec0c2",
+      "height": 600,
+      "id": 3162,
+      "meta": {
+        "Size": "900x600",
+        "cfgScale": 6.5,
+        "negativePrompt": "real person, third-party artwork, text, watermark",
+        "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+        "sampler": "DPM++ 2M Karras",
+        "seed": 126162,
+        "steps": 30
+      },
+      "modelVersionIds": [
+        2016
+      ],
+      "nsfw": false,
+      "nsfwLevel": "None",
+      "postId": 11162,
+      "stats": {
+        "commentCount": 2,
+        "heartCount": 32,
+        "likeCount": 22
+      },
+      "tagIds": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "thumbnail": null,
+      "type": "image",
+      "url": "http://127.0.0.1:8765/media/space-8-alt.png",
+      "username": "space_lab",
+      "width": 900
+    }
+  ],
+  "models": [
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3011,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-1.png",
+        "username": "avery_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1001,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2001",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-1.safetensors",
+              "hashes": {
+                "SHA256": "b4b1202fca3694d9755391702c7b105b2640d7ec24c1ccf7fba5015b02c3883d"
+              },
+              "id": 5001,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2001,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "c491e85e37b94180",
+              "height": 640,
+              "id": 3011,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126011,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126011,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-1.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "1be34fb87d31fcab",
+              "height": 640,
+              "id": 3012,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126012,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-1-alt1.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "e8af6c925bf1fb09",
+              "height": 640,
+              "id": 3013,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126013,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-1-alt2.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "e368fe1573a15f2a",
+              "height": 640,
+              "id": 3014,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Avery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126014,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-1-alt3.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 100,
+            "rating": 5.0,
+            "ratingCount": 1
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Avery Portrait Series",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3011,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 1,
+        "downloadCount": 100,
+        "favoriteCount": 10
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9001
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3021,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-2.png",
+        "username": "blake_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1002,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2002",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-2.safetensors",
+              "hashes": {
+                "SHA256": "df6e16adcdbd0661513964ab383bc8827e64bd90ee596699d37c579f3e75b482"
+              },
+              "id": 5002,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2002,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "ba1b4361df93e677",
+              "height": 640,
+              "id": 3021,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126021,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126021,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-2.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "a01c2a0ed608e11a",
+              "height": 640,
+              "id": 3022,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Blake, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126022,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-2-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 200,
+            "rating": 5.0,
+            "ratingCount": 2
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Blake Portrait Series",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3021,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 2,
+        "downloadCount": 200,
+        "favoriteCount": 20
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9002
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3031,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-3.png",
+        "username": "casey_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1003,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2003",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-3.safetensors",
+              "hashes": {
+                "SHA256": "f19389fe69b3bc8cbfbd34bc11fcbbd46086b1fc8fc59fb52d2edd4135006642"
+              },
+              "id": 5003,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2003,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "f900322abb133be9",
+              "height": 640,
+              "id": 3031,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126031,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126031,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-3.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "dd4e5258dc84673a",
+              "height": 640,
+              "id": 3032,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Casey, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126032,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-3-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 300,
+            "rating": 5.0,
+            "ratingCount": 3
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Casey Portrait Series",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3031,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 3,
+        "downloadCount": 300,
+        "favoriteCount": 30
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9003
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3041,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-4.png",
+        "username": "devon_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1004,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2004",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-4.safetensors",
+              "hashes": {
+                "SHA256": "3bd6ee99a82e750b7d996c8e9411ddcfc1d2a1815d6f519a9783c833a866fa2f"
+              },
+              "id": 5004,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2004,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "bc1e8e6c5bd7098a",
+              "height": 640,
+              "id": 3041,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126041,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126041,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-4.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "36b3cdf2ecb242c2",
+              "height": 640,
+              "id": 3042,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Devon, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126042,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-4-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 400,
+            "rating": 5.0,
+            "ratingCount": 4
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Devon Workwear Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3041,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 4,
+        "downloadCount": 400,
+        "favoriteCount": 40
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9004
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3051,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-5.png",
+        "username": "emery_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1005,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2005",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-5.safetensors",
+              "hashes": {
+                "SHA256": "d23f80c1d68750064e64bb1f83d1bc77712492f9c56a009f93fbbe304e43e429"
+              },
+              "id": 5005,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2005,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "4ec3bf02ecc22c23",
+              "height": 640,
+              "id": 3051,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126051,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126051,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-5.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "f0db6e5e5e2866f9",
+              "height": 640,
+              "id": 3052,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Emery, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126052,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-5-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 500,
+            "rating": 5.0,
+            "ratingCount": 5
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Emery Elegance Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3051,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 5,
+        "downloadCount": 500,
+        "favoriteCount": 50
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9005
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3061,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-6.png",
+        "username": "finley_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1006,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2006",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-6.safetensors",
+              "hashes": {
+                "SHA256": "f4142d12f4d9aad1fc35b27964328325804e05aef6353e586007d9d1335f07df"
+              },
+              "id": 5006,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2006,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "6cd104f5e184a38c",
+              "height": 640,
+              "id": 3061,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126061,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126061,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-6.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "575ccfee6f247f2f",
+              "height": 640,
+              "id": 3062,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Finley, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126062,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-6-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 600,
+            "rating": 5.0,
+            "ratingCount": 6
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Finley Classic Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3061,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 6,
+        "downloadCount": 600,
+        "favoriteCount": 60
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9006
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3071,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-7.png",
+        "username": "gray_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1007,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2007",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-7.safetensors",
+              "hashes": {
+                "SHA256": "6dca293b5e0da7e9c565d2a6330487ee71806a0108eaa27431fbba3ba85d57d2"
+              },
+              "id": 5007,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2007,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "63afd7a1817af462",
+              "height": 640,
+              "id": 3071,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126071,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126071,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-7.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "ccc1198bc7ee6747",
+              "height": 640,
+              "id": 3072,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Gray, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126072,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-7-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 700,
+            "rating": 5.0,
+            "ratingCount": 7
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Gray Studio Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3071,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 7,
+        "downloadCount": 700,
+        "favoriteCount": 70
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9007
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "SDXL 1.0"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3081,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/person-8.png",
+        "username": "harper_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1008,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "SDXL 1.0",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2008",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-8.safetensors",
+              "hashes": {
+                "SHA256": "e81c94dc3a21dc4c0166a23cbed88e51af51615659e32c5ca5899a151bbc8ce9"
+              },
+              "id": 5008,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2008,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "785619a3b04ec975",
+              "height": 640,
+              "id": 3081,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "640x640",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126081,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126081,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-8.png",
+              "width": 640
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "bad29d34314b12a1",
+              "height": 640,
+              "id": 3082,
+              "meta": {
+                "Size": "640x640",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original synthetic portrait of Harper, soft studio lighting, clothed CC0 render",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126082,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/person-8-alt.png",
+              "width": 640
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 800,
+            "rating": 5.0,
+            "ratingCount": 8
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Harper Casual Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3081,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 8,
+        "downloadCount": 800,
+        "favoriteCount": 80
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "synthetic",
+        "portrait",
+        "CC0"
+      ],
+      "type": "Checkpoint",
+      "userId": 9008
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3091,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-1.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1009,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2009",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-9.safetensors",
+              "hashes": {
+                "SHA256": "8bae263320c413820a33a0ba1bccba4383634f6a84c4b9066e3f52c0d49d762e"
+              },
+              "id": 5009,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2009,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "9ebdb247d31344ff",
+              "height": 600,
+              "id": 3091,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126091,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126091,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-1.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "7ecbb7c1ea13bd86",
+              "height": 600,
+              "id": 3092,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic orbital dreams artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126092,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-1-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 900,
+            "rating": 5.0,
+            "ratingCount": 9
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Orbital Dreams",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3091,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 9,
+        "downloadCount": 900,
+        "favoriteCount": 90
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9009
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3101,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-2.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1010,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2010",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-10.safetensors",
+              "hashes": {
+                "SHA256": "597002d57719de35196b5db09d2ef09d61d104362623f678bdb1e801e6e0903a"
+              },
+              "id": 5010,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2010,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "5e420c412f9a85eb",
+              "height": 600,
+              "id": 3101,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126101,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126101,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-2.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "8511c19578844b47",
+              "height": 600,
+              "id": 3102,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic nebula studies artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126102,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-2-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1000,
+            "rating": 5.0,
+            "ratingCount": 10
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Nebula Studies",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3101,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 10,
+        "downloadCount": 1000,
+        "favoriteCount": 100
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9010
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3111,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-3.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1011,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2011",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-11.safetensors",
+              "hashes": {
+                "SHA256": "f4af76fd5b2fd50fd594a4fa2b879d06818a3b851fdbc18bea5f2d72fb08c454"
+              },
+              "id": 5011,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2011,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "c2e6be251b46d551",
+              "height": 600,
+              "id": 3111,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126111,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126111,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-3.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "be3b8972e27d68c1",
+              "height": 600,
+              "id": 3112,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic ringed worlds artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126112,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-3-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1100,
+            "rating": 5.0,
+            "ratingCount": 11
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Ringed Worlds",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3111,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 11,
+        "downloadCount": 1100,
+        "favoriteCount": 110
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9011
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3121,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-4.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1012,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2012",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-12.safetensors",
+              "hashes": {
+                "SHA256": "9f14dc82b1ff38c6d72765ae623d504771a2f2a355eba30bed492c78acb9d9df"
+              },
+              "id": 5012,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2012,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "b37103cfbff60244",
+              "height": 600,
+              "id": 3121,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126121,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126121,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-4.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "5381b3ddcb341bbe",
+              "height": 600,
+              "id": 3122,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic starlight atlas artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126122,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-4-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1200,
+            "rating": 5.0,
+            "ratingCount": 12
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Starlight Atlas",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3121,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 12,
+        "downloadCount": 1200,
+        "favoriteCount": 120
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9012
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3131,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-5.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1013,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2013",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-13.safetensors",
+              "hashes": {
+                "SHA256": "c618815007f89a29a24d197648fa6f5fb3ed484ea33cbcb5d58ce5374609dd9b"
+              },
+              "id": 5013,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2013,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "0821714ca530c767",
+              "height": 600,
+              "id": 3131,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126131,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126131,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-5.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "a8626732e1273ba6",
+              "height": 600,
+              "id": 3132,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic distant suns artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126132,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-5-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1300,
+            "rating": 5.0,
+            "ratingCount": 13
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Distant Suns",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3131,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 13,
+        "downloadCount": 1300,
+        "favoriteCount": 130
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9013
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3141,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-6.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1014,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2014",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-14.safetensors",
+              "hashes": {
+                "SHA256": "9299d2bd549897639546069be31c6249cb6043a388c916d81338f7f52c1522e9"
+              },
+              "id": 5014,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2014,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "1ee63938a69bf079",
+              "height": 600,
+              "id": 3141,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126141,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126141,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-6.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "fa9609924d50612e",
+              "height": 600,
+              "id": 3142,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic planetary portraits artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126142,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-6-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1400,
+            "rating": 5.0,
+            "ratingCount": 14
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Planetary Portraits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3141,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 14,
+        "downloadCount": 1400,
+        "favoriteCount": 140
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9014
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3151,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-7.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1015,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2015",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-15.safetensors",
+              "hashes": {
+                "SHA256": "a7b52c6852fec8c84c3a0952803ae16a3790972c98157c5ce05f74559d33ec94"
+              },
+              "id": 5015,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2015,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "7a801dece95190f8",
+              "height": 600,
+              "id": 3151,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126151,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126151,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-7.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "c0a412c6fc56a95a",
+              "height": 600,
+              "id": 3152,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic celestial cartography artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126152,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-7-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1500,
+            "rating": 5.0,
+            "ratingCount": 15
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Celestial Cartography",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3151,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 15,
+        "downloadCount": 1500,
+        "favoriteCount": 150
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9015
+    },
+    {
+      "allowCommercialUse": true,
+      "allowDerivatives": true,
+      "allowDifferentLicense": true,
+      "allowNoCredit": true,
+      "availability": "Public",
+      "baseModels": [
+        "Original Render"
+      ],
+      "cosmetic": false,
+      "coverImageId": 3161,
+      "creator": {
+        "image": "http://127.0.0.1:8765/media/space-8.png",
+        "username": "space_lab"
+      },
+      "description": "<p>Fictional synthetic model for guide capture. Original renders and programmatic art only; no real people or third-party artwork.</p>",
+      "eventDecoration": false,
+      "hasActivePaidAccess": false,
+      "hasSfwFace": true,
+      "id": 1016,
+      "metadata": {},
+      "minor": false,
+      "modelVersions": [
+        {
+          "availability": "Public",
+          "baseModel": "Original Render",
+          "baseModelType": "Standard",
+          "coveredNext": false,
+          "description": "<p>Original synthetic version for guide capture.</p>",
+          "downloadUrl": "/api/download/models/2016",
+          "files": [
+            {
+              "downloadUrl": "/media/fictional-16.safetensors",
+              "hashes": {
+                "SHA256": "a8d480421725130ef4d3c01ad7c0f4034785d5f432d7817c3e6d0ee29db2208b"
+              },
+              "id": 5016,
+              "metadata": {
+                "format": "SafeTensor",
+                "fp": "fp16",
+                "size": "pruned"
+              },
+              "name": "fictional.safetensors",
+              "overrideName": null,
+              "pickleScanMessage": "No Pickle imports",
+              "pickleScanResult": "Success",
+              "primary": true,
+              "scannedAt": "2026-01-01T00:00:00.000Z",
+              "sizeKB": 1024.0,
+              "type": "Model",
+              "virusScanMessage": null,
+              "virusScanResult": "Success"
+            }
+          ],
+          "flags": {},
+          "id": 2016,
+          "images": [
+            {
+              "hasMeta": true,
+              "hasPositivePrompt": false,
+              "hash": "42ca8e7416c7127f",
+              "height": 600,
+              "id": 3161,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "meta": {
+                  "Size": "900x600",
+                  "cfgScale": 6.5,
+                  "negativePrompt": "real person, third-party artwork, text, watermark",
+                  "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+                  "sampler": "DPM++ 2M Karras",
+                  "seed": 126161,
+                  "steps": 30
+                },
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126161,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-8.png",
+              "width": 900
+            },
+            {
+              "hasMeta": false,
+              "hasPositivePrompt": false,
+              "hash": "2e7efaf1415ec0c2",
+              "height": 600,
+              "id": 3162,
+              "meta": {
+                "Size": "900x600",
+                "cfgScale": 6.5,
+                "negativePrompt": "real person, third-party artwork, text, watermark",
+                "prompt": "original programmatic outer orbits artwork, deep blue nebula and stars, no third-party imagery",
+                "sampler": "DPM++ 2M Karras",
+                "seed": 126162,
+                "steps": 30
+              },
+              "minor": false,
+              "nsfwLevel": 1,
+              "onSite": false,
+              "poi": false,
+              "remixOfId": null,
+              "type": "image",
+              "url": "http://127.0.0.1:8765/media/space-8-alt.png",
+              "width": 900
+            }
+          ],
+          "index": 0,
+          "name": "v1.0",
+          "nsfwLevel": 0,
+          "paidAccess": false,
+          "publishedAt": "2026-01-01T00:00:00.000Z",
+          "stats": {
+            "downloadCount": 1600,
+            "rating": 5.0,
+            "ratingCount": 16
+          },
+          "supportsGeneration": true,
+          "trainedWords": [
+            "synthetic",
+            "original"
+          ],
+          "vaeId": null
+        }
+      ],
+      "name": "Outer Orbits",
+      "nsfw": false,
+      "nsfwLevel": 0,
+      "poi": false,
+      "sfwCoverImageId": 3161,
+      "sfwOnly": true,
+      "stats": {
+        "commentCount": 16,
+        "downloadCount": 1600,
+        "favoriteCount": 160
+      },
+      "supportsGeneration": true,
+      "tags": [
+        "space",
+        "original-art"
+      ],
+      "type": "Checkpoint",
+      "userId": 9016
+    }
+  ]
+}

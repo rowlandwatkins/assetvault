@@ -1,0 +1,120 @@
+{
+  "captures": [
+    {
+      "capture_png": "15-ai-models.png",
+      "capture_png_sha256": "0734727cc25a1a81d87dd08be167104ec4fd441f07249975e1985704522c0959",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/15-ai-models.jpg",
+      "jpeg_bytes": 93081,
+      "jpeg_sha256": "33a8aae740241755d1003cc2e79d3da112c6a0614540fcbcb3d05140070a81a6"
+    },
+    {
+      "capture_png": "16-ai-filters.png",
+      "capture_png_sha256": "53f9684220a311dd272e6e1dcba7c06aeaed1c935a274f4d31b8971f5e8894b7",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/16-ai-filters.jpg",
+      "jpeg_bytes": 58178,
+      "jpeg_sha256": "76acd08c04223330cd0bfeb379fd115aed40188681d5c3838e895b123d9fb701"
+    },
+    {
+      "capture_png": "17-ai-details.png",
+      "capture_png_sha256": "e4128c18349d8cdf4a1646cd1b28419bf38751e97667cf1fcf291b3e52b7096c",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/17-ai-details.jpg",
+      "jpeg_bytes": 57640,
+      "jpeg_sha256": "38b718d202db3b714d6af4fd20a77c3aaa6a879e9750a2ad46a4bc69201e3b16"
+    },
+    {
+      "capture_png": "18-ai-settings.png",
+      "capture_png_sha256": "0e2c4aad5bb1584f53d5eff34cb2d4551414e107fdd1b2aaa4a78656f255d315",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/18-ai-settings.jpg",
+      "jpeg_bytes": 57950,
+      "jpeg_sha256": "0dae8723b684749a40d03f1f65f4e7826b2ff40e08c150f7377ded8854ee2a0b"
+    },
+    {
+      "capture_png": "19-ai-downloads.png",
+      "capture_png_sha256": "58589240e6d3691759bc9193fe9ed8ffff99c67af49ad1e63485467b6b1b895e",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/19-ai-downloads.jpg",
+      "jpeg_bytes": 50292,
+      "jpeg_sha256": "c450baeb3b52e63a1614d72b0e31a4a8151896bef1e96bc2be350a22a758ba09"
+    },
+    {
+      "capture_png": "20-people-final.png",
+      "capture_png_sha256": "1606d1dd5d68cc93f8da0b2ed7d8f3b49d0712ba1e332a3034bc5cf97bbe9120",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/20-people.jpg",
+      "jpeg_bytes": 32526,
+      "jpeg_sha256": "45685c52ca5e6b87658ea65f7a00a8018371f17240935c12f22c64f1869addce"
+    },
+    {
+      "capture_png": "21-people-overlay.png",
+      "capture_png_sha256": "f74845680fa2c75b8d04947754fa17d95d6bffc1fa605c762ece3307b56f6abb",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/21-people-overlay.jpg",
+      "jpeg_bytes": 33341,
+      "jpeg_sha256": "2f4974ed5c6caf5b9ba822c01b49f49485b6679d4bdaf2480ab6875a6d0ee684"
+    },
+    {
+      "capture_png": "22-ai-image-tags.png",
+      "capture_png_sha256": "3a98eb13008274b8ae200fe14c9024e0945c576421c71b0ae68a54da165d81d8",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/22-ai-image-tags.jpg",
+      "jpeg_bytes": 97773,
+      "jpeg_sha256": "6db60a4f69a19025ed084a6a6ce165461f45b7ccdfb1c007a83e66c4e43d5736"
+    },
+    {
+      "capture_png": "23-ai-tag-viewer.png",
+      "capture_png_sha256": "6cdcea0368967d790092e490c60d46f7c1388da6a87a77d7016edde62205aa33",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/23-ai-tag-viewer.jpg",
+      "jpeg_bytes": 80105,
+      "jpeg_sha256": "2272cbb0eed585f64ae1e662c8f86e31fca8a43409710532203e0ca38cdf4d88"
+    },
+    {
+      "capture_png": "24-ai-user-viewer.png",
+      "capture_png_sha256": "318a413cf65987708e6c60b9ed470f292b36a75f26e37c1011215c256fcbd786",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/24-ai-user-viewer.jpg",
+      "jpeg_bytes": 37131,
+      "jpeg_sha256": "ea48754a8539be125ead854894305d94420382574f22d81af44b58d3897174b7"
+    }
+  ],
+  "notes": [
+    "AI Browser captures use only the fictional loopback catalogue and original media in this directory.",
+    "People captures use only person-3 and person-7 plus their documented horizontal-mirror derivatives.",
+    "No real Civitai artwork, usernames, metadata, or face photographs are intentionally included."
+  ],
+  "source_inputs": "source-inputs.json"
+}

@@ -24,6 +24,14 @@ The maintainer subsequently chose to **drop AppImage completely**. The packaging
 
 The maintainer subsequently selected **GPL-3.0-or-later for new project releases**, including macOS, Windows, Linux and source, while preserving prior MIT releases and all third-party licences. The Windows strategy is a reproducible pinned-source runtime rather than the opaque shinchiro DLL: native candidate run `51095695018` and GPL run `51105468247` passed **331 tests with 3 ignored**, application smoke and 16-DLL packaging, and produced a deterministic source-candidate archive. macOS exact-bottle run `51129164109` also passed **331 tests with 3 ignored**, all 51 locked UUIDs, codesign and packaging. All 42 macOS Homebrew formula recipes were matched to exact bottle digests and source hashes on both Golden Gate and Sequoia evidence sets. Licence metadata and offline source offers are migrated, and deterministic Windows/macOS source archives plus Rust/native notice inventories are complete. **No GPL release is tagged or cleared** until model/guide provenance, final recipient application rebuilds and qualified review are finished.
 
+## Provenance update — synthetic guides, original vocabulary and Natural Earth
+
+A later same-day audit reviewed and hash-pinned all 26 guide JPEGs. It replaced all ten affected AI Browser/People captures (`15`–`24`) with original MPFB/MakeHuman synthetic renders, original programmatic space art, fictional metadata and a debug-only loopback fixture. Exact generators, 34 approved media files, licence texts, capture commands and PNG/JPEG hashes are in `assets/guide/provenance/`; no old Civitai capture was used as an input. The other 16 captures use the recovered original PIL Examples: 19 files regenerate byte-identically and the 3MF entries match with only timestamps varying. Aileron's official foundry page supplies CC0 terms for the embedded fallback font. The People fixture honestly discloses the eight-identity clustering limitation and uses two identities with two views each rather than presenting the seven-plus-one result as accurate grouping.
+
+The byte-for-byte AssetVault vocabulary was replaced with an original 140-label AssetVault list. Two embedding builds were byte-identical and real semantic inference passed. Natural Earth `src/media/land.txt` now regenerates byte-for-byte from pinned commit `ca96624a56bd078437bca8184e78163e5039ad19` using `scripts/build-land-data.py`; its input, terms and test are retained. Package notices now include guide/MakeHuman, Natural Earth and explicit model-provenance status.
+
+These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Six offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The ONNX conversion and WebLI/Danbooru dataset questions remain open. A new source comparison also found that `src/tags/labels.rs` closely mirrors AssetVault' VLBL reader/writer and ranking code, while `src/tags/mod.rs` explicitly identifies a AssetVault port; no explicit upstream AssetVault licence was found. Permission or a clean-room replacement is required for that code. **The release remains on HOLD.**
+
 ## Executive findings
 
 | Severity | Finding | Release effect |
@@ -33,7 +41,7 @@ The maintainer subsequently selected **GPL-3.0-or-later for new project releases
 | Blocker | `THIRD_PARTY_NOTICES.txt` is deliberately limited to icons, models and ONNX Runtime. It is not a Rust, native playback, AppImage or complete asset notice roll-up. | Expand and verify notices for the actual files shipped in each package. |
 | High | The AppImage collects a rolling host's dependency closure: 182 top-level runtime files and 872 MiB extracted. linuxdeploy rewrites RPATH to `$ORIGIN`; there is no pinned clean build root or recipient-ready source manifest. | Rebuild in a pinned, minimal environment with an explicit dependency policy and generated SBOM/source inventory. |
 | High | Existing Mac review evidence is stale for important current binaries; the default Windows shinchiro stack is not the experimental stack covered by the private review packets. | Do not reuse those packets as corresponding source for the current artifacts. |
-| High | SigLIP conversion/vocabulary/dataset rights and publication rights/privacy for public Civitai material in guide screenshots remain undocumented. | Resolve provenance/permission or replace the affected assets with synthetic material. |
+| High | Initial review found undocumented SigLIP conversion/vocabulary/dataset rights and public Civitai guide material. Guide images and the copied vocabulary have since been replaced; conversion/dataset rights and newly confirmed AssetVault source-code provenance remain open. | Keep the release held for conversion/dataset review and AssetVault permission or clean-room replacement; see the provenance update above. |
 | Medium | Codec patents, vendored downloader provenance and file-level native licence choices still need review. | Track explicitly; package-manager licence metadata alone is insufficient. |
 
 ## Exact artifact evidence
@@ -123,10 +131,11 @@ Merely linking dynamically, listing project names, linking to an upstream home p
 ## Models, images and other assets
 
 - ONNX Runtime 1.32.0 archive pins and shipped notices matched. This does not clear other components.
-- SigLIP 2, WD ViT and vocabulary files have documented model-level provenance, but the ONNX conversion has no separate licence field in the reviewed metadata. Confirm conversion, vocabulary and associated dataset rights; a model licence does not automatically establish rights in every training dataset.
-- The guide states that folder/vault examples are synthetic, but AI Browser screenshots contain public Civitai previews and creator material. Record source URLs, applicable permission/terms and privacy review, or replace those captures with synthetic content.
-- Searches did not find a clear licence/provenance statement for the integrated `src/civitai_download/` code. Confirm its upstream origin and licence before distribution.
-- Preserve Natural Earth attribution for `src/media/land.txt` and verify it in the final notice/asset set.
+- SigLIP 2 and WD ViT have exact model-card provenance, but the ONNX conversion has no separate licence field and WD identifies Danbooru training images. The copied vocabulary was replaced with an original 140-label list; conversion and associated dataset rights still require review.
+- All ten affected AI Browser/People guide captures were replaced with original synthetic/programmatic media and fictional metadata. Generators, licence evidence and capture hashes are in `assets/guide/provenance/`.
+- `src/civitai_download/` originates from Rowland Watkins' separate MIT-licensed `civitaidownloader`; this does not resolve the separate AssetVault semantic-tag port.
+- `src/tags/labels.rs` closely mirrors `AssetVault/src/lib.rs` and `AssetVault/src/media/labels.rs` at `ef79030b63b68d31ec58a4983e9d33ba940bd715`; `src/tags/mod.rs` explicitly identifies a AssetVault port. No explicit original-code licence was found. Obtain permission or complete a clean-room replacement.
+- Natural Earth attribution and exact pinned input/generator are now included in `assets/notices/NATURAL_EARTH.txt` and `docs/natural-earth/`; regeneration is byte-identical.
 - No release-path embedded font loading was found in the inspected application/GPUI Kit code. GPUI's IBM Plex/Lilex `include_bytes!` occurrences are under `#[cfg(test)]`. Recheck final binaries if font embedding changes; this is not a blanket clearance for every dependency asset.
 
 ## Linux system-libmpv packages
@@ -147,8 +156,8 @@ Complete and test the GPL/LGPL corresponding-source and notice package for the e
 
 - Maintainer selects Path A or Path B and decides whether AppImage is deferred.
 - Complete package-specific notices and source-delivery evidence for the chosen path.
-- Resolve model conversion/vocabulary/dataset and guide-image provenance.
-- Confirm vendored downloader and remaining asset licences.
+- Resolve ONNX conversion and WebLI/Danbooru dataset rights, and obtain AssetVault permission or complete a clean-room semantic-tag source replacement. Guide-image and copied-vocabulary replacement is complete but does not clear these items.
+- Confirm remaining asset licences and generated inputs.
 - Rebuild in a reproducible, minimally provisioned environment; generate an SBOM from that environment.
 - Recheck exact final artifacts, native security advisories, codec/patent questions and recipient source restoration/rebuild instructions with a qualified reviewer.
 

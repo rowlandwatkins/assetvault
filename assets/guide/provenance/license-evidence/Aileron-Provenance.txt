@@ -1,0 +1,39 @@
+Aileron Regular — generated-text input provenance
+=================================================
+
+Designer/publisher: Sora Sagano / Dot Colon.
+Official page: https://dotcolon.net/font/aileron
+Retained page: Aileron-official.html
+Page SHA-256: 880a3ac2e163e597baca234775d099d1203f68a1b68a3626bab04e03cbcc7064
+
+The official foundry page marks Aileron "No Rights Reserved" and links to
+Creative Commons CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+It explicitly permits use on websites and in printed material and logos, and
+permits modification and redistribution. The fonts are provided without
+warranty. This official foundry statement resolves conflicting secondary
+catalogue labels (SIL OFL versus CC0) in favour of the founder's own CC0
+statement; it is still evidence, not a legal opinion.
+
+Official download: https://dotcolon.net/files/fonts/aileron_0102.zip
+ZIP SHA-256: a93a1327f44912a7b1410ad0056fec3e904074413b0bd9da550f6175587cf958
+Official Aileron-Regular.otf SHA-256:
+  2762f4fc2ebad8323264aea52ffa2260b86c9677493d3ce2dc4f34e5851d2aa2
+
+Pillow 13.0.0's ImageFont.load_default() supplied an embedded Aileron Regular
+subset because the generator's optional DejaVu paths did not exist. The
+subset identifies itself as Aileron Regular version 1.102, matching the
+official OTF's embedded version 1.102 (the foundry page's visible "0.102"
+label is inconsistent with its download).
+Pillow subset SHA-256:
+  69853909b940023570964e29cffe30da95aea8de3627736b5cd15ab30143169f
+
+The application does not bundle either font file as a runtime font. They are
+retained here only as generation evidence under the foundry's CC0 terms;
+rasterised words appear in the original synthetic sample images. Pillow's
+MIT-CMU licence is retained as Pillow-LICENSE.txt. Pillow 13.0.0 source
+archive SHA-256:
+  edf59ba26a21ea6d7e6a3755fe139a57297704591c4113ad470dac9ac2ccaf5e
+
+The complete CC0 1.0 text is included in assets/notices/GUIDE_MEDIA.txt via
+LICENSE.ASSETS.md.

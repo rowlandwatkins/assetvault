@@ -1,115 +1,122 @@
-# One label per line: blank lines and comments are ignored
+# AssetVault original semantic vocabulary, authored 2026-12-22.
+# Common nouns and short descriptive phrases; no third-party list imported.
+# Blank lines and comments are ignored by scripts/make-tag-labels.py.
 
-# people
-a person
-a portrait of a face
-a group of people
-a crowd
+# People
+person
+portrait
+face close-up
+group photo
+crowd
 hands
-a silhouette of a person
+human silhouette
+people outdoors
+people indoors
 
-# animals
-a cat
-a dog
-a bird
-an insect
-a bee
-a horse
-a fish
-a wild animal
+# Animals
+cat
+dog
+bird
+insect
+bee
+horse
+fish
+wildlife
+pet
+animal close-up
 
-# plants and landscape
-a flower
-a plant
-a tree
-a forest
-grass
-a mountain
-a beach
-the sea
-a river
-a field
-the desert
-snow
-rain
-fog
-a sunset
-clouds
-the night sky
-the moon
+# Nature
+flower
+plant
+tree
+woodland
+lawn
+mountain landscape
+sandy beach
+ocean
+river
+meadow
+desert
+snowfall
+rainfall
+foggy scene
+sunset
+cloudscape
+night sky
+moonlight
 
-# built environment
-a city street
-a building
-architecture
-a bridge
-a window
-a doorway
-a staircase
-a car
-a bicycle
-a train
-a boat
-an aeroplane
-a neon sign
-graffiti
-a road
+# Places and transport
+urban street
+house
+architectural detail
+bridge
+window
+doorway
+stairs
+automobile
+bicycle
+train
+boat
+airplane
+illuminated sign
+street art
+roadway
 
-# indoors
-a room indoors
-a kitchen
-a desk
-a workspace
-a bookshelf
+# Interiors
+interior room
+kitchen
+desk
+office workspace
+bookshelf
 furniture
-a bed
-a bathroom
+bed
+bathroom
 
-# things
-food
-a dessert
-a drink
-a cup of coffee
-a book
-a computer
-a phone
-a camera
-a clock
-a tool
-a machine
-a plant pot
-clothing
-shoes
-a toy
+# Everyday objects
+meal
+dessert
+beverage
+coffee cup
+book
+computer
+telephone
+camera
+clock
+tool
+machinery
+houseplant
+clothes
+footwear
+toy
 
-# music gear
-a musical instrument
-a guitar
-a piano
-a drum kit
-a synthesizer
-a eurorack modular synthesizer
+# Music and equipment
+musical instrument
+guitar
+piano
+drums
+synthesizer
+modular synthesizer
 audio cables
-a mixing desk
-a microphone
+mixing console
+microphone
 headphones
-a record player
-a circuit board
+vinyl record
+circuit board
 
-# light and texture
+# Light and texture
 bokeh
 lens flare
 motion blur
-an out of focus photograph
-a long exposure
-a reflection
-a shadow
-strong sunlight
+defocused photo
+long exposure
+reflection
+shadow
+direct sunlight
 darkness
-a bright light
-a texture
-a rough surface
-a smooth surface
+bright light
+texture
+rough texture
+smooth texture
 water
 fire
 smoke
@@ -119,37 +126,38 @@ wood
 fabric
 paper
 
-# form and colour
-an abstract pattern
-a geometric pattern
-a repeating pattern
-a gradient
-a blurry mess of colour
-a black and white photograph
-a very colourful image
-a mostly red image
-a mostly blue image
-a mostly green image
-a dark image
-a minimal composition
-a cluttered scene
-a close-up photograph
-a wide landscape photograph
-an aerial view
-a macro photograph
+# Composition and colour
+abstract pattern
+geometric design
+repeating motif
+colour gradient
+blurred colours
+monochrome photo
+vivid colours
+red dominant
+blue dominant
+green dominant
+dark tones
+minimalist composition
+cluttered scene
+close-up
+panoramic landscape
+aerial view
+macro photo
 
-# kinds of image
-a painting
-a drawing
-a sketch
-a screenshot
-a document
-a chart or diagram
-a map
-a poster
-a comic
-a 3d render
-a photograph of a screen
+# Image forms
+painting
+drawing
+sketch
+screenshot
+document
+chart
+map
+poster
+comic
+3D render
+screen photo
 film grain
-an old photograph
-a damaged or glitched image
+vintage photo
+damaged image
+glitch art

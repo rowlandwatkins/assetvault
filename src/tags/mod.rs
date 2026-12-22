@@ -2,6 +2,9 @@
 //! precomputed label vocabulary (`labels.bin`, VLBL). Ported from AssetVault'
 //! semantic tagging; inference runs in-process through the shared ONNX
 //! Runtime dynamic library (CPU with native EP fallback).
+//!
+//! Provenance hold: the upstream AssetVault licence is not established. Replacing
+//! the vocabulary does not clear this ported source; see docs/licensing.md.
 use super::*;
 use crate::activity::{MlKind, MlState};
 use crate::faces;

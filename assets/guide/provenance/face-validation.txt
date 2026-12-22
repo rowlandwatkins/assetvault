@@ -1,0 +1,80 @@
+=== person-1 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-1.png; first box [271.67178, 252.33182, 100.869255, 119.38641], score 0.929
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+
+=== person-2 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.41s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-2.png; first box [252.64218, 253.60059, 122.9021, 163.33641], score 0.938
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.23s
+
+=== person-3 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.38s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-3.png; first box [268.95972, 251.36598, 110.00914, 135.35556], score 0.948
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+
+=== person-4 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-4.png; first box [251.23076, 257.8885, 123.00503, 160.35559], score 0.941
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+
+=== person-5 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-5.png; first box [283.13678, 248.21791, 88.228065, 120.079994], score 0.920
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+
+=== person-6 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.36s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-6.png; first box [256.47122, 262.84937, 117.26864, 159.61545], score 0.936
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.23s
+
+=== person-7 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-7.png; first box [282.71863, 261.37482, 96.997665, 139.73718], score 0.900
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+
+=== person-8 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.41s
+     Running unittests src/main.rs (target/debug/build/assetvault/ea1a1149fea7b054/out/assetvault-ea1a1149fea7b054)
+
+running 1 test
+detected 1 face(s) in /tmp/av-mpfb/people/person-8.png; first box [252.06027, 248.44604, 123.79918, 165.95319], score 0.940
+test faces::tests::reference_image_is_detected_and_embedded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 345 filtered out; finished in 0.22s
+

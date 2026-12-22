@@ -4,7 +4,14 @@
 
 New AssetVault releases are licensed under **GNU General Public License
 version 3 or (at your option) any later version** (`GPL-3.0-or-later`).
-AssetVault's own code is copyright © 2026 Rowland Watkins.
+AssetVault's original code is copyright © 2026 Rowland Watkins. This does not
+assert ownership of third-party or ported material. In particular, the semantic
+tag port has unresolved AssetVault provenance: `src/tags/mod.rs` and
+`src/tags/labels.rs` closely mirror `AssetVault` at
+`ef79030b63b68d31ec58a4983e9d33ba940bd715`, and no explicit original-code licence
+was found. Obtain permission or complete a clean-room replacement before
+distributing that port under the new project licence. Replacing the copied
+vocabulary with an original 140-label list does not clear the source code.
 
 Releases through **v0.5.3** remain available under their original MIT licence.
 The GPL migration is not retroactive and does not revoke any rights already
@@ -45,9 +52,13 @@ The Windows playback build now has a reproducible pinned-source recipe and a
 deterministic source-candidate archive. The macOS playback inventory is locked
 to exact Homebrew Cellar UUIDs, SBOM source hashes and bottle digests. Rust and
 native playback notice inventories are included with exact evidence origins.
-These are engineering inputs, **not legal clearance**. Model conversion/
-vocabulary and dataset rights, guide-image provenance, remaining generated
-inputs and qualified distribution review remain open.
+These are engineering inputs, **not legal clearance**. Guide captures now use
+original synthetic/programmatic media and fictional metadata, with generators,
+hashes and licence evidence in `assets/guide/provenance/`; the copied AssetVault
+vocabulary was replaced with an original AssetVault list. Natural Earth input
+is pinned and regenerates `src/media/land.txt` byte-for-byte. ONNX conversion
+and WebLI/Danbooru dataset rights, the ported AssetVault source code, remaining
+generated inputs and qualified distribution review remain open.
 
 **Do not tag or publish a GPL binary release until those gates are complete.**
 AppImage remains discontinued.

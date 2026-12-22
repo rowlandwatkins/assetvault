@@ -1,0 +1,35 @@
+Natural Earth 1:110m land polygons
+==================================
+
+Primary authors: Tom Patterson and Nathaniel Vaughn Kelso, and all other
+Natural Earth contributors.
+
+AssetVault embeds compacted land polygons in src/media/land.txt. The exact
+input and generator are retained in docs/natural-earth/ and
+scripts/build-land-data.py. The pinned upstream input is ne_110m_land.geojson
+from natural-earth-vector commit:
+
+  ca96624a56bd078437bca8184e78163e5039ad19
+
+Input SHA-256:
+  9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9
+
+Output SHA-256:
+  7cbba9641a0b5917e76a2c80b6bc72da7f28ef8e47d679e53c996b076bf7b586
+
+The official Natural Earth terms page states:
+
+  "All versions of Natural Earth raster + vector map data found on this
+  website are in the public domain. You may use the maps in any manner,
+  including modifying the content and design, electronic dissemination, and
+  offset printing. The primary authors, Tom Patterson and Nathaniel Vaughn
+  Kelso, and all other contributors renounce all financial claim to the maps
+  and invites you to use them for personal, educational, and commercial
+  purposes."
+
+Terms source: https://www.naturalearthdata.com/about/terms-of-use/
+A retrieved copy and its hash are preserved in docs/natural-earth/.
+Attribution is preserved voluntarily even though the official terms place the
+data in the public domain. Third-party contributor notices appearing on that
+page are retained for qualified distribution review; this notice is evidence,
+not a legal clearance opinion.

@@ -184,6 +184,11 @@ fn helper_rechecks_and_recovers_windows_packages() {
         "legacy", "upgrade", "repeat", "missing", "extra", "nested", "blocked", "second", "launch",
         "locked", "junction", "restricted", "running",
     ] {
+        #[cfg(not(windows))]
+        if matches!(scenario, "locked" | "junction" | "restricted" | "running") {
+            eprintln!("helper scenario skip (native Windows only): {scenario}");
+            continue;
+        }
         eprintln!("helper scenario start: {scenario}");
         let tmp = tempfile::tempdir().unwrap();
         let target = tmp.path().join("app ' & [test]");

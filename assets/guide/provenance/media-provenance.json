@@ -1,0 +1,418 @@
+{
+  "derivatives": [
+    {
+      "file": "person-1-alt1.png",
+      "operation": "horizontal mirror",
+      "sha256": "a72ce1cf02aec673bed789d365fac6d916c96310960c8db69b95349580440a2a"
+    },
+    {
+      "file": "person-1-alt2.png",
+      "operation": "center crop",
+      "sha256": "7579d6eb3613b3e2844fb0a28b1d9bbef9907cf7746b1065121228e85263a6b6"
+    },
+    {
+      "file": "person-1-alt3.png",
+      "operation": "reduced colour saturation",
+      "sha256": "3c5902e65407fbfe97d2b075591884d789889119729d0e155bc133b05cbf5943"
+    },
+    {
+      "file": "person-2-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "1aaa8f4b8395d79aa016c104967027652f6f0e4bba1a7a0db2c0e82c4f86f99f"
+    },
+    {
+      "file": "person-3-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "206fb075476c45844a71093c0f953af6069d742bf35e64f13748d032744037de"
+    },
+    {
+      "file": "person-4-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "38391883b8901c5ff9a9fdd2b936638b745c4f98e1af1d6c7296e3fa030bc5ae"
+    },
+    {
+      "file": "person-5-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "d498498e26171246124b5965f06eabb624c4442c33cea8a69ab9f3a9a4e15565"
+    },
+    {
+      "file": "person-6-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "76d43976eaeff48c22a84e036fabf032a2da1546e015d1d06307ee58f5b8b689"
+    },
+    {
+      "file": "person-7-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "2255651f8e316366e2a8614131563350033f67b5b61fca5ade1b4a5a5ff389a7"
+    },
+    {
+      "file": "person-8-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "45f49053bc25cd112ba2691464f26a0fc56f7506531d7c5773c163ec950a84d6"
+    },
+    {
+      "file": "space-1-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "a404a375a9be0901b68e016b5ffdbe567cb0658d3b2101ba84f585e44253bcde"
+    },
+    {
+      "file": "space-2-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "cbbfbb1cf819b809c7ebddca7532a8779f9f89247469697bd97887118ca4e9af"
+    },
+    {
+      "file": "space-3-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "08d20f9e0c0c33970db69693dc3aacc9b5767a6fa340489aacb42321e9d4f654"
+    },
+    {
+      "file": "space-4-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "5017ded22d746d607ea18827442e13e14c615f7d644fc87461634cd591f1faec"
+    },
+    {
+      "file": "space-5-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "d795bc44ad0634db2518eb5dc2bc78c2b7b49143fdfc730904c5997a49464029"
+    },
+    {
+      "file": "space-6-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "5307a2e69886eccf7b6c0574ef86f84137dd3a982be17870e3cb45a182add2e3"
+    },
+    {
+      "file": "space-7-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "917361e16a3b7eb990cfc2976b0c77f6d88ca62873ef7710a11b4d6cb0e71eec"
+    },
+    {
+      "file": "space-8-alt.png",
+      "operation": "horizontal mirror",
+      "sha256": "eab2463732aeb3b4cae85347107244e26499b56b336ca9127375b67a5db8ecbf"
+    }
+  ],
+  "note": "All catalogue names, creators, prompts, tags and model files are fictional. Images are original MPFB/CC0 renders, derivatives, or original programmatic artwork.",
+  "people_render_manifest": {
+    "addon_sha256": "9762c5b478fa3b76e57594f42168cddfec0876d18ab4641df75571b9786ca667",
+    "asset_license": "CC0 1.0 Universal; MPFB source GPL-3.0-or-later; output explicitly unrestricted by MakeHuman team",
+    "generator": "MPFB2 2.0.8 (repacked only for Blender extension layout)",
+    "license_evidence": [
+      "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/LICENSE.md",
+      "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/LICENSE.ASSETS.md",
+      "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/LICENSE.CODE.md",
+      "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html"
+    ],
+    "people": [
+      {
+        "african": 0.0,
+        "age": 0.15,
+        "asian": 0.0,
+        "background": [
+          0.1,
+          0.12,
+          0.16
+        ],
+        "camera_target_z": 1.0229909467697142,
+        "camera_x": -0.16,
+        "caucasian": 1.0,
+        "clothes": "female_casualsuit02.mhclo",
+        "file": "person-1.png",
+        "gender": 0.0,
+        "hair": "short02.mhclo",
+        "head_top": 1.1429909467697144,
+        "height": 0.5,
+        "muscle": 0.35,
+        "name": "Avery",
+        "sha256": "2a7974d6de35d93d3776b9dfcd1d9c218aa528b2fce693af3fa4dee1a7850cf8",
+        "skin": "young_caucasian_female.mhmat",
+        "targets": {
+          "chin-width-decr": 0.25,
+          "head-oval": 0.6,
+          "l-eye-scale-decr": 0.2,
+          "mouth-scale-horiz-decr": 0.25,
+          "nose-scale-horiz-decr": 0.35,
+          "r-eye-scale-decr": 0.2
+        },
+        "weight": 0.45
+      },
+      {
+        "african": 0.0,
+        "age": 0.85,
+        "asian": 0.0,
+        "background": [
+          0.12,
+          0.14,
+          0.12
+        ],
+        "camera_target_z": 1.6053435850143432,
+        "camera_x": 0.14,
+        "caucasian": 1.0,
+        "clothes": "male_casualsuit01.mhclo",
+        "file": "person-2.png",
+        "gender": 1.0,
+        "hair": "short01.mhclo",
+        "head_top": 1.7253435850143433,
+        "height": 0.5,
+        "muscle": 0.55,
+        "name": "Blake",
+        "sha256": "6a8fa9906fcc49a063b9285b4b89e37163544c0c6d11c07aa00b8b11a2888892",
+        "skin": "old_caucasian_male.mhmat",
+        "targets": {
+          "chin-bones-incr": 0.4,
+          "head-scale-vert-incr": 0.25,
+          "head-square": 0.65,
+          "mouth-upperlip-volume-decr": 0.3,
+          "nose-hump-incr": 0.35,
+          "nose-scale-horiz-incr": 0.45
+        },
+        "weight": 0.55
+      },
+      {
+        "african": 1.0,
+        "age": 0.35,
+        "asian": 0.0,
+        "background": [
+          0.14,
+          0.11,
+          0.15
+        ],
+        "camera_target_z": 1.36894464969635,
+        "camera_x": -0.1,
+        "caucasian": 0.0,
+        "clothes": "female_sportsuit01.mhclo",
+        "file": "person-3.png",
+        "gender": 0.0,
+        "hair": "afro01.mhclo",
+        "head_top": 1.48894464969635,
+        "height": 0.5,
+        "muscle": 0.4,
+        "name": "Casey",
+        "sha256": "b174a6c541b2585967de3441ea6f38772467d45c3dc69ae5a2238bcd07713c63",
+        "skin": "young_african_female.mhmat",
+        "targets": {
+          "chin-width-incr": 0.25,
+          "head-round": 0.55,
+          "l-cheek-volume-incr": 0.35,
+          "mouth-lowerlip-volume-incr": 0.45,
+          "nose-flaring-incr": 0.35,
+          "nose-width1-incr": 0.5,
+          "r-cheek-volume-incr": 0.35
+        },
+        "weight": 0.48
+      },
+      {
+        "african": 1.0,
+        "age": 0.65,
+        "asian": 0.0,
+        "background": [
+          0.1,
+          0.13,
+          0.17
+        ],
+        "camera_target_z": 1.682278995513916,
+        "camera_x": 0.18,
+        "caucasian": 0.0,
+        "clothes": "male_worksuit01.mhclo",
+        "file": "person-4.png",
+        "gender": 1.0,
+        "hair": "short03.mhclo",
+        "head_top": 1.802278995513916,
+        "height": 0.5,
+        "muscle": 0.5,
+        "name": "Devon",
+        "sha256": "e0379c270269d6c433e2eee84faed06a7176277c34231a422f55df8be856d3dc",
+        "skin": "middleage_african_male.mhmat",
+        "targets": {
+          "chin-prominent-incr": 0.45,
+          "forehead-trans-backward": 0.25,
+          "head-rectangular": 0.6,
+          "head-scale-horiz-incr": 0.3,
+          "mouth-scale-vert-decr": 0.3,
+          "nose-base-down": 0.3,
+          "nose-scale-depth-incr": 0.45
+        },
+        "weight": 0.62
+      },
+      {
+        "african": 0.0,
+        "age": 0.25,
+        "asian": 1.0,
+        "background": [
+          0.15,
+          0.12,
+          0.14
+        ],
+        "camera_target_z": 1.1487000036239623,
+        "camera_x": -0.14,
+        "caucasian": 0.0,
+        "clothes": "female_elegantsuit01.mhclo",
+        "file": "person-5.png",
+        "gender": 0.0,
+        "hair": "long01.mhclo",
+        "head_top": 1.2687000036239624,
+        "height": 0.5,
+        "muscle": 0.3,
+        "name": "Emery",
+        "sha256": "c12e9f8a3e64ea69ff3031777fbc534da0733a4a81fe1fba1f35a6e788b6984a",
+        "skin": "young_asian_female.mhmat",
+        "targets": {
+          "chin-height-decr": 0.3,
+          "head-invertedtriangular": 0.55,
+          "head-scale-vert-decr": 0.2,
+          "l-eye-scale-incr": 0.25,
+          "mouth-upperlip-volume-incr": 0.35,
+          "nose-point-up": 0.25,
+          "nose-scale-vert-decr": 0.35,
+          "r-eye-scale-incr": 0.25
+        },
+        "weight": 0.42
+      },
+      {
+        "african": 0.0,
+        "age": 0.75,
+        "asian": 1.0,
+        "background": [
+          0.11,
+          0.13,
+          0.15
+        ],
+        "camera_target_z": 1.5034114170074462,
+        "camera_x": 0.1,
+        "caucasian": 0.0,
+        "clothes": "male_elegantsuit01.mhclo",
+        "file": "person-6.png",
+        "gender": 1.0,
+        "hair": "short04.mhclo",
+        "head_top": 1.6234114170074463,
+        "height": 0.5,
+        "muscle": 0.35,
+        "name": "Finley",
+        "sha256": "c6cafeeb0a95ef88f5ff2704f60ab50e59478cc66761c30dcf3c6ba6b1e39c2e",
+        "skin": "old_asian_male.mhmat",
+        "targets": {
+          "forehead-scale-vert-incr": 0.3,
+          "head-age-incr": 0.5,
+          "head-triangular": 0.5,
+          "l-cheek-volume-decr": 0.35,
+          "mouth-angles-down": 0.25,
+          "nose-hump-incr": 0.5,
+          "nose-point-down": 0.35,
+          "r-cheek-volume-decr": 0.35
+        },
+        "weight": 0.52
+      },
+      {
+        "african": 0.0,
+        "age": 0.45,
+        "asian": 0.0,
+        "background": [
+          0.13,
+          0.15,
+          0.12
+        ],
+        "camera_target_z": 1.4296445894241332,
+        "camera_x": -0.08,
+        "caucasian": 1.0,
+        "clothes": "female_casualsuit01.mhclo",
+        "file": "person-7.png",
+        "gender": 0.0,
+        "hair": "bob01.mhclo",
+        "head_top": 1.5496445894241333,
+        "height": 0.5,
+        "muscle": 0.32,
+        "name": "Gray",
+        "sha256": "cb5040ed93c321240b0aa0235f30c80ab1448bc3f03041809d8a6618edca027e",
+        "skin": "middleage_caucasian_female.mhmat",
+        "targets": {
+          "head-diamond": 0.55,
+          "l-cheek-bones-incr": 0.3,
+          "l-eye-trans-out": 0.25,
+          "mouth-scale-horiz-incr": 0.35,
+          "nose-scale-horiz-decr": 0.5,
+          "nose-scale-vert-incr": 0.35,
+          "r-cheek-bones-incr": 0.3,
+          "r-eye-trans-out": 0.25
+        },
+        "weight": 0.5
+      },
+      {
+        "african": 0.0,
+        "age": 0.55,
+        "asian": 0.0,
+        "background": [
+          0.12,
+          0.11,
+          0.16
+        ],
+        "camera_target_z": 1.6223222064971923,
+        "camera_x": 0.16,
+        "caucasian": 1.0,
+        "clothes": "male_casualsuit04.mhclo",
+        "file": "person-8.png",
+        "gender": 1.0,
+        "hair": "short01.mhclo",
+        "head_top": 1.7423222064971924,
+        "height": 0.5,
+        "muscle": 0.48,
+        "name": "Harper",
+        "sha256": "6197f1dd38f76c491cc443a4565d86832926eec7bff464cbe477dc2fe2cbad06",
+        "skin": "young_caucasian_male2.mhmat",
+        "targets": {
+          "chin-cleft-incr": 0.3,
+          "head-fat-incr": 0.45,
+          "head-round": 0.35,
+          "head-scale-depth-incr": 0.3,
+          "mouth-lowerlip-height-incr": 0.35,
+          "nose-nostrils-width-incr": 0.4,
+          "nose-volume-incr": 0.45
+        },
+        "weight": 0.58
+      }
+    ],
+    "renderer": "Blender 5.3.0",
+    "system_assets_sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107"
+  },
+  "space_images": [
+    {
+      "file": "space-1.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "fce1639ad4aa38ea69cfb538fa0759d4616577aa1ed8795c850eca8abe7447e2"
+    },
+    {
+      "file": "space-2.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "5d57820229b8131efccdf5b662dc2cda87a029fa8ed2e9a879e1529c058e1f22"
+    },
+    {
+      "file": "space-3.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "567096cf3188e5721dbd04b52d022c38ff7dd816ccfb1bc0a8a58b14fb66d26f"
+    },
+    {
+      "file": "space-4.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "b8f5d4f6ba027028295bbcdfcf3de6fa81d5d2887142f0c82d213f67d6a50ed8"
+    },
+    {
+      "file": "space-5.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "f755b6f1ad0a5ff4072b504994435a6017fcbddedcfa9441a0e7e8cc42673d83"
+    },
+    {
+      "file": "space-6.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "05beef667d30f264eb101d8b000b3a14aa4f5440306830ab4176cde13dc679e5"
+    },
+    {
+      "file": "space-7.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "59ed807a715171ac5e19a4656b3bd7f1192a107c9d932ea132f9387cb6a7065b"
+    },
+    {
+      "file": "space-8.png",
+      "origin": "original deterministic PIL/numpy artwork",
+      "sha256": "1b3cc9b727475b7fc62a7c3e6d51f9b5e7f5dd0917a02e4f0b0cba5fd9f47935"
+    }
+  ],
+  "status": "fictional metadata and original images only; no Civitai content"
+}

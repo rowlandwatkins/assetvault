@@ -80,6 +80,39 @@ pub(crate) enum Site {
     #[serde(rename = "civitai.com")]
     Com,
 }
+#[cfg(debug_assertions)]
+fn parse_mock_base(raw: &str) -> Option<Url> {
+    let url = Url::parse(raw).ok()?;
+    (matches!(url.scheme(), "http" | "https")
+        && matches!(
+            url.host_str(),
+            Some("127.0.0.1" | "localhost" | "::1" | "[::1]")
+        )
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.path() == "/"
+        && url.query().is_none()
+        && url.fragment().is_none())
+    .then_some(url)
+}
+
+#[cfg(debug_assertions)]
+fn mock_base() -> Option<Url> {
+    parse_mock_base(&std::env::var("ASSETVAULT_CIVITAI_MOCK").ok()?)
+}
+
+#[cfg(debug_assertions)]
+fn mock_media_matches(url: &Url, base: &Url) -> bool {
+    url.scheme() == base.scheme()
+        && url.host_str() == base.host_str()
+        && url.port() == base.port()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.query().is_none()
+        && url.fragment().is_none()
+        && url.path().starts_with("/media/")
+}
+
 impl Site {
     pub(crate) fn host(self) -> &'static str {
         match self {
@@ -88,7 +121,16 @@ impl Site {
         }
     }
     fn endpoint(self, path: &str) -> Url {
-        Url::parse(&format!("https://{}/api/v1/{path}", self.host())).unwrap()
+        let prefix = if path.starts_with("trpc/") {
+            "api"
+        } else {
+            "api/v1"
+        };
+        #[cfg(debug_assertions)]
+        if let Some(base) = mock_base() {
+            return base.join(&format!("{prefix}/{path}")).unwrap();
+        }
+        Url::parse(&format!("https://{}/{prefix}/{path}", self.host())).unwrap()
     }
 }
 
@@ -341,8 +383,7 @@ pub(super) fn fetch_image_tags(
     ratings: Ratings,
 ) -> Result<Vec<MediaTag>, FetchError> {
     let host = site.host();
-    let mut url = Url::parse(&format!("https://{host}/api/trpc/tag.getVotableTags"))
-        .map_err(|_| FetchError::other("Could not build image tags URL"))?;
+    let mut url = site.endpoint("trpc/tag.getVotableTags");
     let input = serde_json::json!({"json": {"id": id, "type": "image"}}).to_string();
     url.query_pairs_mut().append_pair("input", &input);
     let response = client()
@@ -506,6 +547,12 @@ fn parse_media(data: &Value, tab: BrowseTab, ratings: Ratings) -> Vec<AiResult> 
 }
 fn preview_destination(raw: &str, redirect: bool) -> Option<Url> {
     let url = Url::parse(raw).ok()?;
+    #[cfg(debug_assertions)]
+    if let Some(base) = mock_base()
+        && mock_media_matches(&url, &base)
+    {
+        return Some(url);
+    }
     let trusted = if redirect {
         url.host_str() == Some("blobs-b2.civitai.com")
             && url.path().starts_with("/file/blobs-managed-public/")
@@ -759,5 +806,53 @@ mod tests {
         let videos = parse_media(&data, BrowseTab::Videos, Ratings::PG);
         assert_eq!(videos.len(), 1);
         assert!(videos[0].thumb_url.is_empty());
+    }
+
+    #[test]
+    fn production_endpoints_keep_existing_routes() {
+        assert_eq!(
+            Site::Red.endpoint("models").as_str(),
+            "https://civitai.red/api/v1/models"
+        );
+        assert_eq!(
+            Site::Com.endpoint("trpc/tag.getVotableTags").as_str(),
+            "https://civitai.com/api/trpc/tag.getVotableTags"
+        );
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn mock_base_is_loopback_only() {
+        assert!(parse_mock_base("http://127.0.0.1:8765").is_some());
+        assert!(parse_mock_base("http://localhost:8765/").is_some());
+        assert!(parse_mock_base("http://[::1]:8765").is_some());
+        for raw in [
+            "https://civitai.com",
+            "http://192.168.1.2:8765",
+            "http://127.0.0.1:8765/api",
+            "http://user@127.0.0.1:8765",
+            "http://127.0.0.1:8765/?x=1",
+            "ftp://127.0.0.1:8765",
+        ] {
+            assert!(parse_mock_base(raw).is_none(), "accepted {raw}");
+        }
+        let base = parse_mock_base("http://127.0.0.1:8765").unwrap();
+        assert!(mock_media_matches(
+            &Url::parse("http://127.0.0.1:8765/media/person-1.png").unwrap(),
+            &base
+        ));
+        for raw in [
+            "https://127.0.0.1:8765/media/person-1.png",
+            "http://192.168.1.2:8765/media/person-1.png",
+            "http://user@127.0.0.1:8765/media/person-1.png",
+            "http://127.0.0.1:8765/media/person-1.png?x=1",
+            "http://127.0.0.1:8765/media/person-1.png#fragment",
+            "http://127.0.0.1:8765/api/v1/models",
+        ] {
+            assert!(
+                !mock_media_matches(&Url::parse(raw).unwrap(), &base),
+                "accepted {raw}"
+            );
+        }
     }
 }

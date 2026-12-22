@@ -9,9 +9,12 @@ for Civitai. This guide covers the current feature set.
 > The same guide is available inside the app: **Help → AssetVault User Guide**
 > (or ⌘? on Mac, Ctrl+? on Linux/Windows). The Image Browser screenshots use a
 > set of 20 synthetic sample files in `~/Documents/Examples` and a synthetic
-> demo vault (no personal data); the AI Browser screenshots show public Civitai
-> listings with the default PG filter. Shortcut names below use ⌘ on macOS;
-> substitute Ctrl on Windows and Linux unless noted.
+> demo vault (no personal data). AI Browser captures use a fictional loopback
+> catalogue with original synthetic artwork and metadata; People captures use
+> original synthetic renders. No public Civitai listings or real face photos
+> are shown. Sources, generators and hashes are in
+> [`assets/guide/provenance/`](../assets/guide/provenance/README.md). Shortcut
+> names below use ⌘ on macOS; substitute Ctrl on Windows and Linux unless noted.
 
 ![The in-app User Guide](../assets/guide/13-user-guide.jpg)
 
