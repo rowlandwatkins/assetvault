@@ -113,8 +113,10 @@ mod tests {
     use crate::ai_search::{Discovery, Ratings, SearchType};
     #[test]
     fn scopes_are_combined_across_pages() {
-        let mut f = Filters::default();
-        f.period = Some("Week");
+        let mut f = Filters {
+            period: Some("Week"),
+            ..Filters::default()
+        };
         f.bases.extend(["Krea 2".into(), "SDXL 1.0".into()]);
         f.models.kinds.extend(["LORA".into(), "Checkpoint".into()]);
         f.models.platform = true;
@@ -155,8 +157,10 @@ mod tests {
     }
     #[test]
     fn media_clear_preserves_model_only_choices() {
-        let mut f = Filters::default();
-        f.period = Some("Month");
+        let mut f = Filters {
+            period: Some("Month"),
+            ..Filters::default()
+        };
         f.models.generation = true;
         f.bases.insert("Krea 2".into());
         assert_eq!(f.count(BrowseTab::Models), 3);

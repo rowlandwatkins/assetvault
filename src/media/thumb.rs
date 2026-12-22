@@ -102,8 +102,10 @@ fn render_mesh(mesh: crate::media::mesh::Mesh, size: u32) -> Option<Vec<u8>> {
     // Frame the model: the renderer's camera distance is absolute, so scale it
     // by the model radius.
     let radius = renderer.model_radius().max(1e-4);
-    let mut camera = crate::media::render3d::Camera::default();
-    camera.distance = radius * 3.0;
+    let camera = crate::media::render3d::Camera {
+        distance: radius * 3.0,
+        ..Default::default()
+    };
     renderer.set_camera(camera);
     let frame = renderer.render()?;
     let mut rgb = Vec::with_capacity((frame.width * frame.height * 3) as usize);

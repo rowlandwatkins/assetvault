@@ -2019,8 +2019,10 @@ impl PhotosApp {
         let mut renderer = media::render3d::Renderer::new(MODEL_RENDER_SIZE, MODEL_RENDER_SIZE);
         renderer.load_mesh(mesh);
         let radius = renderer.model_radius().max(1e-4);
-        let mut camera = media::render3d::Camera::default();
-        camera.distance = radius * 3.0;
+        let camera = media::render3d::Camera {
+            distance: radius * 3.0,
+            ..Default::default()
+        };
         renderer.set_camera(camera);
         let Some(image) = render_frame_image(&renderer) else {
             self.model_view = None;
@@ -2811,8 +2813,10 @@ impl PhotosApp {
                         media::render3d::Renderer::new(MODEL_RENDER_SIZE, MODEL_RENDER_SIZE);
                     renderer.load_mesh(mesh);
                     let radius = renderer.model_radius().max(1e-4);
-                    let mut camera = media::render3d::Camera::default();
-                    camera.distance = radius * 3.0;
+                    let camera = media::render3d::Camera {
+                        distance: radius * 3.0,
+                        ..Default::default()
+                    };
                     renderer.set_camera(camera);
                     let image = render_frame_image(&renderer)?;
                     Some((renderer, image, item.id))

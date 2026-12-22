@@ -10,6 +10,8 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::Duration;
 
+type TagSummaryRow = (String, Option<String>, Option<String>, Option<String>);
+
 pub struct TrackingDb {
     conn: Mutex<Connection>,
 }
@@ -187,7 +189,7 @@ impl TrackingDb {
     pub fn tag_summary_rows(
         &self,
         tag: &str,
-    ) -> Result<Vec<(String, Option<String>, Option<String>, Option<String>)>> {
+    ) -> Result<Vec<TagSummaryRow>> {
         let conn = self.conn.lock().map_err(|_| anyhow::anyhow!("Tracking database unavailable"))?;
         let mut stmt = conn.prepare(
             "SELECT T1.path, T1.url, T1.checkpoint_name, T2_All.tag
