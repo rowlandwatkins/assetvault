@@ -2603,10 +2603,10 @@ impl PhotosApp {
             point.lon,
             if dark { "d" } else { "l" }
         );
-        if let Some((cached_key, image)) = &self.map_cache {
-            if *cached_key == key {
-                return Some(image.clone());
-            }
+        if let Some((cached_key, image)) = &self.map_cache
+            && *cached_key == key
+        {
+            return Some(image.clone());
         }
         let frame = media::map::render(point, width, height, dark);
         let image = render_image_from_rgba(frame.width, frame.height, frame.rgba)?;
@@ -2696,10 +2696,10 @@ impl PhotosApp {
             view.span_deg,
             if dark { "d" } else { "l" }
         );
-        if let Some((cached, image)) = &self.map_overlay_cache {
-            if *cached == key {
-                return Some(image.clone());
-            }
+        if let Some((cached, image)) = &self.map_overlay_cache
+            && *cached == key
+        {
+            return Some(image.clone());
         }
         let frame = media::map::render_view(&view, MAP_OVERLAY_W, MAP_OVERLAY_H, dark);
         let image = render_image_from_rgba(frame.width, frame.height, frame.rgba)?;
@@ -2761,11 +2761,10 @@ impl PhotosApp {
                     .vaults
                     .get_mut(vault_index)
                     .and_then(|slot| slot.session.as_mut())
+                    && matches!(&session.meta, Some((cur, _)) if *cur == id)
                 {
-                    if matches!(&session.meta, Some((cur, _)) if *cur == id) {
-                        session.meta = Some((id, lines));
-                        session.dimensions = dimensions;
-                    }
+                    session.meta = Some((id, lines));
+                    session.dimensions = dimensions;
                 }
                 cx.notify();
             })
@@ -3188,10 +3187,10 @@ impl PhotosApp {
             } else {
                 self.show_vault_image(vi, idx, window, cx);
             }
-        } else if let Some(idx) = self.selected {
-            if idx < self.files.len() {
-                self.open_viewer(idx, window, cx);
-            }
+        } else if let Some(idx) = self.selected
+            && idx < self.files.len()
+        {
+            self.open_viewer(idx, window, cx);
         }
     }
 
@@ -3229,12 +3228,12 @@ impl PhotosApp {
         }
         self.files = Rc::new(view);
         self.rebuild_row_sizes();
-        if let Some(i) = self.selected {
-            if i >= self.files.len() {
-                self.selected = None;
-                self.meta_cache = None;
-                self.meta_created = None;
-            }
+        if let Some(i) = self.selected
+            && i >= self.files.len()
+        {
+            self.selected = None;
+            self.meta_cache = None;
+            self.meta_created = None;
         }
     }
 
@@ -4726,13 +4725,12 @@ impl PhotosApp {
                                                             app.hovered_name = Some(name);
                                                             changed = true;
                                                         }
-                                                        if let Some(key) = key {
-                                                            if app.hovered_pin.as_deref()
+                                                        if let Some(key) = key
+                                                            && app.hovered_pin.as_deref()
                                                                 != Some(key.as_str())
-                                                            {
-                                                                app.hovered_pin = Some(key);
-                                                                changed = true;
-                                                            }
+                                                        {
+                                                            app.hovered_pin = Some(key);
+                                                            changed = true;
                                                         }
                                                     } else {
                                                         if app.hovered_name.as_deref()
@@ -4741,13 +4739,12 @@ impl PhotosApp {
                                                             app.hovered_name = None;
                                                             changed = true;
                                                         }
-                                                        if let Some(key) = key {
-                                                            if app.hovered_pin.as_deref()
+                                                        if let Some(key) = key
+                                                            && app.hovered_pin.as_deref()
                                                                 == Some(key.as_str())
-                                                            {
-                                                                app.hovered_pin = None;
-                                                                changed = true;
-                                                            }
+                                                        {
+                                                            app.hovered_pin = None;
+                                                            changed = true;
                                                         }
                                                     }
                                                     if changed {
@@ -5365,22 +5362,22 @@ impl PhotosApp {
                                                                                         app.hovered_name = Some(name);
                                                                                         changed = true;
                                                                                     }
-                                                                                    if let Some(key) = key {
-                                                                                        if app.hovered_pin.as_deref() != Some(key.as_str()) {
-                                                                                            app.hovered_pin = Some(key);
-                                                                                            changed = true;
-                                                                                        }
+                                                                                    if let Some(key) = key
+                                                                                        && app.hovered_pin.as_deref() != Some(key.as_str())
+                                                                                    {
+                                                                                        app.hovered_pin = Some(key);
+                                                                                        changed = true;
                                                                                     }
                                                                                 } else {
                                                                                     if app.hovered_name.as_deref() == Some(name.as_str()) {
                                                                                         app.hovered_name = None;
                                                                                         changed = true;
                                                                                     }
-                                                                                    if let Some(key) = key {
-                                                                                        if app.hovered_pin.as_deref() == Some(key.as_str()) {
-                                                                                            app.hovered_pin = None;
-                                                                                            changed = true;
-                                                                                        }
+                                                                                    if let Some(key) = key
+                                                                                        && app.hovered_pin.as_deref() == Some(key.as_str())
+                                                                                    {
+                                                                                        app.hovered_pin = None;
+                                                                                        changed = true;
                                                                                     }
                                                                                 }
                                                                                 if changed {

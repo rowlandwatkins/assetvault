@@ -630,10 +630,10 @@ impl Downloader {
             if self.is_cancelled() {
                 break;
             }
-            if let Some(limit) = self.cfg.max_images {
-                if self.images_downloaded.load(Ordering::Relaxed) >= limit {
-                    break;
-                }
+            if let Some(limit) = self.cfg.max_images
+                && self.images_downloaded.load(Ordering::Relaxed) >= limit
+            {
+                break;
             }
             let url = util::image_api_url(&[
                 ("modelVersionId", vid.to_string()),
