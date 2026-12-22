@@ -236,14 +236,18 @@ fn helper_rechecks_and_recovers_windows_packages() {
             let actual = tmp.path().join("actual-tags");
             fs::rename(source.join("tags"), &actual).unwrap();
             let link = source.join("tags");
-            let output = std::process::Command::new("cmd")
-                .arg("/C")
-                .arg(format!("mklink /J \"{}\" \"{}\"", link.display(), actual.display()))
+            let output = std::process::Command::new("powershell.exe")
+                .args(["-NoProfile", "-NonInteractive", "-Command"])
+                .arg(format!(
+                    "New-Item -ItemType Junction -Path '{}' -Target '{}'",
+                    link.display(),
+                    actual.display()
+                ))
                 .output()
                 .unwrap();
             assert!(
                 output.status.success(),
-                "mklink failed: {}",
+                "New-Item Junction failed: {}",
                 String::from_utf8_lossy(&output.stderr)
             );
         }
