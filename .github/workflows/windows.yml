@@ -48,8 +48,10 @@ jobs:
             throw 'Downloaded playback report does not match the reviewed lock.'
           }
           $dir = (Resolve-Path playback/runtime/lib).Path
+          $bin = (Resolve-Path playback/runtime/bin).Path
           $env:LIBMPV_LIB_DIR = $dir
           "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           ./scripts/fetch-windows-runtime.ps1 -SkipMpv
 
       - name: Fetch face models
