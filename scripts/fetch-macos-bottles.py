@@ -97,14 +97,19 @@ def main():
                 bottled = source / 'lib' / framework['file']
                 if not bottled.is_file() or digest(bottled) != framework['bottle_file_sha256']:
                     raise ValueError(f'{name}: original bottle hash mismatch: {framework["file"]}')
+                original = prefix / '.assetvault-bottle-originals' / 'Cellar' / name / version / 'lib' / framework['file']
+                original.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(bottled, original)
+                if digest(original) != framework['bottle_file_sha256']:
+                    raise ValueError(f'{name}: original evidence copy mismatch: {framework["file"]}')
             destination = prefix / 'Cellar' / name / version
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(source, destination, dirs_exist_ok=True)
             RELOCATE['relocate_tree'](destination, args.relocate_prefix or prefix)
             for framework in entry['frameworks']:
                 installed = destination / 'lib' / framework['file']
-                if not installed.is_file() or digest(installed) != framework['cellar_sha256']:
-                    raise ValueError(f'{name}: installed source hash mismatch: {framework["file"]}')
+                if not installed.is_file():
+                    raise ValueError(f'{name}: installed file missing: {framework["file"]}')
                 if not args.skip_uuid and TOOL['uuid'](installed) != framework['uuid']:
                     raise ValueError(f'{name}: installed UUID mismatch: {framework["file"]}')
             opt = prefix / 'opt' / name

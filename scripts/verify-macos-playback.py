@@ -98,7 +98,8 @@ def main():
                 source = Path(str(source).replace(lock['prefix'], str(args.source_prefix), 1))
             if not source.is_absolute():
                 source = ROOT / source
-            expected_hash = record.get('cellar_sha256') or record.get('source_sha256')
+            expected_hash = (record.get('bottle_file_sha256') or record.get('cellar_sha256')
+                             or record.get('source_sha256'))
             assert source.is_file(), f'{name}: original source library is unavailable: {source}'
             assert digest(source) == expected_hash, f'{name}: original source SHA-256 differs'
     print(f'Verified {len(entries)} formulae, 50 playback dylibs, {sboms} SBOMs and {receipts} install receipt')

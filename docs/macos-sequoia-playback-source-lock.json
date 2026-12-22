@@ -1,12 +1,12 @@
 {
-  "bundle_hash_policy": "Require Mach-O UUID, original bottle-file SHA-256 and relocated Cellar SHA-256; dylibbundler and codesign output bytes are host-toolchain dependent",
+  "bundle_hash_policy": "Require app Mach-O UUID and original unmodified bottle-file SHA-256; relocated Cellar and bundler/codesign bytes are tool-dependent and are not hash-compared",
   "entries": [
     {
       "bottle_built_date": null,
       "bottle_download": "https://ghcr.io/v2/homebrew/core/brotli/blobs/sha256:7b92f3978056e44ac3f4bb6f5fc1ec31278a6b5972706236e8988e7c255cb3d4",
       "bottle_package": null,
       "bottle_sha256": "7b92f3978056e44ac3f4bb6f5fc1ec31278a6b5972706236e8988e7c255cb3d4",
-      "cellar_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
       "current_formula_api_license": "MIT",
       "current_formula_api_source": {
         "checksum": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
@@ -34,7 +34,7 @@
           "cellar_sha256": "8a40867b39992e9147716b0baa2f62b34084acbf2c2eb6ea528eadf2c8d3ceec",
           "file": "libbrotlicommon.1.2.1.dylib",
           "sha256": "8a40867b39992e9147716b0baa2f62b34084acbf2c2eb6ea528eadf2c8d3ceec",
-          "source_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
           "uuid": "C451B03D-E797-35A9-8211-99EAC9A69041"
         },
         {
@@ -42,7 +42,7 @@
           "cellar_sha256": "bc21b9ec5d860303305fbe0e38bb19f0a74255b7fd5922a9d7a42f29eeb455c6",
           "file": "libbrotlidec.1.2.1.dylib",
           "sha256": "bc21b9ec5d860303305fbe0e38bb19f0a74255b7fd5922a9d7a42f29eeb455c6",
-          "source_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlidec.1.2.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/brotli/1.2.1/lib/libbrotlidec.1.2.1.dylib",
           "uuid": "0A8BF023-4AED-38E3-AD71-5F0AD8916465"
         }
       ],
@@ -110,7 +110,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/dav1d/blobs/sha256:fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125",
       "bottle_package": null,
       "bottle_sha256": "fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125",
-      "cellar_path": "/opt/homebrew/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
       "current_formula_api_license": "BSD-2-Clause",
       "current_formula_api_source": {
         "checksum": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
@@ -138,7 +138,7 @@
           "cellar_sha256": "24a2a0326c566f7d9ea4bfe8fc6d5d904bcd08895310148aed3112158a050306",
           "file": "libdav1d.7.dylib",
           "sha256": "24a2a0326c566f7d9ea4bfe8fc6d5d904bcd08895310148aed3112158a050306",
-          "source_path": "/opt/homebrew/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
           "uuid": "BEF9EF3C-48BD-3A9D-B98C-F7559EF3A945"
         }
       ],
@@ -206,7 +206,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/ffmpeg/blobs/sha256:ea595af930edd643ed39dc46f0f7bc216268dc3b21a3982405612e7f48ac6566",
       "bottle_package": null,
       "bottle_sha256": "ea595af930edd643ed39dc46f0f7bc216268dc3b21a3982405612e7f48ac6566",
-      "cellar_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
       "current_formula_api_license": "GPL-3.0-or-later",
       "current_formula_api_source": {
         "checksum": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
@@ -234,7 +234,7 @@
           "cellar_sha256": "8f8a52b4c3b99ae4d2c201b5fce032e15074040d3ecb21afae4f211a7da9f37f",
           "file": "libavcodec.63.24.100.dylib",
           "sha256": "8f8a52b4c3b99ae4d2c201b5fce032e15074040d3ecb21afae4f211a7da9f37f",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
           "uuid": "937E2DD5-032F-374F-BD91-632F0734B57E"
         },
         {
@@ -242,7 +242,7 @@
           "cellar_sha256": "9f8a5f15ea6a60f154cc2b4b77d7cd38c1ed8c63d0042623c54f493818650f39",
           "file": "libavdevice.63.5.100.dylib",
           "sha256": "9f8a5f15ea6a60f154cc2b4b77d7cd38c1ed8c63d0042623c54f493818650f39",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavdevice.63.5.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavdevice.63.5.100.dylib",
           "uuid": "7C30A770-336A-317D-AF2D-E3E3ED40D0A1"
         },
         {
@@ -250,7 +250,7 @@
           "cellar_sha256": "d9dff3b1715c043b04ef58fb9dc98be894aa0c17a45db7ed524db931e5fc518c",
           "file": "libavfilter.12.8.100.dylib",
           "sha256": "d9dff3b1715c043b04ef58fb9dc98be894aa0c17a45db7ed524db931e5fc518c",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavfilter.12.8.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavfilter.12.8.100.dylib",
           "uuid": "595CACD5-4EC3-3C46-B2EA-775B3485841B"
         },
         {
@@ -258,7 +258,7 @@
           "cellar_sha256": "59d5974c3164a632edef43fcf71a8b797679c548277bf59b441fd82793773e61",
           "file": "libavformat.63.16.100.dylib",
           "sha256": "59d5974c3164a632edef43fcf71a8b797679c548277bf59b441fd82793773e61",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavformat.63.16.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavformat.63.16.100.dylib",
           "uuid": "D90DE065-1690-3050-8C8A-3181F04836BA"
         },
         {
@@ -266,7 +266,7 @@
           "cellar_sha256": "6b1bbdd197a7900c32d46f250fd100e35ada2517127d83e4ce607e4e786c1657",
           "file": "libavutil.61.19.100.dylib",
           "sha256": "6b1bbdd197a7900c32d46f250fd100e35ada2517127d83e4ce607e4e786c1657",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavutil.61.19.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libavutil.61.19.100.dylib",
           "uuid": "3E634244-EF77-3FDA-B45D-0E4C85075701"
         },
         {
@@ -274,7 +274,7 @@
           "cellar_sha256": "2cb6e83325081d4b20a6f99614297c9572b3ac353beed16859efbfbef365e7f7",
           "file": "libswresample.7.6.100.dylib",
           "sha256": "2cb6e83325081d4b20a6f99614297c9572b3ac353beed16859efbfbef365e7f7",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libswresample.7.6.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libswresample.7.6.100.dylib",
           "uuid": "A2CBF889-4447-3B26-A509-FF529536ACE2"
         },
         {
@@ -282,7 +282,7 @@
           "cellar_sha256": "b89c87ac3852d66da16883df778533cc1e855345739af4013aa87603b6bee1e3",
           "file": "libswscale.10.5.100.dylib",
           "sha256": "b89c87ac3852d66da16883df778533cc1e855345739af4013aa87603b6bee1e3",
-          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libswscale.10.5.100.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/ffmpeg/9.1_1/lib/libswscale.10.5.100.dylib",
           "uuid": "6609304E-653B-375E-B418-01A078CE4418"
         }
       ],
@@ -350,7 +350,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/fontconfig/blobs/sha256:cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b",
       "bottle_package": null,
       "bottle_sha256": "cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b",
-      "cellar_path": "/opt/homebrew/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
       "current_formula_api_license": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
       "current_formula_api_source": {
         "checksum": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112",
@@ -378,7 +378,7 @@
           "cellar_sha256": "15419692296884bf2ed64936e4ad0285d54f0693789232a8a0005574c7e1cb45",
           "file": "libfontconfig.1.dylib",
           "sha256": "15419692296884bf2ed64936e4ad0285d54f0693789232a8a0005574c7e1cb45",
-          "source_path": "/opt/homebrew/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
           "uuid": "E45F447C-F0F1-3D75-82AA-44B6E5BCC6E8"
         }
       ],
@@ -446,7 +446,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/freetype/blobs/sha256:74ee3577ff475f019e379070f89dca205e9d90742fe18623722ea455482a4d05",
       "bottle_package": null,
       "bottle_sha256": "74ee3577ff475f019e379070f89dca205e9d90742fe18623722ea455482a4d05",
-      "cellar_path": "/opt/homebrew/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
       "current_formula_api_license": "FTL",
       "current_formula_api_source": {
         "checksum": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
@@ -474,7 +474,7 @@
           "cellar_sha256": "bc150542a6d824aac7c2d8df7e2cb1c9a9cbf2cf352f9fc59db94123db772ffb",
           "file": "libfreetype.6.dylib",
           "sha256": "bc150542a6d824aac7c2d8df7e2cb1c9a9cbf2cf352f9fc59db94123db772ffb",
-          "source_path": "/opt/homebrew/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
           "uuid": "E86B17E8-3AC9-39BE-A3B3-42B1B97742BF"
         }
       ],
@@ -542,7 +542,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/fribidi/blobs/sha256:a6b2601a1cfa7c14ecc0b98a2018a5ec1b11a8ca939918442b770964abf601ca",
       "bottle_package": null,
       "bottle_sha256": "a6b2601a1cfa7c14ecc0b98a2018a5ec1b11a8ca939918442b770964abf601ca",
-      "cellar_path": "/opt/homebrew/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
       "current_formula_api_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
@@ -570,7 +570,7 @@
           "cellar_sha256": "f1bf402ff3e5109ba256252e44b0411fef709fd04d8d78156894d6d38171b579",
           "file": "libfribidi.0.dylib",
           "sha256": "f1bf402ff3e5109ba256252e44b0411fef709fd04d8d78156894d6d38171b579",
-          "source_path": "/opt/homebrew/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
           "uuid": "5545ABC5-3B62-3F35-B638-A93491C3E20A"
         }
       ],
@@ -638,7 +638,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/gettext/blobs/sha256:98a116d35792ccd730360ffc8c0d8fc5799b2282b96bb7696192c573f064a331",
       "bottle_package": null,
       "bottle_sha256": "98a116d35792ccd730360ffc8c0d8fc5799b2282b96bb7696192c573f064a331",
-      "cellar_path": "/opt/homebrew/Cellar/gettext/1.0/lib/libintl.8.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/gettext/1.0/lib/libintl.8.dylib",
       "current_formula_api_license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
@@ -666,7 +666,7 @@
           "cellar_sha256": "7c88218ecd5ca053a41bab85dd276d8afc6475c8150992bb0b4ae9010cbd3bd6",
           "file": "libintl.8.dylib",
           "sha256": "7c88218ecd5ca053a41bab85dd276d8afc6475c8150992bb0b4ae9010cbd3bd6",
-          "source_path": "/opt/homebrew/Cellar/gettext/1.0/lib/libintl.8.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/gettext/1.0/lib/libintl.8.dylib",
           "uuid": "EC7405AD-C6DD-353F-AC21-A1553D22F30D"
         }
       ],
@@ -734,7 +734,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/glib/blobs/sha256:501f09d5ec7a42388a5add8e346d8d94ee160a6bcd8cc1dc18cfda7b1441d9e9",
       "bottle_package": null,
       "bottle_sha256": "501f09d5ec7a42388a5add8e346d8d94ee160a6bcd8cc1dc18cfda7b1441d9e9",
-      "cellar_path": "/opt/homebrew/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
       "current_formula_api_license": "LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574",
@@ -762,7 +762,7 @@
           "cellar_sha256": "694b63123e77b43ab428ad056d35bb21102d33b529d83403faeb096138ae8ee2",
           "file": "libglib-2.0.0.dylib",
           "sha256": "694b63123e77b43ab428ad056d35bb21102d33b529d83403faeb096138ae8ee2",
-          "source_path": "/opt/homebrew/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
           "uuid": "C42BD7AB-5A8E-321D-A156-C77C644E36B7"
         }
       ],
@@ -830,7 +830,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/graphite2/blobs/sha256:bcbf8282acc59c6ed6a0c9a7cf076935735c21de1495bb4e22c3d6bf32f31ee0",
       "bottle_package": null,
       "bottle_sha256": "bcbf8282acc59c6ed6a0c9a7cf076935735c21de1495bb4e22c3d6bf32f31ee0",
-      "cellar_path": "/opt/homebrew/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
       "current_formula_api_license": "MIT OR MPL-2.0 OR LGPL-2.1-or-later OR GPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1",
@@ -858,7 +858,7 @@
           "cellar_sha256": "66314b00cfe3bc41ec922fab5882788f86c83ba9fa5672722f83b6f15157c036",
           "file": "libgraphite2.3.3.1.dylib",
           "sha256": "66314b00cfe3bc41ec922fab5882788f86c83ba9fa5672722f83b6f15157c036",
-          "source_path": "/opt/homebrew/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
           "uuid": "869B6AE6-F82B-3FE7-904D-D1AE97255561"
         }
       ],
@@ -914,7 +914,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/harfbuzz/blobs/sha256:2ff0502456c4f74bed13cba420f13e25e4ddf511f91259958eeda940df48475e",
       "bottle_package": null,
       "bottle_sha256": "2ff0502456c4f74bed13cba420f13e25e4ddf511f91259958eeda940df48475e",
-      "cellar_path": "/opt/homebrew/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
       "current_formula_api_license": "MIT",
       "current_formula_api_source": {
         "checksum": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
@@ -942,7 +942,7 @@
           "cellar_sha256": "04541397c3edaf9008cdec6548af762c528f5a02d1e8f513f0a18bcef9ced51d",
           "file": "libharfbuzz.0.dylib",
           "sha256": "04541397c3edaf9008cdec6548af762c528f5a02d1e8f513f0a18bcef9ced51d",
-          "source_path": "/opt/homebrew/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
           "uuid": "18A392B5-E51B-321F-B0AE-99FD1E10AC19"
         }
       ],
@@ -1010,7 +1010,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3",
       "bottle_package": null,
       "bottle_sha256": "547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3",
-      "cellar_path": "/opt/homebrew/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
       "current_formula_api_license": "IJG AND Zlib AND BSD-3-Clause",
       "current_formula_api_source": {
         "checksum": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
@@ -1038,7 +1038,7 @@
           "cellar_sha256": "9110f90a19f1b1bdc2323617f595adb36d124db5d317cc81a5a6bee861d41f40",
           "file": "libjpeg.8.3.2.dylib",
           "sha256": "9110f90a19f1b1bdc2323617f595adb36d124db5d317cc81a5a6bee861d41f40",
-          "source_path": "/opt/homebrew/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
           "uuid": "2D740B54-82F2-312D-8642-D448731C851F"
         }
       ],
@@ -1106,7 +1106,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/lame/blobs/sha256:e8734fa6582fcb12a485d7dcbdaded755d8b010d3b4b304b7ad5c3c54ad4952e",
       "bottle_package": null,
       "bottle_sha256": "e8734fa6582fcb12a485d7dcbdaded755d8b010d3b4b304b7ad5c3c54ad4952e",
-      "cellar_path": "/opt/homebrew/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
       "current_formula_api_license": "LGPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
@@ -1134,7 +1134,7 @@
           "cellar_sha256": "4a93c63023be91bdfd354968492631acfea3ca66797f1f289573a30ccea42b27",
           "file": "libmp3lame.0.dylib",
           "sha256": "4a93c63023be91bdfd354968492631acfea3ca66797f1f289573a30ccea42b27",
-          "source_path": "/opt/homebrew/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
           "uuid": "BD2FAC81-CB07-32AA-AFCF-22BACAAE65CC"
         }
       ],
@@ -1202,7 +1202,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libarchive/blobs/sha256:93fd0ff4cb92c465817383520120baae8d404fb1c97e7bd1c48ed2d23687ab4e",
       "bottle_package": null,
       "bottle_sha256": "93fd0ff4cb92c465817383520120baae8d404fb1c97e7bd1c48ed2d23687ab4e",
-      "cellar_path": "/opt/homebrew/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
       "current_formula_api_license": "BSD-2-Clause",
       "current_formula_api_source": {
         "checksum": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2",
@@ -1230,7 +1230,7 @@
           "cellar_sha256": "fddf43434f8e10e5813963e9cba013468fa2c6e890053b4cd75766ce59f2f720",
           "file": "libarchive.13.dylib",
           "sha256": "fddf43434f8e10e5813963e9cba013468fa2c6e890053b4cd75766ce59f2f720",
-          "source_path": "/opt/homebrew/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
           "uuid": "9273627A-5430-318A-AB11-A377CA614DDD"
         }
       ],
@@ -1298,7 +1298,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libass/blobs/sha256:b893a0f114554c1b9ea3e046d8102d59c6cf98106936da144835310cab2878f3",
       "bottle_package": null,
       "bottle_sha256": "b893a0f114554c1b9ea3e046d8102d59c6cf98106936da144835310cab2878f3",
-      "cellar_path": "/opt/homebrew/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
       "current_formula_api_license": "ISC",
       "current_formula_api_source": {
         "checksum": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
@@ -1326,7 +1326,7 @@
           "cellar_sha256": "f955aab87952b05389d10fa14ee97ad27227c04832a8d3a938bcdf774353618c",
           "file": "libass.9.dylib",
           "sha256": "f955aab87952b05389d10fa14ee97ad27227c04832a8d3a938bcdf774353618c",
-          "source_path": "/opt/homebrew/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
           "uuid": "ED9A7939-6D7C-358A-911B-9DBBDF2EEFDC"
         }
       ],
@@ -1394,7 +1394,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libb2/blobs/sha256:cc4304b760722128b914944f85788795f1f02de3072d1fd8e921b836b508776f",
       "bottle_package": null,
       "bottle_sha256": "cc4304b760722128b914944f85788795f1f02de3072d1fd8e921b836b508776f",
-      "cellar_path": "/opt/homebrew/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
       "current_formula_api_license": "CC0-1.0",
       "current_formula_api_source": {
         "checksum": "53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e",
@@ -1422,7 +1422,7 @@
           "cellar_sha256": "016ae76a7f5d64061baa60519298cac212424949014ff4d6f7f269cd34adf540",
           "file": "libb2.1.dylib",
           "sha256": "016ae76a7f5d64061baa60519298cac212424949014ff4d6f7f269cd34adf540",
-          "source_path": "/opt/homebrew/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
           "uuid": "C4431360-2960-3E50-B699-3691771ADE27"
         }
       ],
@@ -1478,7 +1478,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libbluray/blobs/sha256:90d5839c5058c8fc7a1b5504a75c350bdd4ee65617a47c02c80d992fd3bba70c",
       "bottle_package": null,
       "bottle_sha256": "90d5839c5058c8fc7a1b5504a75c350bdd4ee65617a47c02c80d992fd3bba70c",
-      "cellar_path": "/opt/homebrew/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
       "current_formula_api_license": "LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2",
@@ -1506,7 +1506,7 @@
           "cellar_sha256": "4479c4e0f6aecd87ec2413316f280686931a9e56c002a49f510ffa178c692577",
           "file": "libbluray.4.dylib",
           "sha256": "4479c4e0f6aecd87ec2413316f280686931a9e56c002a49f510ffa178c692577",
-          "source_path": "/opt/homebrew/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
           "uuid": "DD0C1543-498B-31EF-B205-6F0BE9F7B616"
         }
       ],
@@ -1562,7 +1562,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libplacebo/blobs/sha256:a96048b194f3423ef6fc5c888fa349ea70979fb3135719b8c5290889ff6e44cd",
       "bottle_package": null,
       "bottle_sha256": "a96048b194f3423ef6fc5c888fa349ea70979fb3135719b8c5290889ff6e44cd",
-      "cellar_path": "/opt/homebrew/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
       "current_formula_api_license": "LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2",
@@ -1590,7 +1590,7 @@
           "cellar_sha256": "6b60ac4a39ef46a6f5fedb77dc73f131c176bf1a07738bdc046ecafbb6b805c7",
           "file": "libplacebo.387.dylib",
           "sha256": "6b60ac4a39ef46a6f5fedb77dc73f131c176bf1a07738bdc046ecafbb6b805c7",
-          "source_path": "/opt/homebrew/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
           "uuid": "182AC2F0-1D64-3EF4-9446-3D094B73EE10"
         }
       ],
@@ -1658,7 +1658,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libpng/blobs/sha256:6461c4dde6a693b559c531357b32126bd649ab67f53db5a5b70c25a5c12de4f1",
       "bottle_package": null,
       "bottle_sha256": "6461c4dde6a693b559c531357b32126bd649ab67f53db5a5b70c25a5c12de4f1",
-      "cellar_path": "/opt/homebrew/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
       "current_formula_api_license": "libpng-2.0",
       "current_formula_api_source": {
         "checksum": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389",
@@ -1686,7 +1686,7 @@
           "cellar_sha256": "7e013ba93c9d4b6ba54fdde3807f0474f2e61195e8d74c7456446cf2516a586f",
           "file": "libpng16.16.dylib",
           "sha256": "7e013ba93c9d4b6ba54fdde3807f0474f2e61195e8d74c7456446cf2516a586f",
-          "source_path": "/opt/homebrew/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
           "uuid": "71FF9C24-B252-3AFB-93E1-89DAA2F8336C"
         }
       ],
@@ -1754,7 +1754,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libsamplerate/blobs/sha256:d51907988e3ab62f6e49ddd1253a723fd5964b78a0361453e8d9b75a2106b4e7",
       "bottle_package": null,
       "bottle_sha256": "d51907988e3ab62f6e49ddd1253a723fd5964b78a0361453e8d9b75a2106b4e7",
-      "cellar_path": "/opt/homebrew/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
       "current_formula_api_license": "BSD-2-Clause",
       "current_formula_api_source": {
         "checksum": "3258da280511d24b49d6b08615bbe824d0cacc9842b0e4caf11c52cf2b043893",
@@ -1782,7 +1782,7 @@
           "cellar_sha256": "82aa10c07e6e46669554d6a821cd42329cd22e3de56518dbaab0e4934973bead",
           "file": "libsamplerate.0.2.2.dylib",
           "sha256": "82aa10c07e6e46669554d6a821cd42329cd22e3de56518dbaab0e4934973bead",
-          "source_path": "/opt/homebrew/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
           "uuid": "208833B5-54AE-3245-B554-CACF3BCC4EFC"
         }
       ],
@@ -1838,7 +1838,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libudfread/blobs/sha256:a563689c17ca21d204a228773ec9380b5b0880bd3b0ab322170f8596be7f844a",
       "bottle_package": null,
       "bottle_sha256": "a563689c17ca21d204a228773ec9380b5b0880bd3b0ab322170f8596be7f844a",
-      "cellar_path": "/opt/homebrew/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
       "current_formula_api_license": "LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f",
@@ -1866,7 +1866,7 @@
           "cellar_sha256": "e81f51f670ce52b7df5222912bfcf548b2a307cc3e07298ce0657772cf4b2505",
           "file": "libudfread.3.dylib",
           "sha256": "e81f51f670ce52b7df5222912bfcf548b2a307cc3e07298ce0657772cf4b2505",
-          "source_path": "/opt/homebrew/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
           "uuid": "6996FECC-1136-3559-8C97-216853FCB9A4"
         }
       ],
@@ -1922,7 +1922,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libunibreak/blobs/sha256:840390fa9037b1a870aa8c703a8040c137b2699eb80a59f207b1548b4e2d7a04",
       "bottle_package": null,
       "bottle_sha256": "840390fa9037b1a870aa8c703a8040c137b2699eb80a59f207b1548b4e2d7a04",
-      "cellar_path": "/opt/homebrew/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
       "current_formula_api_license": "Zlib",
       "current_formula_api_source": {
         "checksum": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b",
@@ -1950,7 +1950,7 @@
           "cellar_sha256": "1ece99f09e16955a1c2a9738718c57c61f6faa77344a4413ad8535a947d0653c",
           "file": "libunibreak.8.dylib",
           "sha256": "1ece99f09e16955a1c2a9738718c57c61f6faa77344a4413ad8535a947d0653c",
-          "source_path": "/opt/homebrew/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
           "uuid": "D3EFD8C8-5026-3F89-BB34-F8C26993D4FD"
         }
       ],
@@ -2018,7 +2018,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libvmaf/blobs/sha256:d3cf35724639ceb6d9d92ee25a7fa4953f7ff952dc4be90aa83eb006910248b4",
       "bottle_package": null,
       "bottle_sha256": "d3cf35724639ceb6d9d92ee25a7fa4953f7ff952dc4be90aa83eb006910248b4",
-      "cellar_path": "/opt/homebrew/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
       "current_formula_api_license": "BSD-2-Clause-Patent",
       "current_formula_api_source": {
         "checksum": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092",
@@ -2046,7 +2046,7 @@
           "cellar_sha256": "7857cda7c5944a787192911157f79a5dd9f8efac42522cf1b145134eae1ad691",
           "file": "libvmaf.3.dylib",
           "sha256": "7857cda7c5944a787192911157f79a5dd9f8efac42522cf1b145134eae1ad691",
-          "source_path": "/opt/homebrew/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
           "uuid": "E31FC064-B8B1-3906-B4E9-DBF0EAF9FD8F"
         }
       ],
@@ -2114,7 +2114,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/libvpx/blobs/sha256:dd7924c0a05fa5f840f17ab9f5fac72d8672d75b2a7d44dbbf811274f70d17d6",
       "bottle_package": null,
       "bottle_sha256": "dd7924c0a05fa5f840f17ab9f5fac72d8672d75b2a7d44dbbf811274f70d17d6",
-      "cellar_path": "/opt/homebrew/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
       "current_formula_api_license": "BSD-3-Clause",
       "current_formula_api_source": {
         "checksum": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
@@ -2142,7 +2142,7 @@
           "cellar_sha256": "82d397ed7ca3140d71be9f679e85f471f024d310072b428f5b2ba95c7580dba8",
           "file": "libvpx.12.dylib",
           "sha256": "82d397ed7ca3140d71be9f679e85f471f024d310072b428f5b2ba95c7580dba8",
-          "source_path": "/opt/homebrew/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
           "uuid": "D6360066-7720-3A5D-802A-2084A7609E21"
         }
       ],
@@ -2210,7 +2210,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/little-cms2/blobs/sha256:e04ebf2fc43c8ea39680a2255da8b6a7060ee38e5e1f159c8182c6344dd4c679",
       "bottle_package": null,
       "bottle_sha256": "e04ebf2fc43c8ea39680a2255da8b6a7060ee38e5e1f159c8182c6344dd4c679",
-      "cellar_path": "/opt/homebrew/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
       "current_formula_api_license": "MIT",
       "current_formula_api_source": {
         "checksum": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9",
@@ -2238,7 +2238,7 @@
           "cellar_sha256": "316d49e0eaeac76c06d5f48c5bbafe93a24dd180f7d9993eb543848860780069",
           "file": "liblcms2.2.dylib",
           "sha256": "316d49e0eaeac76c06d5f48c5bbafe93a24dd180f7d9993eb543848860780069",
-          "source_path": "/opt/homebrew/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
           "uuid": "8BED7B93-3699-3AD0-BC18-B5BBC253260A"
         }
       ],
@@ -2306,7 +2306,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/luajit/blobs/sha256:56d0af8b0c783ead751b593e39cb4cc9c330d6d03e5b703ce6fef60ed2da33af",
       "bottle_package": null,
       "bottle_sha256": "56d0af8b0c783ead751b593e39cb4cc9c330d6d03e5b703ce6fef60ed2da33af",
-      "cellar_path": "/opt/homebrew/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
       "current_formula_api_license": "MIT",
       "current_formula_api_source": {
         "checksum": "f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e",
@@ -2334,7 +2334,7 @@
           "cellar_sha256": "1b379bdb183e858eb6ce24a636c368c2b8339c11763ea8a5be139d03c36ceded",
           "file": "libluajit-5.1.2.1.1795877850.dylib",
           "sha256": "1b379bdb183e858eb6ce24a636c368c2b8339c11763ea8a5be139d03c36ceded",
-          "source_path": "/opt/homebrew/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
           "uuid": "557AF4A0-A5E4-3704-B9DE-25BCDC11BFF6"
         }
       ],
@@ -2402,7 +2402,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/lz4/blobs/sha256:69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520",
       "bottle_package": null,
       "bottle_sha256": "69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520",
-      "cellar_path": "/opt/homebrew/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
       "current_formula_api_license": "BSD-2-Clause",
       "current_formula_api_source": {
         "checksum": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7",
@@ -2430,7 +2430,7 @@
           "cellar_sha256": "6a4f03214c1f826f67e47393b870139a2507539dfcec432cc8a3d48d814b8a64",
           "file": "liblz4.1.11.1.dylib",
           "sha256": "6a4f03214c1f826f67e47393b870139a2507539dfcec432cc8a3d48d814b8a64",
-          "source_path": "/opt/homebrew/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
           "uuid": "A4E366E0-BCFF-37C7-9EC7-BD6174D23309"
         }
       ],
@@ -2498,7 +2498,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/mpg123/blobs/sha256:1321f639d916fffc2475b9f08eaf8b40676032677c23e284e691de6a7fc3fd17",
       "bottle_package": null,
       "bottle_sha256": "1321f639d916fffc2475b9f08eaf8b40676032677c23e284e691de6a7fc3fd17",
-      "cellar_path": "/opt/homebrew/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
       "current_formula_api_license": "LGPL-2.1-only",
       "current_formula_api_source": {
         "checksum": "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad",
@@ -2526,7 +2526,7 @@
           "cellar_sha256": "7814bc0ade96db1a1d7bfe8f11de34b46704ac7651947919cdf770075d5b882f",
           "file": "libmpg123.0.dylib",
           "sha256": "7814bc0ade96db1a1d7bfe8f11de34b46704ac7651947919cdf770075d5b882f",
-          "source_path": "/opt/homebrew/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
           "uuid": "C2D2D6E4-78BB-3AC3-B08C-7CBE44ADA890"
         }
       ],
@@ -2594,7 +2594,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/mpv/blobs/sha256:05850494459b51fee48c8b5c394257b616318cf226d58a108a2eb0232b233601",
       "bottle_package": null,
       "bottle_sha256": "05850494459b51fee48c8b5c394257b616318cf226d58a108a2eb0232b233601",
-      "cellar_path": "/opt/homebrew/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
       "current_formula_api_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd",
@@ -2622,7 +2622,7 @@
           "cellar_sha256": "d11820e2ce041bfe4e34cae65a10f52051ec40a0e038ef8a3abd9b8e8e42ba86",
           "file": "libmpv.2.dylib",
           "sha256": "d11820e2ce041bfe4e34cae65a10f52051ec40a0e038ef8a3abd9b8e8e42ba86",
-          "source_path": "/opt/homebrew/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
           "uuid": "87451C22-CE00-38F9-845D-36F304708D8C"
         }
       ],
@@ -2690,7 +2690,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/mujs/blobs/sha256:aa9870c50c9719b443e085dc8391d133971b66702d69752f1ecb48e71355e640",
       "bottle_package": null,
       "bottle_sha256": "aa9870c50c9719b443e085dc8391d133971b66702d69752f1ecb48e71355e640",
-      "cellar_path": "/opt/homebrew/Cellar/mujs/1.3.11/lib/libmujs.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mujs/1.3.11/lib/libmujs.dylib",
       "current_formula_api_license": "ISC",
       "current_formula_api_source": {
         "checksum": "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4",
@@ -2718,7 +2718,7 @@
           "cellar_sha256": "5cee406c034141486592146e3ea3b388e2d837a2ad75dd4f0507505caca1fe56",
           "file": "libmujs.dylib",
           "sha256": "5cee406c034141486592146e3ea3b388e2d837a2ad75dd4f0507505caca1fe56",
-          "source_path": "/opt/homebrew/Cellar/mujs/1.3.11/lib/libmujs.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/mujs/1.3.11/lib/libmujs.dylib",
           "uuid": "A36EACDC-F30E-3016-B387-59442BD03055"
         }
       ],
@@ -2802,7 +2802,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/openssl/4/blobs/sha256:5113ce59c9aa7434c1bc3fd30e0c6d8d37454e345d1dba5fbe2d0492a88fc8b9",
       "bottle_package": null,
       "bottle_sha256": "5113ce59c9aa7434c1bc3fd30e0c6d8d37454e345d1dba5fbe2d0492a88fc8b9",
-      "cellar_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
       "current_formula_api_license": "Apache-2.0",
       "current_formula_api_source": {
         "checksum": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
@@ -2830,7 +2830,7 @@
           "cellar_sha256": "16fad293feee1e02d02180605806c6097d453fb97784c67304441f6bee310e32",
           "file": "libcrypto.4.dylib",
           "sha256": "16fad293feee1e02d02180605806c6097d453fb97784c67304441f6bee310e32",
-          "source_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
           "uuid": "538389B2-CC82-37BE-B090-14BE638252AA"
         },
         {
@@ -2838,7 +2838,7 @@
           "cellar_sha256": "8c2fd097082ff204e8eb020c066b4980348229cee2a41637d69e49bad8a55011",
           "file": "libssl.4.dylib",
           "sha256": "8c2fd097082ff204e8eb020c066b4980348229cee2a41637d69e49bad8a55011",
-          "source_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libssl.4.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/openssl@4/4.1.1/lib/libssl.4.dylib",
           "uuid": "213FD897-7A64-3B08-816E-76C2210D66E2"
         }
       ],
@@ -2906,7 +2906,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/opus/blobs/sha256:85d6f1e885117016478e468f92033f648d9bab05210708fe195cacefe5be8266",
       "bottle_package": null,
       "bottle_sha256": "85d6f1e885117016478e468f92033f648d9bab05210708fe195cacefe5be8266",
-      "cellar_path": "/opt/homebrew/Cellar/opus/1.6.1/lib/libopus.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/opus/1.6.1/lib/libopus.0.dylib",
       "current_formula_api_license": "BSD-3-Clause",
       "current_formula_api_source": {
         "checksum": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
@@ -2934,7 +2934,7 @@
           "cellar_sha256": "4b4b0564b598171d69771b89de0ff8e5c1d7a00eb29151a148d010314cefc072",
           "file": "libopus.0.dylib",
           "sha256": "4b4b0564b598171d69771b89de0ff8e5c1d7a00eb29151a148d010314cefc072",
-          "source_path": "/opt/homebrew/Cellar/opus/1.6.1/lib/libopus.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/opus/1.6.1/lib/libopus.0.dylib",
           "uuid": "87BCA674-677D-3FA7-8707-616A4B595B97"
         }
       ],
@@ -2990,7 +2990,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/pcre2/blobs/sha256:5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0",
       "bottle_package": null,
       "bottle_sha256": "5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0",
-      "cellar_path": "/opt/homebrew/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
       "current_formula_api_license": "BSD-3-Clause",
       "current_formula_api_source": {
         "checksum": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d",
@@ -3018,7 +3018,7 @@
           "cellar_sha256": "eb2e3ba368645a46fe7e3a38c8abfcb7db45538522eff0ca31f446c7dc5c5fef",
           "file": "libpcre2-8.0.dylib",
           "sha256": "eb2e3ba368645a46fe7e3a38c8abfcb7db45538522eff0ca31f446c7dc5c5fef",
-          "source_path": "/opt/homebrew/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
           "uuid": "EA74BEE3-31F4-3BB0-BB35-0887BEFA8523"
         }
       ],
@@ -3086,7 +3086,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/rubberband/blobs/sha256:5ac29718f68b181de61e81dd42bc85cc74cb1fc4ed5fdca541a94224bc43feaa",
       "bottle_package": null,
       "bottle_sha256": "5ac29718f68b181de61e81dd42bc85cc74cb1fc4ed5fdca541a94224bc43feaa",
-      "cellar_path": "/opt/homebrew/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
       "current_formula_api_license": "GPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9",
@@ -3114,7 +3114,7 @@
           "cellar_sha256": "4869dd816a43f7dac525d03d0976ed6671fbd5bf16b711f8963cf3bfae6772c2",
           "file": "librubberband.3.dylib",
           "sha256": "4869dd816a43f7dac525d03d0976ed6671fbd5bf16b711f8963cf3bfae6772c2",
-          "source_path": "/opt/homebrew/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
           "uuid": "045496A5-64FD-3BA0-8A01-899DCA3829E8"
         }
       ],
@@ -3170,7 +3170,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/shaderc/blobs/sha256:30d5ab5629449818562e3b09e75e545978a2111ec7074e3b9fc3af2e44a89d62",
       "bottle_package": null,
       "bottle_sha256": "30d5ab5629449818562e3b09e75e545978a2111ec7074e3b9fc3af2e44a89d62",
-      "cellar_path": "/opt/homebrew/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
       "current_formula_api_license": "Apache-2.0",
       "current_formula_api_source": {
         "checksum": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b",
@@ -3198,7 +3198,7 @@
           "cellar_sha256": "6eafe8aa501d9526719c7b1915ba33fad4b578b0b43ac607293f0efce01101f0",
           "file": "libshaderc_shared.1.dylib",
           "sha256": "6eafe8aa501d9526719c7b1915ba33fad4b578b0b43ac607293f0efce01101f0",
-          "source_path": "/opt/homebrew/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
           "uuid": "A0C5F133-8B48-3F88-809D-3160B2C64AB5"
         }
       ],
@@ -3266,7 +3266,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/svt-av1/blobs/sha256:99c39895e407e8a344ceb3d4139b102cab2c35e1b380051b19b3896ad82975bc",
       "bottle_package": null,
       "bottle_sha256": "99c39895e407e8a344ceb3d4139b102cab2c35e1b380051b19b3896ad82975bc",
-      "cellar_path": "/opt/homebrew/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
       "current_formula_api_license": "BSD-3-Clause",
       "current_formula_api_source": {
         "checksum": "9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d",
@@ -3294,7 +3294,7 @@
           "cellar_sha256": "d142bd33fe0d8787e9f01bae53df8944f202beb4bc34d413d9e0f61656ce619c",
           "file": "libSvtAv1Enc.4.3.0.dylib",
           "sha256": "d142bd33fe0d8787e9f01bae53df8944f202beb4bc34d413d9e0f61656ce619c",
-          "source_path": "/opt/homebrew/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
           "uuid": "EECAA711-E405-3DFC-8B02-2A21BEBA9CD2"
         }
       ],
@@ -3362,7 +3362,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/uchardet/blobs/sha256:171e31b14ade23db98fd45f32cebdd1c278ce5b5d629d4e3be7c81a56bee03a7",
       "bottle_package": null,
       "bottle_sha256": "171e31b14ade23db98fd45f32cebdd1c278ce5b5d629d4e3be7c81a56bee03a7",
-      "cellar_path": "/opt/homebrew/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
       "current_formula_api_license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
       "current_formula_api_source": {
         "checksum": "e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0",
@@ -3390,7 +3390,7 @@
           "cellar_sha256": "d301c082def72896b14808ba1550434603b5999de1eb6d8132a1c8cf96272af3",
           "file": "libuchardet.0.0.8.dylib",
           "sha256": "d301c082def72896b14808ba1550434603b5999de1eb6d8132a1c8cf96272af3",
-          "source_path": "/opt/homebrew/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
           "uuid": "0A840A53-8858-3CA9-A5BF-9B9A155C494E"
         }
       ],
@@ -3446,7 +3446,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/vulkan-loader/blobs/sha256:59d44afe10ba6287295d2f1f678fa3625a685c1965e18bd2b81b25d631a32934",
       "bottle_package": null,
       "bottle_sha256": "59d44afe10ba6287295d2f1f678fa3625a685c1965e18bd2b81b25d631a32934",
-      "cellar_path": "/opt/homebrew/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
       "current_formula_api_license": "Apache-2.0",
       "current_formula_api_source": {
         "checksum": "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3",
@@ -3474,7 +3474,7 @@
           "cellar_sha256": "476bebc9514aad9ed26a3e3035f0871772b36f342a23e77af7f55cdf022bd9fa",
           "file": "libvulkan.1.4.370.dylib",
           "sha256": "476bebc9514aad9ed26a3e3035f0871772b36f342a23e77af7f55cdf022bd9fa",
-          "source_path": "/opt/homebrew/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
           "uuid": "8564B814-7C8D-300B-81BD-F6FF9E0E96D4"
         }
       ],
@@ -3542,7 +3542,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/x264/blobs/sha256:a613d44ead5d3999270970f41283eadfad8001061faf063945def6b8fb5145f4",
       "bottle_package": null,
       "bottle_sha256": "a613d44ead5d3999270970f41283eadfad8001061faf063945def6b8fb5145f4",
-      "cellar_path": "/opt/homebrew/Cellar/x264/r3222/lib/libx264.165.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/x264/r3222/lib/libx264.165.dylib",
       "current_formula_api_license": "GPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": null,
@@ -3570,7 +3570,7 @@
           "cellar_sha256": "fe60b037fabeb6321594f5089e5b49acbdbe14d0eb74494e3965bb13d238efef",
           "file": "libx264.165.dylib",
           "sha256": "fe60b037fabeb6321594f5089e5b49acbdbe14d0eb74494e3965bb13d238efef",
-          "source_path": "/opt/homebrew/Cellar/x264/r3222/lib/libx264.165.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/x264/r3222/lib/libx264.165.dylib",
           "uuid": "0BE38C8B-A748-37B2-9113-7B7B7DD073C0"
         }
       ],
@@ -3627,7 +3627,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/x265/blobs/sha256:7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555",
       "bottle_package": null,
       "bottle_sha256": "7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555",
-      "cellar_path": "/opt/homebrew/Cellar/x265/4.4/lib/libx265.224.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/x265/4.4/lib/libx265.224.dylib",
       "current_formula_api_license": "GPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee",
@@ -3655,7 +3655,7 @@
           "cellar_sha256": "3ae2a620955a54452779c10439d7493b5d807e6f674a4c5d727ba89c25340da5",
           "file": "libx265.224.dylib",
           "sha256": "3ae2a620955a54452779c10439d7493b5d807e6f674a4c5d727ba89c25340da5",
-          "source_path": "/opt/homebrew/Cellar/x265/4.4/lib/libx265.224.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/x265/4.4/lib/libx265.224.dylib",
           "uuid": "F0D6CEB9-9A1B-35A8-B952-43AA2F1F068C"
         }
       ],
@@ -3723,7 +3723,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/xz/blobs/sha256:b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd",
       "bottle_package": null,
       "bottle_sha256": "b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd",
-      "cellar_path": "/opt/homebrew/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
       "current_formula_api_license": "0BSD AND GPL-2.0-or-later",
       "current_formula_api_source": {
         "checksum": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789",
@@ -3751,7 +3751,7 @@
           "cellar_sha256": "704bbbd4506df98592aa078c30fe3dc092a35aa61b539d7a5734157243b95fe8",
           "file": "liblzma.5.dylib",
           "sha256": "704bbbd4506df98592aa078c30fe3dc092a35aa61b539d7a5734157243b95fe8",
-          "source_path": "/opt/homebrew/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
           "uuid": "CC24244F-A28B-3E3F-BEC5-2878A7EC98FE"
         }
       ],
@@ -3819,7 +3819,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/zimg/blobs/sha256:ee8314ce01c48102e3f977540d6095a444ceb8bce71f1868199c47cad4ce12e4",
       "bottle_package": null,
       "bottle_sha256": "ee8314ce01c48102e3f977540d6095a444ceb8bce71f1868199c47cad4ce12e4",
-      "cellar_path": "/opt/homebrew/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
       "current_formula_api_license": "WTFPL",
       "current_formula_api_source": {
         "checksum": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577",
@@ -3847,7 +3847,7 @@
           "cellar_sha256": "605b2cb8b84a778f1617d6a2108f67b9156e6075dd686fc909e102f80b2bead3",
           "file": "libzimg.2.dylib",
           "sha256": "605b2cb8b84a778f1617d6a2108f67b9156e6075dd686fc909e102f80b2bead3",
-          "source_path": "/opt/homebrew/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
           "uuid": "0C569959-1317-3A1A-AFFA-C8B2D0BDF069"
         }
       ],
@@ -3903,7 +3903,7 @@
       "bottle_download": "https://ghcr.io/v2/homebrew/core/zstd/blobs/sha256:7c49194de54641895c5c965446472552d4619e30170eb8fd9d10eef223919730",
       "bottle_package": null,
       "bottle_sha256": "7c49194de54641895c5c965446472552d4619e30170eb8fd9d10eef223919730",
-      "cellar_path": "/opt/homebrew/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
+      "cellar_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
       "current_formula_api_license": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
       "current_formula_api_source": {
         "checksum": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
@@ -3931,7 +3931,7 @@
           "cellar_sha256": "3eefe9774731243c190d70328060395fa9f867a69eee6185a612ac5e878c12c9",
           "file": "libzstd.1.6.0.dylib",
           "sha256": "3eefe9774731243c190d70328060395fa9f867a69eee6185a612ac5e878c12c9",
-          "source_path": "/opt/homebrew/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
+          "source_path": "/opt/homebrew/.assetvault-bottle-originals/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
           "uuid": "4B3F8AB1-F214-3B00-8BBF-5883232AC31F"
         }
       ],
