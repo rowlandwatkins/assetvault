@@ -3,6 +3,15 @@
   "canonical_repo": "google/siglip2-base-patch16-256",
   "label_count": 140,
   "labels_bin_byte_identical": true,
+  "labels_cross_platform": {
+    "cosine_mean": 1.0,
+    "cosine_min": 0.9999999999999998,
+    "max_abs_max": 0.0,
+    "relative_l2_max": 0.0
+  },
+  "labels_deterministic": true,
+  "labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+  "reviewed_labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
   "text_fp32_vs_canonical": {
     "cosine_mean": 0.9999999999998059,
     "cosine_min": 0.9999999999994881,

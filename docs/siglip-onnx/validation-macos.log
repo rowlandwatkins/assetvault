@@ -1,0 +1,56 @@
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 994.65it/s]
+/Users/rowland/development/assetvault/scripts/export-siglip-onnx.py:88: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+exported /tmp/siglip-validation-mac/vision_model_fp16.onnx (186131935 bytes)
+/Users/rowland/development/assetvault/scripts/export-siglip-onnx.py:108: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+/private/tmp/av-onnx-venv/lib/python3.13/site-packages/transformers/models/siglip/modeling_siglip.py:303: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if seq_length > max_position_embedding:
+exported /tmp/siglip-validation-mac/text_model_fp32.onnx (1129450174 bytes)
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+quantized /tmp/siglip-validation-mac/text_model_int8.onnx (283512059 bytes)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+wrote 140 labels at dim 768 to /var/folders/xl/rllm5tj552n19pglnkx9r1x80000gn/T/siglip-labels-plf1i2eh/labels-a.bin
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+wrote 140 labels at dim 768 to /var/folders/xl/rllm5tj552n19pglnkx9r1x80000gn/T/siglip-labels-plf1i2eh/labels-b.bin
+{
+  "canonical_commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+  "canonical_repo": "google/siglip2-base-patch16-256",
+  "label_count": 140,
+  "labels_bin_byte_identical": false,
+  "labels_cross_platform": {
+    "cosine_mean": 0.9995576897916361,
+    "cosine_min": 0.9988698983278836,
+    "max_abs_max": 0.00633540004491806,
+    "relative_l2_max": 0.047541596669220136
+  },
+  "labels_deterministic": true,
+  "labels_sha256": "93b8280103e315d9886dbcb72df4ff6bf9e1b694f37dcd9be4cdd9da7327553f",
+  "reviewed_labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+  "text_fp32_vs_canonical": {
+    "cosine_mean": 0.9999999999984474,
+    "cosine_min": 0.9999999999946271,
+    "max_abs_max": 2.6702880859375e-05,
+    "relative_l2_max": 3.2850691849682024e-06
+  },
+  "text_int8_vs_fp32": {
+    "cosine_mean": 0.9656367287207498,
+    "cosine_min": 0.8824291106557324,
+    "max_abs_max": 3.665557861328125,
+    "relative_l2_max": 0.4997636044888661
+  },
+  "transformers_version": "4.49.0.dev0",
+  "vision": {
+    "cosine": 0.9999986362924279,
+    "max_abs": 0.0024013519287109375,
+    "mean_abs": 0.0005508645748098692,
+    "relative_l2": 0.0016646587421056142
+  }
+}
+wrote /tmp/siglip-validation-evidence-mac/export-manifest.json

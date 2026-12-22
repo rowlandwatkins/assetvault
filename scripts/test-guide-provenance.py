@@ -115,10 +115,16 @@ class GuideProvenanceTests(unittest.TestCase):
             producer['MODELS']['vision_model_fp16.onnx'],
             manifest['files']['vision_model_fp16.onnx']['sha256'],
         )
-        validation = json.loads((ROOT / 'docs/siglip-onnx/validation.json').read_text())
-        self.assertTrue(validation['labels_bin_byte_identical'])
+        for report in ('validation.json', 'validation-macos.json'):
+            validation = json.loads((ROOT / 'docs/siglip-onnx' / report).read_text())
+            self.assertTrue(validation['labels_deterministic'], report)
+            comparison = validation['labels_cross_platform']
+            self.assertGreaterEqual(comparison['cosine_min'], 0.998, report)
+            self.assertLessEqual(comparison['max_abs_max'], 0.01, report)
+            self.assertLessEqual(comparison['relative_l2_max'], 0.06, report)
         reproducibility = json.loads((ROOT / 'docs/siglip-onnx/reproducibility.json').read_text())
-        self.assertTrue(reproducibility['byte_identical_across_repeated_exports_and_platforms'])
+        self.assertTrue(reproducibility['model_files_byte_identical_across_repeated_exports_and_platforms'])
+        self.assertTrue(reproducibility['labels_bin']['same_platform_regeneration_deterministic'])
         vision = ROOT / 'assets/tags/vision_model_fp16.onnx'
         if vision.exists():
             self.assertEqual(

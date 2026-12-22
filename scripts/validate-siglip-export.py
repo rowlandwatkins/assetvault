@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Validate self-exported SigLIP ONNX models against canonical PyTorch."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
-import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -53,6 +54,24 @@ def image_input(path):
     pixels = np.asarray(image, dtype=np.float32) / 255.0
     pixels = (pixels - 0.5) / 0.5
     return torch.from_numpy(pixels.transpose(2, 0, 1)[None].astype(np.float32))
+
+
+def read_vlbl(path):
+    data = path.read_bytes()
+    require(data[:4] == b'VLBL', f'{path}: invalid vocabulary magic')
+    dim, count = struct.unpack('<HI', data[4:10])
+    offset = 10
+    rows = []
+    for _ in range(count):
+        length = struct.unpack('<H', data[offset:offset + 2])[0]
+        offset += 2
+        label = data[offset:offset + length].decode('utf-8')
+        offset += length
+        vector = np.frombuffer(data, dtype='<f4', count=dim, offset=offset).copy()
+        offset += dim * 4
+        rows.append((label, vector))
+    require(offset == len(data), f'{path}: trailing vocabulary data')
+    return rows
 
 
 def label_inputs(labels_path, tokenizer_path):
@@ -118,18 +137,36 @@ def main():
         require(int8_summary['relative_l2_max'] <= 0.55, f'INT8 relative error too high: {int8_summary}')
 
         with tempfile.TemporaryDirectory(prefix='siglip-labels-') as temporary:
-            regenerated = Path(temporary) / 'labels.bin'
-            subprocess.run([
-                sys.executable, str(args.repo_root / 'scripts/make-tag-labels.py'),
-                str(args.models), str(labels_path), str(regenerated),
-            ], check=True)
-            expected_labels = args.repo_root / 'assets/tags/labels.bin'
+            first = Path(temporary) / 'labels-a.bin'
+            second = Path(temporary) / 'labels-b.bin'
+            for output in (first, second):
+                subprocess.run([
+                    sys.executable, str(args.repo_root / 'scripts/make-tag-labels.py'),
+                    str(args.models), str(labels_path), str(output),
+                ], check=True)
             require(
-                regenerated.read_bytes() == expected_labels.read_bytes(),
-                'regenerated labels.bin differs from the reviewed vocabulary',
+                first.read_bytes() == second.read_bytes(),
+                'labels.bin is not deterministic on this platform',
             )
-            shutil.copyfile(regenerated, args.models / 'labels.bin')
-        report['labels_bin_byte_identical'] = True
+            reviewed_path = args.repo_root / 'assets/tags/labels.bin'
+            regenerated_rows = read_vlbl(first)
+            reviewed_rows = read_vlbl(reviewed_path)
+            require(
+                [row[0] for row in regenerated_rows] == [row[0] for row in reviewed_rows],
+                'regenerated label names differ from the reviewed vocabulary',
+            )
+            comparison = summarize([
+                metrics(expected, actual)
+                for (_, expected), (_, actual) in zip(reviewed_rows, regenerated_rows)
+            ])
+            require(comparison['cosine_min'] >= 0.998, f'label cosine mismatch: {comparison}')
+            require(comparison['max_abs_max'] <= 0.01, f'label absolute mismatch: {comparison}')
+            require(comparison['relative_l2_max'] <= 0.06, f'label relative mismatch: {comparison}')
+            report['labels_bin_byte_identical'] = first.read_bytes() == reviewed_path.read_bytes()
+            report['labels_deterministic'] = True
+            report['labels_cross_platform'] = comparison
+            report['labels_sha256'] = hashlib.sha256(first.read_bytes()).hexdigest()
+            report['reviewed_labels_sha256'] = hashlib.sha256(reviewed_path.read_bytes()).hexdigest()
         report['label_count'] = len(labels)
 
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')

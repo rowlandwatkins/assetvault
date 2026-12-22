@@ -1,0 +1,48 @@
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 670.19it/s]
+/home/rowland/development/assetvault/scripts/export-siglip-onnx.py:88: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+exported /tmp/siglip-validation-linux/vision_model_fp16.onnx (186131935 bytes)
+/home/rowland/development/assetvault/scripts/export-siglip-onnx.py:108: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+/tmp/av-lock-test-venv/lib/python3.13/site-packages/transformers/models/siglip/modeling_siglip.py:303: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if seq_length > max_position_embedding:
+exported /tmp/siglip-validation-linux/text_model_fp32.onnx (1129450174 bytes)
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+quantized /tmp/siglip-validation-linux/text_model_int8.onnx (283512059 bytes)
+wrote 140 labels at dim 768 to /tmp/siglip-labels-j3g6pcep/labels-a.bin
+wrote 140 labels at dim 768 to /tmp/siglip-labels-j3g6pcep/labels-b.bin
+{
+  "canonical_commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+  "canonical_repo": "google/siglip2-base-patch16-256",
+  "label_count": 140,
+  "labels_bin_byte_identical": true,
+  "labels_cross_platform": {
+    "cosine_mean": 1.0,
+    "cosine_min": 0.9999999999999998,
+    "max_abs_max": 0.0,
+    "relative_l2_max": 0.0
+  },
+  "labels_deterministic": true,
+  "labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+  "reviewed_labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+  "text_fp32_vs_canonical": {
+    "cosine_mean": 0.9999999999998059,
+    "cosine_min": 0.9999999999994881,
+    "max_abs_max": 9.5367431640625e-06,
+    "relative_l2_max": 1.0145430758795745e-06
+  },
+  "text_int8_vs_fp32": {
+    "cosine_mean": 0.9655120341214535,
+    "cosine_min": 0.8840613818329797,
+    "max_abs_max": 3.611196517944336,
+    "relative_l2_max": 0.49304911951970315
+  },
+  "transformers_version": "4.49.0.dev0",
+  "vision": {
+    "cosine": 0.9999985194030124,
+    "max_abs": 0.006307125091552734,
+    "mean_abs": 0.0005565068325571095,
+    "relative_l2": 0.0018043398970091235
+  }
+}
+wrote /tmp/siglip-validation-evidence-linux/export-manifest.json

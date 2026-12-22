@@ -58,9 +58,10 @@ The real inference test passed; its output is retained at
   pretraining dataset.
 - **ONNX export by AssetVault**, using `scripts/export-siglip-onnx.py` and the
   canonical Google checkpoint above. No third-party ONNX conversion is
-  downloaded. Repeated Linux and Apple Silicon exports are byte-identical;
-  numerical and Rust inference checks pass. See `docs/siglip-onnx/README.md`
-  and `docs/siglip-onnx/reproducibility.json`.
+  downloaded. Repeated Linux and Apple Silicon model exports are byte-identical;
+  regenerated labels are deterministic per platform and match within numerical
+  tolerance, while the reviewed `labels.bin` remains unchanged. See
+  `docs/siglip-onnx/README.md` and `docs/siglip-onnx/reproducibility.json`.
 - **SmilingWolf WD ViT Tagger v3**, Apache-2.0, commit
   `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f`. `danbooru_tags.csv` matches the
   upstream `selected_tags.csv` (SHA-256

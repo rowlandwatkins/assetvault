@@ -17,7 +17,7 @@
       "text_model_int8.onnx": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d"
     }
   },
-  "byte_identical_across_repeated_exports_and_platforms": true,
+  "model_files_byte_identical_across_repeated_exports_and_platforms": true,
   "previous_conversion_comparison": {
     "vision_cosine": 0.9999998595841522,
     "vision_max_abs": 0.00390625,
@@ -32,6 +32,19 @@
     "scores_rounded_to_three_decimals": [0.109, 0.098, 0.098, 0.086, 0.081],
     "evidence": "rust-inference.log"
   },
-  "labels_bin_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
-  "validation_report": "validation.json"
+  "labels_bin": {
+    "reviewed_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+    "reviewed_file_unchanged": true,
+    "linux_regenerated_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+    "macos_regenerated_sha256": "93b8280103e315d9886dbcb72df4ff6bf9e1b694f37dcd9be4cdd9da7327553f",
+    "same_platform_regeneration_deterministic": true,
+    "cross_platform_numerical_comparison": {
+      "cosine_min": 0.9988698983278834,
+      "cosine_mean": 0.9995576897916355,
+      "max_abs_max": 0.00633540004491806,
+      "relative_l2_max": 0.04754159666922014
+    },
+    "note": "ONNX model files are byte-identical across platforms. CPU floating-point kernels can produce different label bytes; validation requires same-platform determinism and numerical tolerance, and never replaces the reviewed labels.bin."
+  },
+  "validation_reports": ["validation.json", "validation-macos.json"]
 }

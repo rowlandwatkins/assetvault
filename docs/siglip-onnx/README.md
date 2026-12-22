@@ -21,9 +21,12 @@ New output pins:
 | `labels.bin` | 431,635 | `e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a` |
 
 Repeated Linux exports and an Apple Silicon export produced byte-identical
-files for both towers. `labels.bin` is also byte-identical, so the original
-140-label vocabulary does not change. See `reproducibility.json`,
-`export-manifest.json`, and `validation.json`.
+model files for both towers. The reviewed `labels.bin` is unchanged. Independent
+regeneration is deterministic on each platform; ARM64 and x86 can produce
+different label bytes because of floating-point kernels, so validation uses
+same-platform determinism and numerical tolerance rather than requiring one
+universal label hash. See `reproducibility.json`, `export-manifest.json`,
+`validation.json`, and `validation-macos.json`.
 
 ### Numerical and application validation
 
@@ -38,7 +41,12 @@ files for both towers. `labels.bin` is also byte-identical, so the original
 - INT8 versus FP32 has the expected quantization error: minimum cosine
   **0.88406138**, mean cosine **0.96551203**, maximum relative L2 **0.49304912**.
   The validator records these bounds rather than hiding them.
-- Regenerated `labels.bin` is byte-identical to the reviewed file.
+- Regenerated labels are deterministic on each platform and match the reviewed
+  vectors within tolerance (minimum cosine **0.99886890**, maximum absolute
+  difference **0.00633540**, maximum relative L2 **0.04754160**). Linux
+  regeneration is also byte-identical to the reviewed file; ARM64 regeneration
+  has SHA-256 `93b8280103e315d9886dbcb72df4ff6bf9e1b694f37dcd9be4cdd9da7327553f`.
+  The reviewed file is never replaced by platform output.
 - AssetVault's Rust inference test passes with the new vision model and the
   same rounded top-five labels and scores: `3D render` 0.109, `person` 0.098,
   `face close-up` 0.098, `portrait` 0.086, `smooth texture` 0.081.
