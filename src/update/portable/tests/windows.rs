@@ -342,8 +342,8 @@ fn helper_rechecks_and_recovers_windows_packages() {
         let candidate = if success { &target } else { &source };
         assert_eq!(fs::read(candidate.join("assetvault.exe")).unwrap(), b"new");
         match scenario {
-            "junction" => assert!(!launches.exists()),
-            "locked" | "restricted" => {
+            "junction" | "restricted" => assert!(!launches.exists()),
+            "locked" => {
                 assert_eq!(fs::read(&launches).unwrap(), b"old");
             }
             _ if success || matches!(scenario, "second" | "launch") => {
