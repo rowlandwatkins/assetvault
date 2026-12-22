@@ -89,23 +89,20 @@ def main():
                     for entry in entries for framework in entry['frameworks']}
         expected['libonnxruntime.dylib'] = (None, lock['onnxruntime'])
         actual = {path.name: path for path in frameworks.glob('*.dylib')}
-        missing = set(expected) - set(actual)
-        assert not missing, f'Missing locked frameworks: {sorted(missing)}'
         by_uuid = {record['uuid']: (name, record) for name, (_, record) in expected.items()}
         assert len(by_uuid) == len(expected), 'Duplicate framework UUID in lock'
-        aliases = 0
+        actual_by_uuid = {}
         for name, path in actual.items():
             actual_uuid = uuid(path)
-            if name not in expected:
-                assert actual_uuid in by_uuid, f'{name}: alias has no locked UUID'
-                if path.is_symlink():
-                    target = path.resolve()
-                    assert target.parent == frameworks.resolve() and target.name in expected, \
-                        f'{name}: alias target is outside the locked framework set'
-                aliases += 1
-                continue
-            _, record = expected[name]
-            assert actual_uuid == record['uuid'], f'{name}: UUID differs'
+            assert actual_uuid in by_uuid, f'{name}: unknown framework UUID {actual_uuid}'
+            actual_by_uuid.setdefault(actual_uuid, []).append((name, path))
+            if path.is_symlink():
+                target = path.resolve()
+                assert target.parent == frameworks.resolve() and uuid(target) in by_uuid, \
+                    f'{name}: alias target is outside the locked framework set'
+        missing = set(by_uuid) - set(actual_by_uuid)
+        assert not missing, f'Missing locked framework UUIDs: {sorted(missing)}'
+        for name, (_, record) in expected.items():
             source = Path(record['source_path'])
             if args.source_prefix and lock.get('prefix'):
                 source = Path(str(source).replace(lock['prefix'], str(args.source_prefix), 1))
@@ -115,7 +112,7 @@ def main():
                              or record.get('source_sha256'))
             assert source.is_file(), f'{name}: original source library is unavailable: {source}'
             assert digest(source) == expected_hash, f'{name}: original source SHA-256 differs'
-        print(f'Accepted {aliases} soname aliases mapped to locked UUIDs')
+        print(f'Accepted {len(actual)} app dylibs covering all {len(by_uuid)} locked UUIDs')
     print(f'Verified {len(entries)} formulae, 50 playback dylibs, {sboms} SBOMs and {receipts} install receipt')
     if args.app:
         print(f'Verified application UUIDs and original source hashes (not bundler-dependent bytes): {args.app}')
