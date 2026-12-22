@@ -329,30 +329,30 @@ fn platform_dylib_name() -> &'static str {
 /// Order: explicit path, `ASSETVAULT_ORT_DYLIB`, `ORT_DYLIB_PATH`, next to the
 /// executable, macOS `Contents/Frameworks`, and the working directory.
 fn find_ort_dylib(explicit: Option<&Path>) -> Option<PathBuf> {
-    if let Some(path) = explicit {
-        if path.is_file() {
-            return Some(path.to_path_buf());
-        }
+    if let Some(path) = explicit
+        && path.is_file()
+    {
+        return Some(path.to_path_buf());
     }
     for key in ["ASSETVAULT_ORT_DYLIB", "ORT_DYLIB_PATH"] {
-        if let Ok(value) = std::env::var(key) {
-            if !value.is_empty() {
-                let path = PathBuf::from(value);
-                if path.is_file() {
-                    return Some(path);
-                }
+        if let Ok(value) = std::env::var(key)
+            && !value.is_empty()
+        {
+            let path = PathBuf::from(value);
+            if path.is_file() {
+                return Some(path);
             }
         }
     }
     let name = platform_dylib_name();
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join(name));
-            candidates.push(dir.join("lib").join(name));
-            #[cfg(target_os = "macos")]
-            candidates.push(dir.join("../Frameworks").join(name));
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        candidates.push(dir.join(name));
+        candidates.push(dir.join("lib").join(name));
+        #[cfg(target_os = "macos")]
+        candidates.push(dir.join("../Frameworks").join(name));
     }
     candidates.push(PathBuf::from(name));
     candidates.push(PathBuf::from("assets/faces").join(name));
@@ -375,22 +375,22 @@ fn find_ort_dylib(explicit: Option<&Path>) -> Option<PathBuf> {
 /// `models/faces/`, macOS `../Resources/faces`), working directory
 /// `assets/faces`, then the compile-time source tree `assets/faces`.
 pub fn models_dir() -> Option<PathBuf> {
-    if let Ok(value) = std::env::var("ASSETVAULT_FACE_MODELS") {
-        if !value.is_empty() {
-            let dir = PathBuf::from(value);
-            if dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file() {
-                return Some(dir);
-            }
+    if let Ok(value) = std::env::var("ASSETVAULT_FACE_MODELS")
+        && !value.is_empty()
+    {
+        let dir = PathBuf::from(value);
+        if dir.join(YUNET_MODEL_FILE).is_file() && dir.join(SFACE_MODEL_FILE).is_file() {
+            return Some(dir);
         }
     }
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("faces"));
-            candidates.push(dir.join("models").join("faces"));
-            #[cfg(target_os = "macos")]
-            candidates.push(dir.join("../Resources/faces"));
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        candidates.push(dir.join("faces"));
+        candidates.push(dir.join("models").join("faces"));
+        #[cfg(target_os = "macos")]
+        candidates.push(dir.join("../Resources/faces"));
     }
     candidates.push(PathBuf::from("assets/faces"));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/faces"));

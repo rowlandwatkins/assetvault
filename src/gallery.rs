@@ -1044,14 +1044,14 @@ impl PhotosApp {
                         .get_mut(vi)
                         .and_then(|slot| slot.session.as_mut())
                     {
-                        if !session.vault_faces_loaded {
-                            if let Ok(index) = crate::faces::vault::VaultFaceIndex::load(
+                        if !session.vault_faces_loaded
+                            && let Ok(index) = crate::faces::vault::VaultFaceIndex::load(
                                 &session.library,
                                 &session.reader,
-                            ) {
-                                session.vault_faces = index;
-                                session.vault_faces_loaded = true;
-                            }
+                            )
+                        {
+                            session.vault_faces = index;
+                            session.vault_faces_loaded = true;
                         }
                         let faces = session.vault_faces.overlay_for_item(&item_id);
                         self.people.vault_overlay_cache = Some((item_id, faces));
@@ -1074,13 +1074,12 @@ impl PhotosApp {
                 Some(OverlaySource::Vault { item: item.id })
             })
         };
-        if let Some(edit) = &self.face_edit {
-            if !overlay_source
+        if let Some(edit) = &self.face_edit
+            && !overlay_source
                 .as_ref()
                 .is_some_and(|source| source.matches_edit(edit))
-            {
-                self.face_edit = None;
-            }
+        {
+            self.face_edit = None;
         }
         if let Some((nw, nh)) = dims {
             let (nw, nh) = (nw as f32, nh as f32);
@@ -1581,11 +1580,11 @@ impl PhotosApp {
         }
         let sx = dw / nw;
         let sy = dh / nh;
-        if let (Some(edit), Some(source)) = (self.face_edit.as_mut(), source) {
-            if source.matches_edit(edit) {
-                edit.scale = (sx, sy);
-                edit.image_size = (nw as u32, nh as u32);
-            }
+        if let (Some(edit), Some(source)) = (self.face_edit.as_mut(), source)
+            && source.matches_edit(edit)
+        {
+            edit.scale = (sx, sy);
+            edit.image_size = (nw as u32, nh as u32);
         }
         let mut elements = Vec::new();
         for (index, face) in faces
@@ -1699,10 +1698,10 @@ impl PhotosApp {
             };
             elements.push(element);
         }
-        if let Some(edit) = self.face_edit.as_ref() {
-            if source.is_some_and(|source| source.matches_edit(edit)) {
-                elements.push(Self::face_edit_element(edit, nw, nh, dw, dh, cx));
-            }
+        if let Some(edit) = self.face_edit.as_ref()
+            && source.is_some_and(|source| source.matches_edit(edit))
+        {
+            elements.push(Self::face_edit_element(edit, nw, nh, dw, dh, cx));
         }
         elements
     }

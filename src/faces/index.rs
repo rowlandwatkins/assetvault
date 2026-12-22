@@ -415,10 +415,10 @@ impl FaceIndex {
         let mut acc: HashMap<i64, Acc> = HashMap::new();
         for row in rows.filter_map(Result::ok) {
             let (person_id, path, bbox, _score, _embedding) = row;
-            if let Some(folder) = folder_paths {
-                if !folder.contains(&path) {
-                    continue;
-                }
+            if let Some(folder) = folder_paths
+                && !folder.contains(&path)
+            {
+                continue;
             }
             let entry = acc.entry(person_id).or_insert_with(|| Acc {
                 face_count: 0,
