@@ -13,6 +13,6 @@
   "byte_identical_regeneration": true,
   "terms_url": "https://www.naturalearthdata.com/about/terms-of-use/",
   "terms_evidence": "docs/natural-earth/terms-of-use.html",
-  "terms_evidence_sha256": "1e6d027076b43959a499f921624aefc9c57684f70f24af6b92f187906c8d9370",
+  "terms_evidence_sha256": "ff95a34d0dfd4e4df05da02f5d7774b41e345855220a539db1b6b5d98a1928dd",
   "terms": "The official page states that all Natural Earth raster and vector map data on the website are public domain. Attribution is preserved voluntarily. Third-party contributor notices on the retained terms page remain subject to qualified distribution review."
 }
