@@ -427,6 +427,9 @@ struct PhotosApp {
     /// Cache of AI-generated detection results by path (lazy, computed on
     /// first sight of a grid cell).
     ai_cache: HashMap<PathBuf, bool>,
+    /// Cache of HDR detection by path. `Some(true)` = HDR, `Some(false)` = SDR,
+    /// and `None` = no badge (missing, non-HEIF, or unreadable data).
+    hdr_cache: HashMap<PathBuf, Option<bool>>,
     /// Cache of GPS locations by path (None = no location data).
     location_cache: HashMap<PathBuf, Option<media::geo::GeoPoint>>,
     /// First-seen ("Added") times for files in the current folder scan.
@@ -545,7 +548,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "Image Browser and AI Browser Models/Images/Videos grids are fixed at five columns; cards scale smoothly with the window and side panels. GIF and 3D badges appear by default. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids are fixed at five columns; cards scale smoothly with the window and side panels. GIF and 3D badges appear by default. HEIF images also show HDR or SDR after background analysis; unreadable or unsupported files show no HDR badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
@@ -635,7 +638,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Browsing a vault",
-        body: "Unlocked vaults show their items with the same badges (AI, location pin, format, 3D). Metadata, EXIF, AI detection and GPS are computed from the decrypted data in memory only; thumbnails and images are stored encrypted inside the vault. Use 'Add Photos…' or drag files from Finder onto the grid. Activity → Local tasks shows progress, skipped duplicates and failures. Cancel keeps committed items. Each original is limited to 512 MiB. Vault content never touches the plaintext disk caches.",
+        body: "Unlocked vaults show their items with the same badges (AI, location pin, format, 3D, HDR/SDR). Metadata, EXIF, AI detection, GPS and HDR detection are computed from the decrypted data in memory only; thumbnails and images are stored encrypted inside the vault. Use 'Add Photos…' or drag files from Finder onto the grid. Activity → Local tasks shows progress, skipped duplicates and failures. Cancel keeps committed items. Each original is limited to 512 MiB. Vault content never touches the plaintext disk caches.",
         image: include_bytes!("../assets/guide/10-vault-grid.jpg"),
     },
     GuideSection {
@@ -961,6 +964,22 @@ fn ext_badge(ext: &str, show_formats: bool) -> Option<(&'static str, gpui_kit::R
     })
 }
 
+/// Map an HDR detection result to a badge, honoring the format-badge preference.
+/// `None` means no badge; `Some(false)` is a detected SDR image.
+fn hdr_badge_style(
+    detection: Option<bool>,
+    show_formats: bool,
+) -> Option<(&'static str, gpui_kit::Rgba)> {
+    if !show_formats {
+        return None;
+    }
+    match detection {
+        Some(true) => Some(("HDR", rgb(0x7E22CE))),
+        Some(false) => Some(("SDR", rgb(0x475569))),
+        None => None,
+    }
+}
+
 fn ai_indicator(flag: Option<bool>) -> &'static str {
     match flag {
         Some(true) => "Detected",
@@ -978,6 +997,14 @@ fn grid_badge_defaults() {
     }
     assert!(ext_badge("unknown", true).is_none());
     assert_ne!(ai_indicator(None), ai_indicator(Some(false)));
+}
+
+#[test]
+fn hdr_badge_defaults() {
+    assert_eq!(hdr_badge_style(Some(true), true).unwrap().0, "HDR");
+    assert_eq!(hdr_badge_style(Some(false), true).unwrap().0, "SDR");
+    assert!(hdr_badge_style(None, true).is_none());
+    assert!(hdr_badge_style(Some(true), false).is_none());
 }
 
 /// Grid ordering key.
@@ -1010,11 +1037,17 @@ impl SortKey {
     }
 }
 
-/// Process one chunk of paths (runs on a background worker): AI-generated
-/// flag (disk cached) + thumbnail (disk cached).
-fn process_chunk(
-    paths: Vec<PathBuf>,
-) -> Vec<(PathBuf, bool, Option<PathBuf>, Option<media::geo::GeoPoint>)> {
+type ProcessedMedia = (
+    PathBuf,
+    bool,
+    Option<PathBuf>,
+    Option<media::geo::GeoPoint>,
+    Option<bool>,
+);
+
+/// Process one chunk of paths on a background worker: AI flag, thumbnail,
+/// location, and HDR detection. Only HEIC/HEIF paths are opened for HDR parsing.
+fn process_chunk(paths: Vec<PathBuf>) -> Vec<ProcessedMedia> {
     let mut out = Vec::with_capacity(paths.len());
     for path in paths {
         let is_ai = match media::cache::load_ai_flag(&path) {
@@ -1043,7 +1076,12 @@ fn process_chunk(
                 loc
             }
         };
-        out.push((path, is_ai, thumb, location));
+        let hdr = if media::hdr::is_heic_path(&path) {
+            media::hdr::detect_heic_hdr(&path).map(|info| info.is_hdr)
+        } else {
+            None
+        };
+        out.push((path, is_ai, thumb, location, hdr));
     }
     out
 }
@@ -1195,6 +1233,8 @@ struct VaultSession {
     thumbs: HashMap<vault::ItemId, Arc<gpui_kit::RenderImage>>,
     /// Cached AI-generated flag per item id.
     ai_flags: HashMap<vault::ItemId, bool>,
+    /// Cached HDR detection per item id. `None` means no badge (memory only).
+    hdr_flags: HashMap<vault::ItemId, Option<bool>>,
     /// Cached GPS location per item id (memory only — never written to disk).
     locations: HashMap<vault::ItemId, Option<media::geo::GeoPoint>>,
     /// Cached EXIF lines for the selected item.
@@ -1419,6 +1459,7 @@ impl PhotosApp {
             sort_key: SortKey::Name,
             sort_asc: true,
             ai_cache: HashMap::new(),
+            hdr_cache: HashMap::new(),
             location_cache: HashMap::new(),
             added_cache: HashMap::new(),
             map_cache: None,
@@ -2363,6 +2404,7 @@ impl PhotosApp {
                                 search,
                                 thumbs: HashMap::new(),
                                 ai_flags: HashMap::new(),
+                                hdr_flags: HashMap::new(),
                                 locations: HashMap::new(),
                                 meta: None,
                                 dimensions: None,
@@ -2506,8 +2548,19 @@ impl PhotosApp {
             .copied()
     }
 
-    /// Decrypt vault blobs off the UI thread and cache AI-generated flags and
-    /// GPS locations (in memory only — never written to the disk caches).
+    /// Read cached HDR detection for a vault item (no decryption during render).
+    /// `None` means no badge; `Some(false)` is a detected SDR image.
+    fn vault_hdr_cached(&self, vault: usize, item: &vault::ItemId) -> Option<bool> {
+        self.vaults
+            .get(vault)
+            .and_then(|slot| slot.session.as_ref())
+            .and_then(|session| session.hdr_flags.get(item))
+            .copied()
+            .flatten()
+    }
+
+    /// Decrypt vault blobs off the UI thread and cache AI-generated flags,
+    /// GPS locations, and HDR detection (memory only, never disk caches).
     fn kick_vault_ai_scan(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(session) = self
             .vaults
@@ -2523,6 +2576,7 @@ impl PhotosApp {
             .filter(|item| {
                 !session.ai_flags.contains_key(&item.id)
                     || !session.locations.contains_key(&item.id)
+                    || !session.hdr_flags.contains_key(&item.id)
             })
             .map(|item| item.id)
             .collect();
@@ -2543,6 +2597,8 @@ impl PhotosApp {
                                     id,
                                     media::metadata::is_ai_generated_bytes(&bytes),
                                     media::geo::location_from_bytes(&bytes),
+                                    media::hdr::detect_heic_hdr_bytes(&bytes)
+                                        .map(|info| info.is_hdr),
                                 )),
                                 Err(_) => None,
                             })
@@ -2556,11 +2612,12 @@ impl PhotosApp {
                             .filter_map(|slot| slot.session.as_mut())
                             .find(|session| Arc::ptr_eq(&session.reader, &reader))
                         else { return false };
-                        for (id, flag, location) in results {
+                        for (id, flag, location, hdr) in results {
                             if session.ai_flags.insert(id, flag).is_none() {
                                 session.overview.record(flag, location.is_some());
                             }
                             session.locations.insert(id, location);
+                            session.hdr_flags.insert(id, hdr);
                         }
                         cx.notify();
                         true
@@ -2961,10 +3018,11 @@ impl PhotosApp {
                         if app.process_generation != generation {
                             return false;
                         }
-                        for (path, is_ai, thumb, location) in results {
+                        for (path, is_ai, thumb, location, hdr) in results {
                             app.folder_overview.record(is_ai, location.is_some());
                             app.ai_cache.insert(path.clone(), is_ai);
                             app.location_cache.insert(path.clone(), location);
+                            app.hdr_cache.insert(path.clone(), hdr);
                             if let Some(t) = thumb {
                                 app.thumb_ready.insert(path, t);
                             }
@@ -4559,6 +4617,10 @@ impl PhotosApp {
                                         let hover_name = name.clone();
                                         let ext = file.extension().unwrap_or_default();
                                         let badge = ext_badge(&ext, app.display.formats);
+                                        let hdr_badge = hdr_badge_style(
+                                            app.hdr_cache.get(file.path.as_path()).copied().flatten(),
+                                            app.display.formats,
+                                        );
                                         // Read the AI flag from the cache only — the
                                         // background processing pipeline fills it
                                         // (never run detection inside render).
@@ -4675,6 +4737,22 @@ impl PhotosApp {
                                                 div()
                                                     .absolute()
                                                     .top(px(4.))
+                                                    .right(px(4.))
+                                                    .px_1()
+                                                    .rounded(px(3.))
+                                                    .bg(color)
+                                                    .text_color(gpui_kit::hsla(0., 0., 1., 1.))
+                                                    .text_xs()
+                                                    .child(text),
+                                            );
+                                        }
+
+                                        // HDR/SDR badge, below the type badge.
+                                        if let Some((text, color)) = hdr_badge {
+                                            card = card.child(
+                                                div()
+                                                    .absolute()
+                                                    .top(px(24.))
                                                     .right(px(4.))
                                                     .px_1()
                                                     .rounded(px(3.))
@@ -5187,6 +5265,10 @@ impl PhotosApp {
                                                                     let name = item.name.clone();
                                                                     let is_3d_item =
                                                                         media::thumb::is_3d(Path::new(&item.name));
+                                                                    let hdr_badge = hdr_badge_style(
+                                                                        app.vault_hdr_cached(vault_index, &item.id),
+                                                                        app.display.formats,
+                                                                    );
                                                                     let hover_name = name.clone();
                                                                     let is_selected =
                                                                         app.selected_vault_item == Some(index);
@@ -5273,6 +5355,21 @@ impl PhotosApp {
                                                                             div()
                                                                                 .absolute()
                                                                                 .top(px(4.))
+                                                                                .right(px(4.))
+                                                                                .px_1()
+                                                                                .rounded(px(3.))
+                                                                                .bg(color)
+                                                                                .text_color(gpui_kit::hsla(0., 0., 1., 1.))
+                                                                                .text_xs()
+                                                                                .child(text),
+                                                                        );
+                                                                    }
+                                                                    // HDR/SDR badge, below the type badge.
+                                                                    if let Some((text, color)) = hdr_badge {
+                                                                        card = card.child(
+                                                                            div()
+                                                                                .absolute()
+                                                                                .top(px(24.))
                                                                                 .right(px(4.))
                                                                                 .px_1()
                                                                                 .rounded(px(3.))

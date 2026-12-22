@@ -80,10 +80,13 @@ The app remembers these display settings and the Model Library card size across 
 | **AI** (pink) | top-left | Filename or embedded metadata matches an AI indicator; this does not prove origin |
 | **Location pin** | bottom-left | Image has GPS coordinates (hover the card to expand the badge with coordinates) |
 | **Format** (colour-coded) | top-right | JPG, PNG, GIF, WEBP, HEIC, AVIF, BMP, TIFF, **3D** |
+| **HDR / SDR** | below the format badge | HEIF dynamic range detected in the background; no badge for unknown, unreadable, or non-HEIF data |
+
+![HDR and SDR badges with the sort menu open](../assets/guide/02-sort.jpg)
 
 Thumbnails are generated in the background (4 workers, disk-cached) along with
-AI detection and GPS extraction; the progress bar in the status bar shows
-progress.
+AI detection, GPS extraction, and HDR/SDR detection; the progress bar in the
+status bar shows progress.
 
 ## Searching and sorting
 
@@ -398,8 +401,9 @@ When unlocked, the vault shows its items in the grid with the same badges:
 - Select regular files, not symlinks or folders. The photo importer currently accepts **up to 512 MiB per original**. This is not a total memory limit; decoding and encryption require additional memory. Large AI model files still belong in the folder-based Library.
 - Selecting a vault item fills the metadata pane (File: name/kind/size/
   modified/AI indicators/location/vault; EXIF parsed from the decrypted blob).
-- **AI detection, GPS extraction and EXIF are computed from the decrypted data
-  in memory only.** Vault content never touches the plaintext disk caches.
+- **AI detection, GPS extraction, EXIF, and HDR/SDR detection are computed from
+  the decrypted data in memory only.** Vault content never touches the
+  plaintext disk caches.
 
 Vaults use the same [gallery](#gallery). The filmstrip reads encrypted
 thumbnails into memory, never the folder thumbnail cache. The selected item

@@ -33,6 +33,8 @@ shows metadata with an offline mini-map.
   offline vector mini-map (Natural Earth 1:110m) and a zoom/pan map overlay,
   plus "Open in Maps"
 - HEIC/HEIF/AVIF thumbnails and previews via macOS `sips`
+- HEIF **HDR/SDR badges** computed in the existing background scans; vault
+  detection uses decrypted bytes in memory only and never writes plaintext caches
 - Filename search and sorting (Date / Name / Size / File type + Reverse) in folders and [unlocked vaults](docs/search-and-indexing.md). Vault searches stay in memory.
 - Drag either side panel divider to resize, double-click to reset, or use View → Restore Default Layout. Panel widths and visibility persist across launches.
 - Folder and unlocked vault overview with format, size and metadata counts (Esc in the grid)
@@ -139,7 +141,7 @@ src/
 │   ├── map.rs       # Offline vector map renderer (+ land.txt Natural Earth data)
 │   ├── mesh.rs      # 3D mesh parsing (STL/OBJ/3MF)
 │   ├── render3d.rs  # Software 3D renderer
-│   └── hdr.rs       # HEIC HDR detection (not wired into UI yet)
+│   └── hdr.rs       # HEIF HDR/SDR detection for folder and vault badges
 └── vault/           # Encrypted .pvlib library (Argon2id + XChaCha20-Poly1305)
 ```
 

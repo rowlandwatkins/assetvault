@@ -5,7 +5,7 @@
 ## In Progress
 
 - [ ] **Cut the next release tag for Linux packaging** — HEAD `4db3788` (deb/pacman/AppImage) is committed+pushed but untagged. AUR is intentionally skipped, so there is no `update-aur.sh` prerequisite; complete the normal native/release gates before tagging so CI builds `.deb`/AppImage/pacman. See [review](docs/review-2026-12-21.md).
-- [ ] **Decide the remaining dead-code/unused-item cleanup** — fourteen focused batches are complete: low-risk mechanical fixes, all 68 original `collapsible_if` sites, all 16 flagged `chunks_exact` conversions, style/API and initializer cleanups, test-module ordering, and Gallery’s geometry grouping, reducing the test-target total from 142 to 17 warnings. Only dead-code/unused-item warnings remain. Decide which currently unwired HDR/directory-cache/other helpers to wire up, remove, or explicitly retain; do not delete them without a product decision. See [review](docs/review-2026-12-21.md).
+- [ ] **Decide the remaining dead-code/unused-item cleanup** — HDR/SDR detection is now wired into folder and vault badges, with parser and rendering tests plus Mac driver verification. Clippy is down to **16 test-target / 21 binary warnings** from 142 at the review baseline. Only dead-code/unused-item warnings remain. Decide which directory-cache/other helpers to wire up, remove, or explicitly retain; do not delete them without a product decision. See [review](docs/review-2026-12-21.md).
 - [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the seven unmaintained warnings separately.
 - [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
 - [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.
@@ -104,8 +104,6 @@
       through macOS ImageIO via `sips`, which needs a file; the temp dir is
       private (0700) and short-lived but a memory-based ImageIO call (objc2)
       would remove the plaintext window entirely. See `src/media/thumb.rs`.
-- [ ] **Wire up HDR detection** (`src/media/hdr.rs`) — HEIC ISOBMFF HDR/SDR
-      badges are implemented in the module but not shown in the grid.
 - [ ] Plan [encrypted metadata indexing](docs/search-and-indexing.md) after background task controls. Keep it distinct from filename search.
 - [ ] **Wire up semantic search** (`src/media/embedding.rs`) — module ported
       from the iced viewer; needs an embedding backend.
@@ -126,6 +124,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Wire HEIF HDR/SDR badges into folder and vault grids** (2026-12-21) — added brand-filtered byte parsing, background folder/vault detection caches, and format-preference-aware badges below the type badge. Non-HEIF, unreadable, and unknown data shows no badge; vault plaintext stays in memory. Added parser/badge tests (**338 passed, 0 failed, 4 ignored**) and verified HDR, SDR, and non-HEIC rendering with the Mac GPUI driver; refreshed `02-sort.jpg`. Mac release build and strict codesign verification passed. No push.
 
 - [x] **Structural lint cleanup** (2026-12-21) — moved production 3MF and `sips` helpers before their test modules with byte-identical content and grouped Gallery’s four overlay dimensions into `OverlayGeometry`, reducing its function from eight arguments to five. Clippy test-target warnings reduced **20 → 17**; only dead-code/unused-item warnings remain. Linux tests: **336 passed, 0 failed, 4 ignored**. Mac release build and strict deep codesign verification passed (695 MB). No push.
 
@@ -451,8 +451,8 @@ bash build-app.sh release   # then open the .app in target/
 ## Known Limitations
 
 - No folder watcher / auto-refresh; a notification backend still needs to be selected and integrated.
-- HDR detection (`media/hdr.rs`) and embeddings (`media/embedding.rs`) are not
-  exposed in the UI.
+- Semantic embeddings (`media/embedding.rs`) are not exposed in the UI; HEIF
+  HDR/SDR badges are implemented, but semantic search remains unwired.
 - Mini-map uses 1:110m Natural Earth coastlines/countries only (no roads/labels);
   "Open in Maps" provides full detail.
 - HEIC/AVIF decoding relies on macOS `sips` (private 0700 temp dir, deleted

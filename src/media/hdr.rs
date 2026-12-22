@@ -10,6 +10,8 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
+const HDR_SCAN_BYTES: usize = 64 * 1024;
+
 /// Result of HDR detection on a HEIC file.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HdrInfo {
@@ -21,25 +23,72 @@ pub struct HdrInfo {
     pub transfer: Option<u16>,
 }
 
-/// Detect HDR in a HEIC/HEIF file by parsing its ISOBMFF box tree.
-///
-/// Only reads the first 64KB (enough for the `meta` box), not the full `mdat`.
-/// Returns `None` if the file can't be read or doesn't contain a `meta` box.
-pub fn detect_heic_hdr(path: &Path) -> Option<HdrInfo> {
-    let file = File::open(path).ok()?;
-    let mut buf = Vec::with_capacity(64 * 1024);
-    file.take(64 * 1024).read_to_end(&mut buf).ok()?;
+/// Return whether a path has a HEIC/HEIF filename extension.
+pub fn is_heic_path(path: &Path) -> bool {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("heic") || extension.eq_ignore_ascii_case("heif")
+        })
+}
 
-    let meta_pos = find_meta_box(&buf)?;
-    let meta_size = u32::from_be_bytes([buf[meta_pos], buf[meta_pos+1], buf[meta_pos+2], buf[meta_pos+3]]) as usize;
-    let meta_end = (meta_pos + meta_size).min(buf.len());
+fn is_heif_brand(brand: &[u8]) -> bool {
+    matches!(
+        brand,
+        b"heic"
+            | b"heif"
+            | b"heix"
+            | b"hevc"
+            | b"hevx"
+            | b"heim"
+            | b"heis"
+            | b"hevm"
+            | b"hevs"
+            | b"mif1"
+            | b"msf1"
+    )
+}
+
+/// Detect HDR from HEIC/HEIF bytes without writing plaintext to disk.
+///
+/// Only the first 64KB is inspected. Non-HEIF brands, truncated input, and
+/// data without a `meta` box return `None` so callers can omit the badge.
+pub fn detect_heic_hdr_bytes(bytes: &[u8]) -> Option<HdrInfo> {
+    if bytes.len() < 16 || &bytes[4..8] != b"ftyp" {
+        return None;
+    }
+    let ftyp_size = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
+    if ftyp_size < 16 || ftyp_size > bytes.len() || !is_heif_brand(&bytes[8..12]) {
+        return None;
+    }
+
+    let data = &bytes[..bytes.len().min(HDR_SCAN_BYTES)];
+    let meta_pos = find_meta_box(data)?;
+    let meta_size = u32::from_be_bytes([
+        data[meta_pos],
+        data[meta_pos + 1],
+        data[meta_pos + 2],
+        data[meta_pos + 3],
+    ]) as usize;
+    let meta_end = (meta_pos + meta_size).min(data.len());
     let mut info = HdrInfo::default();
     // meta box has a 4-byte version/flags after the 8-byte header
-    walk_boxes(&buf, meta_pos + 12, meta_end, &mut info, 0);
+    walk_boxes(data, meta_pos + 12, meta_end, &mut info, 0);
     // Determine HDR: PQ/HLG transfer OR > 8-bit
     info.is_hdr = info.transfer.map(|t| t == 16 || t == 18).unwrap_or(false)
         || info.bit_depth.map(|b| b > 3).unwrap_or(false);
     Some(info)
+}
+
+/// Detect HDR in a HEIC/HEIF file by parsing its ISOBMFF box tree.
+///
+/// Only reads the first 64KB (enough for the `meta` box), not the full `mdat`.
+/// Returns `None` if the file can't be read, isn't HEIF, or has no `meta` box.
+pub fn detect_heic_hdr(path: &Path) -> Option<HdrInfo> {
+    let file = File::open(path).ok()?;
+    let mut buf = Vec::with_capacity(HDR_SCAN_BYTES);
+    file.take(HDR_SCAN_BYTES as u64).read_to_end(&mut buf).ok()?;
+    detect_heic_hdr_bytes(&buf)
 }
 
 fn find_meta_box(data: &[u8]) -> Option<usize> {
@@ -82,11 +131,6 @@ fn walk_boxes(data: &[u8], start: usize, end: usize, info: &mut HdrInfo, depth: 
 
         pos += size;
     }
-}
-
-/// Convenience: returns true if the file at `path` is an HDR HEIC.
-pub fn is_hdr(path: &Path) -> bool {
-    detect_heic_hdr(path).map(|i| i.is_hdr).unwrap_or(false)
 }
 
 #[cfg(test)]
@@ -190,6 +234,23 @@ mod tests {
         assert!(info.is_hdr);
         assert_eq!(info.bit_depth, Some(4));
         std::fs::remove_file(&tmp).ok();
+    }
+
+    #[test]
+    fn byte_detection_filters_brands_and_truncation() {
+        let mut hdr = make_heic(Some(9), Some(16), Some(3));
+        assert!(detect_heic_hdr_bytes(&hdr).is_some_and(|info| info.is_hdr));
+
+        let sdr = make_heic(Some(1), Some(1), Some(3));
+        assert!(detect_heic_hdr_bytes(&sdr).is_some_and(|info| !info.is_hdr));
+
+        for brand in [b"avif", b"isom"] {
+            hdr[8..12].copy_from_slice(brand);
+            assert!(detect_heic_hdr_bytes(&hdr).is_none());
+        }
+        assert!(detect_heic_hdr_bytes(&hdr[..12]).is_none());
+        assert!(is_heic_path(Path::new("photo.HEIC")));
+        assert!(!is_heic_path(Path::new("photo.avif")));
     }
 
     #[test]

@@ -34,8 +34,7 @@ impl MediaFile {
     }
 
     pub fn is_heic(&self) -> bool {
-        self.extension()
-            .is_some_and(|e| e == "heic" || e == "heif")
+        crate::media::hdr::is_heic_path(&self.path)
     }
 }
 
