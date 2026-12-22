@@ -5,3 +5,5 @@ assets/faces/*.onnx
 assets/ort/
 assets/tags/*.onnx
 assets/tags/tokenizer.json
+__pycache__/
+*.pyc
