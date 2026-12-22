@@ -301,9 +301,7 @@ fn prompt_redownload(interactive: bool, cli_redownload: u8) -> Result<bool> {
 fn prompt_semaphore(interactive: bool, cli_limit: usize) -> Result<usize> {
     if interactive {
         loop {
-            let input = read_line(&format!(
-                "Enter max concurrent downloads [default: 5]: "
-            ))?;
+            let input = read_line("Enter max concurrent downloads [default: 5]: ")?;
             if input.is_empty() {
                 return Ok(5);
             }
@@ -409,15 +407,7 @@ fn resolve_numeric_ids(
 }
 
 fn resolve_tags(cli_tags: Option<String>, interactive: bool) -> Result<Vec<String>> {
-    let raw = if let Some(t) = cli_tags {
-        if !t.trim().is_empty() {
-            Some(t)
-        } else {
-            None
-        }
-    } else {
-        None
-    };
+    let raw = cli_tags.filter(|t| !t.trim().is_empty());
     let raw = match raw {
         Some(r) => r,
         None if interactive => loop {

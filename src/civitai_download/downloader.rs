@@ -217,7 +217,7 @@ impl Downloader {
         let secs = match retry_after {
             Some(secs) => secs,
             None => {
-                let cap = 2f64.powi(attempt.min(10) as i32).min(10.0).max(0.001);
+                let cap = 2f64.powi(attempt.min(10) as i32).clamp(0.001, 10.0);
                 rand::rng().random_range(0.0..cap)
             }
         };

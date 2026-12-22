@@ -5,7 +5,7 @@
 ## In Progress
 
 - [ ] **Cut the next release tag for Linux packaging** — HEAD `4db3788` (deb/pacman/AppImage) is committed+pushed but untagged. AUR is intentionally skipped, so there is no `update-aur.sh` prerequisite; complete the normal native/release gates before tagging so CI builds `.deb`/AppImage/pacman. See [review](docs/review-2026-12-21.md).
-- [ ] **Continue triaging other clippy/dead-code warnings from review** — ten focused batches are complete: low-risk mechanical fixes, all 68 original `collapsible_if` sites, and all 16 flagged `chunks_exact` conversions, reducing the test-target total from 142 to 46 warnings. Next review the remaining style/API/dead-code categories in focused changes; do not bulk-apply fixes or delete the currently unwired HDR/directory-cache code without a product decision. See [review](docs/review-2026-12-21.md).
+- [ ] **Continue triaging other clippy/dead-code warnings from review** — eleven focused batches are complete: low-risk mechanical fixes, all 68 original `collapsible_if` sites, all 16 flagged `chunks_exact` conversions, and 10 style/API simplifications, reducing the test-target total from 142 to 36 warnings. Next review the remaining style/dead-code categories in focused changes; do not bulk-apply fixes or delete the currently unwired HDR/directory-cache code without a product decision. See [review](docs/review-2026-12-21.md).
 - [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the seven unmaintained warnings separately.
 - [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
 - [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.
@@ -126,6 +126,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **First style/API cleanup batch** (2026-12-21) — simplified 10 warnings across AI Browser, downloader CLI/retry logic and update helpers using `?`, direct `SharedString` borrowing, `while let`, `Option::filter`, `clamp` and function-pointer fallbacks. Clippy test-target warnings reduced **46 → 36**; Linux tests remain **336 passed, 0 failed, 4 ignored**. Mac release build and strict deep codesign verification passed (695 MB). No push.
 
 - [x] **Final original-condition cleanup batch** (2026-12-21) — cleaned the deferred flow image limit and nine main-UI guards covering map caches, vault metadata, selection bounds and hover pins. **All 68 original `collapsible_if` sites and all 16 flagged chunk sites are now clean.** Clippy test-target warnings reduced **56 → 46** (binary-only total 51); Linux tests remain **336 passed, 0 failed, 4 ignored**. Mac release build and strict deep codesign verification passed (695 MB). No push.
 

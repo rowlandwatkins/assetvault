@@ -242,14 +242,14 @@ fn current_install_target() -> Result<PathBuf, String> {
 
 fn cache_dir() -> PathBuf {
     dirs::cache_dir()
-        .unwrap_or_else(|| std::env::temp_dir())
+        .unwrap_or_else(std::env::temp_dir)
         .join("assetvault")
         .join("updates")
 }
 
 fn installed_marker_file() -> PathBuf {
     dirs::config_dir()
-        .unwrap_or_else(|| std::env::temp_dir())
+        .unwrap_or_else(std::env::temp_dir)
         .join("assetvault")
         .join("update-installed.json")
 }

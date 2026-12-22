@@ -379,9 +379,7 @@ impl PhotosApp {
         let title = row.label.clone();
         let url = row.image_url.clone();
 
-        let Some(player) = self.video_player.as_ref() else {
-            return None;
-        };
+        let player = self.video_player.as_ref()?;
         let (frame, time, duration, paused, muted, loading, error, dragging) = (
             player.frame.clone(),
             player.time,

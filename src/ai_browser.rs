@@ -746,14 +746,7 @@ impl PhotosApp {
             }
         }
 
-        let output = expand_path(
-            &self
-                .ai_browser
-                .output_dir_input
-                .read(cx)
-                .value()
-                .to_string(),
-        );
+        let output = expand_path(&self.ai_browser.output_dir_input.read(cx).value());
         if output.as_os_str().is_empty() {
             self.ai_browser.finished_status = Some("Choose an output folder.".to_string());
             cx.notify();
@@ -843,11 +836,8 @@ impl PhotosApp {
                 let mut events = Vec::new();
                 // A failed downloader setup can leave a log observer holding a sender.
                 let finished = worker.is_finished();
-                loop {
-                    match rx.try_recv() {
-                        Ok(event) => events.push(event),
-                        Err(_) => break,
-                    }
+                while let Ok(event) = rx.try_recv() {
+                    events.push(event);
                 }
                 if !events.is_empty() {
                     this.update(cx, |app, cx| app.apply_ai_events(events, cx))
@@ -963,14 +953,7 @@ impl PhotosApp {
     }
 
     pub(super) fn open_ai_output(&mut self, cx: &mut Context<Self>) {
-        let dir = expand_path(
-            &self
-                .ai_browser
-                .output_dir_input
-                .read(cx)
-                .value()
-                .to_string(),
-        );
+        let dir = expand_path(&self.ai_browser.output_dir_input.read(cx).value());
         if !dir.is_dir() {
             self.ai_browser.finished_status = Some(format!("Folder not found: {}", dir.display()));
             cx.notify();
@@ -1163,13 +1146,12 @@ impl PhotosApp {
             )
             .child(
                 h_flex().gap_2().items_center().flex_wrap()
-                    .child({
-                        let start = Button::new("ai-start").small().primary()
+                    .child(
+                        Button::new("ai-start").small().primary()
                             .icon(Icon::new(gpui_kit::assets::IconName::Play))
                             .label(if running { "Add to queue" } else { "Start Download" })
-                            .on_click(cx.listener(|app, _, _, cx| app.start_ai_download(cx)));
-                        start
-                    })
+                            .on_click(cx.listener(|app, _, _, cx| app.start_ai_download(cx)))
+                    )
                     .children(running.then(|| {
                         Button::new("ai-cancel").small().outline()
                             .icon(Icon::new(gpui_kit::assets::IconName::Square))
