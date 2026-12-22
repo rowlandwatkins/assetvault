@@ -19,10 +19,11 @@ fn csv_escape(field: &str) -> String {
 }
 
 fn relative_to(path: &Path, base: &Path) -> String {
-    if path.exists() && base.exists() {
-        if let Ok(rel) = path.strip_prefix(base) {
-            return rel.to_string_lossy().to_string();
-        }
+    if path.exists()
+        && base.exists()
+        && let Ok(rel) = path.strip_prefix(base)
+    {
+        return rel.to_string_lossy().to_string();
     }
     path.to_string_lossy().to_string()
 }
@@ -144,10 +145,10 @@ impl Downloader {
             )
         } else {
             let mut lines = Vec::new();
-            if let Some(model) = base_model {
-                if !meta.contains_key("Model") {
-                    lines.push(format!("Model: {model}"));
-                }
+            if let Some(model) = base_model
+                && !meta.contains_key("Model")
+            {
+                lines.push(format!("Model: {model}"));
             }
             for (key, value) in meta {
                 lines.push(format!("{key}: {}", util::meta_value_to_text(value)));
@@ -327,10 +328,10 @@ impl Downloader {
                         BTreeSet::new(),
                     )
                 });
-                if let Some(t) = other_tag {
-                    if !t.is_empty() {
-                        entry.2.insert(t);
-                    }
+                if let Some(t) = other_tag
+                    && !t.is_empty()
+                {
+                    entry.2.insert(t);
                 }
             }
             let mut csv_lines: Vec<String> = Vec::new();

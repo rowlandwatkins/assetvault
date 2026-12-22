@@ -730,13 +730,13 @@ impl Downloader {
                     params.len()
                 ));
                 for task in params {
-                    if let Some(limit) = self.cfg.max_images {
-                        if self.images_downloaded.load(Ordering::Relaxed) >= limit {
-                            log::info(format!(
-                                "Stopped remaining tag tasks for '{tag}' after reaching global image limit."
-                            ));
-                            break;
-                        }
+                    if let Some(limit) = self.cfg.max_images
+                        && self.images_downloaded.load(Ordering::Relaxed) >= limit
+                    {
+                        log::info(format!(
+                            "Stopped remaining tag tasks for '{tag}' after reaching global image limit."
+                        ));
+                        break;
                     }
                     self.run_paginated_download(
                         task.url,
@@ -905,18 +905,18 @@ impl Downloader {
                 };
                 println!("Global limit: {downloaded}/{limit} images [{status}]");
             }
-            if let Some(limit) = self.cfg.max_per_model {
-                if self.cfg.mode == Mode::Tag {
-                    println!("Per-model limit: {limit} images per model");
-                    let counts = self.per_model_counts.lock().unwrap().clone();
-                    if !counts.is_empty() {
-                        println!("  Per-model breakdown:");
-                        let mut sorted: Vec<(i64, u64)> = counts.into_iter().collect();
-                        sorted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-                        for (mv_id, count) in sorted.into_iter().take(10) {
-                            let icon = if count >= limit { "!" } else { "ok" };
-                            println!("    [{icon}] Model {mv_id}: {count} images");
-                        }
+            if let Some(limit) = self.cfg.max_per_model
+                && self.cfg.mode == Mode::Tag
+            {
+                println!("Per-model limit: {limit} images per model");
+                let counts = self.per_model_counts.lock().unwrap().clone();
+                if !counts.is_empty() {
+                    println!("  Per-model breakdown:");
+                    let mut sorted: Vec<(i64, u64)> = counts.into_iter().collect();
+                    sorted.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+                    for (mv_id, count) in sorted.into_iter().take(10) {
+                        let icon = if count >= limit { "!" } else { "ok" };
+                        println!("    [{icon}] Model {mv_id}: {count} images");
                     }
                 }
             }

@@ -49,12 +49,11 @@ fn write(level: &str, msg: &str) {
         if level != "DEBUG" {
             eprintln!("{line}");
         }
-        if level != "DEBUG" || logger.debug {
-            if let Some(file) = &logger.file {
-                if let Ok(mut file) = file.lock() {
-                    let _ = writeln!(file, "{line}");
-                }
-            }
+        if (level != "DEBUG" || logger.debug)
+            && let Some(file) = &logger.file
+            && let Ok(mut file) = file.lock()
+        {
+            let _ = writeln!(file, "{line}");
         }
     } else if level != "DEBUG" {
         eprintln!("{line}");

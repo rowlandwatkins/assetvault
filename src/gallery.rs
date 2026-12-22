@@ -534,13 +534,13 @@ impl PhotosApp {
     }
 
     fn start_face_drag(&mut self, kind: FaceDragKind, position: [f32; 2]) {
-        if let Some(edit) = &mut self.face_edit {
-            if edit.saving.is_none() {
-                edit.drag = Some(FaceDrag {
-                    kind,
-                    last: position,
-                });
-            }
+        if let Some(edit) = &mut self.face_edit
+            && edit.saving.is_none()
+        {
+            edit.drag = Some(FaceDrag {
+                kind,
+                last: position,
+            });
         }
     }
 

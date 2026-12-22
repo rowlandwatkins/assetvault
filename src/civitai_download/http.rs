@@ -429,17 +429,17 @@ impl Downloader {
                         .unwrap_or_else(|| format!("Unnamed {mid}"));
                     if let Some(versions) = model.get("modelVersions").and_then(Value::as_array) {
                         for version in versions {
-                            if let Some(vid) = version.get("id").and_then(Value::as_i64) {
-                                if version_ids_seen.insert(vid) {
-                                    let vname = version
-                                        .get("name")
-                                        .and_then(Value::as_str)
-                                        .filter(|s| !s.is_empty())
-                                        .map(|s| s.to_string())
-                                        .unwrap_or_else(|| format!("version_{vid}"));
-                                    versions_found.push((mid, mname.clone(), vid, vname));
-                                    new_versions += 1;
-                                }
+                            if let Some(vid) = version.get("id").and_then(Value::as_i64)
+                                && version_ids_seen.insert(vid)
+                            {
+                                let vname = version
+                                    .get("name")
+                                    .and_then(Value::as_str)
+                                    .filter(|s| !s.is_empty())
+                                    .map(|s| s.to_string())
+                                    .unwrap_or_else(|| format!("version_{vid}"));
+                                versions_found.push((mid, mname.clone(), vid, vname));
+                                new_versions += 1;
                             }
                         }
                     }
@@ -661,12 +661,12 @@ impl Downloader {
                 } else {
                     potential_final_path
                 };
-                if let Some(parent) = final_path.parent() {
-                    if !parent.as_os_str().is_empty() {
-                        tokio::fs::create_dir_all(parent)
-                            .await
-                            .map_err(|e| StreamFailure::Fatal(format!("File system error: {e}")))?;
-                    }
+                if let Some(parent) = final_path.parent()
+                    && !parent.as_os_str().is_empty()
+                {
+                    tokio::fs::create_dir_all(parent)
+                        .await
+                        .map_err(|e| StreamFailure::Fatal(format!("File system error: {e}")))?;
                 }
                 let label = final_path
                     .file_name()
