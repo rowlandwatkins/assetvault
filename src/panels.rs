@@ -43,13 +43,6 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// Centre a full row, not each individual row, so the last row stays aligned.
-    pub fn grid_metrics(&self, cell: f32, gap: f32) -> (usize, f32) {
-        let cols = (((self.grid_width + gap) / (cell + gap)).floor() as usize).clamp(1, 64);
-        let used = cols as f32 * cell + (cols - 1) as f32 * gap;
-        (cols, ((self.grid_width + GRID_PADDING - used) / 2.).floor())
-    }
-
     /// Fixed column count for the Image Browser: card width fills the
     /// available grid width continuously as panels/window change.
     pub fn fixed_grid_metrics(&self, cols: usize, gap: f32) -> (f32, f32) {
@@ -288,9 +281,6 @@ mod tests {
     fn grid_counts_only_internal_gaps_and_centres_complete_rows() {
         let prefs = PanelPreferences::default();
         let viewport = RAIL_WIDTH + SIDEBAR_WIDTH + META_PANEL_WIDTH + 660.;
-        assert_eq!(prefs.layout(viewport).grid_metrics(120., 8.), (5, 14.));
-        assert_eq!(prefs.layout(viewport - 4.).grid_metrics(120., 8.), (5, 12.));
-        assert_eq!(prefs.layout(viewport - 5.).grid_metrics(120., 8.), (4, 75.));
         let layout = prefs.layout(viewport);
         let (w1, inset1) = layout.fixed_grid_metrics(5, 8.);
         let wider = prefs.layout(viewport + 80.);

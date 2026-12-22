@@ -160,12 +160,6 @@ pub(crate) fn describe_rgb(image: &RgbImage) -> Result<Vec<(String, f32)>, Strin
         .collect())
 }
 
-pub(crate) fn describe_encoded(bytes: &[u8]) -> Result<Vec<(String, f32)>, String> {
-    let decoded = crate::media::thumb::decode_bytes_for_analysis(bytes, 1024)
-        .ok_or_else(|| "Could not decode image for semantic tagging.".to_string())?;
-    describe_rgb(&decoded.to_rgb8())
-}
-
 pub(crate) fn describe_photo_encoded(bytes: &[u8]) -> PhotoTags {
     let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(bytes, 1024) else {
         let error = if crate::media::thumb::image_extension_hint(bytes) != "img" {
@@ -398,7 +392,9 @@ mod tests {
             return;
         }
         let bytes = std::fs::read(&path).unwrap();
-        let tags = describe_encoded(&bytes).expect("describe image");
+        let tags = describe_photo_encoded(&bytes)
+            .semantic
+            .expect("describe image");
         assert!(!tags.is_empty());
         for (label, score) in &tags {
             eprintln!("{label}: {score:.3}");

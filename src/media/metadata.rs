@@ -1,38 +1,7 @@
-use std::collections::HashSet;
 use std::io::Cursor;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
-
-/// Scan folders for AI-generated images (fast: filename + byte scan).
-pub fn detect_ai_images(folders: &[PathBuf]) -> HashSet<PathBuf> {
-    let mut ai_images = HashSet::new();
-
-    for folder in folders {
-        let entries = match std::fs::read_dir(folder) {
-            Ok(entries) => entries,
-            Err(_) => continue,
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let is_jpeg_png = path.extension().is_some_and(|e| {
-                matches!(
-                    e.to_str().map(|s| s.to_ascii_lowercase()).as_deref(),
-                    Some("jpg" | "jpeg" | "png")
-                )
-            });
-            if !is_jpeg_png {
-                continue;
-            }
-
-            if is_ai_filename(&path) || is_ai_bytes(&path) {
-                ai_images.insert(path);
-            }
-        }
-    }
-
-    ai_images
-}
 
 fn is_ai_filename(path: &Path) -> bool {
     path.file_name()
@@ -97,18 +66,6 @@ fn read_head_tail(path: &Path, n: u64) -> Option<Vec<u8>> {
     file.seek(SeekFrom::End(-(n as i64))).ok()?;
     file.read_exact(&mut buf[n as usize..]).ok()?;
     Some(buf)
-}
-
-fn is_ai_bytes(path: &Path) -> bool {
-    let Ok(file) = std::fs::File::open(path) else {
-        return false;
-    };
-    use std::io::Read;
-    let mut buf = Vec::with_capacity(64 * 1024);
-    if file.take(64 * 1024).read_to_end(&mut buf).is_err() {
-        return false;
-    }
-    contains_ai_markers(&buf)
 }
 
 /// AI detection on raw image bytes (scans head and tail only).
@@ -376,10 +333,6 @@ fn decode_user_comment(raw: &[u8]) -> String {
     ascii
 }
 
-pub fn is_ai_image(path: &Path) -> bool {
-    is_ai_filename(path) || is_ai_bytes(path)
-}
-
 fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
     if needle.len() > haystack.len() {
         return false;
@@ -447,7 +400,7 @@ mod tests {
         data.extend_from_slice(b"Civitai");
         data.extend_from_slice(&[0u8; 100]);
         std::fs::write(&tmp, &data).unwrap();
-        assert!(is_ai_image(&tmp));
+        assert!(is_ai_generated(&tmp));
         std::fs::remove_file(&tmp).ok();
     }
 
@@ -458,7 +411,7 @@ mod tests {
         data.extend_from_slice(b"Canon EOS R5");
         data.extend_from_slice(&[0u8; 200]);
         std::fs::write(&tmp, &data).unwrap();
-        assert!(!is_ai_image(&tmp));
+        assert!(!is_ai_generated(&tmp));
         std::fs::remove_file(&tmp).ok();
     }
 }

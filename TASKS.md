@@ -5,7 +5,7 @@
 ## In Progress
 
 - [ ] **Cut the next release tag for Linux packaging** — HEAD `4db3788` (deb/pacman/AppImage) is committed+pushed but untagged. AUR is intentionally skipped, so there is no `update-aur.sh` prerequisite; complete the normal native/release gates before tagging so CI builds `.deb`/AppImage/pacman. See [review](docs/review-2026-12-21.md).
-- [ ] **Decide the remaining dead-code/unused-item cleanup** — HDR/SDR detection is now wired into folder and vault badges, with parser and rendering tests plus Mac driver verification. Clippy is down to **16 test-target / 21 binary warnings** from 142 at the review baseline. Only dead-code/unused-item warnings remain. Decide which directory-cache/other helpers to wire up, remove, or explicitly retain; do not delete them without a product decision. See [review](docs/review-2026-12-21.md).
+- [ ] **Decide the remaining dead-code/unused-item cleanup** — HDR/SDR badges are wired, and the superseded responsive-grid, semantic-only wrapper, and old AI entry points are removed with tests migrated to current APIs. Clippy is down to **15 test-target / 16 binary warnings** from 142 at the review baseline. Remaining warnings cover directory cache/alternate cache helpers, renderer conveniences, and UI state fields. Decide which to wire up, remove, or explicitly retain; do not delete them without a product decision. See [review](docs/review-2026-12-21.md).
 - [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the seven unmaintained warnings separately.
 - [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
 - [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.
@@ -124,6 +124,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Remove superseded dead-code entry points** (2026-12-21) — removed the old responsive `grid_metrics`, semantic-only `describe_encoded`, and legacy AI folder/byte/image helpers. Migrated their tests to `fixed_grid_metrics`, `describe_photo_encoded().semantic`, and `is_ai_generated`. Clippy reduced **21 → 16 binary / 16 → 15 test-target warnings**; **338 passed, 0 failed, 4 ignored**. Mac release build and strict deep codesign verification passed (695 MB). No push.
 
 - [x] **Wire HEIF HDR/SDR badges into folder and vault grids** (2026-12-21) — added brand-filtered byte parsing, background folder/vault detection caches, and format-preference-aware badges below the type badge. Non-HEIF, unreadable, and unknown data shows no badge; vault plaintext stays in memory. Added parser/badge tests (**338 passed, 0 failed, 4 ignored**) and verified HDR, SDR, and non-HEIC rendering with the Mac GPUI driver; refreshed `02-sort.jpg`. Mac release build and strict codesign verification passed. No push.
 
