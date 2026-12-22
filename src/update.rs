@@ -642,10 +642,10 @@ impl PhotosApp {
                     )
                 };
                 let mut result = None;
-                if done {
-                    if let Ok(mut progress) = shared.lock() {
-                        result = progress.result.take();
-                    }
+                if done
+                    && let Ok(mut progress) = shared.lock()
+                {
+                    result = progress.result.take();
                 }
                 let keep_going = this
                     .update_in(cx, |app, window, cx| {

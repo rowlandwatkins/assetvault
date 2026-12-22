@@ -317,19 +317,19 @@ fn prompt_semaphore(interactive: bool, cli_limit: usize) -> Result<usize> {
 }
 
 fn prompt_mode(interactive: bool, cli_mode: Option<u8>) -> Result<Mode> {
-    if let Some(n) = cli_mode {
-        if let Some(mode) = Mode::from_number(n) {
-            return Ok(mode);
-        }
+    if let Some(n) = cli_mode
+        && let Some(mode) = Mode::from_number(n)
+    {
+        return Ok(mode);
     }
     if interactive {
         loop {
             let input =
                 read_line("Choose mode (1=user, 2=model ID, 3=tag search, 4=model version ID): ")?;
-            if let Ok(n) = input.parse::<u8>() {
-                if let Some(mode) = Mode::from_number(n) {
-                    return Ok(mode);
-                }
+            if let Ok(n) = input.parse::<u8>()
+                && let Some(mode) = Mode::from_number(n)
+            {
+                return Ok(mode);
             }
             println!("Invalid choice.");
         }

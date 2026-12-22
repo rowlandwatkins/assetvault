@@ -82,14 +82,15 @@ pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_file() && is_supported_media(&path) {
-            if let Ok(meta) = fs::metadata(&path) {
-                files.push(MediaFile {
-                    path,
-                    size: meta.len(),
-                    mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
-                });
-            }
+        if path.is_file()
+            && is_supported_media(&path)
+            && let Ok(meta) = fs::metadata(&path)
+        {
+            files.push(MediaFile {
+                path,
+                size: meta.len(),
+                mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
+            });
         }
     }
     files.sort_by(|a, b| b.path.cmp(&a.path));
@@ -122,14 +123,14 @@ pub fn scan_folders(folders: &[PathBuf]) -> Vec<MediaFile> {
         };
 
         for path in paths {
-            if seen.insert(path.clone()) {
-                if let Ok(meta) = fs::metadata(&path) {
-                    files.push(MediaFile {
-                        path,
-                        size: meta.len(),
-                        mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
-                    });
-                }
+            if seen.insert(path.clone())
+                && let Ok(meta) = fs::metadata(&path)
+            {
+                files.push(MediaFile {
+                    path,
+                    size: meta.len(),
+                    mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
+                });
             }
         }
     }

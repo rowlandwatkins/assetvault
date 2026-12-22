@@ -121,13 +121,11 @@ fn xmp_field(text: &str, name: &str) -> Option<String> {
                     return Some(quoted[..end].to_string());
                 }
             }
-        } else if first == '>' {
-            if let Some(end) = after.find('<') {
-                let value = after[1..end].trim();
-                if !value.is_empty() {
-                    return Some(value.to_string());
-                }
-            }
+        } else if first == '>'
+            && let Some(end) = after.find('<')
+            && !after[1..end].trim().is_empty()
+        {
+            return Some(after[1..end].trim().to_string());
         }
         rest = &after[1.min(after.len())..];
     }

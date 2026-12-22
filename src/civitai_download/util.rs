@@ -48,10 +48,10 @@ pub fn extract_image_meta(item: &Value) -> Map<String, Value> {
     let Some(Value::Object(meta_field)) = item.get("meta") else {
         return Map::new();
     };
-    if let Some(Value::Object(nested)) = meta_field.get("meta") {
-        if !nested.is_empty() {
-            return nested.clone();
-        }
+    if let Some(Value::Object(nested)) = meta_field.get("meta")
+        && !nested.is_empty()
+    {
+        return nested.clone();
     }
     if meta_field.contains_key("prompt")
         || meta_field.contains_key("Model")

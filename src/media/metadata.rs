@@ -213,10 +213,10 @@ fn contains_ai_markers(buf: &[u8]) -> bool {
 /// Uses disk cache if available.
 pub fn read_metadata(path: &Path) -> Vec<String> {
     // Try cache
-    if let Some(cached) = crate::media::cache::load_exif(path) {
-        if !cached.is_empty() {
-            return cached;
-        }
+    if let Some(cached) = crate::media::cache::load_exif(path)
+        && !cached.is_empty()
+    {
+        return cached;
     }
 
     let result = std::fs::read(path)
@@ -282,13 +282,13 @@ fn read_exif_lines(bytes: &[u8]) -> std::result::Result<Vec<String>, String> {
     let mut lines = Vec::new();
 
     for field in exif.fields() {
-        if field.tag == exif::Tag::UserComment {
-            if let exif::Value::Undefined(ref raw, _) = field.value {
-                let decoded = decode_user_comment(raw);
-                if !decoded.is_empty() {
-                    lines.push(format!("UserComment: {}", decoded));
-                    continue;
-                }
+        if field.tag == exif::Tag::UserComment
+            && let exif::Value::Undefined(ref raw, _) = field.value
+        {
+            let decoded = decode_user_comment(raw);
+            if !decoded.is_empty() {
+                lines.push(format!("UserComment: {}", decoded));
+                continue;
             }
         }
         let value = field.display_value().with_unit(&exif).to_string();
@@ -328,12 +328,12 @@ fn decode_user_comment(raw: &[u8]) -> String {
                 le_text.as_deref().map(score).unwrap_or(0),
                 be_text.as_deref().map(score).unwrap_or(0),
             );
-            if le_s >= be_s {
-                if let Some(t) = le_text {
-                    let t = t.trim().to_string();
-                    if t.chars().filter(|c| !c.is_whitespace() && *c != '\0').count() > 3 {
-                        return t;
-                    }
+            if le_s >= be_s
+                && let Some(t) = le_text
+            {
+                let t = t.trim().to_string();
+                if t.chars().filter(|c| !c.is_whitespace() && *c != '\0').count() > 3 {
+                    return t;
                 }
             }
             if let Some(t) = be_text {
