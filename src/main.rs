@@ -810,7 +810,7 @@ fn exif_entries(lines: Vec<String>, has_location: bool) -> Vec<MetaEntry> {
     let mut entries = Vec::new();
     for name in EXIF_GROUPS {
         if let Some((_, mut rows)) = groups.iter().find(|(g, _)| g == name).cloned() {
-            rows.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+            rows.sort_by_key(|row| row.0.to_lowercase());
             entries.push(MetaEntry::Heading((*name).to_string()));
             for (label, value) in rows {
                 entries.push(MetaEntry::Row(label, value));
@@ -1361,18 +1361,15 @@ impl PhotosApp {
                 .placeholder("Confirm password")
         });
         cx.subscribe(&search_input, |this: &mut Self, _, event: &InputEvent, cx| {
-            match event {
-                InputEvent::Change => {
-                    let query = this.search_input.read(cx).value().trim().to_lowercase();
-                    if query != this.search_query {
-                        this.search_query = query;
-                        this.apply_filter();
-                        this.scroll_handle
-                            .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
-                        cx.notify();
-                    }
+            if let InputEvent::Change = event {
+                let query = this.search_input.read(cx).value().trim().to_lowercase();
+                if query != this.search_query {
+                    this.search_query = query;
+                    this.apply_filter();
+                    this.scroll_handle
+                        .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+                    cx.notify();
                 }
-                _ => {}
             }
         })
         .detach();
@@ -2798,7 +2795,7 @@ impl PhotosApp {
         let Some(item) = session.items.get(item_index).cloned() else {
             return;
         };
-        if media::thumb::is_3d(Path::new(&item.name)) == false {
+        if !media::thumb::is_3d(Path::new(&item.name)) {
             return;
         }
         let reader = session.reader.clone();
@@ -3204,8 +3201,8 @@ impl PhotosApp {
                         .cmp(&b.name().to_lowercase())
                 })
             }
-            SortKey::Date => view.sort_by(|a, b| a.mtime.cmp(&b.mtime)),
-            SortKey::Size => view.sort_by(|a, b| a.size.cmp(&b.size)),
+            SortKey::Date => view.sort_by_key(|file| file.mtime),
+            SortKey::Size => view.sort_by_key(|file| file.size),
             SortKey::Type => view.sort_by(|a, b| {
                 let ea = a.extension().unwrap_or_default();
                 let eb = b.extension().unwrap_or_default();
@@ -4788,7 +4785,7 @@ impl PhotosApp {
                     h_flex()
                         .size_full()
                         .items_stretch()
-                        .children((!vault_mode).then(|| panel_anim))
+                        .children((!vault_mode).then_some(panel_anim))
                         .child(
                             div().flex_1().min_w_0().min_h_0().overflow_hidden().child({
                                 if vault_mode && self.ai_browser.feed_view.is_none() && self.ai_browser.results.is_empty() {

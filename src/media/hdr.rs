@@ -11,7 +11,7 @@ use std::io::Read;
 use std::path::Path;
 
 /// Result of HDR detection on a HEIC file.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HdrInfo {
     /// True if the image appears to be HDR.
     pub is_hdr: bool,
@@ -19,12 +19,6 @@ pub struct HdrInfo {
     pub bit_depth: Option<u8>,
     /// Transfer characteristic from `nclx` (16=PQ, 18=HLG), or None.
     pub transfer: Option<u16>,
-}
-
-impl Default for HdrInfo {
-    fn default() -> Self {
-        Self { is_hdr: false, bit_depth: None, transfer: None }
-    }
 }
 
 /// Detect HDR in a HEIC/HEIF file by parsing its ISOBMFF box tree.

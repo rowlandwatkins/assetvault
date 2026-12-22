@@ -463,7 +463,7 @@ impl PhotosApp {
         let paths: Vec<PathBuf> = self
             .all_files
             .iter()
-            .filter(|f| supported_image_name(&f.name()))
+            .filter(|f| supported_image_name(f.name()))
             .map(|f| f.path.clone())
             .collect();
         if paths.is_empty() {
@@ -1142,11 +1142,10 @@ impl PhotosApp {
                 .text_color(cx.theme().danger)
                 .child(message).into_any_element())
         } else if scanning {
-            let pct = if scan_total > 0 {
-                (scan_done * 100 / scan_total).min(100)
-            } else {
-                0
-            };
+            let pct = (scan_done * 100)
+                .checked_div(scan_total)
+                .unwrap_or(0)
+                .min(100);
             let where_text = if in_vault {
                 "Scanning faces inside the unlocked vault on this computer"
             } else {

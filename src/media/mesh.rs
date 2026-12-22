@@ -201,8 +201,8 @@ impl Mesh {
 
         for line in text.lines() {
             let trimmed = line.trim();
-            if trimmed.starts_with("vertex ") {
-                let parts: Vec<&str> = trimmed[7..].split_whitespace().collect();
+            if let Some(vertex) = trimmed.strip_prefix("vertex ") {
+                let parts: Vec<&str> = vertex.split_whitespace().collect();
                 if parts.len() >= 3 {
                     let x: f32 = parts[0].parse().map_err(|_| "bad vertex x")?;
                     let y: f32 = parts[1].parse().map_err(|_| "bad vertex y")?;
