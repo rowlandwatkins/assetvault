@@ -120,6 +120,37 @@ fn windows_runtime_is_all_or_nothing() {
     assert!(Package::inspect(&root, false, true).is_err());
 }
 
+#[cfg(windows)]
+struct AclGuard(PathBuf);
+
+#[cfg(windows)]
+impl AclGuard {
+    fn deny_write(path: &Path) -> Self {
+        let output = std::process::Command::new("icacls")
+            .arg(path)
+            .args(["/inheritance:r", "/deny", "*S-1-1-0:(W)"])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "icacls deny failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Self(path.to_path_buf())
+    }
+}
+
+#[cfg(windows)]
+impl Drop for AclGuard {
+    fn drop(&mut self) {
+        // Restore inheritance before tempfile attempts to remove the tree.
+        let _ = std::process::Command::new("icacls")
+            .arg(&self.0)
+            .arg("/reset")
+            .status();
+    }
+}
+
 #[test]
 #[cfg_attr(
     not(windows),
@@ -129,6 +160,7 @@ fn helper_rechecks_and_recovers_windows_packages() {
     let shell = std::env::var_os("AV_TEST_PWSH").unwrap_or_else(|| "powershell.exe".into());
     for scenario in [
         "legacy", "upgrade", "repeat", "missing", "extra", "nested", "blocked", "second", "launch",
+        "locked", "junction", "restricted", "running",
     ] {
         let tmp = tempfile::tempdir().unwrap();
         let target = tmp.path().join("app ' & [test]");
@@ -159,6 +191,49 @@ fn helper_rechecks_and_recovers_windows_packages() {
             }
             _ => {}
         }
+
+        #[cfg(windows)]
+        let _locked_file = if scenario == "locked" {
+            use std::os::windows::fs::OpenOptionsExt;
+            Some(
+                fs::OpenOptions::new()
+                    .read(true)
+                    .share_mode(0)
+                    .open(source.join("assetvault.exe"))
+                    .unwrap(),
+            )
+        } else {
+            None
+        };
+
+        #[cfg(windows)]
+        if scenario == "junction" {
+            let actual = tmp.path().join("actual-tags");
+            fs::rename(source.join("tags"), &actual).unwrap();
+            let link = source.join("tags");
+            let output = std::process::Command::new("cmd")
+                .arg("/C")
+                .arg(format!("mklink /J \"{}\" \"{}\"", link.display(), actual.display()))
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "mklink failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+
+        #[cfg(windows)]
+        let (source, _acl) = if scenario == "restricted" {
+            let parent = tmp.path().join("restricted");
+            fs::create_dir(&parent).unwrap();
+            let moved = parent.join("candidate");
+            fs::rename(&source, &moved).unwrap();
+            (moved, Some(AclGuard::deny_write(&parent)))
+        } else {
+            (source, None)
+        };
+
         let script = format!(
             "{}\n{}",
             r#"function Start-Process($FilePath, $WorkingDirectory, $ErrorAction) {
@@ -168,9 +243,25 @@ fn helper_rechecks_and_recovers_windows_packages() {
         }"#,
             script
         );
+
+        #[cfg(windows)]
+        let (owner_pid, owner) = if scenario == "running" {
+            let child = std::process::Command::new("cmd")
+                .arg("/C")
+                .arg("ping -n 3 127.0.0.1 >NUL")
+                .spawn()
+                .unwrap();
+            (child.id(), Some(child))
+        } else {
+            (2147483647, None)
+        };
+        #[cfg(not(windows))]
+        let owner_pid = 2147483647;
+        #[cfg(windows)]
+        let started = std::time::Instant::now();
         let output = std::process::Command::new(&shell)
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])
-            .env("AV_INSTALL_PID", "2147483647")
+            .env("AV_INSTALL_PID", owner_pid.to_string())
             .env("AV_INSTALL_SOURCE", &source)
             .env("AV_INSTALL_TARGET", &target)
             .env("AV_INSTALL_OLD", pair.installed.helper_inventory().unwrap())
@@ -179,7 +270,16 @@ fn helper_rechecks_and_recovers_windows_packages() {
             .env("LAUNCHES", &launches)
             .output()
             .unwrap();
-        let success = matches!(scenario, "legacy" | "upgrade" | "repeat");
+        #[cfg(windows)]
+        if let Some(mut child) = owner {
+            child.wait().unwrap();
+        }
+        #[cfg(windows)]
+        if scenario == "running" {
+            assert!(started.elapsed() >= std::time::Duration::from_secs(1));
+        }
+
+        let success = matches!(scenario, "legacy" | "upgrade" | "repeat" | "running");
         assert_eq!(
             output.status.success(),
             success,
@@ -202,13 +302,18 @@ fn helper_rechecks_and_recovers_windows_packages() {
         });
         let candidate = if success { &target } else { &source };
         assert_eq!(fs::read(candidate.join("assetvault.exe")).unwrap(), b"new");
-        if success || matches!(scenario, "second" | "launch") {
-            assert_eq!(
-                fs::read(&launches).unwrap(),
-                if success { b"new" } else { b"old" }
-            );
-        } else {
-            assert!(!launches.exists());
+        match scenario {
+            "junction" => assert!(!launches.exists()),
+            "locked" | "restricted" => {
+                assert_eq!(fs::read(&launches).unwrap(), b"old");
+            }
+            _ if success || matches!(scenario, "second" | "launch") => {
+                assert_eq!(
+                    fs::read(&launches).unwrap(),
+                    if success { b"new" } else { b"old" }
+                );
+            }
+            _ => assert!(!launches.exists()),
         }
     }
 }
