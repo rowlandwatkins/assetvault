@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Verify macOS playback evidence and optionally the exact application bundle."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parent.parent
+LOCK = ROOT / 'docs/macos-playback-source-lock.json'
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            value.update(block)
+    return value.hexdigest()
+
+
+def checksum(package):
+    return next((item['checksumValue'] for item in package.get('checksums', [])
+                 if item.get('algorithm') == 'SHA256'), None)
+
+
+def uuid(path):
+    result = subprocess.run(['otool', '-l', str(path)], check=True, text=True, capture_output=True).stdout
+    match = re.search(r'\buuid ([0-9A-F-]{36})', result)
+    if not match:
+        raise ValueError(f'Missing Mach-O UUID: {path}')
+    return match.group(1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--app', type=Path, help='AssetVault.app to compare with the lock')
+    args = parser.parse_args()
+    lock = json.loads(LOCK.read_text())
+    entries = lock['entries']
+    assert len(entries) == lock['formula_count'] == 42
+    assert sum(len(entry['frameworks']) for entry in entries) == lock['framework_count'] == 50
+    sboms = 0
+    receipts = 0
+    for entry in entries:
+        name = entry['formula']
+        assert entry['formula_match_verified'] is True, name
+        formula = ROOT / entry['formula_file']
+        assert formula.is_file() and digest(formula) == entry['formula_sha256'], name
+        evidence = ROOT / entry['evidence_file']
+        assert evidence.is_file() and digest(evidence) == entry['evidence_sha256'], name
+        formula_text = formula.read_text()
+        if entry.get('source_sha256'):
+            assert entry['source_sha256'] in formula_text, f'{name}: source hash absent from recipe'
+        if entry.get('source_revision'):
+            assert entry['source_revision'] in formula_text, f'{name}: Git revision absent from recipe'
+        if evidence.name.endswith('.spdx.json'):
+            sboms += 1
+            document = json.loads(evidence.read_text())
+            packages = document.get('packages', [])
+            bottle = next((p for p in packages if p.get('name') == name and 'Bottle' in p.get('SPDXID', '')), None)
+            source = next((p for p in packages if p.get('name') == name and 'Archive' in p.get('SPDXID', '')), None)
+            assert bottle and source, name
+            assert bottle.get('downloadLocation') == entry.get('bottle_download'), name
+            assert source.get('downloadLocation') == entry.get('source_download'), name
+            assert bottle.get('licenseConcluded') == entry.get('license'), name
+            if entry.get('bottle_sha256'):
+                assert checksum(bottle) == entry['bottle_sha256'], name
+            if entry.get('source_sha256'):
+                assert checksum(source) == entry['source_sha256'], name
+        else:
+            receipts += 1
+            receipt = json.loads(evidence.read_text())
+            assert receipt['source']['tap_git_head'] == entry['formula_commit'], name
+            assert receipt['source']['path'].endswith(entry['formula_path']), name
+            assert entry['source_download'] in formula_text and entry['source_sha256'] in formula_text, name
+    assert (sboms, receipts) == (41, 1)
+
+    if args.app:
+        frameworks = args.app / 'Contents/Frameworks'
+        expected = {framework['file']: (entry, framework)
+                    for entry in entries for framework in entry['frameworks']}
+        expected['libonnxruntime.dylib'] = (None, lock['onnxruntime'])
+        actual = {path.name: path for path in frameworks.glob('*.dylib')}
+        assert set(actual) == set(expected), f'Framework inventory differs: {set(actual) ^ set(expected)}'
+        for name, path in actual.items():
+            _, record = expected[name]
+            assert digest(path) == record['sha256'], f'{name}: SHA-256 differs'
+            assert uuid(path) == record['uuid'], f'{name}: UUID differs'
+    print(f'Verified {len(entries)} formulae, 50 playback dylibs, {sboms} SBOMs and {receipts} install receipt')
+    if args.app:
+        print(f'Verified exact application framework inventory: {args.app}')
+
+
+if __name__ == '__main__':
+    main()

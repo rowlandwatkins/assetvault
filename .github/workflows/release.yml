@@ -47,6 +47,9 @@ jobs:
       - name: Build .app bundle
         run: bash build-app.sh release
 
+      - name: Verify playback source lock
+        run: python3 scripts/verify-macos-playback.py --app target/AssetVault.app
+
       - name: Verify bundled libraries
         run: |
           set -euo pipefail
