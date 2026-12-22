@@ -1,0 +1,2283 @@
+{
+  "components": 84,
+  "records": [
+    {
+      "component": "brotli",
+      "evidence": [
+        {
+          "origin": "golden-bottle:brotli-1.2.1/brotli/1.2.1/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+        },
+        {
+          "origin": "golden-source:brotli-1.2.1/brotli-1.2.1/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "golden",
+      "version": "1.2.1"
+    },
+    {
+      "component": "dav1d",
+      "evidence": [
+        {
+          "origin": "golden-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+          "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+        },
+        {
+          "origin": "golden-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+          "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "golden",
+      "version": "1.5.5"
+    },
+    {
+      "component": "ffmpeg",
+      "evidence": [
+        {
+          "origin": "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "origin": "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "origin": "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+        },
+        {
+          "origin": "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv3",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        },
+        {
+          "origin": "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+          "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+        },
+        {
+          "origin": "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+        },
+        {
+          "origin": "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "origin": "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv3",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        },
+        {
+          "origin": "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "origin": "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+          "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-3.0-or-later",
+      "platform": "golden",
+      "version": "9.1_1"
+    },
+    {
+      "component": "fontconfig",
+      "evidence": [
+        {
+          "origin": "golden-bottle:fontconfig-2.18.4/fontconfig/2.18.4/COPYING",
+          "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+        },
+        {
+          "origin": "golden-source:fontconfig-2.18.4/fontconfig-2.18.4/COPYING",
+          "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+        }
+      ],
+      "gaps": [],
+      "license": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+      "platform": "golden",
+      "version": "2.18.4"
+    },
+    {
+      "component": "freetype",
+      "evidence": [
+        {
+          "origin": "golden-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+        },
+        {
+          "origin": "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/patches/freetype-zlib.diff",
+          "sha256": "72b4c8d7ab159a8fe5a81b835d45b03e23b226eb26c309a8094205f0f4e90ceb"
+        },
+        {
+          "origin": "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/zlib.h",
+          "sha256": "5d2ff8b7083eec4ffc13d7c542b53f9771060449973d55d347f044fb2c45dfb8"
+        },
+        {
+          "origin": "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/README.freetype",
+          "sha256": "fb2a1da128b97bb1de624b640335c22bf04fdee46a0f8166a8128fdfc97d2730"
+        },
+        {
+          "origin": "golden-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+        }
+      ],
+      "gaps": [],
+      "license": "FTL",
+      "platform": "golden",
+      "version": "2.15.0"
+    },
+    {
+      "component": "fribidi",
+      "evidence": [
+        {
+          "origin": "golden-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        },
+        {
+          "origin": "golden-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "1.0.18"
+    },
+    {
+      "component": "gettext",
+      "evidence": [
+        {
+          "origin": "golden-bottle:gettext-1.0/gettext/1.0/COPYING",
+          "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+        },
+        {
+          "origin": "golden-source:gettext-1.0/gettext-1.0/COPYING",
+          "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "1.0"
+    },
+    {
+      "component": "glib",
+      "evidence": [
+        {
+          "origin": "golden-source:glib-2.90.2/glib-2.90.2/LICENSES/LicenseRef-old-glib-tests.txt",
+          "sha256": "fb261b2d5dbe76c4850f90da763210bc385e52428df6bbfd7b06295ac8a32914"
+        }
+      ],
+      "gaps": [
+        "no licence-like members in golden-bottle:glib-2.90.2"
+      ],
+      "license": "LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "2.90.2"
+    },
+    {
+      "component": "graphite2",
+      "evidence": [
+        {
+          "origin": "golden-bottle:graphite2-1.3.15/graphite2/1.3.15/COPYING",
+          "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1"
+        },
+        {
+          "origin": "golden-bottle:graphite2-1.3.15/graphite2/1.3.15/LICENSE",
+          "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e"
+        },
+        {
+          "origin": "golden-source:graphite2-1.3.15/graphite2-1.3.15/COPYING",
+          "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1"
+        },
+        {
+          "origin": "golden-source:graphite2-1.3.15/graphite2-1.3.15/LICENSE",
+          "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1+",
+      "platform": "golden",
+      "version": "1.3.15"
+    },
+    {
+      "component": "harfbuzz",
+      "evidence": [
+        {
+          "origin": "golden-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+        },
+        {
+          "origin": "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+        },
+        {
+          "origin": "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "golden",
+      "version": "15.2.0"
+    },
+    {
+      "component": "jpeg-turbo",
+      "evidence": [
+        {
+          "origin": "golden-bottle:jpeg-turbo-3.2.1/jpeg-turbo/3.2.1/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+        },
+        {
+          "origin": "golden-source:jpeg-turbo-3.2.1/libjpeg-turbo-3.2.1/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+        },
+        {
+          "origin": "golden-source:jpeg-turbo-3.2.1/libjpeg-turbo-3.2.1/release/License.rtf",
+          "sha256": "d26120ab237f87dea10aa4fa7fd4243cadffd26e54eb2f3903d5fb0f8ed336b2"
+        }
+      ],
+      "gaps": [],
+      "license": "IJG AND Zlib AND BSD-3-Clause",
+      "platform": "golden",
+      "version": "3.2.1"
+    },
+    {
+      "component": "lame",
+      "evidence": [
+        {
+          "origin": "golden-bottle:lame-4.1/lame/4.1/COPYING",
+          "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+        },
+        {
+          "origin": "golden-bottle:lame-4.1/lame/4.1/LICENSE",
+          "sha256": "5c1f8d44f1eacbea3e1c31ff6ee11a4e1690ccbed4ee4af16de3b6eb61dc69a8"
+        },
+        {
+          "origin": "golden-source:lame-4.1/lame-4.1/COPYING",
+          "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+        },
+        {
+          "origin": "golden-source:lame-4.1/lame-4.1/LICENSE",
+          "sha256": "5c1f8d44f1eacbea3e1c31ff6ee11a4e1690ccbed4ee4af16de3b6eb61dc69a8"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.0-or-later",
+      "platform": "golden",
+      "version": "4.1"
+    },
+    {
+      "component": "libarchive",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libarchive-3.8.11/libarchive/3.8.11/COPYING",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+        },
+        {
+          "origin": "golden-source:libarchive-3.8.11/libarchive-3.8.11/COPYING",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "golden",
+      "version": "3.8.11"
+    },
+    {
+      "component": "libass",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+          "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+        },
+        {
+          "origin": "golden-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+          "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+        }
+      ],
+      "gaps": [],
+      "license": "ISC",
+      "platform": "golden",
+      "version": "0.17.5_1"
+    },
+    {
+      "component": "libb2",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libb2-0.98.1/libb2/0.98.1/COPYING",
+          "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01"
+        },
+        {
+          "origin": "golden-source:libb2-0.98.1/libb2-0.98.1/COPYING",
+          "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01"
+        }
+      ],
+      "gaps": [],
+      "license": "see recipe/SBOM",
+      "platform": "golden",
+      "version": "0.98.1"
+    },
+    {
+      "component": "libbluray",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        },
+        {
+          "origin": "golden-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "1.5.0"
+    },
+    {
+      "component": "libplacebo",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        },
+        {
+          "origin": "golden-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "7.387.0"
+    },
+    {
+      "component": "libpng",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libpng-1.6.59/libpng/1.6.59/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+        },
+        {
+          "origin": "golden-source:libpng-1.6.59/libpng-1.6.59/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+        }
+      ],
+      "gaps": [],
+      "license": "libpng-2.0",
+      "platform": "golden",
+      "version": "1.6.59"
+    },
+    {
+      "component": "libsamplerate",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libsamplerate-0.2.2/libsamplerate/0.2.2/COPYING",
+          "sha256": "2c1f76ce2effdddb425018405d5690c0b1ab4e6976e35296b0a6db65c5e1a55d"
+        },
+        {
+          "origin": "golden-source:libsamplerate-0.2.2/libsamplerate-0.2.2/COPYING",
+          "sha256": "2c1f76ce2effdddb425018405d5690c0b1ab4e6976e35296b0a6db65c5e1a55d"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "golden",
+      "version": "0.2.2"
+    },
+    {
+      "component": "libudfread",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libudfread-1.2.0/libudfread/1.2.0/COPYING",
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+        },
+        {
+          "origin": "golden-source:libudfread-1.2.0/libudfread-1.2.0/COPYING",
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "1.2.0"
+    },
+    {
+      "component": "libunibreak",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libunibreak-8.0.1/libunibreak/8.0.1/LICENCE",
+          "sha256": "0c57e2ec42ece17791a75d2f9b2f8e0663181be008667a507f765b3ef22522db"
+        },
+        {
+          "origin": "golden-source:libunibreak-8.0.1/libunibreak-8.0.1/LICENCE",
+          "sha256": "0c57e2ec42ece17791a75d2f9b2f8e0663181be008667a507f765b3ef22522db"
+        }
+      ],
+      "gaps": [],
+      "license": "Zlib",
+      "platform": "golden",
+      "version": "8.0.1"
+    },
+    {
+      "component": "libvmaf",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libvmaf-3.2.1/libvmaf/3.2.1/LICENSE",
+          "sha256": "a6fdb51d02b9dfe198e55534bb8047fe6d756eda117f4ff83de98f92c1952710"
+        },
+        {
+          "origin": "golden-source:libvmaf-3.2.1/vmaf-3.2.1/LICENSE",
+          "sha256": "a6fdb51d02b9dfe198e55534bb8047fe6d756eda117f4ff83de98f92c1952710"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause-Patent",
+      "platform": "golden",
+      "version": "3.2.1"
+    },
+    {
+      "component": "libvpx",
+      "evidence": [
+        {
+          "origin": "golden-bottle:libvpx-1.17.0/libvpx/1.17.0/LICENSE",
+          "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+        },
+        {
+          "origin": "golden-source:libvpx-1.17.0/libvpx-1.17.0/LICENSE",
+          "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "golden",
+      "version": "1.17.0"
+    },
+    {
+      "component": "little-cms2",
+      "evidence": [
+        {
+          "origin": "golden-bottle:little-cms2-2.20/little-cms2/2.20/LICENSE",
+          "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+        },
+        {
+          "origin": "golden-source:little-cms2-2.20/lcms2-2.20/LICENSE",
+          "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "golden",
+      "version": "2.20"
+    },
+    {
+      "component": "luajit",
+      "evidence": [
+        {
+          "origin": "golden-bottle:luajit-2.1.1795877850/luajit/2.1.1795877850/COPYRIGHT",
+          "sha256": "6cda3076a8c09b31bb1f90da614ea89e7ee194589626eeac613e522849604e47"
+        },
+        {
+          "origin": "golden-source:luajit-2.1.1795877850/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180/COPYRIGHT",
+          "sha256": "6cda3076a8c09b31bb1f90da614ea89e7ee194589626eeac613e522849604e47"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "golden",
+      "version": "2.1.1795877850"
+    },
+    {
+      "component": "lz4",
+      "evidence": [
+        {
+          "origin": "golden-bottle:lz4-1.11.1/lz4/1.11.1/LICENSE",
+          "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5"
+        },
+        {
+          "origin": "golden-source:lz4-1.11.1/lz4-1.11.1/LICENSE",
+          "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "golden",
+      "version": "1.11.1"
+    },
+    {
+      "component": "mpg123",
+      "evidence": [
+        {
+          "origin": "golden-bottle:mpg123-1.34.1/mpg123/1.34.1/COPYING",
+          "sha256": "c22482728a634a8dfdb4ff72a96d4c1ed64cd8f3e79335c401751ac591609366"
+        },
+        {
+          "origin": "golden-source:mpg123-1.34.1/mpg123-1.34.1/COPYING",
+          "sha256": "c22482728a634a8dfdb4ff72a96d4c1ed64cd8f3e79335c401751ac591609366"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-only",
+      "platform": "golden",
+      "version": "1.34.1"
+    },
+    {
+      "component": "mpv",
+      "evidence": [
+        {
+          "origin": "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+          "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        },
+        {
+          "origin": "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+          "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        },
+        {
+          "origin": "golden-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+          "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        },
+        {
+          "origin": "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+          "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "0.42.0_1"
+    },
+    {
+      "component": "mujs",
+      "evidence": [
+        {
+          "origin": "golden-bottle:mujs-1.3.11/mujs/1.3.11/COPYING",
+          "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe"
+        },
+        {
+          "origin": "golden-source:mujs-1.3.11/mujs-1.3.11/COPYING",
+          "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe"
+        }
+      ],
+      "gaps": [],
+      "license": "ISC",
+      "platform": "golden",
+      "version": "1.3.11"
+    },
+    {
+      "component": "openssl@4",
+      "evidence": [
+        {
+          "origin": "golden-bottle:openssl@4-4.1.1/openssl@4/4.1.1/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        },
+        {
+          "origin": "golden-source:openssl@4-4.1.1/openssl-4.1.1/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "golden",
+      "version": "4.1.1"
+    },
+    {
+      "component": "opus",
+      "evidence": [
+        {
+          "origin": "golden-bottle:opus-1.6.1/opus/1.6.1/COPYING",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+        },
+        {
+          "origin": "golden-source:opus-1.6.1/opus-1.6.1/COPYING",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "golden",
+      "version": "1.6.1"
+    },
+    {
+      "component": "pcre2",
+      "evidence": [
+        {
+          "origin": "golden-bottle:pcre2-10.49/pcre2/10.49/COPYING",
+          "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507"
+        },
+        {
+          "origin": "golden-bottle:pcre2-10.49/pcre2/10.49/LICENCE.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+        },
+        {
+          "origin": "golden-source:pcre2-10.49/pcre2-10.49/COPYING",
+          "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507"
+        },
+        {
+          "origin": "golden-source:pcre2-10.49/pcre2-10.49/LICENCE.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "golden",
+      "version": "10.49"
+    },
+    {
+      "component": "rubberband",
+      "evidence": [
+        {
+          "origin": "golden-bottle:rubberband-4.0.0/rubberband/4.0.0/COPYING",
+          "sha256": "cedd4c1885d75991bf1077cc6e33359103cf04fbc996f20d30ab043d5fc5fcc5"
+        },
+        {
+          "origin": "golden-source:rubberband-4.0.0/rubberband-4.0.0/COPYING",
+          "sha256": "cedd4c1885d75991bf1077cc6e33359103cf04fbc996f20d30ab043d5fc5fcc5"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "golden",
+      "version": "4.0.0"
+    },
+    {
+      "component": "shaderc",
+      "evidence": [
+        {
+          "origin": "golden-bottle:shaderc-2026.5/shaderc/2026.5/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "origin": "golden-bottle:shaderc-2026.5/shaderc/2026.5/license-checker.cfg",
+          "sha256": "ff39f110e4b17c6a2e24eacc14a32674c2c1f2385828bdc23a0399d3475fffc8"
+        },
+        {
+          "origin": "golden-source:shaderc-2026.5/shaderc-2026.5/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "origin": "golden-source:shaderc-2026.5/shaderc-2026.5/license-checker.cfg",
+          "sha256": "ff39f110e4b17c6a2e24eacc14a32674c2c1f2385828bdc23a0399d3475fffc8"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "golden",
+      "version": "2026.5"
+    },
+    {
+      "component": "svt-av1",
+      "evidence": [
+        {
+          "origin": "golden-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE-BSD2.md",
+          "sha256": "c582fcbeb9cf972a60d298bfaf41dc5adff2dd14208946edcb9bb56a281e8438"
+        },
+        {
+          "origin": "golden-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE.md",
+          "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+        },
+        {
+          "origin": "golden-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE-BSD2.md",
+          "sha256": "c582fcbeb9cf972a60d298bfaf41dc5adff2dd14208946edcb9bb56a281e8438"
+        },
+        {
+          "origin": "golden-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE.md",
+          "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "golden",
+      "version": "4.3.0"
+    },
+    {
+      "component": "uchardet",
+      "evidence": [
+        {
+          "origin": "golden-bottle:uchardet-0.0.8/uchardet/0.0.8/COPYING",
+          "sha256": "107a29ccdd2d778aa2df5462f85dddfa099059abd22e064e07ec2cc9bafc37cd"
+        },
+        {
+          "origin": "golden-source:uchardet-0.0.8/uchardet-0.0.8/COPYING",
+          "sha256": "107a29ccdd2d778aa2df5462f85dddfa099059abd22e064e07ec2cc9bafc37cd"
+        }
+      ],
+      "gaps": [],
+      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "platform": "golden",
+      "version": "0.0.8"
+    },
+    {
+      "component": "vulkan-loader",
+      "evidence": [
+        {
+          "origin": "golden-bottle:vulkan-loader-1.4.363.0/vulkan-loader/1.4.363.0/LICENSE.txt",
+          "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+        },
+        {
+          "origin": "golden-source:vulkan-loader-1.4.363.0/Vulkan-Loader-vulkan-sdk-1.4.363.0/LICENSE.txt",
+          "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "golden",
+      "version": "1.4.363.0"
+    },
+    {
+      "component": "x264",
+      "evidence": [
+        {
+          "origin": "golden-bottle:x264-r3222/x264/r3222/COPYING",
+          "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+        },
+        {
+          "origin": "golden-source:x264-r3222/x264-r3222/COPYING",
+          "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "golden",
+      "version": "r3222"
+    },
+    {
+      "component": "x265",
+      "evidence": [
+        {
+          "origin": "golden-bottle:x265-4.4/x265/4.4/COPYING",
+          "sha256": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+        },
+        {
+          "origin": "golden-source:x265-4.4/x265_4.4/COPYING",
+          "sha256": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "golden",
+      "version": "4.4"
+    },
+    {
+      "component": "xz",
+      "evidence": [
+        {
+          "origin": "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+        },
+        {
+          "origin": "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+        },
+        {
+          "origin": "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "origin": "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        },
+        {
+          "origin": "golden-source:xz-5.8.5/xz-5.8.5/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+        },
+        {
+          "origin": "golden-source:xz-5.8.5/xz-5.8.5/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+        },
+        {
+          "origin": "golden-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "golden-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "origin": "golden-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "gaps": [],
+      "license": "0BSD AND GPL-2.0-or-later",
+      "platform": "golden",
+      "version": "5.8.5"
+    },
+    {
+      "component": "zimg",
+      "evidence": [
+        {
+          "origin": "golden-bottle:zimg-3.0.6/zimg/3.0.6/COPYING",
+          "sha256": "7637386b5f81e8a719ca336233149005e5fa28b5e6054ea7b67de49355b0ad40"
+        },
+        {
+          "origin": "golden-source:zimg-3.0.6/zimg-release-3.0.6/COPYING",
+          "sha256": "7637386b5f81e8a719ca336233149005e5fa28b5e6054ea7b67de49355b0ad40"
+        }
+      ],
+      "gaps": [],
+      "license": "WTFPL",
+      "platform": "golden",
+      "version": "3.0.6"
+    },
+    {
+      "component": "zstd",
+      "evidence": [
+        {
+          "origin": "golden-bottle:zstd-1.6.0/zstd/1.6.0/COPYING",
+          "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+        },
+        {
+          "origin": "golden-bottle:zstd-1.6.0/zstd/1.6.0/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        },
+        {
+          "origin": "golden-source:zstd-1.6.0/zstd-1.6.0/COPYING",
+          "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+        },
+        {
+          "origin": "golden-source:zstd-1.6.0/zstd-1.6.0/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        }
+      ],
+      "gaps": [],
+      "license": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+      "platform": "golden",
+      "version": "1.6.0"
+    },
+    {
+      "component": "brotli",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:brotli-1.2.1/brotli/1.2.1/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+        },
+        {
+          "origin": "sequoia-source:brotli-1.2.1/brotli-1.2.1/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "sequoia",
+      "version": "1.2.1"
+    },
+    {
+      "component": "dav1d",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+          "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+        },
+        {
+          "origin": "sequoia-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+          "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "sequoia",
+      "version": "1.5.5"
+    },
+    {
+      "component": "ffmpeg",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "origin": "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "origin": "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+        },
+        {
+          "origin": "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv3",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        },
+        {
+          "origin": "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+          "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+        },
+        {
+          "origin": "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+        },
+        {
+          "origin": "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "origin": "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv3",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        },
+        {
+          "origin": "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "origin": "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+          "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-3.0-or-later",
+      "platform": "sequoia",
+      "version": "9.1_1"
+    },
+    {
+      "component": "fontconfig",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:fontconfig-2.18.4/fontconfig/2.18.4/COPYING",
+          "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+        },
+        {
+          "origin": "sequoia-source:fontconfig-2.18.4/fontconfig-2.18.4/COPYING",
+          "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+        }
+      ],
+      "gaps": [],
+      "license": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+      "platform": "sequoia",
+      "version": "2.18.4"
+    },
+    {
+      "component": "freetype",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+        },
+        {
+          "origin": "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/patches/freetype-zlib.diff",
+          "sha256": "72b4c8d7ab159a8fe5a81b835d45b03e23b226eb26c309a8094205f0f4e90ceb"
+        },
+        {
+          "origin": "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/zlib.h",
+          "sha256": "5d2ff8b7083eec4ffc13d7c542b53f9771060449973d55d347f044fb2c45dfb8"
+        },
+        {
+          "origin": "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/README.freetype",
+          "sha256": "fb2a1da128b97bb1de624b640335c22bf04fdee46a0f8166a8128fdfc97d2730"
+        },
+        {
+          "origin": "sequoia-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+        }
+      ],
+      "gaps": [],
+      "license": "FTL",
+      "platform": "sequoia",
+      "version": "2.15.0"
+    },
+    {
+      "component": "fribidi",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        },
+        {
+          "origin": "sequoia-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "1.0.18"
+    },
+    {
+      "component": "gettext",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:gettext-1.0/gettext/1.0/COPYING",
+          "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+        },
+        {
+          "origin": "sequoia-source:gettext-1.0/gettext-1.0/COPYING",
+          "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "1.0"
+    },
+    {
+      "component": "glib",
+      "evidence": [
+        {
+          "origin": "sequoia-source:glib-2.90.3/glib-2.90.3/LICENSES/LicenseRef-old-glib-tests.txt",
+          "sha256": "fb261b2d5dbe76c4850f90da763210bc385e52428df6bbfd7b06295ac8a32914"
+        }
+      ],
+      "gaps": [
+        "no licence-like members in sequoia-bottle:glib-2.90.3"
+      ],
+      "license": "LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "2.90.3"
+    },
+    {
+      "component": "graphite2",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:graphite2-1.3.15/graphite2/1.3.15/COPYING",
+          "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1"
+        },
+        {
+          "origin": "sequoia-bottle:graphite2-1.3.15/graphite2/1.3.15/LICENSE",
+          "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e"
+        },
+        {
+          "origin": "sequoia-source:graphite2-1.3.15/graphite2-1.3.15/COPYING",
+          "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1"
+        },
+        {
+          "origin": "sequoia-source:graphite2-1.3.15/graphite2-1.3.15/LICENSE",
+          "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT OR MPL-2.0 OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "1.3.15"
+    },
+    {
+      "component": "harfbuzz",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+        },
+        {
+          "origin": "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+        },
+        {
+          "origin": "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "sequoia",
+      "version": "15.2.0"
+    },
+    {
+      "component": "jpeg-turbo",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:jpeg-turbo-3.2.2/jpeg-turbo/3.2.2/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+        },
+        {
+          "origin": "sequoia-source:jpeg-turbo-3.2.2/libjpeg-turbo-3.2.2/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+        },
+        {
+          "origin": "sequoia-source:jpeg-turbo-3.2.2/libjpeg-turbo-3.2.2/release/License.rtf",
+          "sha256": "d26120ab237f87dea10aa4fa7fd4243cadffd26e54eb2f3903d5fb0f8ed336b2"
+        }
+      ],
+      "gaps": [],
+      "license": "IJG AND Zlib AND BSD-3-Clause",
+      "platform": "sequoia",
+      "version": "3.2.2"
+    },
+    {
+      "component": "lame",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:lame-4.1/lame/4.1/COPYING",
+          "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+        },
+        {
+          "origin": "sequoia-bottle:lame-4.1/lame/4.1/LICENSE",
+          "sha256": "5c1f8d44f1eacbea3e1c31ff6ee11a4e1690ccbed4ee4af16de3b6eb61dc69a8"
+        },
+        {
+          "origin": "sequoia-source:lame-4.1/lame-4.1/COPYING",
+          "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+        },
+        {
+          "origin": "sequoia-source:lame-4.1/lame-4.1/LICENSE",
+          "sha256": "5c1f8d44f1eacbea3e1c31ff6ee11a4e1690ccbed4ee4af16de3b6eb61dc69a8"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "4.1"
+    },
+    {
+      "component": "libarchive",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libarchive-3.8.11/libarchive/3.8.11/COPYING",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+        },
+        {
+          "origin": "sequoia-source:libarchive-3.8.11/libarchive-3.8.11/COPYING",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "sequoia",
+      "version": "3.8.11"
+    },
+    {
+      "component": "libass",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+          "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+        },
+        {
+          "origin": "sequoia-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+          "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+        }
+      ],
+      "gaps": [],
+      "license": "ISC",
+      "platform": "sequoia",
+      "version": "0.17.5_1"
+    },
+    {
+      "component": "libb2",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libb2-0.98.1/libb2/0.98.1/COPYING",
+          "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01"
+        },
+        {
+          "origin": "sequoia-source:libb2-0.98.1/libb2-0.98.1/COPYING",
+          "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01"
+        }
+      ],
+      "gaps": [],
+      "license": "CC0-1.0",
+      "platform": "sequoia",
+      "version": "0.98.1"
+    },
+    {
+      "component": "libbluray",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        },
+        {
+          "origin": "sequoia-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "1.5.0"
+    },
+    {
+      "component": "libplacebo",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        },
+        {
+          "origin": "sequoia-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "7.387.0"
+    },
+    {
+      "component": "libpng",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libpng-1.6.59/libpng/1.6.59/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+        },
+        {
+          "origin": "sequoia-source:libpng-1.6.59/libpng-1.6.59/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+        }
+      ],
+      "gaps": [],
+      "license": "libpng-2.0",
+      "platform": "sequoia",
+      "version": "1.6.59"
+    },
+    {
+      "component": "libsamplerate",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libsamplerate-0.2.2/libsamplerate/0.2.2/COPYING",
+          "sha256": "2c1f76ce2effdddb425018405d5690c0b1ab4e6976e35296b0a6db65c5e1a55d"
+        },
+        {
+          "origin": "sequoia-source:libsamplerate-0.2.2/libsamplerate-0.2.2/COPYING",
+          "sha256": "2c1f76ce2effdddb425018405d5690c0b1ab4e6976e35296b0a6db65c5e1a55d"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "sequoia",
+      "version": "0.2.2"
+    },
+    {
+      "component": "libudfread",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libudfread-1.2.0/libudfread/1.2.0/COPYING",
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+        },
+        {
+          "origin": "sequoia-source:libudfread-1.2.0/libudfread-1.2.0/COPYING",
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "1.2.0"
+    },
+    {
+      "component": "libunibreak",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libunibreak-8.0.1/libunibreak/8.0.1/LICENCE",
+          "sha256": "0c57e2ec42ece17791a75d2f9b2f8e0663181be008667a507f765b3ef22522db"
+        },
+        {
+          "origin": "sequoia-source:libunibreak-8.0.1/libunibreak-8.0.1/LICENCE",
+          "sha256": "0c57e2ec42ece17791a75d2f9b2f8e0663181be008667a507f765b3ef22522db"
+        }
+      ],
+      "gaps": [],
+      "license": "Zlib",
+      "platform": "sequoia",
+      "version": "8.0.1"
+    },
+    {
+      "component": "libvmaf",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libvmaf-3.2.1/libvmaf/3.2.1/LICENSE",
+          "sha256": "a6fdb51d02b9dfe198e55534bb8047fe6d756eda117f4ff83de98f92c1952710"
+        },
+        {
+          "origin": "sequoia-source:libvmaf-3.2.1/vmaf-3.2.1/LICENSE",
+          "sha256": "a6fdb51d02b9dfe198e55534bb8047fe6d756eda117f4ff83de98f92c1952710"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause-Patent",
+      "platform": "sequoia",
+      "version": "3.2.1"
+    },
+    {
+      "component": "libvpx",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:libvpx-1.17.0/libvpx/1.17.0/LICENSE",
+          "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+        },
+        {
+          "origin": "sequoia-source:libvpx-1.17.0/libvpx-1.17.0/LICENSE",
+          "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "sequoia",
+      "version": "1.17.0"
+    },
+    {
+      "component": "little-cms2",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:little-cms2-2.20/little-cms2/2.20/LICENSE",
+          "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+        },
+        {
+          "origin": "sequoia-source:little-cms2-2.20/lcms2-2.20/LICENSE",
+          "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "sequoia",
+      "version": "2.20"
+    },
+    {
+      "component": "luajit",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:luajit-2.1.1795877850/luajit/2.1.1795877850/COPYRIGHT",
+          "sha256": "6cda3076a8c09b31bb1f90da614ea89e7ee194589626eeac613e522849604e47"
+        },
+        {
+          "origin": "sequoia-source:luajit-2.1.1795877850/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180/COPYRIGHT",
+          "sha256": "6cda3076a8c09b31bb1f90da614ea89e7ee194589626eeac613e522849604e47"
+        }
+      ],
+      "gaps": [],
+      "license": "MIT",
+      "platform": "sequoia",
+      "version": "2.1.1795877850"
+    },
+    {
+      "component": "lz4",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:lz4-1.11.1/lz4/1.11.1/LICENSE",
+          "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5"
+        },
+        {
+          "origin": "sequoia-source:lz4-1.11.1/lz4-1.11.1/LICENSE",
+          "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-2-Clause",
+      "platform": "sequoia",
+      "version": "1.11.1"
+    },
+    {
+      "component": "mpg123",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:mpg123-1.34.1/mpg123/1.34.1/COPYING",
+          "sha256": "c22482728a634a8dfdb4ff72a96d4c1ed64cd8f3e79335c401751ac591609366"
+        },
+        {
+          "origin": "sequoia-source:mpg123-1.34.1/mpg123-1.34.1/COPYING",
+          "sha256": "c22482728a634a8dfdb4ff72a96d4c1ed64cd8f3e79335c401751ac591609366"
+        }
+      ],
+      "gaps": [],
+      "license": "LGPL-2.1-only",
+      "platform": "sequoia",
+      "version": "1.34.1"
+    },
+    {
+      "component": "mpv",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+          "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        },
+        {
+          "origin": "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+          "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        },
+        {
+          "origin": "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+          "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        },
+        {
+          "origin": "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+          "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "0.42.0_1"
+    },
+    {
+      "component": "mujs",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:mujs-1.3.11/mujs/1.3.11/COPYING",
+          "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe"
+        },
+        {
+          "origin": "sequoia-source:mujs-1.3.11/mujs-1.3.11/COPYING",
+          "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe"
+        }
+      ],
+      "gaps": [],
+      "license": "ISC",
+      "platform": "sequoia",
+      "version": "1.3.11"
+    },
+    {
+      "component": "openssl@4",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:openssl@4-4.1.1/openssl@4/4.1.1/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        },
+        {
+          "origin": "sequoia-source:openssl@4-4.1.1/openssl-4.1.1/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "sequoia",
+      "version": "4.1.1"
+    },
+    {
+      "component": "opus",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:opus-1.6.1/opus/1.6.1/COPYING",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+        },
+        {
+          "origin": "sequoia-source:opus-1.6.1/opus-1.6.1/COPYING",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "sequoia",
+      "version": "1.6.1"
+    },
+    {
+      "component": "pcre2",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:pcre2-10.50/pcre2/10.50/LICENCE.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+        },
+        {
+          "origin": "sequoia-source:pcre2-10.50/pcre2-10.50/LICENCE.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "sequoia",
+      "version": "10.50"
+    },
+    {
+      "component": "rubberband",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:rubberband-4.0.0/rubberband/4.0.0/COPYING",
+          "sha256": "cedd4c1885d75991bf1077cc6e33359103cf04fbc996f20d30ab043d5fc5fcc5"
+        },
+        {
+          "origin": "sequoia-source:rubberband-4.0.0/rubberband-4.0.0/COPYING",
+          "sha256": "cedd4c1885d75991bf1077cc6e33359103cf04fbc996f20d30ab043d5fc5fcc5"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "4.0.0"
+    },
+    {
+      "component": "shaderc",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:shaderc-2026.5/shaderc/2026.5/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "origin": "sequoia-bottle:shaderc-2026.5/shaderc/2026.5/license-checker.cfg",
+          "sha256": "ff39f110e4b17c6a2e24eacc14a32674c2c1f2385828bdc23a0399d3475fffc8"
+        },
+        {
+          "origin": "sequoia-source:shaderc-2026.5/shaderc-2026.5/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "origin": "sequoia-source:shaderc-2026.5/shaderc-2026.5/license-checker.cfg",
+          "sha256": "ff39f110e4b17c6a2e24eacc14a32674c2c1f2385828bdc23a0399d3475fffc8"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "sequoia",
+      "version": "2026.5"
+    },
+    {
+      "component": "svt-av1",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE-BSD2.md",
+          "sha256": "c582fcbeb9cf972a60d298bfaf41dc5adff2dd14208946edcb9bb56a281e8438"
+        },
+        {
+          "origin": "sequoia-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE.md",
+          "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+        },
+        {
+          "origin": "sequoia-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE-BSD2.md",
+          "sha256": "c582fcbeb9cf972a60d298bfaf41dc5adff2dd14208946edcb9bb56a281e8438"
+        },
+        {
+          "origin": "sequoia-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE.md",
+          "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+        }
+      ],
+      "gaps": [],
+      "license": "BSD-3-Clause",
+      "platform": "sequoia",
+      "version": "4.3.0"
+    },
+    {
+      "component": "uchardet",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:uchardet-0.0.8/uchardet/0.0.8/COPYING",
+          "sha256": "107a29ccdd2d778aa2df5462f85dddfa099059abd22e064e07ec2cc9bafc37cd"
+        },
+        {
+          "origin": "sequoia-source:uchardet-0.0.8/uchardet-0.0.8/COPYING",
+          "sha256": "107a29ccdd2d778aa2df5462f85dddfa099059abd22e064e07ec2cc9bafc37cd"
+        }
+      ],
+      "gaps": [],
+      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "platform": "sequoia",
+      "version": "0.0.8"
+    },
+    {
+      "component": "vulkan-loader",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:vulkan-loader-1.4.370.0/vulkan-loader/1.4.370.0/LICENSE.txt",
+          "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+        },
+        {
+          "origin": "sequoia-source:vulkan-loader-1.4.370.0/Vulkan-Loader-vulkan-sdk-1.4.370.0/LICENSE.txt",
+          "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+        }
+      ],
+      "gaps": [],
+      "license": "Apache-2.0",
+      "platform": "sequoia",
+      "version": "1.4.370.0"
+    },
+    {
+      "component": "x264",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:x264-r3222/x264/r3222/COPYING",
+          "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+        },
+        {
+          "origin": "sequoia-source:x264-r3222/x264-r3222/COPYING",
+          "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "r3222"
+    },
+    {
+      "component": "x265",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:x265-4.4/x265/4.4/COPYING",
+          "sha256": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+        },
+        {
+          "origin": "sequoia-source:x265-4.4/x265_4.4/COPYING",
+          "sha256": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+        }
+      ],
+      "gaps": [],
+      "license": "GPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "4.4"
+    },
+    {
+      "component": "xz",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+        },
+        {
+          "origin": "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+        },
+        {
+          "origin": "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "origin": "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        },
+        {
+          "origin": "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+        },
+        {
+          "origin": "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+        },
+        {
+          "origin": "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "origin": "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "gaps": [],
+      "license": "0BSD AND GPL-2.0-or-later",
+      "platform": "sequoia",
+      "version": "5.8.5"
+    },
+    {
+      "component": "zimg",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:zimg-3.0.6/zimg/3.0.6/COPYING",
+          "sha256": "7637386b5f81e8a719ca336233149005e5fa28b5e6054ea7b67de49355b0ad40"
+        },
+        {
+          "origin": "sequoia-source:zimg-3.0.6/zimg-release-3.0.6/COPYING",
+          "sha256": "7637386b5f81e8a719ca336233149005e5fa28b5e6054ea7b67de49355b0ad40"
+        }
+      ],
+      "gaps": [],
+      "license": "WTFPL",
+      "platform": "sequoia",
+      "version": "3.0.6"
+    },
+    {
+      "component": "zstd",
+      "evidence": [
+        {
+          "origin": "sequoia-bottle:zstd-1.6.0/zstd/1.6.0/COPYING",
+          "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+        },
+        {
+          "origin": "sequoia-bottle:zstd-1.6.0/zstd/1.6.0/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        },
+        {
+          "origin": "sequoia-source:zstd-1.6.0/zstd-1.6.0/COPYING",
+          "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+        },
+        {
+          "origin": "sequoia-source:zstd-1.6.0/zstd-1.6.0/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        }
+      ],
+      "gaps": [],
+      "license": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+      "platform": "sequoia",
+      "version": "1.6.0"
+    }
+  ],
+  "review_gaps": [
+    "GCC Runtime Library Exception applicability must be reviewed per runtime object; a package label is insufficient.",
+    "winpthreads bootstrap objects, Intel/Regents notices and exact linked members require review.",
+    "MinGW CRT/header actual use, including static startup objects and Wine-derived terms, requires link-map review.",
+    "FreeType embedded zlib and required project credit must be preserved.",
+    "HarfBuzz/Unicode original data, Microsoft overrides and generation inputs remain to be reconciled.",
+    "Vulkan header terms and generated stubs require file-level review.",
+    "Codec patents, LGPL relinking and recipient source-delivery mechanics require qualified review."
+  ],
+  "schema": 1,
+  "status": "evidence-inventory-complete-distribution-review-open",
+  "texts": [
+    {
+      "origins": [
+        "golden-bottle:opus-1.6.1/opus/1.6.1/COPYING",
+        "golden-source:opus-1.6.1/opus-1.6.1/COPYING",
+        "sequoia-bottle:opus-1.6.1/opus/1.6.1/COPYING",
+        "sequoia-source:opus-1.6.1/opus-1.6.1/COPYING"
+      ],
+      "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+    },
+    {
+      "origins": [
+        "golden-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE.md",
+        "golden-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE.md",
+        "sequoia-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE.md",
+        "sequoia-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE.md"
+      ],
+      "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6"
+    },
+    {
+      "origins": [
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.0BSD",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.0BSD",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.0BSD",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.0BSD"
+      ],
+      "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+    },
+    {
+      "origins": [
+        "golden-bottle:libunibreak-8.0.1/libunibreak/8.0.1/LICENCE",
+        "golden-source:libunibreak-8.0.1/libunibreak-8.0.1/LICENCE",
+        "sequoia-bottle:libunibreak-8.0.1/libunibreak/8.0.1/LICENCE",
+        "sequoia-source:libunibreak-8.0.1/libunibreak-8.0.1/LICENCE"
+      ],
+      "sha256": "0c57e2ec42ece17791a75d2f9b2f8e0663181be008667a507f765b3ef22522db"
+    },
+    {
+      "origins": [
+        "golden-bottle:mujs-1.3.11/mujs/1.3.11/COPYING",
+        "golden-source:mujs-1.3.11/mujs-1.3.11/COPYING",
+        "sequoia-bottle:mujs-1.3.11/mujs/1.3.11/COPYING",
+        "sequoia-source:mujs-1.3.11/mujs-1.3.11/COPYING"
+      ],
+      "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe"
+    },
+    {
+      "origins": [
+        "golden-bottle:uchardet-0.0.8/uchardet/0.0.8/COPYING",
+        "golden-source:uchardet-0.0.8/uchardet-0.0.8/COPYING",
+        "sequoia-bottle:uchardet-0.0.8/uchardet/0.0.8/COPYING",
+        "sequoia-source:uchardet-0.0.8/uchardet-0.0.8/COPYING"
+      ],
+      "sha256": "107a29ccdd2d778aa2df5462f85dddfa099059abd22e064e07ec2cc9bafc37cd"
+    },
+    {
+      "origins": [
+        "golden-bottle:pcre2-10.49/pcre2/10.49/LICENCE.md",
+        "golden-source:pcre2-10.49/pcre2-10.49/LICENCE.md",
+        "sequoia-bottle:pcre2-10.50/pcre2/10.50/LICENCE.md",
+        "sequoia-source:pcre2-10.50/pcre2-10.50/LICENCE.md"
+      ],
+      "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+    },
+    {
+      "origins": [
+        "golden-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+        "golden-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+        "sequoia-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+        "sequoia-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+        "windows-source:fribidi/COPYING"
+      ],
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+        "windows-source:ffmpeg/COPYING.LGPLv2.1"
+      ],
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "origins": [
+        "golden-bottle:libsamplerate-0.2.2/libsamplerate/0.2.2/COPYING",
+        "golden-source:libsamplerate-0.2.2/libsamplerate-0.2.2/COPYING",
+        "sequoia-bottle:libsamplerate-0.2.2/libsamplerate/0.2.2/COPYING",
+        "sequoia-source:libsamplerate-0.2.2/libsamplerate-0.2.2/COPYING"
+      ],
+      "sha256": "2c1f76ce2effdddb425018405d5690c0b1ab4e6976e35296b0a6db65c5e1a55d"
+    },
+    {
+      "origins": [
+        "golden-bottle:graphite2-1.3.15/graphite2/1.3.15/COPYING",
+        "golden-source:graphite2-1.3.15/graphite2-1.3.15/COPYING",
+        "sequoia-bottle:graphite2-1.3.15/graphite2/1.3.15/COPYING",
+        "sequoia-source:graphite2-1.3.15/graphite2-1.3.15/COPYING"
+      ],
+      "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1"
+    },
+    {
+      "origins": [
+        "golden-bottle:libarchive-3.8.11/libarchive/3.8.11/COPYING",
+        "golden-source:libarchive-3.8.11/libarchive-3.8.11/COPYING",
+        "sequoia-bottle:libarchive-3.8.11/libarchive/3.8.11/COPYING",
+        "sequoia-source:libarchive-3.8.11/libarchive-3.8.11/COPYING"
+      ],
+      "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+    },
+    {
+      "origins": [
+        "golden-bottle:x264-r3222/x264/r3222/COPYING",
+        "golden-source:x264-r3222/x264-r3222/COPYING",
+        "sequoia-bottle:x264-r3222/x264/r3222/COPYING",
+        "sequoia-source:x264-r3222/x264-r3222/COPYING"
+      ],
+      "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+    },
+    {
+      "origins": [
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv3",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv3",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv3",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv3"
+      ],
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "origins": [
+        "golden-bottle:brotli-1.2.1/brotli/1.2.1/LICENSE",
+        "golden-source:brotli-1.2.1/brotli-1.2.1/LICENSE",
+        "sequoia-bottle:brotli-1.2.1/brotli/1.2.1/LICENSE",
+        "sequoia-source:brotli-1.2.1/brotli-1.2.1/LICENSE"
+      ],
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+    },
+    {
+      "origins": [
+        "golden-bottle:vulkan-loader-1.4.363.0/vulkan-loader/1.4.363.0/LICENSE.txt",
+        "golden-source:vulkan-loader-1.4.363.0/Vulkan-Loader-vulkan-sdk-1.4.363.0/LICENSE.txt",
+        "sequoia-bottle:vulkan-loader-1.4.370.0/vulkan-loader/1.4.370.0/LICENSE.txt",
+        "sequoia-source:vulkan-loader-1.4.370.0/Vulkan-Loader-vulkan-sdk-1.4.370.0/LICENSE.txt"
+      ],
+      "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece"
+    },
+    {
+      "origins": [
+        "golden-bottle:lz4-1.11.1/lz4/1.11.1/LICENSE",
+        "golden-source:lz4-1.11.1/lz4-1.11.1/LICENSE",
+        "sequoia-bottle:lz4-1.11.1/lz4/1.11.1/LICENSE",
+        "sequoia-source:lz4-1.11.1/lz4-1.11.1/LICENSE"
+      ],
+      "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5"
+    },
+    {
+      "origins": [
+        "golden-bottle:fontconfig-2.18.4/fontconfig/2.18.4/COPYING",
+        "golden-source:fontconfig-2.18.4/fontconfig-2.18.4/COPYING",
+        "sequoia-bottle:fontconfig-2.18.4/fontconfig/2.18.4/COPYING",
+        "sequoia-source:fontconfig-2.18.4/fontconfig-2.18.4/COPYING"
+      ],
+      "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+    },
+    {
+      "origins": [
+        "golden-bottle:lame-4.1/lame/4.1/LICENSE",
+        "golden-source:lame-4.1/lame-4.1/LICENSE",
+        "sequoia-bottle:lame-4.1/lame/4.1/LICENSE",
+        "sequoia-source:lame-4.1/lame-4.1/LICENSE"
+      ],
+      "sha256": "5c1f8d44f1eacbea3e1c31ff6ee11a4e1690ccbed4ee4af16de3b6eb61dc69a8"
+    },
+    {
+      "origins": [
+        "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/zlib.h",
+        "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/zlib.h"
+      ],
+      "sha256": "5d2ff8b7083eec4ffc13d7c542b53f9771060449973d55d347f044fb2c45dfb8"
+    },
+    {
+      "origins": [
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING"
+      ],
+      "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+    },
+    {
+      "origins": [
+        "golden-bottle:libb2-0.98.1/libb2/0.98.1/COPYING",
+        "golden-source:libb2-0.98.1/libb2-0.98.1/COPYING",
+        "sequoia-bottle:libb2-0.98.1/libb2/0.98.1/COPYING",
+        "sequoia-source:libb2-0.98.1/libb2-0.98.1/COPYING"
+      ],
+      "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01"
+    },
+    {
+      "origins": [
+        "golden-bottle:luajit-2.1.1795877850/luajit/2.1.1795877850/COPYRIGHT",
+        "golden-source:luajit-2.1.1795877850/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180/COPYRIGHT",
+        "sequoia-bottle:luajit-2.1.1795877850/luajit/2.1.1795877850/COPYRIGHT",
+        "sequoia-source:luajit-2.1.1795877850/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180/COPYRIGHT"
+      ],
+      "sha256": "6cda3076a8c09b31bb1f90da614ea89e7ee194589626eeac613e522849604e47"
+    },
+    {
+      "origins": [
+        "golden-bottle:little-cms2-2.20/little-cms2/2.20/LICENSE",
+        "golden-source:little-cms2-2.20/lcms2-2.20/LICENSE",
+        "sequoia-bottle:little-cms2-2.20/little-cms2/2.20/LICENSE",
+        "sequoia-source:little-cms2-2.20/lcms2-2.20/LICENSE"
+      ],
+      "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+    },
+    {
+      "origins": [
+        "golden-bottle:zstd-1.6.0/zstd/1.6.0/LICENSE",
+        "golden-source:zstd-1.6.0/zstd-1.6.0/LICENSE",
+        "sequoia-bottle:zstd-1.6.0/zstd/1.6.0/LICENSE",
+        "sequoia-source:zstd-1.6.0/zstd-1.6.0/LICENSE"
+      ],
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+    },
+    {
+      "origins": [
+        "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/patches/freetype-zlib.diff",
+        "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/patches/freetype-zlib.diff"
+      ],
+      "sha256": "72b4c8d7ab159a8fe5a81b835d45b03e23b226eb26c309a8094205f0f4e90ceb"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+        "windows-source:mpv/LICENSE.LGPL"
+      ],
+      "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+    },
+    {
+      "origins": [
+        "golden-bottle:zimg-3.0.6/zimg/3.0.6/COPYING",
+        "golden-source:zimg-3.0.6/zimg-release-3.0.6/COPYING",
+        "sequoia-bottle:zimg-3.0.6/zimg/3.0.6/COPYING",
+        "sequoia-source:zimg-3.0.6/zimg-release-3.0.6/COPYING"
+      ],
+      "sha256": "7637386b5f81e8a719ca336233149005e5fa28b5e6054ea7b67de49355b0ad40"
+    },
+    {
+      "origins": [
+        "golden-bottle:openssl@4-4.1.1/openssl@4/4.1.1/LICENSE.txt",
+        "golden-source:openssl@4-4.1.1/openssl-4.1.1/LICENSE.txt",
+        "sequoia-bottle:openssl@4-4.1.1/openssl@4/4.1.1/LICENSE.txt",
+        "sequoia-source:openssl@4-4.1.1/openssl-4.1.1/LICENSE.txt"
+      ],
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv2",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv2",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv2",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv2"
+      ],
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "origins": [
+        "golden-bottle:libvpx-1.17.0/libvpx/1.17.0/LICENSE",
+        "golden-source:libvpx-1.17.0/libvpx-1.17.0/LICENSE",
+        "sequoia-bottle:libvpx-1.17.0/libvpx/1.17.0/LICENSE",
+        "sequoia-source:libvpx-1.17.0/libvpx-1.17.0/LICENSE"
+      ],
+      "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING3"
+      ],
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "origins": [
+        "golden-bottle:pcre2-10.49/pcre2/10.49/COPYING",
+        "golden-source:pcre2-10.49/pcre2-10.49/COPYING"
+      ],
+      "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507"
+    },
+    {
+      "origins": [
+        "golden-bottle:libvmaf-3.2.1/libvmaf/3.2.1/LICENSE",
+        "golden-source:libvmaf-3.2.1/vmaf-3.2.1/LICENSE",
+        "sequoia-bottle:libvmaf-3.2.1/libvmaf/3.2.1/LICENSE",
+        "sequoia-source:libvmaf-3.2.1/vmaf-3.2.1/LICENSE"
+      ],
+      "sha256": "a6fdb51d02b9dfe198e55534bb8047fe6d756eda117f4ff83de98f92c1952710"
+    },
+    {
+      "origins": [
+        "golden-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+        "golden-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+        "golden-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+        "golden-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+        "sequoia-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+        "sequoia-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+        "sequoia-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+        "sequoia-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+        "windows-source:libplacebo/LICENSE"
+      ],
+      "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+    },
+    {
+      "origins": [
+        "golden-bottle:jpeg-turbo-3.2.1/jpeg-turbo/3.2.1/LICENSE.md",
+        "golden-source:jpeg-turbo-3.2.1/libjpeg-turbo-3.2.1/LICENSE.md",
+        "sequoia-bottle:jpeg-turbo-3.2.2/jpeg-turbo/3.2.2/LICENSE.md",
+        "sequoia-source:jpeg-turbo-3.2.2/libjpeg-turbo-3.2.2/LICENSE.md"
+      ],
+      "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+    },
+    {
+      "origins": [
+        "golden-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+        "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+        "sequoia-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+        "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+        "windows-source:harfbuzz/COPYING"
+      ],
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+    },
+    {
+      "origins": [
+        "golden-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+        "golden-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+        "sequoia-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+        "sequoia-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+        "windows-source:freetype/LICENSE.TXT"
+      ],
+      "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+    },
+    {
+      "origins": [
+        "golden-bottle:libpng-1.6.59/libpng/1.6.59/LICENSE",
+        "golden-source:libpng-1.6.59/libpng-1.6.59/LICENSE",
+        "sequoia-bottle:libpng-1.6.59/libpng/1.6.59/LICENSE",
+        "sequoia-source:libpng-1.6.59/libpng-1.6.59/LICENSE"
+      ],
+      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+        "windows-source:mpv/Copyright"
+      ],
+      "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpg123-1.34.1/mpg123/1.34.1/COPYING",
+        "golden-source:mpg123-1.34.1/mpg123-1.34.1/COPYING",
+        "sequoia-bottle:mpg123-1.34.1/mpg123/1.34.1/COPYING",
+        "sequoia-source:mpg123-1.34.1/mpg123-1.34.1/COPYING"
+      ],
+      "sha256": "c22482728a634a8dfdb4ff72a96d4c1ed64cd8f3e79335c401751ac591609366"
+    },
+    {
+      "origins": [
+        "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+        "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+        "windows-source:harfbuzz/src/ms-use/COPYING"
+      ],
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origins": [
+        "golden-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE-BSD2.md",
+        "golden-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE-BSD2.md",
+        "sequoia-bottle:svt-av1-4.3.0/svt-av1/4.3.0/LICENSE-BSD2.md",
+        "sequoia-source:svt-av1-4.3.0/SVT-AV1-v4.3.0/LICENSE-BSD2.md"
+      ],
+      "sha256": "c582fcbeb9cf972a60d298bfaf41dc5adff2dd14208946edcb9bb56a281e8438"
+    },
+    {
+      "origins": [
+        "golden-bottle:shaderc-2026.5/shaderc/2026.5/LICENSE",
+        "golden-source:shaderc-2026.5/shaderc-2026.5/LICENSE",
+        "sequoia-bottle:shaderc-2026.5/shaderc/2026.5/LICENSE",
+        "sequoia-source:shaderc-2026.5/shaderc-2026.5/LICENSE"
+      ],
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "origins": [
+        "golden-bottle:graphite2-1.3.15/graphite2/1.3.15/LICENSE",
+        "golden-source:graphite2-1.3.15/graphite2-1.3.15/LICENSE",
+        "sequoia-bottle:graphite2-1.3.15/graphite2/1.3.15/LICENSE",
+        "sequoia-source:graphite2-1.3.15/graphite2-1.3.15/LICENSE"
+      ],
+      "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e"
+    },
+    {
+      "origins": [
+        "golden-bottle:rubberband-4.0.0/rubberband/4.0.0/COPYING",
+        "golden-source:rubberband-4.0.0/rubberband-4.0.0/COPYING",
+        "sequoia-bottle:rubberband-4.0.0/rubberband/4.0.0/COPYING",
+        "sequoia-source:rubberband-4.0.0/rubberband-4.0.0/COPYING"
+      ],
+      "sha256": "cedd4c1885d75991bf1077cc6e33359103cf04fbc996f20d30ab043d5fc5fcc5"
+    },
+    {
+      "origins": [
+        "golden-source:jpeg-turbo-3.2.1/libjpeg-turbo-3.2.1/release/License.rtf",
+        "sequoia-source:jpeg-turbo-3.2.2/libjpeg-turbo-3.2.2/release/License.rtf"
+      ],
+      "sha256": "d26120ab237f87dea10aa4fa7fd4243cadffd26e54eb2f3903d5fb0f8ed336b2"
+    },
+    {
+      "origins": [
+        "golden-bottle:x265-4.4/x265/4.4/COPYING",
+        "golden-source:x265-4.4/x265_4.4/COPYING",
+        "sequoia-bottle:x265-4.4/x265/4.4/COPYING",
+        "sequoia-source:x265-4.4/x265_4.4/COPYING"
+      ],
+      "sha256": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv3",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv3",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv3",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv3"
+      ],
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "origins": [
+        "golden-bottle:libudfread-1.2.0/libudfread/1.2.0/COPYING",
+        "golden-source:libudfread-1.2.0/libudfread-1.2.0/COPYING",
+        "sequoia-bottle:libudfread-1.2.0/libudfread/1.2.0/COPYING",
+        "sequoia-source:libudfread-1.2.0/libudfread-1.2.0/COPYING"
+      ],
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "origins": [
+        "golden-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+        "golden-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+        "sequoia-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+        "sequoia-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+        "windows-source:dav1d/COPYING"
+      ],
+      "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+    },
+    {
+      "origins": [
+        "golden-bottle:lame-4.1/lame/4.1/COPYING",
+        "golden-source:lame-4.1/lame-4.1/COPYING",
+        "sequoia-bottle:lame-4.1/lame/4.1/COPYING",
+        "sequoia-source:lame-4.1/lame-4.1/COPYING"
+      ],
+      "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+        "windows-source:ffmpeg/LICENSE.md"
+      ],
+      "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+    },
+    {
+      "origins": [
+        "golden-bottle:gettext-1.0/gettext/1.0/COPYING",
+        "golden-source:gettext-1.0/gettext-1.0/COPYING",
+        "sequoia-bottle:gettext-1.0/gettext/1.0/COPYING",
+        "sequoia-source:gettext-1.0/gettext-1.0/COPYING"
+      ],
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+        "windows-source:mpv/LICENSE.GPL"
+      ],
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    },
+    {
+      "origins": [
+        "golden-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+        "golden-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+        "sequoia-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+        "sequoia-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+        "windows-source:libass/COPYING"
+      ],
+      "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+    },
+    {
+      "origins": [
+        "golden-bottle:zstd-1.6.0/zstd/1.6.0/COPYING",
+        "golden-source:zstd-1.6.0/zstd-1.6.0/COPYING",
+        "sequoia-bottle:zstd-1.6.0/zstd/1.6.0/COPYING",
+        "sequoia-source:zstd-1.6.0/zstd-1.6.0/COPYING"
+      ],
+      "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+    },
+    {
+      "origins": [
+        "golden-source:glib-2.90.2/glib-2.90.2/LICENSES/LicenseRef-old-glib-tests.txt",
+        "sequoia-source:glib-2.90.3/glib-2.90.3/LICENSES/LicenseRef-old-glib-tests.txt"
+      ],
+      "sha256": "fb261b2d5dbe76c4850f90da763210bc385e52428df6bbfd7b06295ac8a32914"
+    },
+    {
+      "origins": [
+        "golden-source:freetype-2.15.0/freetype-2.15.0/src/gzip/README.freetype",
+        "sequoia-source:freetype-2.15.0/freetype-2.15.0/src/gzip/README.freetype"
+      ],
+      "sha256": "fb2a1da128b97bb1de624b640335c22bf04fdee46a0f8166a8128fdfc97d2730"
+    },
+    {
+      "origins": [
+        "golden-bottle:shaderc-2026.5/shaderc/2026.5/license-checker.cfg",
+        "golden-source:shaderc-2026.5/shaderc-2026.5/license-checker.cfg",
+        "sequoia-bottle:shaderc-2026.5/shaderc/2026.5/license-checker.cfg",
+        "sequoia-source:shaderc-2026.5/shaderc-2026.5/license-checker.cfg"
+      ],
+      "sha256": "ff39f110e4b17c6a2e24eacc14a32674c2c1f2385828bdc23a0399d3475fffc8"
+    }
+  ],
+  "unique_texts": 60,
+  "unresolved": []
+}

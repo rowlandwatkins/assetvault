@@ -15,6 +15,8 @@ SECTIONS = (
     ('Microsoft ONNX Runtime 1.32.0', 'notices/onnxruntime-LICENSE.txt'),
     ('ONNX Runtime 1.32.0 third-party notices', 'notices/onnxruntime-ThirdPartyNotices.txt'),
     ('Rust dependency attributions and licence texts (829 package versions)', 'notices/rust-dependencies.txt'),
+    ('macOS playback attributions and licence texts', 'notices/macos-playback.txt'),
+    ('Windows playback and toolchain attributions and licence texts', 'notices/windows-playback.txt'),
 )
 
 

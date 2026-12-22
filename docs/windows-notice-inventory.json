@@ -1,0 +1,431 @@
+{
+  "components": 11,
+  "records": [
+    {
+      "component": "mpv",
+      "evidence": [
+        {
+          "origin": "windows-source:mpv/Copyright",
+          "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+        },
+        {
+          "origin": "windows-source:mpv/LICENSE.GPL",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "origin": "windows-source:mpv/LICENSE.LGPL",
+          "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "0.42.0"
+    },
+    {
+      "component": "ffmpeg",
+      "evidence": [
+        {
+          "origin": "windows-source:ffmpeg/COPYING.LGPLv2.1",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+        },
+        {
+          "origin": "windows-source:ffmpeg/LICENSE.md",
+          "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "9.1"
+    },
+    {
+      "component": "libplacebo",
+      "evidence": [
+        {
+          "origin": "windows-source:libplacebo/LICENSE",
+          "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "7.387.0"
+    },
+    {
+      "component": "dav1d",
+      "evidence": [
+        {
+          "origin": "windows-source:dav1d/COPYING",
+          "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "1.5.5"
+    },
+    {
+      "component": "freetype",
+      "evidence": [
+        {
+          "origin": "windows-source:freetype/docs/FTL.TXT",
+          "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f"
+        },
+        {
+          "origin": "windows-source:freetype/LICENSE.TXT",
+          "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "2.15.0"
+    },
+    {
+      "component": "fribidi",
+      "evidence": [
+        {
+          "origin": "windows-source:fribidi/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "1.0.18"
+    },
+    {
+      "component": "harfbuzz",
+      "evidence": [
+        {
+          "origin": "windows-source:harfbuzz/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+        },
+        {
+          "origin": "windows-source:harfbuzz/src/ms-use/COPYING",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "15.2.0"
+    },
+    {
+      "component": "libass",
+      "evidence": [
+        {
+          "origin": "windows-source:libass/COPYING",
+          "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "0.17.5_1"
+    },
+    {
+      "component": "Vulkan-Headers",
+      "evidence": [
+        {
+          "origin": "windows-source:Vulkan-Headers/LICENSE.md",
+          "sha256": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903"
+        },
+        {
+          "origin": "windows-source:Vulkan-Headers/LICENSES/Apache-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "origin": "windows-source:Vulkan-Headers/LICENSES/MIT.txt",
+          "sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227"
+        }
+      ],
+      "gaps": [],
+      "license": "see original-code licence texts",
+      "platform": "windows",
+      "version": "vulkan-sdk-1.4.363.0"
+    },
+    {
+      "component": "gcc",
+      "evidence": [
+        {
+          "origin": "windows-toolchain-source:gcc/gcc-16.2.0/COPYING.RUNTIME",
+          "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+        },
+        {
+          "origin": "windows-toolchain-source:gcc/gcc-16.2.0/COPYING3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "origin": "windows-toolchain-source:gcc/gcc-16.2.0/COPYING.LIB",
+          "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+        },
+        {
+          "origin": "windows-toolchain-source:gcc/gcc-16.2.0/COPYING3.LIB",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+        },
+        {
+          "origin": "windows-toolchain-source:gcc/gcc-16.2.0/COPYING",
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        }
+      ],
+      "gaps": [],
+      "license": "see toolchain licence texts",
+      "platform": "windows-toolchain",
+      "version": "gcc-16.2.0.tar.xz"
+    },
+    {
+      "component": "mingw",
+      "evidence": [
+        {
+          "origin": "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING",
+          "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f"
+        },
+        {
+          "origin": "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt",
+          "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f"
+        },
+        {
+          "origin": "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING.MinGW-w64/COPYING.MinGW-w64.txt",
+          "sha256": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1"
+        },
+        {
+          "origin": "windows-toolchain-source:mingw/mingw-w64-v14.0.0/mingw-w64-libraries/winpthreads/COPYING",
+          "sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+        }
+      ],
+      "gaps": [],
+      "license": "see toolchain licence texts",
+      "platform": "windows-toolchain",
+      "version": "mingw-w64-v14.0.0.tar.bz2"
+    }
+  ],
+  "review_gaps": [
+    "GCC Runtime Library Exception applicability must be reviewed per runtime object; a package label is insufficient.",
+    "winpthreads bootstrap objects, Intel/Regents notices and exact linked members require review.",
+    "MinGW CRT/header actual use, including static startup objects and Wine-derived terms, requires link-map review.",
+    "FreeType embedded zlib and required project credit must be preserved.",
+    "HarfBuzz/Unicode original data, Microsoft overrides and generation inputs remain to be reconciled.",
+    "Vulkan header terms and generated stubs require file-level review.",
+    "Codec patents, LGPL relinking and recipient source-delivery mechanics require qualified review."
+  ],
+  "schema": 1,
+  "status": "evidence-inventory-complete-distribution-review-open",
+  "texts": [
+    {
+      "origins": [
+        "windows-source:Vulkan-Headers/LICENSES/MIT.txt"
+      ],
+      "sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt"
+      ],
+      "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f"
+    },
+    {
+      "origins": [
+        "golden-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+        "golden-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+        "sequoia-bottle:fribidi-1.0.18/fribidi/1.0.18/COPYING",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.LGPLv2.1",
+        "sequoia-source:fribidi-1.0.18/fribidi-1.0.18/COPYING",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.LGPLv2.1",
+        "windows-source:fribidi/COPYING"
+      ],
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING"
+      ],
+      "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.LGPLv2.1",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.LGPLv2.1",
+        "windows-source:ffmpeg/COPYING.LGPLv2.1"
+      ],
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "origins": [
+        "windows-source:freetype/docs/FTL.TXT"
+      ],
+      "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:mingw/mingw-w64-v14.0.0/mingw-w64-libraries/winpthreads/COPYING"
+      ],
+      "sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.LGPL",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.LGPL",
+        "windows-source:mpv/LICENSE.LGPL"
+      ],
+      "sha256": "72b672113d642cbb8ef5dcc76938db801983c56e50b1400ab930f1a64d6dc8d9"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/COPYING.GPLv3",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/COPYING.GPLv3",
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING3"
+      ],
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "origins": [
+        "windows-source:Vulkan-Headers/LICENSE.md"
+      ],
+      "sha256": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING"
+      ],
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING.RUNTIME"
+      ],
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING3.LIB"
+      ],
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:gcc/gcc-16.2.0/COPYING.LIB"
+      ],
+      "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+    },
+    {
+      "origins": [
+        "golden-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+        "golden-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+        "golden-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+        "golden-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+        "sequoia-bottle:libbluray-1.5.0/libbluray/1.5.0/COPYING",
+        "sequoia-bottle:libplacebo-7.387.0/libplacebo/7.387.0/LICENSE",
+        "sequoia-source:libbluray-1.5.0/libbluray-1.5.0/COPYING",
+        "sequoia-source:libplacebo-7.387.0/libplacebo-v7.387.0/LICENSE",
+        "windows-source:libplacebo/LICENSE"
+      ],
+      "sha256": "b3aa400aca6d2ba1f0bd03bd98d03d1fe7489a3bbb26969d72016360af8a5c9d"
+    },
+    {
+      "origins": [
+        "golden-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+        "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+        "sequoia-bottle:harfbuzz-15.2.0/harfbuzz/15.2.0/COPYING",
+        "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/COPYING",
+        "windows-source:harfbuzz/COPYING"
+      ],
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+    },
+    {
+      "origins": [
+        "golden-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+        "golden-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+        "sequoia-bottle:freetype-2.15.0/freetype/2.15.0/LICENSE.TXT",
+        "sequoia-source:freetype-2.15.0/freetype-2.15.0/LICENSE.TXT",
+        "windows-source:freetype/LICENSE.TXT"
+      ],
+      "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/Copyright",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/Copyright",
+        "windows-source:mpv/Copyright"
+      ],
+      "sha256": "bfe9ee4cceabcb8ecbfadf208d04156f73d801e6a57369a5606bb8341e204a23"
+    },
+    {
+      "origins": [
+        "golden-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+        "sequoia-source:harfbuzz-15.2.0/harfbuzz-15.2.0/src/ms-use/COPYING",
+        "windows-source:harfbuzz/src/ms-use/COPYING"
+      ],
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "origins": [
+        "windows-source:Vulkan-Headers/LICENSES/Apache-2.0.txt"
+      ],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "origins": [
+        "golden-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+        "golden-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+        "sequoia-bottle:dav1d-1.5.5/dav1d/1.5.5/COPYING",
+        "sequoia-source:dav1d-1.5.5/dav1d-1.5.5/COPYING",
+        "windows-source:dav1d/COPYING"
+      ],
+      "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+    },
+    {
+      "origins": [
+        "golden-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+        "golden-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+        "sequoia-bottle:ffmpeg-9.1_1/ffmpeg/9.1_1/LICENSE.md",
+        "sequoia-source:ffmpeg-9.1_1/ffmpeg-9.1/LICENSE.md",
+        "windows-source:ffmpeg/LICENSE.md"
+      ],
+      "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+    },
+    {
+      "origins": [
+        "golden-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+        "golden-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+        "golden-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+        "golden-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+        "sequoia-bottle:mpv-0.42.0_1/mpv/0.42.0_1/LICENSE.GPL",
+        "sequoia-bottle:xz-5.8.5/xz/5.8.5/COPYING.GPLv2",
+        "sequoia-source:mpv-0.42.0_1/mpv-0.42.0/LICENSE.GPL",
+        "sequoia-source:xz-5.8.5/xz-5.8.5/COPYING.GPLv2",
+        "windows-source:mpv/LICENSE.GPL"
+      ],
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    },
+    {
+      "origins": [
+        "windows-toolchain-source:mingw/mingw-w64-v14.0.0/COPYING.MinGW-w64/COPYING.MinGW-w64.txt"
+      ],
+      "sha256": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1"
+    },
+    {
+      "origins": [
+        "golden-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+        "golden-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+        "sequoia-bottle:libass-0.17.5_1/libass/0.17.5_1/COPYING",
+        "sequoia-source:libass-0.17.5_1/libass-0.17.5/COPYING",
+        "windows-source:libass/COPYING"
+      ],
+      "sha256": "f7e30699d02798351e7f839e3d3bfeb29ce65e44efa7735c225464c4fd7dfe9c"
+    }
+  ],
+  "unique_texts": 25,
+  "unresolved": []
+}
