@@ -84,7 +84,7 @@ impl Mesh {
             return;
         }
         let mut normals = vec![Vec3::new(0.0, 0.0, 0.0); self.positions.len()];
-        for tri in self.indices.chunks_exact(3) {
+        for tri in self.indices.as_chunks::<3>().0 {
             let [a, b, c] = [tri[0] as usize, tri[1] as usize, tri[2] as usize];
             let pa = self.positions[a];
             let pb = self.positions[b];

@@ -110,7 +110,7 @@ fn hex_decode(hex: &str) -> Option<Vec<u8>> {
         return None;
     }
     let mut out = Vec::with_capacity(hex.len() / 2);
-    for pair in hex.as_bytes().chunks_exact(2) {
+    for pair in hex.as_bytes().as_chunks::<2>().0 {
         let s = std::str::from_utf8(pair).ok()?;
         out.push(u8::from_str_radix(s, 16).ok()?);
     }

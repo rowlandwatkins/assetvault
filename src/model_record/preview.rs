@@ -31,7 +31,7 @@ impl Preview {
         let pixels = still.image.as_bytes(0).ok_or(BAD_IMAGE)?;
         let mut rgb = Vec::with_capacity(w as usize * h as usize * 3);
         // GPUI uses BGRA. Flatten transparency onto the dark gallery background.
-        for pixel in pixels.chunks_exact(4) {
+        for pixel in pixels.as_chunks::<4>().0 {
             let alpha = pixel[3] as u32;
             for &channel in pixel[..3].iter().rev() {
                 rgb.push(((channel as u32 * alpha + 26 * (255 - alpha) + 127) / 255) as u8);

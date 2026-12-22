@@ -107,7 +107,7 @@ fn render_mesh(mesh: crate::media::mesh::Mesh, size: u32) -> Option<Vec<u8>> {
     renderer.set_camera(camera);
     let frame = renderer.render()?;
     let mut rgb = Vec::with_capacity((frame.width * frame.height * 3) as usize);
-    for px in frame.pixels.chunks_exact(4) {
+    for px in frame.pixels.as_chunks::<4>().0 {
         rgb.extend_from_slice(&px[..3]);
     }
     let img = image::RgbImage::from_raw(frame.width, frame.height, rgb)?;

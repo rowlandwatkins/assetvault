@@ -542,7 +542,7 @@ unsafe fn render_frame(
     if rc < 0 {
         return None;
     }
-    for px in pixels.chunks_exact_mut(4) {
+    for px in pixels.as_chunks_mut::<4>().0 {
         px[3] = 255;
     }
     Some(pixels)

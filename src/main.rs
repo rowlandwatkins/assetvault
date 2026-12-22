@@ -1146,7 +1146,7 @@ fn render_image_from_rgba(
     height: u32,
     mut rgba: Vec<u8>,
 ) -> Option<Arc<gpui_kit::RenderImage>> {
-    for px in rgba.chunks_exact_mut(4) {
+    for px in rgba.as_chunks_mut::<4>().0 {
         px.swap(0, 2);
     }
     let buf = image::RgbaImage::from_raw(width, height, rgba)?;

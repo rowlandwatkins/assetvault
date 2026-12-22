@@ -158,7 +158,7 @@ impl Renderer {
         }
 
         // Rasterize triangles
-        for tri in mesh.indices.chunks_exact(3) {
+        for tri in mesh.indices.as_chunks::<3>().0 {
             let [a, b, c] = [tri[0] as usize, tri[1] as usize, tri[2] as usize];
 
             let ca = clip[a];
