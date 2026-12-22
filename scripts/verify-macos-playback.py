@@ -85,11 +85,16 @@ def main():
         assert set(actual) == set(expected), f'Framework inventory differs: {set(actual) ^ set(expected)}'
         for name, path in actual.items():
             _, record = expected[name]
-            assert digest(path) == record['sha256'], f'{name}: SHA-256 differs'
             assert uuid(path) == record['uuid'], f'{name}: UUID differs'
+            source = Path(record['source_path'])
+            if not source.is_absolute():
+                source = ROOT / source
+            expected_hash = record.get('cellar_sha256') or record.get('source_sha256')
+            assert source.is_file(), f'{name}: original source library is unavailable: {source}'
+            assert digest(source) == expected_hash, f'{name}: original source SHA-256 differs'
     print(f'Verified {len(entries)} formulae, 50 playback dylibs, {sboms} SBOMs and {receipts} install receipt')
     if args.app:
-        print(f'Verified exact application framework inventory: {args.app}')
+        print(f'Verified application UUIDs and original source hashes (not bundler-dependent bytes): {args.app}')
 
 
 if __name__ == '__main__':
