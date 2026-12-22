@@ -109,10 +109,10 @@ pub(crate) fn rewrite(
             .thumb
             .and_then(|(offset, len)| read_thumb(source, library_id, keys, offset, len).ok());
 
-        if let Some(embed) = entry.embed {
-            if let Ok(bytes) = read_embed(source, library_id, keys, embed.offset, embed.len) {
-                embeddings.push((index, embed, bytes));
-            }
+        if let Some(embed) = entry.embed
+            && let Ok(bytes) = read_embed(source, library_id, keys, embed.offset, embed.len)
+        {
+            embeddings.push((index, embed, bytes));
         }
 
         if let Some(bytes) = &carried_thumb {

@@ -361,18 +361,19 @@ fn player_loop(
             let flags = mpv_render_context_update(render);
             let has_frame = flags & u64::from(mpv_render_update_flag_MPV_RENDER_UPDATE_FRAME) != 0;
             let mut image = None;
-            if has_frame && target_w > 0 && target_h > 0 {
-                if let Some(pixels) = render_frame(render, target_w, target_h) {
-                    if let Some(buf) = image::RgbaImage::from_raw(
-                        target_w as u32,
-                        target_h as u32,
-                        pixels,
-                    ) {
-                        image = Some(Arc::new(gpui_kit::RenderImage::new(vec![
-                            image::Frame::new(buf),
-                        ])));
-                    }
-                }
+            if has_frame
+                && target_w > 0
+                && target_h > 0
+                && let Some(pixels) = render_frame(render, target_w, target_h)
+                && let Some(buf) = image::RgbaImage::from_raw(
+                    target_w as u32,
+                    target_h as u32,
+                    pixels,
+                )
+            {
+                image = Some(Arc::new(gpui_kit::RenderImage::new(vec![
+                    image::Frame::new(buf),
+                ])));
             }
 
             let time = get_double(mpv, c"time-pos").unwrap_or(0.0);

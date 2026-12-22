@@ -274,10 +274,9 @@ impl VaultFaceIndex {
                     .get(&record.person_id)
                     .and_then(|n| n.as_deref())
                     .is_none_or(|n| n.trim().is_empty())
+                    && let Some(label) = record.label.as_deref().filter(|l| !l.trim().is_empty())
                 {
-                    if let Some(label) = record.label.as_deref().filter(|l| !l.trim().is_empty()) {
-                        names.insert(record.person_id, Some(label.to_string()));
-                    }
+                    names.insert(record.person_id, Some(label.to_string()));
                 }
                 let sum = sums
                     .entry(record.person_id)

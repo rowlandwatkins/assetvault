@@ -34,16 +34,15 @@ fn safe_move(src: &Path, dst: &Path) -> bool {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    if let Some(parent) = dst.parent() {
-        if !parent.as_os_str().is_empty() {
-            if let Err(e) = std::fs::create_dir_all(parent) {
-                log::error(format!(
-                    "Failed to create destination directory '{}' for move: {e}",
-                    parent.display()
-                ));
-                return false;
-            }
-        }
+    if let Some(parent) = dst.parent()
+        && !parent.as_os_str().is_empty()
+        && let Err(e) = std::fs::create_dir_all(parent)
+    {
+        log::error(format!(
+            "Failed to create destination directory '{}' for move: {e}",
+            parent.display()
+        ));
+        return false;
     }
     if !src.exists() {
         log::warn(format!(

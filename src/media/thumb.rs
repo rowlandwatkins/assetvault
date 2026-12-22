@@ -174,12 +174,11 @@ pub fn decode_path_bytes_for_analysis(
     if let Some(image) = decode_bytes_for_analysis(bytes, max_dim) {
         return Some(image);
     }
-    if let Some(preview) = crate::media::cache::preview_path(path) {
-        if let Ok(jpeg) = std::fs::read(&preview) {
-            if let Some(image) = decode_oriented(&jpeg) {
-                return Some(image);
-            }
-        }
+    if let Some(preview) = crate::media::cache::preview_path(path)
+        && let Ok(jpeg) = std::fs::read(&preview)
+        && let Some(image) = decode_oriented(&jpeg)
+    {
+        return Some(image);
     }
     let jpeg = make_preview(path)?;
     decode_oriented(&jpeg)
