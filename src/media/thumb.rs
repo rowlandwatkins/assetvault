@@ -226,55 +226,6 @@ fn thumbnail_from_decoder(mut decoder: impl ImageDecoder) -> Option<Vec<u8>> {
     Some(buf)
 }
 
-#[cfg(test)]
-mod orientation_tests {
-    #[test]
-    fn ftyp_brands_suggest_sips_extensions() {
-        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypheic\0\0\0\0"), "heic");
-        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypavif\0\0\0\0"), "avif");
-        assert_eq!(image_extension_hint(b"\xff\xd8\xff"), "img");
-    }
-
-    use super::*;
-
-    // Red left half, blue right half. A clockwise turn puts red at the top.
-    fn tagged_jpeg(tag: u8) -> Vec<u8> {
-        let image = image::RgbImage::from_fn(320, 160, |x, _| {
-            image::Rgb(if x < 160 { [255, 0, 0] } else { [0, 0, 255] })
-        });
-        let mut jpeg = Vec::new();
-        image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
-            .encode_image(&image)
-            .unwrap();
-        // APP1 with a little-endian TIFF IFD containing only tag 0x0112.
-        let mut exif =
-            b"\xff\xe1\x00\x22Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".to_vec();
-        exif.extend_from_slice(&[tag, 0, 0, 0, 0, 0, 0, 0]);
-        jpeg.splice(2..2, exif);
-        jpeg
-    }
-
-    #[test]
-    fn rotated_thumbnail_matches_memory_viewer_without_double_rotation() {
-        let bytes = tagged_jpeg(6);
-        let decoder = image::codecs::jpeg::JpegDecoder::new(Cursor::new(&bytes)).unwrap();
-        let thumb = thumbnail_from_decoder(decoder).unwrap();
-        for data in [&bytes, &thumb] {
-            let image = decode_oriented(data).unwrap().into_rgb8();
-            assert_eq!(image.height(), image.width() * 2);
-            assert!(image.get_pixel(10, 10)[0] > 220);
-            assert!(image.get_pixel(10, image.height() - 10)[2] > 220);
-        }
-    }
-
-    #[test]
-    fn upside_down_image_reverses_pixels_without_swapping_dimensions() {
-        let image = decode_oriented(&tagged_jpeg(3)).unwrap().into_rgb8();
-        assert_eq!(image.dimensions(), (320, 160));
-        assert!(image.get_pixel(10, 10)[2] > 220);
-    }
-}
-
 /// Convert `path` to a JPEG (max edge `max_dim`) with macOS `sips` and return
 /// the bytes. Returns `None` on non-macOS or on any failure.
 ///
@@ -322,4 +273,53 @@ pub fn sips_jpeg_bytes(bytes: &[u8], ext: &str, max_dim: u32) -> Option<Vec<u8>>
 #[cfg(not(target_os = "macos"))]
 pub fn sips_jpeg_bytes(_bytes: &[u8], _ext: &str, _max_dim: u32) -> Option<Vec<u8>> {
     None
+}
+
+#[cfg(test)]
+mod orientation_tests {
+    #[test]
+    fn ftyp_brands_suggest_sips_extensions() {
+        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypheic\0\0\0\0"), "heic");
+        assert_eq!(image_extension_hint(b"\0\0\0\x18ftypavif\0\0\0\0"), "avif");
+        assert_eq!(image_extension_hint(b"\xff\xd8\xff"), "img");
+    }
+
+    use super::*;
+
+    // Red left half, blue right half. A clockwise turn puts red at the top.
+    fn tagged_jpeg(tag: u8) -> Vec<u8> {
+        let image = image::RgbImage::from_fn(320, 160, |x, _| {
+            image::Rgb(if x < 160 { [255, 0, 0] } else { [0, 0, 255] })
+        });
+        let mut jpeg = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+            .encode_image(&image)
+            .unwrap();
+        // APP1 with a little-endian TIFF IFD containing only tag 0x0112.
+        let mut exif =
+            b"\xff\xe1\x00\x22Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".to_vec();
+        exif.extend_from_slice(&[tag, 0, 0, 0, 0, 0, 0, 0]);
+        jpeg.splice(2..2, exif);
+        jpeg
+    }
+
+    #[test]
+    fn rotated_thumbnail_matches_memory_viewer_without_double_rotation() {
+        let bytes = tagged_jpeg(6);
+        let decoder = image::codecs::jpeg::JpegDecoder::new(Cursor::new(&bytes)).unwrap();
+        let thumb = thumbnail_from_decoder(decoder).unwrap();
+        for data in [&bytes, &thumb] {
+            let image = decode_oriented(data).unwrap().into_rgb8();
+            assert_eq!(image.height(), image.width() * 2);
+            assert!(image.get_pixel(10, 10)[0] > 220);
+            assert!(image.get_pixel(10, image.height() - 10)[2] > 220);
+        }
+    }
+
+    #[test]
+    fn upside_down_image_reverses_pixels_without_swapping_dimensions() {
+        let image = decode_oriented(&tagged_jpeg(3)).unwrap().into_rgb8();
+        assert_eq!(image.dimensions(), (320, 160));
+        assert!(image.get_pixel(10, 10)[2] > 220);
+    }
 }

@@ -395,6 +395,125 @@ impl std::ops::AddAssign for Vec3 {
     }
 }
 
+// ─── 3MF helpers ────────────────────────────────────────────────────────────
+
+/// Extract the `.model` XML part from a 3MF (ZIP) archive.
+fn read_3mf_model_part(data: &[u8]) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(data))
+        .map_err(|e| format!("3MF: cannot read zip: {e}"))?;
+    // Prefer the conventional part name, else the first *.model entry.
+    let mut chosen = None;
+    for i in 0..archive.len() {
+        let entry = archive.by_index_data(i).map_err(|e| e.to_string())?;
+        let name = entry
+            .name()
+            .map_err(|e| format!("3MF: invalid part name: {e}"))?;
+        if name == "3D/3dmodel.model" {
+            chosen = Some(i);
+            break;
+        }
+        if chosen.is_none() && name.to_ascii_lowercase().ends_with(".model") {
+            chosen = Some(i);
+        }
+    }
+    let index = chosen.ok_or_else(|| "3MF: no .model part found".to_string())?;
+    let mut out = Vec::new();
+    archive
+        .by_index(index)
+        .map_err(|e| format!("3MF: cannot open model part: {e}"))?
+        .read_to_end(&mut out)
+        .map_err(|e| format!("3MF: cannot read model part: {e}"))?;
+    Ok(out)
+}
+
+fn read_3mf_xml_attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    let key = format!("{name}=\"");
+    let start = tag.find(&key)? + key.len();
+    let rest = &tag[start..];
+    let end = rest.find('"')?;
+    Some(&rest[..end])
+}
+
+fn read_3mf_xml_attr_f32(tag: &str, name: &str) -> Option<f32> {
+    read_3mf_xml_attr(tag, name)?.trim().parse().ok()
+}
+
+fn read_3mf_xml_attr_u32(tag: &str, name: &str) -> Option<u32> {
+    read_3mf_xml_attr(tag, name)?.trim().parse().ok()
+}
+
+/// Parse 3MF `.model` XML into a mesh (all objects merged).
+fn parse_3mf_xml(xml: &str) -> Result<Mesh, String> {
+    // Unit scale to millimetres.
+    let scale = xml
+        .find("<model")
+        .and_then(|i| {
+            let rest = &xml[i..];
+            let end = rest.find('>')?;
+            read_3mf_xml_attr(&rest[..end], "unit").map(|u| match u {
+                "micron" => 0.001,
+                "centimeter" => 10.0,
+                "inch" => 25.4,
+                "foot" => 304.8,
+                "meter" => 1000.0,
+                _ => 1.0, // millimeter / default
+            })
+        })
+        .unwrap_or(1.0);
+
+    let mut positions: Vec<Vec3> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+
+    // Each <object> has its own vertex index space.
+    let mut rest = xml;
+    while let Some(obj_start) = rest.find("<object") {
+        let after = &rest[obj_start..];
+        let obj_end = match after.find("</object>") {
+            Some(e) => e,
+            None => break,
+        };
+        let block = &after[..obj_end];
+
+        let mut local_positions: Vec<Vec3> = Vec::new();
+        for chunk in block.split("<vertex ").skip(1) {
+            let tag_end = chunk.find('>').ok_or("3MF: malformed <vertex>")?;
+            let tag = &chunk[..tag_end];
+            let x = read_3mf_xml_attr_f32(tag, "x").ok_or("3MF: vertex missing x")?;
+            let y = read_3mf_xml_attr_f32(tag, "y").ok_or("3MF: vertex missing y")?;
+            let z = read_3mf_xml_attr_f32(tag, "z").ok_or("3MF: vertex missing z")?;
+            local_positions.push(Vec3::new(x * scale, y * scale, z * scale));
+        }
+
+        let mut local_indices: Vec<u32> = Vec::new();
+        for chunk in block.split("<triangle ").skip(1) {
+            let tag_end = chunk.find('>').ok_or("3MF: malformed <triangle>")?;
+            let tag = &chunk[..tag_end];
+            let v1 = read_3mf_xml_attr_u32(tag, "v1").ok_or("3MF: triangle missing v1")?;
+            let v2 = read_3mf_xml_attr_u32(tag, "v2").ok_or("3MF: triangle missing v2")?;
+            let v3 = read_3mf_xml_attr_u32(tag, "v3").ok_or("3MF: triangle missing v3")?;
+            local_indices.extend([v1, v2, v3]);
+        }
+
+        let base = positions.len() as u32;
+        positions.extend(local_positions);
+        indices.extend(local_indices.into_iter().map(|i| i + base));
+
+        rest = &after[obj_end + "</object>".len()..];
+    }
+
+    if positions.is_empty() || indices.is_empty() {
+        return Err("3MF: no mesh geometry found".to_string());
+    }
+
+    Ok(Mesh {
+        positions,
+        indices,
+        normals: None,
+        format: "3MF".to_string(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -591,123 +710,3 @@ f 1/1 2/2 3/3";
         assert!((n.length() - 1.0).abs() < 1e-6);
     }
 }
-
-// ─── 3MF helpers ────────────────────────────────────────────────────────────
-
-/// Extract the `.model` XML part from a 3MF (ZIP) archive.
-fn read_3mf_model_part(data: &[u8]) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(data))
-        .map_err(|e| format!("3MF: cannot read zip: {e}"))?;
-    // Prefer the conventional part name, else the first *.model entry.
-    let mut chosen = None;
-    for i in 0..archive.len() {
-        let entry = archive.by_index_data(i).map_err(|e| e.to_string())?;
-        let name = entry
-            .name()
-            .map_err(|e| format!("3MF: invalid part name: {e}"))?;
-        if name == "3D/3dmodel.model" {
-            chosen = Some(i);
-            break;
-        }
-        if chosen.is_none() && name.to_ascii_lowercase().ends_with(".model") {
-            chosen = Some(i);
-        }
-    }
-    let index = chosen.ok_or_else(|| "3MF: no .model part found".to_string())?;
-    let mut out = Vec::new();
-    archive
-        .by_index(index)
-        .map_err(|e| format!("3MF: cannot open model part: {e}"))?
-        .read_to_end(&mut out)
-        .map_err(|e| format!("3MF: cannot read model part: {e}"))?;
-    Ok(out)
-}
-
-fn read_3mf_xml_attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let key = format!("{name}=\"");
-    let start = tag.find(&key)? + key.len();
-    let rest = &tag[start..];
-    let end = rest.find('"')?;
-    Some(&rest[..end])
-}
-
-fn read_3mf_xml_attr_f32(tag: &str, name: &str) -> Option<f32> {
-    read_3mf_xml_attr(tag, name)?.trim().parse().ok()
-}
-
-fn read_3mf_xml_attr_u32(tag: &str, name: &str) -> Option<u32> {
-    read_3mf_xml_attr(tag, name)?.trim().parse().ok()
-}
-
-/// Parse 3MF `.model` XML into a mesh (all objects merged).
-fn parse_3mf_xml(xml: &str) -> Result<Mesh, String> {
-    // Unit scale to millimetres.
-    let scale = xml
-        .find("<model")
-        .and_then(|i| {
-            let rest = &xml[i..];
-            let end = rest.find('>')?;
-            read_3mf_xml_attr(&rest[..end], "unit").map(|u| match u {
-                "micron" => 0.001,
-                "centimeter" => 10.0,
-                "inch" => 25.4,
-                "foot" => 304.8,
-                "meter" => 1000.0,
-                _ => 1.0, // millimeter / default
-            })
-        })
-        .unwrap_or(1.0);
-
-    let mut positions: Vec<Vec3> = Vec::new();
-    let mut indices: Vec<u32> = Vec::new();
-
-    // Each <object> has its own vertex index space.
-    let mut rest = xml;
-    while let Some(obj_start) = rest.find("<object") {
-        let after = &rest[obj_start..];
-        let obj_end = match after.find("</object>") {
-            Some(e) => e,
-            None => break,
-        };
-        let block = &after[..obj_end];
-
-        let mut local_positions: Vec<Vec3> = Vec::new();
-        for chunk in block.split("<vertex ").skip(1) {
-            let tag_end = chunk.find('>').ok_or("3MF: malformed <vertex>")?;
-            let tag = &chunk[..tag_end];
-            let x = read_3mf_xml_attr_f32(tag, "x").ok_or("3MF: vertex missing x")?;
-            let y = read_3mf_xml_attr_f32(tag, "y").ok_or("3MF: vertex missing y")?;
-            let z = read_3mf_xml_attr_f32(tag, "z").ok_or("3MF: vertex missing z")?;
-            local_positions.push(Vec3::new(x * scale, y * scale, z * scale));
-        }
-
-        let mut local_indices: Vec<u32> = Vec::new();
-        for chunk in block.split("<triangle ").skip(1) {
-            let tag_end = chunk.find('>').ok_or("3MF: malformed <triangle>")?;
-            let tag = &chunk[..tag_end];
-            let v1 = read_3mf_xml_attr_u32(tag, "v1").ok_or("3MF: triangle missing v1")?;
-            let v2 = read_3mf_xml_attr_u32(tag, "v2").ok_or("3MF: triangle missing v2")?;
-            let v3 = read_3mf_xml_attr_u32(tag, "v3").ok_or("3MF: triangle missing v3")?;
-            local_indices.extend([v1, v2, v3]);
-        }
-
-        let base = positions.len() as u32;
-        positions.extend(local_positions);
-        indices.extend(local_indices.into_iter().map(|i| i + base));
-
-        rest = &after[obj_end + "</object>".len()..];
-    }
-
-    if positions.is_empty() || indices.is_empty() {
-        return Err("3MF: no mesh geometry found".to_string());
-    }
-
-    Ok(Mesh {
-        positions,
-        indices,
-        normals: None,
-        format: "3MF".to_string(),
-    })
-}
-

@@ -95,6 +95,14 @@ pub(super) struct FaceReassignPrompt {
     saving: bool,
 }
 
+#[derive(Clone, Copy)]
+struct OverlayGeometry {
+    nw: f32,
+    nh: f32,
+    dw: f32,
+    dh: f32,
+}
+
 #[derive(Clone)]
 enum OverlaySource {
     Folder { path: PathBuf },
@@ -1128,10 +1136,7 @@ impl PhotosApp {
             } else {
                 self.face_overlay_elements(
                     &faces,
-                    nw,
-                    nh,
-                    dw,
-                    dh,
+                    OverlayGeometry { nw, nh, dw, dh },
                     overlay_source.as_ref(),
                     cx,
                 )
@@ -1568,13 +1573,11 @@ impl PhotosApp {
     fn face_overlay_elements(
         &mut self,
         faces: &[crate::faces::index::NamedFace],
-        nw: f32,
-        nh: f32,
-        dw: f32,
-        dh: f32,
+        geometry: OverlayGeometry,
         source: Option<&OverlaySource>,
         cx: &mut Context<Self>,
     ) -> Vec<gpui_kit::AnyElement> {
+        let OverlayGeometry { nw, nh, dw, dh } = geometry;
         if nw <= 0.0 || nh <= 0.0 {
             return Vec::new();
         }
