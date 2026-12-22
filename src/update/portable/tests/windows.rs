@@ -164,10 +164,12 @@ impl AclGuard {
 impl Drop for AclGuard {
     fn drop(&mut self) {
         // Restore inheritance before tempfile attempts to remove the tree.
+        eprintln!("helper ACL reset start: {}", self.0.display());
         let _ = std::process::Command::new("icacls")
             .arg(&self.0)
             .arg("/reset")
             .status();
+        eprintln!("helper ACL reset done: {}", self.0.display());
     }
 }
 
@@ -182,6 +184,7 @@ fn helper_rechecks_and_recovers_windows_packages() {
         "legacy", "upgrade", "repeat", "missing", "extra", "nested", "blocked", "second", "launch",
         "locked", "junction", "restricted", "running",
     ] {
+        eprintln!("helper scenario start: {scenario}");
         let tmp = tempfile::tempdir().unwrap();
         let target = tmp.path().join("app ' & [test]");
         let source = tmp.path().join("candidate");
@@ -227,6 +230,8 @@ fn helper_rechecks_and_recovers_windows_packages() {
         };
 
         #[cfg(windows)]
+        eprintln!("helper scenario lock-ready: {scenario}");
+        #[cfg(windows)]
         if scenario == "junction" {
             let actual = tmp.path().join("actual-tags");
             fs::rename(source.join("tags"), &actual).unwrap();
@@ -243,6 +248,8 @@ fn helper_rechecks_and_recovers_windows_packages() {
             );
         }
 
+        #[cfg(windows)]
+        eprintln!("helper scenario junction-ready: {scenario}");
         #[cfg(windows)]
         let (source, _acl) = if scenario == "restricted" {
             let parent = tmp.path().join("restricted");
@@ -265,6 +272,8 @@ fn helper_rechecks_and_recovers_windows_packages() {
         );
 
         #[cfg(windows)]
+        eprintln!("helper scenario acl-ready: {scenario}");
+        #[cfg(windows)]
         let (owner_pid, owner) = if scenario == "running" {
             let child = std::process::Command::new("cmd")
                 .arg("/C")
@@ -279,7 +288,7 @@ fn helper_rechecks_and_recovers_windows_packages() {
         let owner_pid = 2147483647;
         #[cfg(windows)]
         let started = std::time::Instant::now();
-        eprintln!("helper scenario: {scenario}");
+        eprintln!("helper scenario command: {scenario}");
         let mut command = std::process::Command::new(&shell);
         command
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])

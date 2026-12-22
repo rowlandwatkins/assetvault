@@ -55,7 +55,7 @@ jobs:
           x86_64-w64-mingw32-gcc --version | Select-Object -First 1
 
       - name: Test
-        run: cargo test --locked --target x86_64-pc-windows-gnu
+        run: cargo test --locked --target x86_64-pc-windows-gnu -- --nocapture
 
       - name: Build release binary
         run: cargo build --release --locked --target x86_64-pc-windows-gnu
