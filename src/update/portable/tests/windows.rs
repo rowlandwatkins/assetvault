@@ -311,6 +311,8 @@ fn helper_rechecks_and_recovers_windows_packages() {
         if scenario == "running" {
             assert!(started.elapsed() >= std::time::Duration::from_secs(1));
         }
+        #[cfg(windows)]
+        drop(_locked_file);
 
         let success = matches!(scenario, "legacy" | "upgrade" | "repeat" | "running");
         assert_eq!(
