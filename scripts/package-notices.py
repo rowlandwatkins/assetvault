@@ -14,6 +14,7 @@ SECTIONS = (
      'and WD ViT Tagger v3 (SmilingWolf)', 'tags/licenses/wd-vit-tagger-v3-LICENSE.txt'),
     ('Microsoft ONNX Runtime 1.32.0', 'notices/onnxruntime-LICENSE.txt'),
     ('ONNX Runtime 1.32.0 third-party notices', 'notices/onnxruntime-ThirdPartyNotices.txt'),
+    ('Rust dependency attributions and licence texts (829 package versions)', 'notices/rust-dependencies.txt'),
 )
 
 
@@ -22,7 +23,7 @@ SOURCE_OFFER = 'SOURCE-OFFER.md'
 
 
 def notices():
-    parts = ['AssetVault — icon, model and inference runtime notices\n']
+    parts = ['AssetVault — third-party attributions and licence texts\n']
     for title, source in SECTIONS:
         text = (ASSETS / source).read_text(encoding='utf-8')
         if not text.strip():
