@@ -16,7 +16,9 @@ pub(crate) fn embed(bytes: &[u8]) -> Vec<f32> {
     hasher.finalize_xof().fill(&mut noise);
 
     let mut vector: Vec<f32> = noise
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|chunk| {
             let raw = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
             raw as f32 / u32::MAX as f32 * 2.0 - 1.0
@@ -54,7 +56,9 @@ pub(crate) fn from_bytes(bytes: &[u8], dim: u16, dtype: u8) -> Option<Vec<f32>> 
 
     Some(
         bytes
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|chunk| f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
             .collect(),
     )

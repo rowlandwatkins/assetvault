@@ -157,8 +157,7 @@ pub fn render_view(view: &MapView, width: u32, height: u32, dark: bool) -> MapFr
             }
         }
         crossings.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-        let mut pair = crossings.chunks_exact(2);
-        for span in pair.by_ref() {
+        for span in crossings.as_chunks::<2>().0 {
             let x0 = span[0].ceil().max(0.0) as usize;
             let x1 = span[1].floor().min((w - 1) as f32) as usize;
             if x1 >= x0 && x0 < w as usize {
@@ -322,11 +321,15 @@ mod tests {
         );
         let has_land = frame
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|px| px[..3] == LIGHT.land[..3]);
         let has_water = frame
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|px| px[..3] == LIGHT.water[..3]);
         assert!(has_land, "map near London should show land");
         assert!(has_water, "map near London should show sea");
@@ -346,11 +349,15 @@ mod tests {
         );
         let has_dark_water = frame
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|px| px[..3] == DARK.water[..3]);
         let has_dark_land = frame
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .any(|px| px[..3] == DARK.land[..3]);
         assert!(has_dark_water);
         assert!(has_dark_land);

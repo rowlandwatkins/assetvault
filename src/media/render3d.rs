@@ -456,7 +456,9 @@ mod tests {
         let bg = 0u32; // packed background
         let non_bg = frame
             .pixels
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|px| {
                 let r = px[0] as u32;
                 let g = px[1] as u32;
