@@ -54,7 +54,15 @@ if [[ "$WD_ONLY" -eq 0 ]]; then
         if [[ "$WITH_BUILDER" -eq 1 ]]; then
             args+=(--with-text)
         fi
-        "$VENV/bin/python" "$ROOT/scripts/export-siglip-onnx.py" "${args[@]}"
+        if [[ -x "$VENV/bin/python" ]]; then
+            EXPORTER_PYTHON="$VENV/bin/python"
+        elif [[ -x "$VENV/Scripts/python.exe" ]]; then
+            EXPORTER_PYTHON="$VENV/Scripts/python.exe"
+        else
+            echo "No Python executable found in $VENV" >&2
+            exit 1
+        fi
+        "$EXPORTER_PYTHON" "$ROOT/scripts/export-siglip-onnx.py" "${args[@]}"
     fi
 fi
 
