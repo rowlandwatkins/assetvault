@@ -124,9 +124,10 @@ The workflow publishes these assets on the GitHub Release:
 The Linux archive is a portable folder containing the `assetvault` binary,
 `AssetVault.desktop`, `assetvault.png`, README and LICENSE. The `.deb` and
 pacman packages install the desktop metadata and resources and are updated by
-reinstalling a newer package. **AppImage is discontinued**; legacy installations
-show a manual migration message and cannot self-update. See
-[packaging.md](packaging.md). Users need:
+reinstalling a newer package. **AppImage is discontinued**; new builds run with
+`$APPIMAGE` set show a manual migration message and cannot self-update. Older
+AppImage binaries are not changed retroactively and require manual migration.
+See [packaging.md](packaging.md). Users need:
 
 - an X11 or XWayland session with a Vulkan-capable GPU (or Mesa software
   Vulkan `llvmpipe`);

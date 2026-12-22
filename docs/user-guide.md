@@ -17,7 +17,7 @@ for Civitai. This guide covers the current feature set.
 
 ## Installing on Linux
 
-Linux releases are available as a portable `.tar.gz` (with the in-app updater), a `.deb` package for Debian/Ubuntu, and an Arch pacman package. The `.deb` and pacman packages install a `/usr/bin/assetvault` launcher and use the distribution’s `libmpv2` and Vulkan stack; package updates are installed through the package manager. All supported Linux packages need X11/XWayland, a Vulkan-capable driver and a glibc at least as new as the build distribution. **AppImage is discontinued.** Existing AppImage installations show a migration message and cannot self-update; download a supported package from GitHub Releases and migrate manually.
+Linux releases are available as a portable `.tar.gz` (with the in-app updater), a `.deb` package for Debian/Ubuntu, and an Arch pacman package. The `.deb` and pacman packages install a `/usr/bin/assetvault` launcher and use the distribution’s `libmpv2` and Vulkan stack; package updates are installed through the package manager. All supported Linux packages need X11/XWayland, a Vulkan-capable driver and a glibc at least as new as the build distribution. **AppImage is discontinued.** New builds run with `$APPIMAGE` set show a migration message and cannot self-update. This does not change older AppImage binaries retroactively: existing users should stop using their built-in updater, download a supported package from GitHub Releases, and migrate manually.
 
 ## Overview
 

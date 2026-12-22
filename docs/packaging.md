@@ -34,11 +34,12 @@ Arch/Manjaro or inside an `archlinux:base-devel` container.
 
 AppImage is no longer a supported or published AssetVault format. The former
 `scripts/package-appimage.sh` and AppImage-only `packaging/AppRun` have been
-removed, and release CI rejects AppImage artifacts. Existing v0.5.3 AppImage
-installations retain a legacy migration message in Settings; update checks and
-downloads are disabled so the portable updater cannot try to replace a
-read-only squashfs installation. Users should download the portable tarball,
-`.deb`, or pacman package and migrate manually.
+removed, and release CI rejects AppImage artifacts. New builds run with
+`$APPIMAGE` set show a migration message in Settings and disable update checks
+and downloads so the portable updater cannot try to replace a read-only
+squashfs installation. This does **not** retroactively change v0.5.3 binaries:
+existing AppImage users should stop using their built-in updater and manually
+migrate to the portable tarball, `.deb`, or pacman package.
 
 The dated AppImage inventories in
 [the 2026-12-22 distribution review](distribution-review-2026-12-22.md) are

@@ -23,11 +23,13 @@ Full release archives remain self-contained for first installs/offline use. Core
 archives omit only the two large tag ONNX models; all other resources, face
 models, runtime libraries and metadata are included. Linux `.deb` and pacman
 packages use the distribution libmpv runtime and are updated by reinstalling a
-newer package. **AppImage is discontinued.** Legacy `$APPIMAGE` installations
-show a migration message and have update checks/downloads disabled, preventing
-the portable updater from replacing read-only squashfs. Migrate manually to the
-portable tarball, `.deb`, or pacman package. The v2 updater manifest covers only
-the portable tarball/zip installations.
+newer package. **AppImage is discontinued.** New builds run with `$APPIMAGE`
+set show a migration message and have update checks/downloads disabled,
+preventing the portable updater from replacing read-only squashfs. This does
+not retroactively change v0.5.3 binaries; existing AppImage users should stop
+using their built-in updater and migrate manually to the portable tarball,
+`.deb`, or pacman package. The v2 updater manifest covers only the portable
+tarball/zip installations.
 
 ## Manifest schema
 
