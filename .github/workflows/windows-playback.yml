@@ -1,0 +1,64 @@
+name: AssetVault Windows playback (pinned source build)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and verify Windows playback DLLs
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pinned build tools
+        run: |
+          set -euo pipefail
+          pacman -Sy --noconfirm --needed \
+            mingw-w64-gcc mingw-w64-headers mingw-w64-crt mingw-w64-winpthreads \
+            llvm python-pip cmake nasm pkgconf ca-certificates
+          python3 -m venv /opt/playback-tools
+          /opt/playback-tools/bin/pip install --require-hashes \
+            -r scripts/playback-tools-requirements.txt
+          echo '/opt/playback-tools/bin' >> "$GITHUB_PATH"
+          mkdir -p playback-build
+          {
+            echo 'Container: archlinux:base-devel@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36'
+            pacman -Q mingw-w64-gcc mingw-w64-binutils mingw-w64-headers mingw-w64-crt mingw-w64-winpthreads llvm
+            echo "Python: $(python3 --version)"
+            echo "Meson: $(/opt/playback-tools/bin/meson --version)"
+            echo "Ninja: $(/opt/playback-tools/bin/ninja --version)"
+          } | tee playback-build/tool-versions.txt
+
+      - name: Build playback from pinned sources
+        run: |
+          set -euo pipefail
+          JOBS="${JOBS:-6}" bash scripts/build-playback.sh \
+            "$PWD/playback-build/player" --windows 2>&1 | tee playback-build/build.log
+          python3 scripts/playback-pe.py \
+            playback-build/player/runtime/bin playback-build/dlls \
+            --toolchain /usr/x86_64-w64-mingw32/bin > playback-build/report.json
+          cmp playback-build/report.json docs/windows-playback-lock.json
+          cp playback-build/player/vulkan-headers.json playback-build/vulkan-headers.json
+          echo 'Pinned DLL hashes and imports match docs/windows-playback-lock.json'
+
+      - name: Collect runtime, sources and evidence
+        run: |
+          set -euo pipefail
+          mkdir -p artifact/runtime artifact/dlls artifact/sources artifact/evidence
+          cp -a playback-build/player/runtime/. artifact/runtime/
+          cp -a playback-build/dlls/. artifact/dlls/
+          find playback-build/player -maxdepth 1 -type f -name '*.tar.*' \
+            -exec cp {} artifact/sources/ \;
+          cp playback-build/report.json playback-build/vulkan-headers.json \
+            playback-build/tool-versions.txt playback-build/build.log artifact/evidence/
+          test "$(find artifact/dlls -maxdepth 1 -type f -name '*.dll' | wc -l)" -eq 16
+          test "$(find artifact/sources -maxdepth 1 -type f -name '*.tar.*' | wc -l)" -eq 9
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-playback
+          path: artifact/
+          retention-days: 7

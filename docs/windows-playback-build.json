@@ -1,0 +1,50 @@
+{
+  "comparison_report_sha256": "4e06dd205a89a0285b3114c698dfe5c57737281aa9475d20d78852f8695286c3",
+  "container": "archlinux:base-devel@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36",
+  "dll_bytes": 22930631,
+  "dll_count": 16,
+  "input_sha256": {
+    "docs/playback-macos.json": "d6308ce6af3f02d372f6bdee6a6e5dc3912db4dc1428cd4a062d26a527f90b1f",
+    "docs/windows-playback-lock.json": "4e06dd205a89a0285b3114c698dfe5c57737281aa9475d20d78852f8695286c3",
+    "docs/windows-toolchain.json": "7e2d1507de68a7f4ff33f4ab6eb5c4ce7b8ae3aee50d7e7f526581cf2937f467",
+    "scripts/build-playback.sh": "63ce0a6721b09df8a0e8018c9bf6cc3c5cb94642772d97a5191c70347540d727",
+    "scripts/mingw64.ini": "3015777c371025e42b86fafef9f3104e3041c432d41a9be9aac8fcbb968134fd",
+    "scripts/playback-mingw.sh": "644a6c45725eff74d8836c52810a67f51f4eb3fe745bc25d6e76c88f1b1785c7",
+    "scripts/playback-pe.py": "ba56e513209ab3265bc01c1d4fe832590ba5c533de4790646e0179a79de0d171",
+    "scripts/playback-repro.py": "5e705cd75d231c08d0868e5416d56f51e5f3122b017e534c020ca1dc59175a4f",
+    "scripts/playback-tools-requirements.txt": "65c35dd5ee3ee777263309ad254c7694efe073e0127d9f1146b676331d017567"
+  },
+  "packages": {
+    "llvm": "23.1.5-1",
+    "mingw-w64-binutils": "2.47-1",
+    "mingw-w64-crt": "14.0.0-1",
+    "mingw-w64-gcc": "16.2.0-2",
+    "mingw-w64-headers": "14.0.0-1",
+    "mingw-w64-winpthreads": "14.0.0-1"
+  },
+  "python": "3.14 x86-64 Linux; exact wheels in scripts/playback-tools-requirements.txt",
+  "schema": 1,
+  "source_archives": {
+    "Vulkan-Headers-vulkan-sdk-1.4.363.0.tar.gz": "4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e",
+    "dav1d-1.5.5.tar.bz2": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
+    "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "freetype-2.15.0.tar.xz": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
+    "fribidi-1.0.18.tar.xz": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+    "harfbuzz-15.2.0.tar.xz": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+    "libass-0.17.5.tar.xz": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
+    "libplacebo-v7.387.0.tar.bz2": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2",
+    "mpv-0.42.0.tar.gz": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
+  },
+  "status": "reproducible candidate; native application and distribution review still required",
+  "tools": {
+    "jinja2": "3.1.6",
+    "markupsafe": "3.0.4",
+    "meson": "1.12.1",
+    "ninja": "1.13.2"
+  },
+  "verified_builds": [
+    "fresh offline build A",
+    "fresh offline build B at a different path length",
+    "pinned Arch container build"
+  ]
+}

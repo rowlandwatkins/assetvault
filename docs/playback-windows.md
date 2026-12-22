@@ -1,6 +1,6 @@
 # Windows playback candidate — development only
 
-This is an opt-in Linux to Windows x86-64 cross-build. **Do not copy it into an installed application or use it for releases.** Windows CI and published packages still use the [GPL-enabled shinchiro binary](distribution-review.md). The working-tree updater recognises the split layout but does not distribute it. The project licence has not changed.
+This is an opt-in Linux to Windows x86-64 cross-build under evaluation. **Do not copy it into an installed application or use it for releases yet.** The manual Windows workflow now builds and tests this pinned candidate; the tag release workflow and published packages still use the [GPL-enabled shinchiro binary](distribution-review.md) until promotion. The working-tree updater recognises the split layout. The project licence has not changed.
 
 The [toolchain review](windows-toolchain.md) traces the three compiler DLLs to signed Arch packages, build recipes and signed source releases. It also identifies additional winpthreads, FreeType and HarfBuzz notices. Keep that evidence separate from the application ZIP.
 
@@ -26,6 +26,12 @@ rustup run beta cargo build --locked --bin assetvault --target x86_64-pc-windows
 - The [shared profile](playback-build.md) builds FFmpeg 9.1 and mpv 0.42.0 with GPL options disabled, plus software-only libplacebo 7.387.0. Windows uses Schannel, Win32 threads, WASAPI and DirectWrite. No shaderc or Vulkan Loader DLL. The libplacebo stubs still need **Vulkan-Headers** `vulkan-sdk-1.4.363.0` at compile time. The observed snapshot digest is pinned in [playback-mingw.sh](../scripts/playback-mingw.sh); review its header terms and provenance.
 - The same script uses only the source URLs and hashes from [the source inventory](playback-macos.json) for dav1d 1.5.5, FreeType 2.15.0, FriBidi 1.0.18, HarfBuzz 15.2.0 and libass 0.17.5. No Mac binaries or formulae are inputs. Meson downloads are disabled; FreeType uses its internal zlib implementation. FFmpeg zlib is disabled here, so compressed container metadata and tracks need separate compatibility checks. This does not claim feature parity.
 - The clean experiment produced 22,930,119 bytes (21.9 MiB) across 16 playback DLLs. This is not an application or download size. The set has 13 built DLLs (mpv, six FFmpeg, libplacebo, dav1d, libass, FreeType, HarfBuzz and FriBidi) and three compiler runtime DLLs (`libgcc_s_seh-1`, `libstdc++-6`, `libwinpthread-1`). Preserve exact source, build options, headers, bundled material and toolchain provenance; review GCC runtime exception terms, winpthreads, all component notices and corresponding-source obligations before considering distribution.
+
+## Current reproducible candidate — 2026-12-22
+
+Three fresh builds matched all 16 DLLs byte-for-byte: two offline builds at different path lengths and a clean pinned Arch container build. Each contains **22,930,631 bytes**, and the sorted comparison report SHA-256 is **`4e06dd205a89a0285b3114c698dfe5c57737281aa9475d20d78852f8695286c3`**, identical to the earlier reference. The Windows test executable also linked against the candidate; the local release build stopped only at the known Windows-only `fxc.exe` shader step.
+
+The reusable [pinned playback workflow](../.github/workflows/windows-playback.yml) uses `archlinux:base-devel@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36`, matching GCC/binutils/CRT/header/winpthreads packages, LLVM `dlltool`, and hash-pinned Python wheels in [playback-tools-requirements.txt](../scripts/playback-tools-requirements.txt). It compares the PE report with [windows-playback-lock.json](windows-playback-lock.json) and uploads the runtime, nine source archives and evidence. [windows-playback-build.json](windows-playback-build.json) records the image, tools, input hashes and verification scope. The manual [Windows workflow](../.github/workflows/windows.yml) consumes that artifact for native testing; this is not yet a release or native acceptance result.
 
 ## Windows rebuild comparison
 

@@ -1,0 +1,305 @@
+{
+  "avcodec-63.dll": {
+    "bytes": 6669326,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "avutil-61.dll",
+      "kernel32.dll",
+      "libdav1d.dll",
+      "swresample-7.dll"
+    ],
+    "sha256": "ab4e9f5b15dcd6bdd54290797f7b722b636418001f7a041e0516bea641370827"
+  },
+  "avfilter-12.dll": {
+    "bytes": 304142,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "avutil-61.dll",
+      "kernel32.dll",
+      "swresample-7.dll",
+      "swscale-10.dll"
+    ],
+    "sha256": "9ae4a9d3164554b6c1da733148f1d186a86853e274bbaf5992826ec590f96764"
+  },
+  "avformat-63.dll": {
+    "bytes": 738318,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "avcodec-63.dll",
+      "avutil-61.dll",
+      "crypt32.dll",
+      "kernel32.dll",
+      "ncrypt.dll",
+      "secur32.dll",
+      "ws2_32.dll"
+    ],
+    "sha256": "95cfab99d2189621d51b38c073586dc2a479ccf5d67f89ece756292029dce9f4"
+  },
+  "avutil-61.dll": {
+    "bytes": 1060366,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "bcrypt.dll",
+      "kernel32.dll",
+      "libwinpthread-1.dll"
+    ],
+    "sha256": "de8651f25bebe007ac5bb0a54a091ff57a64730c04d64df4c5d8aef34aad602d"
+  },
+  "libass-9.dll": {
+    "bytes": 330766,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "libfreetype-6.dll",
+      "libfribidi-0.dll",
+      "libharfbuzz-0.dll",
+      "user32.dll"
+    ],
+    "sha256": "436c1b074c1e1bbe9618c699d4fe9d4ded9ad7699e13883ff8f429e6afe54445"
+  },
+  "libdav1d.dll": {
+    "bytes": 2200590,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "sha256": "02b85245a4452d2247bfd0cbdf0fb21efed1cbd8d6a1dc311759b754adac0e85"
+  },
+  "libfreetype-6.dll": {
+    "bytes": 885774,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "sha256": "a728c799a27694bfcc1cecb8ba11ce2e6a5e36328d2c2ac5c947905bcc953349"
+  },
+  "libfribidi-0.dll": {
+    "bytes": 132110,
+    "imports": [
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "sha256": "41ed48d3456872101af2eac97fb6c6f6baadda7bd4e2c31bdec1f52484e8fa4d"
+  },
+  "libgcc_s_seh-1.dll": {
+    "bytes": 150030,
+    "imports": [
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "kernel32.dll",
+      "libwinpthread-1.dll"
+    ],
+    "sha256": "5f813df94a08b93cf92d6afe06030037a4751ef16de23d499657b354b69c7ad1"
+  },
+  "libharfbuzz-0.dll": {
+    "bytes": 2178062,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll",
+      "libgcc_s_seh-1.dll"
+    ],
+    "sha256": "12049c1c088bb4350d1fb1cb6ecd8dd4bdf66a96c407aadca995740ef12a4a35"
+  },
+  "libmpv-2.dll": {
+    "bytes": 2473486,
+    "imports": [
+      "advapi32.dll",
+      "api-ms-win-core-path-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "avcodec-63.dll",
+      "avfilter-12.dll",
+      "avformat-63.dll",
+      "avrt.dll",
+      "avutil-61.dll",
+      "dwmapi.dll",
+      "gdi32.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "libass-9.dll",
+      "libplacebo-387.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "shcore.dll",
+      "shell32.dll",
+      "swresample-7.dll",
+      "swscale-10.dll",
+      "user32.dll",
+      "uxtheme.dll"
+    ],
+    "sha256": "136efaa90ef04e9d198880da92e8d6148c59481ffaa2878970878cc3dccdcae9"
+  },
+  "libplacebo-387.dll": {
+    "bytes": 869390,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll",
+      "libgcc_s_seh-1.dll",
+      "libstdc++-6.dll",
+      "shlwapi.dll"
+    ],
+    "sha256": "f74c0ecf2f5e5f9de550beda0a9697cb63beac01114d038cf831567358dbfeb1"
+  },
+  "libstdc++-6.dll": {
+    "bytes": 2503182,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll",
+      "libgcc_s_seh-1.dll",
+      "libwinpthread-1.dll"
+    ],
+    "sha256": "5b1960159935ad8b44502ca1e0e67b10b47b24b9247614c1a7713bdf6f6cfe29"
+  },
+  "libwinpthread-1.dll": {
+    "bytes": 61429,
+    "imports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "kernel32.dll"
+    ],
+    "sha256": "9230fabfb5b5909d6f223327d2ac72cf17e161dfe51e9c7537517ae61a05e62e"
+  },
+  "swresample-7.dll": {
+    "bytes": 185358,
+    "imports": [
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "avutil-61.dll",
+      "kernel32.dll"
+    ],
+    "sha256": "215a03d456bb1b14220d0ce1dfd48e74435a121c9513ce8c8614829db5c5c842"
+  },
+  "swscale-10.dll": {
+    "bytes": 2188302,
+    "imports": [
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "avutil-61.dll",
+      "kernel32.dll",
+      "libgcc_s_seh-1.dll"
+    ],
+    "sha256": "09e966063a1d9058084b99d1995ec5eff6f83ff5665ad73aa501c1846b8239cb"
+  }
+}

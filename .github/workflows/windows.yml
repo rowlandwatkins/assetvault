@@ -11,11 +11,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  playback:
+    uses: ./.github/workflows/windows-playback.yml
+
   build:
     name: build (windows-x86_64)
+    needs: playback
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-playback
+          path: playback
 
       - name: Install MinGW toolchain (windows-gnu target)
         shell: pwsh
@@ -30,9 +39,16 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Verify and install libmpv and ONNX Runtime
+      - name: Verify pinned playback and install ONNX Runtime
         shell: pwsh
-        run: ./scripts/fetch-windows-runtime.ps1
+        run: |
+          if ((Get-FileHash playback/evidence/report.json).Hash -ne (Get-FileHash docs/windows-playback-lock.json).Hash) {
+            throw 'Downloaded playback report does not match the reviewed lock.'
+          }
+          $dir = (Resolve-Path playback/runtime/lib).Path
+          $env:LIBMPV_LIB_DIR = $dir
+          "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          ./scripts/fetch-windows-runtime.ps1 -SkipMpv
 
       - name: Fetch face models
         shell: pwsh
@@ -66,7 +82,7 @@ jobs:
         shell: pwsh
         run: |
           $runtime = "target\x86_64-pc-windows-gnu\release"
-          Copy-Item "mpv-dev\libmpv-2.dll" $runtime
+          Copy-Item "playback/dlls/*.dll" $runtime
           Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $runtime
           $process = Start-Process -FilePath "$runtime\assetvault.exe" -WorkingDirectory $runtime -PassThru
           try {
@@ -83,7 +99,7 @@ jobs:
           $stage = "staging\AssetVault-windows-x86_64"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
-          Copy-Item mpv-dev\libmpv-2.dll $stage
+          Copy-Item playback/dlls/*.dll $stage
           Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
           Copy-Item README.md, LICENSE $stage
           python scripts/package-notices.py (Resolve-Path $stage).Path
