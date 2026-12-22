@@ -464,12 +464,13 @@ and author (`Rowland Watkins`).
 
 ## Licensing and third-party notices
 
-AssetVault’s own code is MIT licensed (see `LICENSE`). Bundled libraries,
-models and other assets have separate terms. Release packages include an
-offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside
-`Contents/Resources` on macOS; at the package root on Windows and Linux).
-See [the distribution review](distribution-review.md) for the dependency
-inventory and outstanding redistribution items.
+New releases of AssetVault’s own code are GPL-3.0-or-later licensed (see
+`LICENSE`); releases through v0.5.3 remain MIT. Bundled libraries, models and
+other assets retain separate terms. Release packages include `SOURCE-OFFER.md`
+and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime
+(inside `Contents/Resources` on macOS; at the package root on Windows and
+Linux). See [licensing](licensing.md) and [the distribution review](distribution-review-2026-12-22.md)
+for source-delivery status and outstanding redistribution items.
 
 ## Tips and limitations
 

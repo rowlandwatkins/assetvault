@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Local-first desktop asset manager for image folders, 3D models and encrypted vaults"
 arch=('x86_64')
 url="https://github.com/rowlandwatkins/assetvault"
-license=('MIT')
+license=('GPL3')
 depends=('glibc' 'gcc-libs' 'fontconfig' 'libmpv' 'libx11' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'vulkan-icd-loader' 'alsa-lib')
 options=(!strip)
 source=("AssetVault-${pkgver}-linux-x86_64.tar.gz"::"https://github.com/rowlandwatkins/assetvault/releases/download/v${pkgver}/AssetVault-${pkgver}-linux-x86_64.tar.gz")
@@ -47,7 +47,7 @@ DESKTOP
   <summary>Browse image folders, 3D models and encrypted vaults</summary>
   <developer_name>Rowland Watkins</developer_name>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <description><p>Local-first desktop asset manager for image folders, 3D models and encrypted .pvlib vaults, with metadata, AI and GPS tools, local faces/tags, and a Civitai AI Browser.</p></description>
   <launchable type="desktop-id">assetvault.desktop</launchable>
   <url type="homepage">https://github.com/rowlandwatkins/assetvault</url>
@@ -57,6 +57,8 @@ DESKTOP
 METAINFO
   install -Dm644 "$srcdir/AssetVault-linux-x86_64/LICENSE" "$pkgdir/usr/share/licenses/assetvault/LICENSE"
   install -Dm644 "$srcdir/AssetVault-linux-x86_64/THIRD_PARTY_NOTICES.txt" "$pkgdir/usr/share/licenses/assetvault/THIRD_PARTY_NOTICES.txt"
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/SOURCE-OFFER.md" "$pkgdir/usr/share/licenses/assetvault/SOURCE-OFFER.md"
   install -Dm644 "$srcdir/AssetVault-linux-x86_64/README.md" "$pkgdir/usr/share/doc/assetvault/README.md"
+  install -Dm644 "$srcdir/AssetVault-linux-x86_64/SOURCE-OFFER.md" "$pkgdir/usr/share/doc/assetvault/SOURCE-OFFER.md"
   install -Dm644 "$srcdir/AssetVault-linux-x86_64/THIRD_PARTY_NOTICES.txt" "$pkgdir/usr/share/doc/assetvault/THIRD_PARTY_NOTICES.txt"
 }

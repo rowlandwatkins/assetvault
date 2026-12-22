@@ -1,4 +1,4 @@
-"""Build the same offline notice file for full and core release staging."""
+"""Build offline notices and verify licence/source-offer files in releases."""
 import argparse
 from pathlib import Path
 import tarfile
@@ -18,6 +18,7 @@ SECTIONS = (
 
 
 NOTICE = 'THIRD_PARTY_NOTICES.txt'
+SOURCE_OFFER = 'SOURCE-OFFER.md'
 
 
 def notices():
@@ -34,6 +35,7 @@ def verify(archive, prefix):
     expected = {
         prefix + NOTICE: notices(),
         prefix + 'LICENSE': (ASSETS.parent / 'LICENSE').read_bytes(),
+        prefix + SOURCE_OFFER: (ASSETS.parent / SOURCE_OFFER).read_bytes(),
     }
 
     def check(name, data):

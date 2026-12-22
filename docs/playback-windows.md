@@ -1,6 +1,6 @@
 # Windows playback candidate — development only
 
-This is an opt-in Linux to Windows x86-64 cross-build under evaluation. **Do not copy it into an installed application or use it for releases yet.** The manual Windows workflow now builds and tests this pinned candidate; the tag release workflow and published packages still use the [GPL-enabled shinchiro binary](distribution-review.md) until promotion. The working-tree updater recognises the split layout. The project licence has not changed.
+This is an opt-in Linux to Windows x86-64 cross-build under evaluation. **Do not copy it into an installed application or publish it yet.** The manual and tag workflows now build this pinned candidate; no GPL release has been tagged. The working-tree updater recognises the split layout. New project releases are being prepared under **GPL-3.0-or-later**, with distribution held until source, notice, provenance and qualified-review gates pass.
 
 The [toolchain review](windows-toolchain.md) traces the three compiler DLLs to signed Arch packages, build recipes and signed source releases. It also identifies additional winpthreads, FreeType and HarfBuzz notices. Keep that evidence separate from the application ZIP.
 

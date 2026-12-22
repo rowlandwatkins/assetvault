@@ -14,11 +14,12 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     'build-playback.sh', 'playback-mingw.sh', 'mingw64.ini', 'playback-pe.py',
-    'playback-repro.py', 'playback-tools-requirements.txt',
+    'playback-repro.py', 'playback-tools-requirements.txt', 'package-playback-source.py',
 ]
 DOCS = [
     'playback-macos.json', 'playback-windows.md', 'windows-toolchain.json',
     'windows-toolchain.md', 'windows-playback-build.json', 'windows-playback-lock.json',
+    'licensing.md',
 ]
 README = '''AssetVault Windows playback source candidate
 ============================================
@@ -121,6 +122,8 @@ def main():
             copy(ROOT / 'scripts' / name, root / 'scripts' / name)
         for name in DOCS:
             copy(ROOT / 'docs' / name, root / 'docs' / name)
+        copy(ROOT / 'LICENSE', root / 'LICENSE')
+        copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
         (root / 'README-SOURCE.txt').write_text(README)
 
         toolchain = json.loads((ROOT / 'docs/windows-toolchain.json').read_text())

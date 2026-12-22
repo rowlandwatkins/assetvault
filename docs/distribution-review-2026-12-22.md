@@ -20,6 +20,10 @@ Repeat the artifact checks on the exact v0.5.4 outputs after any packaging or pl
 
 The maintainer subsequently chose to **drop AppImage completely**. The packaging script and AppImage-only `AppRun` are removed, release CI no longer builds or uploads AppImage artifacts and rejects them if present, and current documentation lists only the portable tarball, `.deb` and pacman package. New builds run with `$APPIMAGE` set retain a legacy migration guard: update checks/downloads are disabled and Settings links to supported Linux downloads. This does not retroactively change v0.5.3 binaries; their users must stop using the built-in updater and migrate manually. The AppImage findings below remain historical evidence for that old artifact; they are not a request to rebuild it. The macOS/Windows playback and notice/provenance decisions remain separate.
 
+## Decision update — GPL-3.0-or-later strategy
+
+The maintainer subsequently selected **GPL-3.0-or-later for new project releases**, including macOS, Windows, Linux and source, while preserving prior MIT releases and all third-party licences. The Windows strategy is a reproducible pinned-source runtime rather than the opaque shinchiro DLL: native run `51095695018` passed **330 tests with 3 ignored**, application smoke and 16-DLL packaging, and produced a deterministic source-candidate archive. All 42 macOS Homebrew formula recipes were also matched to exact bottle digests and source hashes. Licence metadata and offline source offers are being migrated, but **no GPL release is tagged or cleared** until corresponding-source delivery, complete notices, model/guide provenance and qualified review are finished.
+
 ## Executive findings
 
 | Severity | Finding | Release effect |

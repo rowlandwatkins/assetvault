@@ -42,11 +42,15 @@ install -m644 "$ROOT/packaging/assetvault.metainfo.xml" "$PKG/usr/share/metainfo
 install -m644 "$ROOT/assets/icon-256.png" "$PKG/usr/share/icons/hicolor/256x256/apps/assetvault.png"
 install -m644 "$SRC/README.md" "$PKG/usr/share/doc/assetvault/README.md"
 install -m644 "$SRC/THIRD_PARTY_NOTICES.txt" "$PKG/usr/share/doc/assetvault/THIRD_PARTY_NOTICES.txt"
+install -m644 "$SRC/SOURCE-OFFER.md" "$PKG/usr/share/doc/assetvault/SOURCE-OFFER.md"
 {
   printf 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n'
   printf 'Upstream-Name: AssetVault\nSource: https://github.com/rowlandwatkins/assetvault\n\n'
-  printf 'Files: *\nCopyright: Rowland Watkins\nLicense: MIT\n'
+  printf 'Files: usr/bin/assetvault usr/lib/assetvault/assetvault usr/share/applications/assetvault.desktop usr/share/metainfo/assetvault.metainfo.xml usr/share/doc/assetvault/README.md usr/share/doc/assetvault/SOURCE-OFFER.md usr/share/doc/assetvault/changelog.gz usr/share/icons/hicolor/256x256/apps/assetvault.png\n'
+  printf 'Copyright: Rowland Watkins\nLicense: GPL-3.0-or-later\n'
   sed 's/^/ /; s/^ $/ ./' "$SRC/LICENSE"
+  printf '\n# Bundled third-party components retain their own licences.\n'
+  printf '# See THIRD_PARTY_NOTICES.txt in this directory and /usr/lib/assetvault/.\n'
 } > "$PKG/usr/share/doc/assetvault/copyright"
 gzip -9n -c "$ROOT/docs/update-release-note.md" > "$PKG/usr/share/doc/assetvault/changelog.gz"
 find "$PKG/usr/share/doc/assetvault" -type f -exec chmod 644 {} +

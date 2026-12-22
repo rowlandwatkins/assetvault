@@ -1,6 +1,6 @@
 # Playback distribution experiment
 
-**Recommendation: develop the smaller shared-library build as an opt-in macOS candidate. Do not switch the release workflow yet.** The experiment retains the existing libmpv player and GPUI canvas. It does not require changing AssetVault's MIT source licence. It is not legal clearance, nor does it change the binaries currently produced by CI. See the [distribution review](distribution-review.md).
+**Recommendation: develop the smaller shared-library build as an opt-in macOS candidate. Do not switch the release workflow yet.** The experiment retains the existing libmpv player and GPUI canvas. It does not depend on AssetVault's project licence. New releases are being prepared under GPL-3.0-or-later. It is not legal clearance, and no GPL release has been tagged. See the [distribution review](distribution-review.md).
 
 For the separate **13-library Apple Silicon alternative** with private dav1d, FreeType, FriBidi, HarfBuzz and libass, use the [private Mac instructions](playback-private.md) and its own review packet. The native Mac instructions below retain the 21-library comparison profile.
 

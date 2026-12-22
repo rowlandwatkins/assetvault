@@ -128,7 +128,8 @@ def private_frameworks(app):
 
 def inputs(args):
     shared = {name: ROOT / 'assets' / name for name in RESOURCES}
-    shared.update({'LICENSE': ROOT / 'LICENSE', NOTICES['NOTICE']: NOTICES['notices']()})
+    shared.update({'LICENSE': ROOT / 'LICENSE', 'SOURCE-OFFER.md': ROOT / 'SOURCE-OFFER.md',
+                   NOTICES['NOTICE']: NOTICES['notices']()})
     formulas = {}
     sources = {}
     prefix = ''

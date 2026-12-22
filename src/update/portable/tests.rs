@@ -11,7 +11,7 @@ fn fixture(root: &Path, content: &str, platform: &[&str]) {
         .iter()
         .chain(COMMON)
         .chain(MODELS)
-        .chain([&NOTICES])
+        .chain([&NOTICES, &SOURCE_OFFER])
     {
         let path = root.join(file);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -44,6 +44,22 @@ fn upgrades_legacy_and_current_packages_but_requires_staged_notices() {
     fs::write(staged.join(NOTICES), "notices").unwrap();
     fs::write(staged.join("personal.txt"), "private").unwrap();
     assert!(prepare().is_err());
+}
+
+#[test]
+fn source_offer_is_required_for_candidates_but_not_legacy_installs() {
+    let tmp = tempfile::tempdir().unwrap();
+    let target = tmp.path().join("old");
+    let staged = tmp.path().join("new");
+    package(&target, "old");
+    package(&staged, "new");
+    fs::remove_file(target.join(SOURCE_OFFER)).unwrap();
+    let installed = Package::installed(&target).unwrap();
+    fs::remove_file(staged.join(SOURCE_OFFER)).unwrap();
+    assert!(Pair::prepare(installed, &target, &staged).is_err());
+    fs::write(staged.join(SOURCE_OFFER), "source offer").unwrap();
+    let pair = Pair::prepare(Package::installed(&target).unwrap(), &target, &staged).unwrap();
+    pair.check(&target, &staged).unwrap();
 }
 
 #[test]

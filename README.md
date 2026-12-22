@@ -53,7 +53,7 @@ shows metadata with an offline mini-map.
 
 ## Licensing and distribution
 
-AssetVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets have separate terms. Packages include `LICENSE` and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside `Contents/Resources` on macOS). Packaging requires Python 3. See the [current distribution review](docs/distribution-review-2026-12-22.md) for exact artifact inventories and outstanding redistribution questions. **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb` and pacman package.
+New releases of AssetVault's own code are [GPL-3.0-or-later licensed](LICENSE); releases through v0.5.3 remain MIT. Bundled libraries, models and other assets retain separate terms. Packages include `LICENSE`, `SOURCE-OFFER.md` and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside `Contents/Resources` on macOS). Packaging requires Python 3. See [licensing](docs/licensing.md) and the [current distribution review](docs/distribution-review-2026-12-22.md) for source-delivery status and outstanding redistribution questions. **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb` and pacman package.
 
 ## Building
 

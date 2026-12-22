@@ -90,11 +90,20 @@ jobs:
             AssetVault-*-core-macOS-arm64.zip.sha256
           retention-days: 7
 
+  windows-playback:
+    uses: ./.github/workflows/windows-playback.yml
+
   windows:
     name: Build Windows x86-64
+    needs: windows-playback
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-playback
+          path: playback
 
       - name: Install MinGW toolchain (windows-gnu target)
         shell: pwsh
@@ -107,9 +116,20 @@ jobs:
           rustup toolchain install beta-x86_64-pc-windows-gnu --profile minimal
           "RUSTUP_TOOLCHAIN=beta-x86_64-pc-windows-gnu" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Verify and install libmpv and ONNX Runtime
+      - name: Verify pinned playback and install ONNX Runtime
         shell: pwsh
-        run: ./scripts/fetch-windows-runtime.ps1
+        run: |
+          $actual = (Get-Content -Raw playback/evidence/report.json) -replace "`r`n", "`n"
+          $expected = (Get-Content -Raw docs/windows-playback-lock.json) -replace "`r`n", "`n"
+          if ($actual.TrimEnd() -ne $expected.TrimEnd()) {
+            throw 'Downloaded playback report does not match the reviewed lock.'
+          }
+          $dir = (Resolve-Path playback/runtime/lib).Path
+          $bin = (Resolve-Path playback/runtime/bin).Path
+          $env:LIBMPV_LIB_DIR = $dir
+          "LIBMPV_LIB_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          ./scripts/fetch-windows-runtime.ps1 -SkipMpv
 
       - name: Fetch face models
         shell: pwsh
@@ -174,7 +194,7 @@ jobs:
           $stage = "staging\AssetVault-windows-x86_64"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
-          Copy-Item mpv-dev\libmpv-2.dll $stage
+          Copy-Item playback/dlls/*.dll $stage
           Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
           New-Item -ItemType Directory -Force -Path "$stage\faces" | Out-Null
           Copy-Item assets\faces\*.onnx "$stage\faces"
@@ -185,7 +205,7 @@ jobs:
           Copy-Item assets\tags\vision_model_fp16.onnx, assets\tags\wd-vit-tagger-v3.onnx, assets\tags\labels.bin, assets\tags\labels.txt, assets\tags\danbooru_tags.csv, assets\tags\README.md "$stage\tags"
           New-Item -ItemType Directory -Force -Path "$stage\tags\licenses" | Out-Null
           Copy-Item assets\tags\licenses\* "$stage\tags\licenses"
-          Copy-Item README.md, LICENSE $stage
+          Copy-Item README.md, LICENSE, SOURCE-OFFER.md $stage
           python scripts/package-notices.py (Resolve-Path $stage).Path
           if ($LASTEXITCODE -ne 0) { throw 'Notice generation failed' }
           $zip = "AssetVault-$version-windows-x86_64.zip"
@@ -211,6 +231,8 @@ jobs:
             AssetVault-*-windows-x86_64.zip.sha256
             AssetVault-*-core-windows-x86_64.zip
             AssetVault-*-core-windows-x86_64.zip.sha256
+            playback/AssetVault-*-windows-playback-source.tar.gz
+            playback/AssetVault-*-windows-playback-source.tar.gz.sha256
           retention-days: 7
 
   linux:
@@ -276,7 +298,7 @@ jobs:
           cp assets/tags/vision_model_fp16.onnx assets/tags/wd-vit-tagger-v3.onnx assets/tags/labels.bin assets/tags/labels.txt assets/tags/danbooru_tags.csv assets/tags/README.md "staging/${STAGE}/tags/"
           mkdir -p "staging/${STAGE}/tags/licenses"
           cp assets/tags/licenses/* "staging/${STAGE}/tags/licenses/"
-          cp README.md LICENSE "staging/${STAGE}/"
+          cp README.md LICENSE SOURCE-OFFER.md "staging/${STAGE}/"
           python3 scripts/package-notices.py "staging/${STAGE}"
           cp assets/icon-256.png "staging/${STAGE}/assetvault.png"
           printf '%s\n' \
@@ -369,6 +391,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
+          pattern: release-*
           path: dist
           merge-multiple: true
 

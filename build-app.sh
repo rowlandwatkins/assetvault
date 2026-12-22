@@ -59,7 +59,7 @@ echo "▸ Creating ${APP_NAME}.app bundle…"
 rm -rf "$APP_DIR"
 # Clean up the legacy bundle from before the rename.
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
-cp "$SCRIPT_DIR/LICENSE" "$RESOURCES_DIR/LICENSE"
+cp "$SCRIPT_DIR/LICENSE" "$SCRIPT_DIR/SOURCE-OFFER.md" "$RESOURCES_DIR/"
 python3 "$SCRIPT_DIR/scripts/package-notices.py" "$RESOURCES_DIR"
 
 # Info.plist

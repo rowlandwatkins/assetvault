@@ -119,7 +119,7 @@ fn windows_runtime_is_all_or_nothing() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("app");
     windows(&root, "test", true);
-    assert_eq!(installed(&root).files.len(), 34);
+    assert_eq!(installed(&root).files.len(), 35);
     for dll in PLAYBACK.lines() {
         let path = root.join(dll);
         fs::remove_file(&path).unwrap();

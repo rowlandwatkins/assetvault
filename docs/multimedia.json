@@ -21,7 +21,7 @@
     "scripts/playback-mingw.sh": "644a6c45725eff74d8836c52810a67f51f4eb3fe745bc25d6e76c88f1b1785c7",
     "scripts/mingw64.ini": "3015777c371025e42b86fafef9f3104e3041c432d41a9be9aac8fcbb968134fd",
     "scripts/playback-pe.py": "ba56e513209ab3265bc01c1d4fe832590ba5c533de4790646e0179a79de0d171",
-    "build-app.sh": "a24d350f3f872deb3968a202450ad9d55e8dff19bb5f9d8804c8224a03b08eaa"
+    "build-app.sh": "f3f15b2ed73222d3e20f2d25fb496606195f89828729ce33ec9dcd37d069085c"
   },
   "unicode": {"version": "18.0 data / License V3 snapshot", "url": "https://www.unicode.org/license.txt", "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"},
   "review": {

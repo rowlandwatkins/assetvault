@@ -18,8 +18,9 @@ const LINUX: &[&str] = &[
     "AssetVault.desktop",
     "assetvault.png",
 ];
-// Older installs predate the notice file. All incoming releases require it.
+// Older installs predate notices/source offers. All incoming releases require them.
 const NOTICES: &str = "THIRD_PARTY_NOTICES.txt";
+const SOURCE_OFFER: &str = "SOURCE-OFFER.md";
 const COMMON: &[&str] = &[
     "README.md",
     "LICENSE",
@@ -93,7 +94,7 @@ impl Package {
                     .iter()
                     .chain(COMMON)
                     .chain(MODELS)
-                    .chain([&NOTICES])
+                    .chain([&NOTICES, &SOURCE_OFFER])
                     .any(|p| relative == Path::new(p))
                     || (windows && PLAYBACK.lines().any(|p| relative == Path::new(p)));
                 if !known || !meta.is_file() || meta.len() == 0 {
@@ -132,8 +133,10 @@ impl Package {
         if split && !PLAYBACK.lines().all(|p| files.contains_key(Path::new(p))) {
             return Err("Incomplete Windows playback runtime".into());
         }
-        if (complete || split) && !files.contains_key(Path::new(NOTICES)) {
-            return Err("Update is missing third-party notices".into());
+        if (complete || split)
+            && (!files.contains_key(Path::new(NOTICES)) || !files.contains_key(Path::new(SOURCE_OFFER)))
+        {
+            return Err("Update is missing third-party notices or its source offer".into());
         }
         if complete && !MODELS.iter().all(|p| files.contains_key(Path::new(p))) {
             return Err("Update is missing a tag model".into());

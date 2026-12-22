@@ -5,7 +5,7 @@
   <summary>Browse image folders, 3D models and encrypted vaults</summary>
   <developer_name>Rowland Watkins</developer_name>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>AssetVault is a local-first desktop asset manager for image folders, 3D models and encrypted .pvlib vaults, with metadata, AI-generation detection, GPS maps, local face recognition and tags, plus an AI Browser for Civitai.</p>
   </description>

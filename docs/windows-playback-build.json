@@ -4,11 +4,18 @@
   "dll_bytes": 22930631,
   "dll_count": 16,
   "input_sha256": {
+    ".github/workflows/release.yml": "fea1adb5e7c9e8fa144650f9d9b8ed9679abc93a463d6b4d6af69edbbc2e5b4b",
+    ".github/workflows/windows-playback.yml": "986cb54967e3fb7aec1ff728b614b3ac0d20841b8219a062b50d9798aea9e5c3",
+    ".github/workflows/windows.yml": "6eb32c0283bc10a5e93daf2ac5e5f9688378483006b32244973bba7ac236b2fd",
+    "LICENSE": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+    "SOURCE-OFFER.md": "f49f099cd3d6835a00b1bcaea699d9d6a10960ebd312e71d995b6780715bba6c",
+    "docs/licensing.md": "0e047ff2ebfd784b3ff509144dacbfab5d040bcd9a03af43e51b628a43a2e8f1",
     "docs/playback-macos.json": "d6308ce6af3f02d372f6bdee6a6e5dc3912db4dc1428cd4a062d26a527f90b1f",
     "docs/windows-playback-lock.json": "4e06dd205a89a0285b3114c698dfe5c57737281aa9475d20d78852f8695286c3",
     "docs/windows-toolchain.json": "7e2d1507de68a7f4ff33f4ab6eb5c4ce7b8ae3aee50d7e7f526581cf2937f467",
     "scripts/build-playback.sh": "63ce0a6721b09df8a0e8018c9bf6cc3c5cb94642772d97a5191c70347540d727",
     "scripts/mingw64.ini": "3015777c371025e42b86fafef9f3104e3041c432d41a9be9aac8fcbb968134fd",
+    "scripts/package-playback-source.py": "671a396016111e8f9beee06255d0b1ce1b2864451ae9546f9c1af313228335f1",
     "scripts/playback-mingw.sh": "644a6c45725eff74d8836c52810a67f51f4eb3fe745bc25d6e76c88f1b1785c7",
     "scripts/playback-pe.py": "ba56e513209ab3265bc01c1d4fe832590ba5c533de4790646e0179a79de0d171",
     "scripts/playback-repro.py": "5e705cd75d231c08d0868e5416d56f51e5f3122b017e534c020ca1dc59175a4f",
@@ -24,6 +31,11 @@
   },
   "python": "3.14 x86-64 Linux; exact wheels in scripts/playback-tools-requirements.txt",
   "schema": 1,
+  "source_archive": {
+    "deterministic": true,
+    "status": "candidate; remaining toolchain/generated-input and distribution review",
+    "timestamped_build_logs_included": false
+  },
   "source_archives": {
     "Vulkan-Headers-vulkan-sdk-1.4.363.0.tar.gz": "4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e",
     "dav1d-1.5.5.tar.bz2": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
@@ -45,6 +57,7 @@
   "verified_builds": [
     "fresh offline build A",
     "fresh offline build B at a different path length",
-    "pinned Arch container build"
+    "pinned Arch container build",
+    "deterministic source archive offline rebuild to the same DLL lock"
   ]
 }
