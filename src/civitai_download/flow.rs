@@ -84,17 +84,17 @@ impl Downloader {
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default();
-            if let Some(limit) = self.cfg.max_pages {
-                if page_count > limit {
-                    log::info(format!(
-                        "Reached max pages limit ({limit}). Stopping pagination for {dir_name}."
-                    ));
-                    println!(
-                        "\nReached max pages limit of {limit}. Stopping pagination for {dir_name}."
-                    );
-                    identifier_status = "Completed (Page Limit Reached)".to_string();
-                    break;
-                }
+            if let Some(limit) = self.cfg.max_pages
+                && page_count > limit
+            {
+                log::info(format!(
+                    "Reached max pages limit ({limit}). Stopping pagination for {dir_name}."
+                ));
+                println!(
+                    "\nReached max pages limit of {limit}. Stopping pagination for {dir_name}."
+                );
+                identifier_status = "Completed (Page Limit Reached)".to_string();
+                break;
             }
             if self.is_cancelled() {
                 log::info(format!(
@@ -113,51 +113,51 @@ impl Downloader {
             let page_data = self.fetch_api_page(&url).await;
 
             // Detect known "not found" payloads returned by the API.
-            if page_count == 1 {
-                if let Some(data) = &page_data {
-                    let error_msg = data
-                        .get("error")
-                        .and_then(Value::as_str)
-                        .unwrap_or("")
-                        .to_lowercase();
-                    let message_msg = data
-                        .get("message")
-                        .and_then(Value::as_str)
-                        .unwrap_or("")
-                        .to_lowercase();
-                    let reason = if error_msg.contains("user not found") {
-                        Some("User not found (API Error)")
-                    } else if error_msg.contains("model not found")
-                        || message_msg.contains("model not found")
-                    {
-                        Some("Model not found (API Error)")
-                    } else if error_msg.contains("version not found")
-                        || message_msg.contains("version not found")
-                    {
-                        Some("Model Version not found (API Error)")
-                    } else {
-                        None
-                    };
-                    if let Some(reason) = reason {
-                        log::warn(format!(
-                            "Identifier not found for {}: {reason}",
+            if page_count == 1
+                && let Some(data) = &page_data
+            {
+                let error_msg = data
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_lowercase();
+                let message_msg = data
+                    .get("message")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_lowercase();
+                let reason = if error_msg.contains("user not found") {
+                    Some("User not found (API Error)")
+                } else if error_msg.contains("model not found")
+                    || message_msg.contains("model not found")
+                {
+                    Some("Model not found (API Error)")
+                } else if error_msg.contains("version not found")
+                    || message_msg.contains("version not found")
+                {
+                    Some("Model Version not found (API Error)")
+                } else {
+                    None
+                };
+                if let Some(reason) = reason {
+                    log::warn(format!(
+                        "Identifier not found for {}: {reason}",
+                        parent_result_key.as_deref().unwrap_or("")
+                    ));
+                    if !is_continuation_pass {
+                        self.set_entry_status(parent_key, model_id, "Failed (Not Found)");
+                        self.set_entry_reason(parent_key, model_id, reason);
+                        println!(
+                            "Error for '{}': {reason}. Please check the identifier.",
                             parent_result_key.as_deref().unwrap_or("")
+                        );
+                    } else {
+                        log::info(format!(
+                            "Continuation pass [{}]: Not found",
+                            pass_label.as_deref().unwrap_or("")
                         ));
-                        if !is_continuation_pass {
-                            self.set_entry_status(parent_key, model_id, "Failed (Not Found)");
-                            self.set_entry_reason(parent_key, model_id, reason);
-                            println!(
-                                "Error for '{}': {reason}. Please check the identifier.",
-                                parent_result_key.as_deref().unwrap_or("")
-                            );
-                        } else {
-                            log::info(format!(
-                                "Continuation pass [{}]: Not found",
-                                pass_label.as_deref().unwrap_or("")
-                            ));
-                        }
-                        return 0;
                     }
+                    return 0;
                 }
             }
 
@@ -201,15 +201,15 @@ impl Downloader {
                         "[{identifier_display}{display_pass_label}] Page {page_count}: Downloaded {current_downloads} | Skipped {current_skipped} | API items processed: {identifier_api_items}"
                     );
 
-                    if let Some(limit) = self.cfg.max_images {
-                        if self.images_downloaded.load(Ordering::Relaxed) >= limit {
-                            log::info(format!(
-                                "Global image limit ({limit}) reached. Stopping pagination."
-                            ));
-                            println!("\nReached image limit of {limit}. Stopping download.");
-                            identifier_status = "Completed (Limit Reached)".to_string();
-                            break;
-                        }
+                    if let Some(limit) = self.cfg.max_images
+                        && self.images_downloaded.load(Ordering::Relaxed) >= limit
+                    {
+                        log::info(format!(
+                            "Global image limit ({limit}) reached. Stopping pagination."
+                        ));
+                        println!("\nReached image limit of {limit}. Stopping download.");
+                        identifier_status = "Completed (Limit Reached)".to_string();
+                        break;
                     }
                 } else if page_count == 1 {
                     identifier_status = "Completed (No Items Found)".to_string();
@@ -346,27 +346,27 @@ impl Downloader {
             if self.is_cancelled() {
                 break;
             }
-            if self.cfg.deep_scan {
-                if let Some(username) = parent_result_key.and_then(|k| k.strip_prefix("username:"))
-                {
-                    let mvids = util::json_i64_vec(item.get("modelVersionIds"));
-                    if !mvids.is_empty() {
-                        let mut discovered = self.discovered_mvids.lock().unwrap();
-                        let set = discovered.entry(username.to_string()).or_default();
-                        for mvid in mvids {
-                            set.insert(mvid);
-                        }
+            if self.cfg.deep_scan
+                && let Some(username) =
+                    parent_result_key.and_then(|k| k.strip_prefix("username:"))
+            {
+                let mvids = util::json_i64_vec(item.get("modelVersionIds"));
+                if !mvids.is_empty() {
+                    let mut discovered = self.discovered_mvids.lock().unwrap();
+                    let set = discovered.entry(username.to_string()).or_default();
+                    for mvid in mvids {
+                        set.insert(mvid);
                     }
                 }
             }
 
-            if let Some(limit) = self.cfg.max_images {
-                if self.images_downloaded.load(Ordering::Relaxed) + tasks.len() as u64 >= limit {
-                    log::info(format!(
-                        "Reached maximum image limit ({limit}). Stopping download."
-                    ));
-                    break;
-                }
+            if let Some(limit) = self.cfg.max_images
+                && self.images_downloaded.load(Ordering::Relaxed) + tasks.len() as u64 >= limit
+            {
+                log::info(format!(
+                    "Reached maximum image limit ({limit}). Stopping download."
+                ));
+                break;
             }
 
             let Some(image_id) = item.get("id").and_then(util::value_to_id_string) else {
@@ -393,45 +393,43 @@ impl Downloader {
                 should_skip = true;
                 skip_reason = Some("Already tracked".to_string());
             }
-            if !should_skip {
-                if let (Some(limit), Mode::Tag) = (self.cfg.max_per_model, self.cfg.mode) {
-                    let ids: Vec<i64> = match model_id {
-                        Some(mid) => vec![mid],
-                        None => util::json_i64_vec(item.get("modelVersionIds")),
-                    };
-                    let counts = self.per_model_counts.lock().unwrap();
-                    for mv in ids {
-                        let current = *counts.get(&mv).unwrap_or(&0)
-                            + *scheduled_per_model.get(&mv).unwrap_or(&0);
-                        if current >= limit {
-                            should_skip = true;
-                            skip_reason =
-                                Some(format!("Per-model limit reached (model {mv})"));
-                            break;
-                        }
+            if !should_skip
+                && let (Some(limit), Mode::Tag) = (self.cfg.max_per_model, self.cfg.mode)
+            {
+                let ids: Vec<i64> = match model_id {
+                    Some(mid) => vec![mid],
+                    None => util::json_i64_vec(item.get("modelVersionIds")),
+                };
+                let counts = self.per_model_counts.lock().unwrap();
+                for mv in ids {
+                    let current = *counts.get(&mv).unwrap_or(&0)
+                        + *scheduled_per_model.get(&mv).unwrap_or(&0);
+                    if current >= limit {
+                        should_skip = true;
+                        skip_reason = Some(format!("Per-model limit reached (model {mv})"));
+                        break;
                     }
                 }
             }
-            if !should_skip {
-                if let Some(tag) = tag_to_check {
-                    if !disable_prompt_check {
-                        let meta = util::extract_image_meta(item);
-                        let prompt = meta
-                            .get("prompt")
-                            .and_then(Value::as_str)
-                            .unwrap_or("")
-                            .to_lowercase();
-                        let words: Vec<String> = tag
-                            .to_lowercase()
-                            .split('_')
-                            .filter(|w| !w.is_empty())
-                            .map(|w| w.to_string())
-                            .collect();
-                        if !words.iter().all(|w| prompt.contains(w.as_str())) {
-                            should_skip = true;
-                            skip_reason = Some(format!("Prompt check failed: {tag}"));
-                        }
-                    }
+            if !should_skip
+                && let Some(tag) = tag_to_check
+                && !disable_prompt_check
+            {
+                let meta = util::extract_image_meta(item);
+                let prompt = meta
+                    .get("prompt")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_lowercase();
+                let words: Vec<String> = tag
+                    .to_lowercase()
+                    .split('_')
+                    .filter(|w| !w.is_empty())
+                    .map(|w| w.to_string())
+                    .collect();
+                if !words.iter().all(|w| prompt.contains(w.as_str())) {
+                    should_skip = true;
+                    skip_reason = Some(format!("Prompt check failed: {tag}"));
                 }
             }
             if should_skip {
@@ -494,36 +492,38 @@ impl Downloader {
                     .and_then(Value::as_str)
                     .map(|s| s.trim().to_string())
                     .filter(|s| !s.is_empty());
-                if let Some(cp) = &checkpoint_name {
-                    let lower = cp.to_lowercase();
-                    if lower.starts_with("urn") && (lower.contains("civitai") || lower.contains('@'))
-                    {
-                        log::debug(format!(
-                            "Model field contains URN format ({}...), extracting from civitaiResources instead",
-                            cp.chars().take(50).collect::<String>()
-                        ));
-                        checkpoint_name = None;
-                    }
+                if let Some(cp) = &checkpoint_name
+                    && let lower = cp.to_lowercase()
+                    && lower.starts_with("urn")
+                    && (lower.contains("civitai") || lower.contains('@'))
+                {
+                    log::debug(format!(
+                        "Model field contains URN format ({}...), extracting from civitaiResources instead",
+                        cp.chars().take(50).collect::<String>()
+                    ));
+                    checkpoint_name = None;
                 }
                 if checkpoint_name.is_none() && !meta.is_empty() {
-                    if let Some(Value::Array(resources)) = meta.get("civitaiResources") {
-                        for resource in resources {
-                            if resource.get("type").and_then(Value::as_str) == Some("checkpoint") {
-                                if let Some(name) =
-                                    resource.get("modelVersionName").and_then(Value::as_str)
-                                {
-                                    model_name_for_meta = Some(name.to_string());
-                                    checkpoint_name = Some(name.to_string());
-                                    break;
-                                }
-                            }
+                    for resource in meta
+                        .get("civitaiResources")
+                        .and_then(Value::as_array)
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[])
+                    {
+                        if resource.get("type").and_then(Value::as_str) == Some("checkpoint")
+                            && let Some(name) =
+                                resource.get("modelVersionName").and_then(Value::as_str)
+                        {
+                            model_name_for_meta = Some(name.to_string());
+                            checkpoint_name = Some(name.to_string());
+                            break;
                         }
                     }
-                    if model_name_for_meta.is_none() {
-                        if let Some(base_model) = item.get("baseModel").and_then(Value::as_str) {
-                            model_name_for_meta = Some(base_model.to_string());
-                            checkpoint_name = Some(base_model.to_string());
-                        }
+                    if model_name_for_meta.is_none()
+                        && let Some(base_model) = item.get("baseModel").and_then(Value::as_str)
+                    {
+                        model_name_for_meta = Some(base_model.to_string());
+                        checkpoint_name = Some(base_model.to_string());
                     }
                 }
 
