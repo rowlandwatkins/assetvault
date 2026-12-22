@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import runpy
 import shutil
@@ -14,6 +13,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOL = runpy.run_path(str(ROOT / 'scripts/verify-macos-playback.py'))
+RELOCATE = runpy.run_path(str(ROOT / 'scripts/macho_relocate.py'))
 
 
 def digest(path):
@@ -48,6 +48,7 @@ def main():
     parser.add_argument('--prefix', type=Path, required=True)
     parser.add_argument('--cache', type=Path, help='optional bottle download cache')
     parser.add_argument('--force', action='store_true', help='allow an existing prefix and replacement symlinks')
+    parser.add_argument('--relocate-prefix', type=Path, help='Mach-O install-name prefix (defaults to --prefix)')
     parser.add_argument('--skip-uuid', action='store_true', help='testing only: do not check Mach-O UUIDs')
     args = parser.parse_args()
     lock_path = args.lock if args.lock.is_absolute() else ROOT / args.lock
@@ -92,9 +93,14 @@ def main():
             sbom = source / 'sbom.spdx.json'
             if digest(sbom) != entry['evidence_sha256']:
                 raise ValueError(f'{name}: SBOM mismatch')
+            for framework in entry['frameworks']:
+                bottled = source / 'lib' / framework['file']
+                if not bottled.is_file() or digest(bottled) != framework['bottle_file_sha256']:
+                    raise ValueError(f'{name}: original bottle hash mismatch: {framework["file"]}')
             destination = prefix / 'Cellar' / name / version
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(source, destination, dirs_exist_ok=True)
+            RELOCATE['relocate_tree'](destination, args.relocate_prefix or prefix)
             for framework in entry['frameworks']:
                 installed = destination / 'lib' / framework['file']
                 if not installed.is_file() or digest(installed) != framework['cellar_sha256']:
