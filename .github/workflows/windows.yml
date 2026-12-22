@@ -62,6 +62,21 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target x86_64-pc-windows-gnu
 
+      - name: Smoke test application
+        shell: pwsh
+        run: |
+          $runtime = "target\x86_64-pc-windows-gnu\release"
+          Copy-Item "mpv-dev\libmpv-2.dll" $runtime
+          Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $runtime
+          $process = Start-Process -FilePath "$runtime\assetvault.exe" -WorkingDirectory $runtime -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            if ($process.HasExited) { throw "AssetVault exited early with code $($process.ExitCode)" }
+            Write-Output "AssetVault native smoke launch remained running (PID $($process.Id))"
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+          }
+
       - name: Package Windows zip
         shell: pwsh
         run: |
