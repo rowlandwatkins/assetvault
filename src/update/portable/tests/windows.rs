@@ -1,5 +1,25 @@
 use super::*;
 
+#[cfg(windows)]
+fn helper_output(
+    command: &mut std::process::Command,
+    scenario: &str,
+) -> std::process::Output {
+    let mut child = command.spawn().unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if child.try_wait().unwrap().is_some() {
+            return child.wait_with_output().unwrap();
+        }
+        if std::time::Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("{scenario}: PowerShell helper timed out");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
 fn windows(root: &Path, content: &str, split: bool) {
     fixture(root, content, WINDOWS);
     if split {
@@ -259,7 +279,9 @@ fn helper_rechecks_and_recovers_windows_packages() {
         let owner_pid = 2147483647;
         #[cfg(windows)]
         let started = std::time::Instant::now();
-        let output = std::process::Command::new(&shell)
+        eprintln!("helper scenario: {scenario}");
+        let mut command = std::process::Command::new(&shell);
+        command
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])
             .env("AV_INSTALL_PID", owner_pid.to_string())
             .env("AV_INSTALL_SOURCE", &source)
@@ -267,9 +289,11 @@ fn helper_rechecks_and_recovers_windows_packages() {
             .env("AV_INSTALL_OLD", pair.installed.helper_inventory().unwrap())
             .env("AV_INSTALL_NEW", pair.candidate.helper_inventory().unwrap())
             .env("SCENARIO", scenario)
-            .env("LAUNCHES", &launches)
-            .output()
-            .unwrap();
+            .env("LAUNCHES", &launches);
+        #[cfg(windows)]
+        let output = helper_output(&mut command, scenario);
+        #[cfg(not(windows))]
+        let output = command.output().unwrap();
         #[cfg(windows)]
         if let Some(mut child) = owner {
             child.wait().unwrap();
