@@ -51,11 +51,13 @@ pub struct Mesh {
     /// Per-vertex normals (optional; computed if missing).
     pub normals: Option<Vec<Vec3>>,
     /// File format that produced this mesh.
+    #[allow(dead_code, reason = "retained as mesh metadata for inspection")]
     pub format: String,
 }
 
 impl Mesh {
     /// Number of triangles.
+    #[allow(dead_code, reason = "retained as a mesh inspection convenience")]
     pub fn triangle_count(&self) -> usize {
         self.indices.len() / 3
     }

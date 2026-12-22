@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -44,7 +43,7 @@ pub const IMAGE_EXTS: &[&str] = &[
 ];
 
 /// Supported 3D extensions.
-pub const MESH_EXTS: &[&str] = &["stl", "obj", "3mf", "ply"];
+pub const MESH_EXTS: &[&str] = &["stl", "obj", "3mf"];
 
 pub fn is_supported_image(path: &Path) -> bool {
     path.extension()
@@ -62,15 +61,6 @@ pub fn is_supported_3d(path: &Path) -> bool {
 
 pub fn is_supported_media(path: &Path) -> bool {
     is_supported_image(path) || is_supported_3d(path)
-}
-
-pub fn modified_seconds(path: &Path) -> i64 {
-    fs::metadata(path)
-        .ok()
-        .and_then(|m| m.modified().ok())
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 /// Scan a single directory (non-recursive) for media files.
@@ -96,84 +86,6 @@ pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     files
 }
 
-/// Scan directories for media files, using cache if available.
-pub fn scan_folders(folders: &[PathBuf]) -> Vec<MediaFile> {
-    let mut seen = HashSet::new();
-    let mut files = Vec::new();
-
-    for folder in folders {
-        let cached = crate::media::cache::load_dir_index(folder);
-        let paths: Vec<PathBuf> = if let Some(cached) = cached {
-            // Verify cache is still valid (directory mtime unchanged)
-            let dir_mtime = modified_seconds(folder);
-            if cached.dir_mtime == dir_mtime {
-                // Filter to files that still exist
-                cached
-                    .files
-                    .iter()
-                    .filter(|f| f.0.exists() && is_supported_media(&f.0))
-                    .map(|f| f.0.clone())
-                    .collect()
-            } else {
-                walk_dir(folder, &mut seen)
-            }
-        } else {
-            walk_dir(folder, &mut seen)
-        };
-
-        for path in paths {
-            if seen.insert(path.clone())
-                && let Ok(meta) = fs::metadata(&path)
-            {
-                files.push(MediaFile {
-                    path,
-                    size: meta.len(),
-                    mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
-                });
-            }
-        }
-    }
-
-    // Save cache for each folder
-    for folder in folders {
-        let dir_mtime = modified_seconds(folder);
-        let files: Vec<(PathBuf, u64, i64)> = files
-            .iter()
-            .filter(|f| f.path.starts_with(folder))
-            .map(|f| (f.path.clone(), f.size, modified_seconds(&f.path)))
-            .collect();
-        crate::media::cache::save_dir_index(folder, dir_mtime, &files);
-    }
-
-    files
-}
-
-fn walk_dir(dir: &Path, seen: &mut HashSet<PathBuf>) -> Vec<PathBuf> {
-    let mut results = Vec::new();
-    let Ok(entries) = fs::read_dir(dir) else {
-        return results;
-    };
-
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            // Skip hidden dirs and common non-photo dirs
-            let name = path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("");
-            if name.starts_with('.') || name == "node_modules" || name == "__MACOSX" {
-                continue;
-            }
-            results.extend(walk_dir(&path, seen));
-        } else if is_supported_media(&path) && seen.insert(path.clone()) {
-            results.push(path);
-        }
-    }
-
-    results
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -191,6 +103,31 @@ mod tests {
     fn recognizes_3d_extensions() {
         assert!(is_supported_3d(Path::new("/a/b.stl")));
         assert!(is_supported_3d(Path::new("/a/b.OBJ")));
+        assert!(is_supported_3d(Path::new("/a/b.3mf")));
+        assert!(!is_supported_3d(Path::new("/a/b.ply")));
         assert!(!is_supported_3d(Path::new("/a/b.jpg")));
+    }
+
+    #[test]
+    fn media_file_helpers_share_the_same_format_checks() {
+        let file = |name: &str| MediaFile {
+            path: PathBuf::from(name),
+            size: 0,
+            mtime: std::time::UNIX_EPOCH,
+        };
+        let gif = file("/a/animation.gif");
+        assert!(gif.is_gif());
+        assert!(!gif.is_3d());
+        assert!(!gif.is_heic());
+
+        let model = file("/a/model.3mf");
+        assert!(model.is_3d());
+        assert!(crate::media::thumb::is_3d(&model.path));
+        assert!(!file("/a/model.ply").is_3d());
+        assert!(!crate::media::thumb::is_3d(Path::new("/a/model.ply")));
+
+        let heic = file("/a/photo.HEIC");
+        assert!(heic.is_heic());
+        assert!(!file("/a/photo.avif").is_heic());
     }
 }

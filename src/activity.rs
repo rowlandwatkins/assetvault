@@ -52,6 +52,7 @@ impl MlState {
 #[derive(Clone, Debug)]
 pub struct MlJob {
     pub id: usize,
+    #[allow(dead_code, reason = "intentionally retained for Activity job-type filtering")]
     pub kind: MlKind,
     cancel: Option<Arc<std::sync::atomic::AtomicBool>>,
     pub label: String,

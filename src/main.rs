@@ -951,7 +951,7 @@ fn ext_badge(ext: &str, show_formats: bool) -> Option<(&'static str, gpui_kit::R
     // Palette chosen so white badge text meets WCAG AA (≥ 4.5:1) contrast.
     Some(match ext {
         "gif" => ("GIF", rgb(0x15803D)),
-        "stl" | "obj" | "3mf" | "ply" => ("3D", rgb(0x0E7490)),
+        "stl" | "obj" | "3mf" => ("3D", rgb(0x0E7490)),
         _ if !show_formats => return None,
         "jpg" | "jpeg" => ("JPG", rgb(0xC2410C)),
         "png" => ("PNG", rgb(0x1D4ED8)),
@@ -992,9 +992,10 @@ fn ai_indicator(flag: Option<bool>) -> &'static str {
 fn grid_badge_defaults() {
     assert!(ext_badge("jpg", false).is_none());
     assert_eq!(ext_badge("jpg", true).unwrap().0, "JPG");
-    for ext in ["gif", "stl", "obj", "3mf", "ply"] {
+    for ext in ["gif", "stl", "obj", "3mf"] {
         assert!(ext_badge(ext, false).is_some());
     }
+    assert!(ext_badge("ply", true).is_none());
     assert!(ext_badge("unknown", true).is_none());
     assert_ne!(ai_indicator(None), ai_indicator(Some(false)));
 }
@@ -1045,11 +1046,13 @@ type ProcessedMedia = (
     Option<bool>,
 );
 
-/// Process one chunk of paths on a background worker: AI flag, thumbnail,
-/// location, and HDR detection. Only HEIC/HEIF paths are opened for HDR parsing.
-fn process_chunk(paths: Vec<PathBuf>) -> Vec<ProcessedMedia> {
-    let mut out = Vec::with_capacity(paths.len());
-    for path in paths {
+/// Process one chunk of media files on a background worker: AI flag, thumbnail,
+/// location, and HDR detection. Only HEIC/HEIF files are opened for HDR parsing.
+fn process_chunk(files: Vec<media::scan::MediaFile>) -> Vec<ProcessedMedia> {
+    let mut out = Vec::with_capacity(files.len());
+    for file in files {
+        let is_heic = file.is_heic();
+        let path = file.path;
         let is_ai = match media::cache::load_ai_flag(&path) {
             Some(v) => v,
             None => {
@@ -1076,7 +1079,7 @@ fn process_chunk(paths: Vec<PathBuf>) -> Vec<ProcessedMedia> {
                 loc
             }
         };
-        let hdr = if media::hdr::is_heic_path(&path) {
+        let hdr = if is_heic {
             media::hdr::detect_heic_hdr(&path).map(|info| info.is_hdr)
         } else {
             None
@@ -2042,7 +2045,7 @@ impl PhotosApp {
     fn ensure_model_view(&mut self, cx: &mut Context<Self>) {
         let Some(idx) = self.viewer else { return };
         let Some(file) = self.files.get(idx) else { return };
-        if !media::thumb::is_3d(&file.path) {
+        if !file.is_3d() {
             self.model_view = None;
             return;
         }
@@ -2854,7 +2857,7 @@ impl PhotosApp {
         let Some(item) = session.items.get(item_index).cloned() else {
             return;
         };
-        if !media::thumb::is_3d(Path::new(&item.name)) {
+        if !media::scan::is_supported_3d(Path::new(&item.name)) {
             return;
         }
         let reader = session.reader.clone();
@@ -2967,8 +2970,8 @@ impl PhotosApp {
     fn start_processing(&mut self, cx: &mut Context<Self>) {
         self.process_generation = self.process_generation.wrapping_add(1);
         let generation = self.process_generation;
-        let paths: Vec<PathBuf> = self.all_files.iter().map(|f| f.path.clone()).collect();
-        let total = paths.len();
+        let files = self.all_files.clone();
+        let total = files.len();
         self.processing = total > 0;
         self.progress_visible = false;
         self.process_done = 0;
@@ -2991,7 +2994,7 @@ impl PhotosApp {
         })
         .detach();
         cx.spawn(async move |this, cx| {
-            let chunks: Vec<Vec<PathBuf>> = paths
+            let chunks: Vec<Vec<media::scan::MediaFile>> = files
                 .chunks(PROCESS_BATCH)
                 .map(|c| c.to_vec())
                 .collect();
@@ -3241,7 +3244,7 @@ impl PhotosApp {
             else {
                 return;
             };
-            if media::thumb::is_3d(Path::new(&item.name)) {
+            if media::scan::is_supported_3d(Path::new(&item.name)) {
                 self.open_vault_model_item(vi, idx, cx);
             } else {
                 self.show_vault_image(vi, idx, window, cx);
@@ -4616,7 +4619,11 @@ impl PhotosApp {
                                         let name = file.name().to_string();
                                         let hover_name = name.clone();
                                         let ext = file.extension().unwrap_or_default();
-                                        let badge = ext_badge(&ext, app.display.formats);
+                                        let badge = if file.is_gif() {
+                                            ext_badge("gif", app.display.formats)
+                                        } else {
+                                            ext_badge(&ext, app.display.formats)
+                                        };
                                         let hdr_badge = hdr_badge_style(
                                             app.hdr_cache.get(file.path.as_path()).copied().flatten(),
                                             app.display.formats,
@@ -5264,7 +5271,7 @@ impl PhotosApp {
                                                                 grid_items.as_ref().and_then(|v| v.get(index)).map(|item| {
                                                                     let name = item.name.clone();
                                                                     let is_3d_item =
-                                                                        media::thumb::is_3d(Path::new(&item.name));
+                                                                        media::scan::is_supported_3d(Path::new(&item.name));
                                                                     let hdr_badge = hdr_badge_style(
                                                                         app.vault_hdr_cached(vault_index, &item.id),
                                                                         app.display.formats,

@@ -38,10 +38,7 @@ pub const PREVIEW_MAX: u32 = 2560;
 
 /// True for 3D model formats the software renderer can draw.
 pub fn is_3d(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .map(|e| e.to_ascii_lowercase())
-        .is_some_and(|e| matches!(e.as_str(), "stl" | "obj" | "3mf"))
+    crate::media::scan::is_supported_3d(path)
 }
 
 /// True for formats that need a generated preview/thumbnail rather than a

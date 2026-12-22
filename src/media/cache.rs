@@ -1,5 +1,4 @@
 use blake3;
-use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -13,44 +12,6 @@ fn cache_dir() -> PathBuf {
 fn hash_path(path: &Path) -> String {
     let canonical = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     blake3::hash(canonical.to_string_lossy().as_bytes()).to_hex().to_string()
-}
-
-// ─── Directory Index ────────────────────────────────────────────────────────
-
-#[derive(Serialize, Deserialize)]
-pub struct DirIndex {
-    pub dir_mtime: i64,
-    pub files: Vec<(PathBuf, u64, i64)>, // (path, size, mtime)
-}
-
-pub fn load_dir_index(dir: &Path) -> Option<DirIndex> {
-    let hash = hash_path(dir);
-    let path = cache_dir().join(format!("{hash}.dir.json"));
-    let data = fs::read_to_string(path).ok()?;
-    serde_json::from_str(&data).ok()
-}
-
-pub fn save_dir_index(dir: &Path, dir_mtime: i64, files: &[(PathBuf, u64, i64)]) {
-    let hash = hash_path(dir);
-    let path = cache_dir().join(format!("{hash}.dir.json"));
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    let index = DirIndex {
-        dir_mtime,
-        files: files.to_vec(),
-    };
-    if let Ok(json) = serde_json::to_string(&index) {
-        let tmp = path.with_extension("json.tmp");
-        let _ = fs::write(&tmp, json);
-        let _ = fs::rename(&tmp, path);
-    }
-}
-
-pub fn invalidate_dir_index(dir: &Path) {
-    let hash = hash_path(dir);
-    let path = cache_dir().join(format!("{hash}.dir.json"));
-    let _ = fs::remove_file(path);
 }
 
 // ─── EXIF Cache ─────────────────────────────────────────────────────────────
@@ -129,12 +90,6 @@ pub fn save_location(path: &Path, location: Option<crate::media::geo::GeoPoint>)
     }
 }
 
-pub fn invalidate_exif(path: &Path) {
-    let hash = hash_path(path);
-    let file = cache_dir().join(format!("{hash}.exif.json"));
-    let _ = fs::remove_file(file);
-}
-
 // ─── Thumbnail Cache ────────────────────────────────────────────────────────
 
 pub fn thumb_dir() -> PathBuf {
@@ -149,21 +104,6 @@ fn thumbnail_file(path: &Path) -> PathBuf {
     let hash = hash_path(path);
     let suffix = if super::thumb::needs_preview(path) { "jpg" } else { "v2.jpg" };
     thumb_dir().join(format!("{hash}.{suffix}"))
-}
-
-pub fn load_thumb(path: &Path) -> Option<Vec<u8>> {
-    let file = thumbnail_file(path);
-
-    let Ok(cache_meta) = fs::metadata(&file) else {
-        return None;
-    };
-    let cache_mtime = cache_meta.modified().ok()?;
-    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
-    if cache_mtime < source_mtime {
-        return None;
-    }
-
-    fs::read(&file).ok()
 }
 
 pub fn save_thumb(path: &Path, jpeg: &[u8]) {
@@ -187,11 +127,6 @@ pub fn thumb_path(path: &Path) -> Option<PathBuf> {
         return None;
     }
     Some(file)
-}
-
-pub fn invalidate_thumb(path: &Path) {
-    let file = thumbnail_file(path);
-    let _ = fs::remove_file(file);
 }
 
 // ─── AI Detection Cache ─────────────────────────────────────────────────────

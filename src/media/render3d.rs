@@ -101,6 +101,7 @@ impl Renderer {
     }
 
     /// Model center.
+    #[allow(dead_code, reason = "retained for viewer framing calculations")]
     pub fn model_center(&self) -> Vec3 {
         self.model_center
     }
@@ -337,6 +338,7 @@ impl Renderer {
     }
 
     /// Resize.
+    #[allow(dead_code, reason = "retained for viewport management")]
     pub fn resize(&mut self, width: u32, height: u32) {
         self.width = width;
         self.height = height;

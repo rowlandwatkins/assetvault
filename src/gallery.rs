@@ -77,6 +77,7 @@ struct FaceDrag {
 pub(super) struct FaceEdit {
     pub(super) source: FaceEditSource,
     bbox: [f32; 4],
+    #[allow(dead_code, reason = "intentionally retained for face-edit reset state")]
     original: [f32; 4],
     name: Option<String>,
     image_size: (u32, u32),
@@ -962,7 +963,7 @@ impl PhotosApp {
         if let Some(model) = self.model_view.as_ref().filter(|m| m.path == file.path) {
             return Some((model.image.clone().into(), None));
         }
-        if media::thumb::is_3d(&file.path) {
+        if file.is_3d() {
             return None;
         }
         let path = if media::thumb::needs_preview(&file.path) {
