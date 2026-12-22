@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Build a deterministic source-candidate archive for pinned Windows playback."""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import tarfile
+import tempfile
+import tomllib
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = [
+    'build-playback.sh', 'playback-mingw.sh', 'mingw64.ini', 'playback-pe.py',
+    'playback-repro.py', 'playback-tools-requirements.txt',
+]
+DOCS = [
+    'playback-macos.json', 'playback-windows.md', 'windows-toolchain.json',
+    'windows-toolchain.md', 'windows-playback-build.json', 'windows-playback-lock.json',
+]
+README = '''AssetVault Windows playback source candidate
+============================================
+
+This archive contains the pinned playback sources, build recipes, exact DLL
+report, toolchain recipes and available GCC/MinGW-w64 source archives. It is a
+source candidate, not legal clearance or a claim that every host/generated
+input has been resolved.
+
+Rebuild on a provisioned Python 3.14 x86-64 Linux host with the exact container
+and native packages recorded in docs/windows-playback-build.json:
+
+  python3 -m venv /tmp/assetvault-playback-tools
+  /tmp/assetvault-playback-tools/bin/pip install --require-hashes \
+    -r scripts/playback-tools-requirements.txt
+  export PATH=/tmp/assetvault-playback-tools/bin:$PATH
+  bash scripts/build-playback.sh /tmp/assetvault-player --windows --offline sources
+  python3 scripts/playback-pe.py /tmp/assetvault-player/runtime/bin \
+    /tmp/assetvault-dlls --toolchain /usr/x86_64-w64-mingw32/bin \
+    > /tmp/assetvault-report.json
+  cmp /tmp/assetvault-report.json docs/windows-playback-lock.json
+
+Use a new output directory for each build. The offline build checks every
+source archive hash and disables Meson downloads. Compiler binaries, Windows
+SDK/CRT headers, selected generated Unicode inputs and other host provisions
+still require the review recorded in docs/windows-toolchain.md. GCC Runtime
+Library Exception, winpthreads, FreeType, HarfBuzz, Vulkan header and all other
+notice/source obligations remain subject to qualified distribution review.
+'''
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            value.update(block)
+    return value.hexdigest()
+
+
+def copy(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+
+
+def fetch(url, destination, expected):
+    if not url.startswith('https://'):
+        raise ValueError(f'Non-HTTPS source: {url}')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    request = urllib.request.Request(url, headers={'User-Agent': 'assetvault-source-packager'})
+    with urllib.request.urlopen(request, timeout=120) as response, destination.open('wb') as output:
+        shutil.copyfileobj(response, output)
+    if digest(destination) != expected:
+        raise ValueError(f'SHA-256 mismatch: {url}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('artifact', type=Path, help='windows-playback artifact directory')
+    parser.add_argument('output', type=Path, help='new .tar.gz output path')
+    parser.add_argument('--version', help='release version (defaults to Cargo.toml)')
+    parser.add_argument('--toolchain-cache', type=Path, help='optional GCC/MinGW source and recipe cache')
+    parser.add_argument('--fetch', action='store_true', help='download missing toolchain sources/recipes')
+    args = parser.parse_args()
+    artifact = args.artifact.resolve(strict=True)
+    if not artifact.is_dir() or artifact.is_symlink():
+        raise ValueError('Artifact must be a real directory')
+    if args.output.exists() or args.output.is_symlink():
+        raise ValueError('Output already exists')
+    version = args.version
+    if not version:
+        with (ROOT / 'Cargo.toml').open('rb') as stream:
+            version = tomllib.load(stream)['package']['version']
+
+    lock = json.loads((ROOT / 'docs/windows-playback-lock.json').read_text())
+    report = json.loads((artifact / 'evidence/report.json').read_text())
+    if report != lock:
+        raise ValueError('Artifact report differs from the reviewed lock')
+    build = json.loads((ROOT / 'docs/windows-playback-build.json').read_text())
+    for name, record in lock.items():
+        path = artifact / 'dlls' / name
+        if not path.is_file() or path.stat().st_size != record['bytes'] or digest(path) != record['sha256']:
+            raise ValueError(f'DLL mismatch: {name}')
+    if not (artifact / 'runtime/lib/libmpv.dll.a').is_file():
+        raise ValueError('Missing libmpv import library')
+    for name, expected in build['source_archives'].items():
+        path = artifact / 'sources' / name
+        if not path.is_file() or digest(path) != expected:
+            raise ValueError(f'Playback source mismatch: {name}')
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix='.playback-source-', dir=args.output.parent))
+    root = staging / f'AssetVault-{version}-windows-playback-source'
+    root.mkdir()
+    try:
+        shutil.copytree(artifact / 'sources', root / 'sources')
+        (root / 'evidence').mkdir()
+        for name in ('report.json', 'tool-versions.txt', 'vulkan-headers.json'):
+            copy(artifact / 'evidence' / name, root / 'evidence' / name)
+        for name in SCRIPTS:
+            copy(ROOT / 'scripts' / name, root / 'scripts' / name)
+        for name in DOCS:
+            copy(ROOT / 'docs' / name, root / 'docs' / name)
+        (root / 'README-SOURCE.txt').write_text(README)
+
+        toolchain = json.loads((ROOT / 'docs/windows-toolchain.json').read_text())
+        copy(ROOT / 'docs/windows-toolchain.json', root / 'toolchain/windows-toolchain.json')
+        for name, record in toolchain['sources'].items():
+            filename = record['url'].rsplit('/', 1)[-1]
+            cached = args.toolchain_cache / filename if args.toolchain_cache else None
+            if cached and cached.is_file():
+                copy(cached, root / 'toolchain/sources' / filename)
+            elif args.fetch:
+                fetch(record['url'], root / 'toolchain/sources' / filename, record['sha256'])
+            else:
+                raise ValueError(f'Missing toolchain source {filename}; use --toolchain-cache or --fetch')
+            if digest(root / 'toolchain/sources' / filename) != record['sha256']:
+                raise ValueError(f'Toolchain source mismatch: {filename}')
+        for name, record in toolchain['packages'].items():
+            filename = f'{name}.PKGBUILD'
+            cached = args.toolchain_cache / filename if args.toolchain_cache else None
+            destination = root / 'toolchain/recipes' / filename
+            if cached and cached.is_file():
+                copy(cached, destination)
+            elif args.fetch:
+                fetch(record['recipe'], destination, record['recipe_sha256'])
+            else:
+                raise ValueError(f'Missing recipe {filename}; use --toolchain-cache or --fetch')
+            if digest(destination) != record['recipe_sha256']:
+                raise ValueError(f'Recipe mismatch: {filename}')
+
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open('wb') as raw:
+            with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as compressed:
+                with tarfile.open(fileobj=compressed, mode='w') as archive:
+                    for path in sorted(root.rglob('*')):
+                        info = archive.gettarinfo(str(path), arcname=str(path.relative_to(staging)))
+                        info.uid = info.gid = 0
+                        info.uname = info.gname = ''
+                        info.mtime = 0
+                        if path.is_file():
+                            info.mode = 0o755 if path.suffix in ('.sh', '.py') else 0o644
+                            with path.open('rb') as stream:
+                                archive.addfile(info, stream)
+                        else:
+                            info.mode = 0o755
+                            archive.addfile(info)
+        checksum = digest(args.output)
+        args.output.with_suffix(args.output.suffix + '.sha256').write_text(
+            f'{checksum}  {args.output.name}\n'
+        )
+        print(f'{args.output}\nSHA-256: {checksum}\nBytes: {args.output.stat().st_size}')
+    finally:
+        shutil.rmtree(staging)
+
+
+if __name__ == '__main__':
+    main()

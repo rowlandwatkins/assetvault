@@ -57,6 +57,13 @@ jobs:
           test "$(find artifact/dlls -maxdepth 1 -type f -name '*.dll' | wc -l)" -eq 16
           test "$(find artifact/sources -maxdepth 1 -type f -name '*.tar.*' | wc -l)" -eq 9
 
+      - name: Package deterministic source candidate
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          python3 scripts/package-playback-source.py artifact \
+            "artifact/AssetVault-${VERSION}-windows-playback-source.tar.gz" --fetch
+
       - uses: actions/upload-artifact@v7
         with:
           name: windows-playback
