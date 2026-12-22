@@ -227,7 +227,7 @@ jobs:
             libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
             libssl-dev libzstd-dev libasound2-dev libmpv-dev \
             libvulkan1 vulkan-validationlayers mesa-vulkan-drivers \
-            dpkg-dev fakeroot patchelf desktop-file-utils file zstd squashfs-tools
+            dpkg-dev fakeroot desktop-file-utils file zstd
 
       - uses: Swatinem/rust-cache@v2
 
@@ -297,13 +297,16 @@ jobs:
           tar -czf "$CORE" -C staging-core "$STAGE"
           sha256sum "$CORE" | tee "${CORE}.sha256"
 
-      - name: Build Debian package and AppImage
+      - name: Build Debian package
         run: |
           set -euo pipefail
           VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           TAR="AssetVault-${VERSION}-linux-x86_64.tar.gz"
           bash scripts/package-deb.sh "$TAR" dist
-          bash scripts/package-appimage.sh "$TAR" dist
+          if find dist -maxdepth 1 -name '*.AppImage' -print -quit | grep -q .; then
+            echo '::error title=Discontinued format::AppImage artifacts must not be published'
+            exit 1
+          fi
           ls -lh dist
 
       - uses: actions/upload-artifact@v7
@@ -316,8 +319,6 @@ jobs:
             AssetVault-*-core-linux-x86_64.tar.gz.sha256
             dist/AssetVault-*-linux-amd64.deb
             dist/AssetVault-*-linux-amd64.deb.sha256
-            dist/AssetVault-*-x86_64.AppImage
-            dist/AssetVault-*-x86_64.AppImage.sha256
           retention-days: 7
 
   linux-pacman:

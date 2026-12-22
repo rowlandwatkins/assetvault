@@ -16,6 +16,10 @@ Review scope:
 
 Repeat the artifact checks on the exact v0.5.4 outputs after any packaging or playback changes.
 
+## Decision update — AppImage discontinued
+
+The maintainer subsequently chose to **drop AppImage completely**. The packaging script and AppImage-only `AppRun` are removed, release CI no longer builds or uploads AppImage artifacts and rejects them if present, and current documentation lists only the portable tarball, `.deb` and pacman package. Existing v0.5.3 AppImage installations retain only a legacy migration guard: update checks/downloads are disabled and Settings links to supported Linux downloads. The AppImage findings below remain historical evidence for that old artifact; they are not a request to rebuild it. The macOS/Windows playback and notice/provenance decisions remain separate.
+
 ## Executive findings
 
 | Severity | Finding | Release effect |

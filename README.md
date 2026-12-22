@@ -53,7 +53,7 @@ shows metadata with an offline mini-map.
 
 ## Licensing and distribution
 
-AssetVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets have separate terms. Packages include `LICENSE` and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside `Contents/Resources` on macOS). Packaging requires Python 3. See the [current distribution review](docs/distribution-review-2026-12-22.md) for exact artifact inventories, the **HOLD/no-publish AppImage** result and outstanding redistribution questions.
+AssetVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets have separate terms. Packages include `LICENSE` and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime (inside `Contents/Resources` on macOS). Packaging requires Python 3. See the [current distribution review](docs/distribution-review-2026-12-22.md) for exact artifact inventories and outstanding redistribution questions. **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb` and pacman package.
 
 ## Building
 
@@ -105,12 +105,12 @@ Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
 (`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on
 first launch), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
 `libmpv-2.dll` bundled) and Linux x86-64 (`AssetVault-<version>-linux-x86_64.tar.gz`,
-plus `.deb`, `.pkg.tar.zst` pacman and full `.AppImage` packages), each with a
-SHA-256 checksum. The Linux builds need X11/XWayland and Vulkan; portable/deb/
-pacman packages use the system libmpv runtime, while the full AppImage bundles
-playback libraries and is updated manually via GitHub Releases. AUR is not
-part of the release process; see [docs/packaging.md](docs/packaging.md) for the
-supported Linux formats.
+plus `.deb` and `.pkg.tar.zst` pacman packages), each with a SHA-256 checksum.
+The Linux builds need X11/XWayland and Vulkan; all supported Linux packages use
+the system libmpv runtime. **AppImage is discontinued**; existing AppImage users
+should migrate to a supported Linux package manually. AUR is not part of the
+release process; see [docs/packaging.md](docs/packaging.md) for the supported
+Linux formats.
 
 Development driving (debug builds only):
 

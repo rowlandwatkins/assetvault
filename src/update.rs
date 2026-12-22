@@ -29,6 +29,8 @@ const RELEASE_BASE: &str = "https://github.com/rowlandwatkins/assetvault/release
 const LATEST_MANIFEST: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json";
 const LATEST_SIGNATURE: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json.sig";
 
+const LEGACY_APPIMAGE_MESSAGE: &str = "AppImage releases are discontinued. Install the portable Linux tarball, .deb, or pacman package from GitHub Releases and migrate this installation manually.";
+
 fn is_appimage() -> bool {
     std::env::var_os("APPIMAGE").is_some()
 }
@@ -507,6 +509,22 @@ impl PhotosApp {
     }
 
     pub(crate) fn check_for_updates(&mut self, cx: &mut Context<Self>) {
+        if is_appimage() {
+            self.update.busy = false;
+            self.update.phase = "manual".into();
+            self.update.message = LEGACY_APPIMAGE_MESSAGE.into();
+            self.update.manifest = None;
+            self.update.prepared = None;
+            cx.spawn(async move |this, cx| {
+                this.update_in(cx, |_, window, cx| {
+                    window.push_notification(Notification::info(LEGACY_APPIMAGE_MESSAGE.to_owned()), cx);
+                })
+                .ok();
+            })
+            .detach();
+            cx.notify();
+            return;
+        }
         if self.update.busy {
             return;
         }
@@ -581,8 +599,9 @@ impl PhotosApp {
 
     pub(crate) fn start_update_download(&mut self, cx: &mut Context<Self>) {
         if is_appimage() {
+            self.update.busy = false;
             self.update.phase = "manual".into();
-            self.update.message = "This AppImage is updated manually. Download the latest full AppImage from GitHub Releases.".into();
+            self.update.message = LEGACY_APPIMAGE_MESSAGE.into();
             cx.notify();
             return;
         }
@@ -722,6 +741,14 @@ impl PhotosApp {
     pub(super) fn update_settings_ui(&self, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
         let state = &self.update;
         let version = env!("CARGO_PKG_VERSION");
+        let appimage = is_appimage();
+        let introduction = if appimage {
+            LEGACY_APPIMAGE_MESSAGE.to_owned()
+        } else {
+            format!(
+                "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
+            )
+        };
         let mut content = v_flex()
             .w_full()
             .gap_2()
@@ -729,19 +756,8 @@ impl PhotosApp {
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child(format!(
-                        "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
-                    )),
+                    .child(introduction),
             );
-        let appimage = is_appimage();
-        if appimage {
-            content = content.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child("AppImage builds are updated manually. Download the latest full AppImage from GitHub Releases."),
-            );
-        }
         if let Some(backup) = &state.backup {
             let backup = backup.clone();
             content = content
@@ -794,18 +810,10 @@ impl PhotosApp {
         };
         if appimage {
             content = content.child(
-                Button::new("update-check")
-                    .outline()
-                    .small()
-                    .label(if state.busy { "Checking…" } else { "Check for Updates" })
-                    .disabled(state.busy)
-                    .on_click(cx.listener(|app, _, _, cx| app.check_for_updates(cx))),
-            );
-            content = content.child(
                 Button::new("update-release-page")
                     .outline()
                     .small()
-                    .label("Open release page")
+                    .label("Open supported Linux downloads")
                     .on_click(cx.listener(|_, _, _, cx| cx.open_url(RELEASE_BASE))),
             );
         } else {
@@ -900,6 +908,15 @@ mod tests {
         assert!(copy_existing_tag_models(temp.path(), &target, &manifest).is_err());
         std::fs::remove_file(file).unwrap();
         assert!(copy_existing_tag_models(temp.path(), &temp.path().join("empty"), &manifest).is_err());
+    }
+
+    #[test]
+    fn discontinued_appimage_message_offers_supported_linux_packages() {
+        assert!(LEGACY_APPIMAGE_MESSAGE.contains("discontinued"));
+        assert!(LEGACY_APPIMAGE_MESSAGE.contains("portable Linux tarball"));
+        assert!(LEGACY_APPIMAGE_MESSAGE.contains(".deb"));
+        assert!(LEGACY_APPIMAGE_MESSAGE.contains("pacman"));
+        assert!(!LEGACY_APPIMAGE_MESSAGE.contains("latest full AppImage"));
     }
 
     #[test]

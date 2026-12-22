@@ -87,8 +87,8 @@ plus a single publish job:
    and `libmpv-dev`, `cargo test --locked`, `cargo build --release --locked`, package
    `AssetVault-<version>-linux-x86_64.tar.gz` (binary, README, LICENSE,
    `AssetVault.desktop`, PNG icon) + sha256, then build
-   `AssetVault-<version>-linux-amd64.deb` and the full
-   `AssetVault-<version>-x86_64.AppImage`
+   `AssetVault-<version>-linux-amd64.deb`. AppImage is discontinued and CI
+   rejects any AppImage artifact.
 5. **Arch Linux** (`archlinux:base-devel` container, after Linux): run
    `scripts/package-pacman.sh` with `makepkg` to produce
    `AssetVault-<version>-1-x86_64.pkg.tar.zst` + sha256
@@ -116,16 +116,17 @@ The workflow publishes these assets on the GitHub Release:
   `assetvault.exe` + `libmpv-2.dll`; unsigned, so SmartScreen may warn)
 - `AssetVault-<version>-linux-x86_64.tar.gz` and `.sha256` (full + `-core-`)
 - `AssetVault-<version>-linux-amd64.deb` and `.sha256`
-- `AssetVault-<version>-x86_64.AppImage` and `.sha256` (full; manual updates)
 - `AssetVault-<version>-1-x86_64.pkg.tar.zst` and `.sha256`
 - signed v2 `latest.json` / `latest.json.sig` (tarball/zip routes only)
 
 ### Linux notes
 
 The Linux archive is a portable folder containing the `assetvault` binary,
-`AssetVault.desktop`, `assetvault.png`, README and LICENSE. The `.deb`, pacman
-and full AppImage packages install/bundle the desktop metadata and resources;
-the AppImage is updated manually. See [packaging.md](packaging.md). Users need:
+`AssetVault.desktop`, `assetvault.png`, README and LICENSE. The `.deb` and
+pacman packages install the desktop metadata and resources and are updated by
+reinstalling a newer package. **AppImage is discontinued**; legacy installations
+show a manual migration message and cannot self-update. See
+[packaging.md](packaging.md). Users need:
 
 - an X11 or XWayland session with a Vulkan-capable GPU (or Mesa software
   Vulkan `llvmpipe`);
