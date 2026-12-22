@@ -43,10 +43,11 @@ access to:
 
 The Windows playback build now has a reproducible pinned-source recipe and a
 deterministic source-candidate archive. The macOS playback inventory is locked
-to exact Homebrew Cellar UUIDs, SBOM source hashes and bottle digests. These
-are engineering inputs, **not legal clearance**. Model conversion/vocabulary
-and dataset rights, guide-image provenance, remaining generated inputs,
-native/Rust notice roll-ups and qualified distribution review remain open.
+to exact Homebrew Cellar UUIDs, SBOM source hashes and bottle digests. Rust and
+native playback notice inventories are included with exact evidence origins.
+These are engineering inputs, **not legal clearance**. Model conversion/
+vocabulary and dataset rights, guide-image provenance, remaining generated
+inputs and qualified distribution review remain open.
 
 **Do not tag or publish a GPL binary release until those gates are complete.**
 AppImage remains discontinued.

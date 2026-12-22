@@ -21,9 +21,12 @@ PLATFORMS = {
 SCRIPTS = [
     'fetch-macos-bottles.py', 'macho_relocate.py',
     'verify-macos-playback.py', 'package-notices.py', 'playback-bundle.py',
-    'package-macos-source.py',
+    'package-macos-source.py', 'package-rust-notices.py', 'package-native-notices.py',
+    'dependency-inventory.py',
 ]
-DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'macos-bottles.md']
+DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'macos-bottles.md',
+        'dependency-inventory.json', 'rust-notice-inventory.json', 'native-notice-inventory.json',
+        'macos-notice-inventory.json', 'windows-notice-inventory.json']
 README = '''AssetVault macOS playback source candidate
 ==========================================
 
@@ -56,6 +59,15 @@ real workstation Homebrew without reviewing --force carefully. Original source
 archives are included for source review and rebuilding; a complete clean-host
 AssetVault/Rust/toolchain rebuild and qualified distribution review remain
 release gates. See docs/licensing.md and SHA256SUMS for inventory and limits.
+
+Notice regeneration (after cargo fetch --locked and with the recorded caches):
+  python3 scripts/dependency-inventory.py > docs/dependency-inventory.json
+  python3 scripts/package-rust-notices.py docs/dependency-inventory.json --fetch
+  python3 scripts/package-native-notices.py
+  python3 scripts/package-notices.py <staging-directory>
+The native script accepts --mac-cache, --windows-sources and --toolchain-cache
+for the exact archives included here. Notice inventories are evidence, not
+legal clearance; review gaps remain documented in the reports.
 '''
 
 
@@ -226,6 +238,8 @@ def main():
             copy(ROOT / 'docs' / name, root / 'docs' / name)
         copy(ROOT / 'LICENSE', root / 'LICENSE')
         copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
+        for directory in ('notices', 'faces/licenses', 'tags/licenses'):
+            shutil.copytree(ROOT / 'assets' / directory, root / 'assets' / directory)
         (root / 'README-SOURCE.txt').write_text(README)
         (root / 'source-manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
         sums = []

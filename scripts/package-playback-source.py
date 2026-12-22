@@ -15,12 +15,24 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     'build-playback.sh', 'playback-mingw.sh', 'mingw64.ini', 'playback-pe.py',
     'playback-repro.py', 'playback-tools-requirements.txt', 'package-playback-source.py',
+    'package-rust-notices.py', 'package-native-notices.py', 'dependency-inventory.py',
 ]
 DOCS = [
     'playback-macos.json', 'playback-windows.md', 'windows-toolchain.json',
     'windows-toolchain.md', 'windows-playback-build.json', 'windows-playback-lock.json',
-    'licensing.md',
+    'licensing.md', 'dependency-inventory.json', 'rust-notice-inventory.json', 'native-notice-inventory.json',
+    'macos-notice-inventory.json', 'windows-notice-inventory.json',
 ]
+NOTICE_README = '''
+Notice regeneration (after cargo fetch --locked and with the recorded caches):
+  python3 scripts/dependency-inventory.py > docs/dependency-inventory.json
+  python3 scripts/package-rust-notices.py docs/dependency-inventory.json --fetch
+  python3 scripts/package-native-notices.py
+  python3 scripts/package-notices.py <staging-directory>
+The native script accepts --mac-cache, --windows-sources and --toolchain-cache
+for the exact archives included here. Notice inventories are evidence, not
+legal clearance; review gaps remain documented in the reports.
+'''
 README = '''AssetVault Windows playback source candidate
 ============================================
 
@@ -49,6 +61,7 @@ still require the review recorded in docs/windows-toolchain.md. GCC Runtime
 Library Exception, winpthreads, FreeType, HarfBuzz, Vulkan header and all other
 notice/source obligations remain subject to qualified distribution review.
 '''
+README += NOTICE_README
 
 
 def digest(path):
@@ -124,6 +137,8 @@ def main():
             copy(ROOT / 'docs' / name, root / 'docs' / name)
         copy(ROOT / 'LICENSE', root / 'LICENSE')
         copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
+        for directory in ('notices', 'faces/licenses', 'tags/licenses'):
+            shutil.copytree(ROOT / 'assets' / directory, root / 'assets' / directory)
         (root / 'README-SOURCE.txt').write_text(README)
 
         toolchain = json.loads((ROOT / 'docs/windows-toolchain.json').read_text())

@@ -469,7 +469,8 @@ New releases of AssetVault’s own code are GPL-3.0-or-later licensed (see
 other assets retain separate terms. Release packages include `SOURCE-OFFER.md`
 and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime
 (inside `Contents/Resources` on macOS; at the package root on Windows and
-Linux). See [licensing](licensing.md) and [the distribution review](distribution-review-2026-12-22.md)
+Linux). Notices cover icons, models, ONNX Runtime, Rust dependencies and native
+playback components. See [licensing](licensing.md) and [the distribution review](distribution-review-2026-12-22.md)
 for source-delivery status and outstanding redistribution items.
 
 ## Tips and limitations
