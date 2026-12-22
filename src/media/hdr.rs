@@ -77,11 +77,9 @@ fn walk_boxes(data: &[u8], start: usize, end: usize, info: &mut HdrInfo, depth: 
             }
         }
 
-        if btype == b"colr" && size >= 19 {
-            if &data[pos+8..pos+12] == b"nclx" {
-                let transfer = u16::from_be_bytes([data[pos+14], data[pos+15]]);
-                info.transfer = Some(transfer);
-            }
+        if btype == b"colr" && size >= 19 && &data[pos+8..pos+12] == b"nclx" {
+            let transfer = u16::from_be_bytes([data[pos+14], data[pos+15]]);
+            info.transfer = Some(transfer);
         }
 
         if matches!(btype, b"iprp" | b"ipco" | b"ipma" | b"iinf" | b"iref") {

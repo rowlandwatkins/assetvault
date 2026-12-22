@@ -119,15 +119,15 @@ fn default_output_dir() -> PathBuf {
 
 fn expand_path(input: &str) -> PathBuf {
     let trimmed = input.trim();
-    if let Some(rest) = trimmed.strip_prefix("~/") {
-        if let Some(home) = dirs::home_dir() {
-            return home.join(rest);
-        }
+    if let Some(rest) = trimmed.strip_prefix("~/")
+        && let Some(home) = dirs::home_dir()
+    {
+        return home.join(rest);
     }
-    if trimmed == "~" {
-        if let Some(home) = dirs::home_dir() {
-            return home;
-        }
+    if trimmed == "~"
+        && let Some(home) = dirs::home_dir()
+    {
+        return home;
     }
     PathBuf::from(trimmed)
 }

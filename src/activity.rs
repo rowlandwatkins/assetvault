@@ -248,20 +248,20 @@ impl Activity {
     }
 
     pub(crate) fn ml_update(&mut self, id: usize, detail: impl Into<String>) {
-        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id) {
-            if job.state == MlState::Running {
-                job.detail = detail.into();
-            }
+        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id)
+            && job.state == MlState::Running
+        {
+            job.detail = detail.into();
         }
     }
 
     pub(crate) fn ml_finish(&mut self, id: usize, state: MlState, detail: impl Into<String>) {
-        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id) {
-            if job.state == MlState::Running {
-                job.state = state;
-                job.cancel = None;
-                job.detail = detail.into();
-            }
+        if let Some(job) = self.ml_jobs.iter_mut().find(|job| job.id == id)
+            && job.state == MlState::Running
+        {
+            job.state = state;
+            job.cancel = None;
+            job.detail = detail.into();
         }
         self.trim_local_jobs();
     }

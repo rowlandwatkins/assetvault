@@ -66,22 +66,22 @@ struct Engine {
 static ENGINE: OnceLock<Mutex<Option<Result<Engine, String>>>> = OnceLock::new();
 
 fn tag_model_dir() -> Option<PathBuf> {
-    if let Ok(value) = std::env::var("ASSETVAULT_TAG_MODELS") {
-        if !value.is_empty() {
-            let dir = PathBuf::from(value);
-            if dir.join(MODEL_FILE).is_file() && dir.join(TAGS_FILE).is_file() {
-                return Some(dir);
-            }
+    if let Ok(value) = std::env::var("ASSETVAULT_TAG_MODELS")
+        && !value.is_empty()
+    {
+        let dir = PathBuf::from(value);
+        if dir.join(MODEL_FILE).is_file() && dir.join(TAGS_FILE).is_file() {
+            return Some(dir);
         }
     }
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("tags"));
-            candidates.push(dir.join("models").join("tags"));
-            #[cfg(target_os = "macos")]
-            candidates.push(dir.join("../Resources/tags"));
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        candidates.push(dir.join("tags"));
+        candidates.push(dir.join("models").join("tags"));
+        #[cfg(target_os = "macos")]
+        candidates.push(dir.join("../Resources/tags"));
     }
     candidates.push(PathBuf::from("assets/tags"));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tags"));

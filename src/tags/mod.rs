@@ -74,22 +74,22 @@ static TAG_ENGINE: OnceLock<Mutex<Option<Result<TagEngine, String>>>> = OnceLock
 
 /// Locates the tag model directory (`vision_model_fp16.onnx` + `labels.bin`).
 pub(crate) fn tag_models_dir() -> Option<PathBuf> {
-    if let Ok(value) = std::env::var("ASSETVAULT_TAG_MODELS") {
-        if !value.is_empty() {
-            let dir = PathBuf::from(value);
-            if dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file() {
-                return Some(dir);
-            }
+    if let Ok(value) = std::env::var("ASSETVAULT_TAG_MODELS")
+        && !value.is_empty()
+    {
+        let dir = PathBuf::from(value);
+        if dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file() {
+            return Some(dir);
         }
     }
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("tags"));
-            candidates.push(dir.join("models").join("tags"));
-            #[cfg(target_os = "macos")]
-            candidates.push(dir.join("../Resources/tags"));
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        candidates.push(dir.join("tags"));
+        candidates.push(dir.join("models").join("tags"));
+        #[cfg(target_os = "macos")]
+        candidates.push(dir.join("../Resources/tags"));
     }
     candidates.push(PathBuf::from("assets/tags"));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tags"));

@@ -41,13 +41,11 @@ fn main() {
                 println!("cargo:rustc-link-arg-bins=-Wl,-rpath,{dir}");
             }
         }
-    } else if target_os == "windows" {
-        if let Ok(dir) = std::env::var("LIBMPV_LIB_DIR") {
-            let dir = dir.trim();
-            if !dir.is_empty() {
-                println!("cargo:rustc-link-search=native={dir}");
-            }
-        }
+    } else if target_os == "windows"
+        && let Ok(dir) = std::env::var("LIBMPV_LIB_DIR")
+        && !dir.trim().is_empty()
+    {
+        println!("cargo:rustc-link-search=native={}", dir.trim());
     }
 
     let hash = std::env::var("ASSETVAULT_BUILD_HASH")
