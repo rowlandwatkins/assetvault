@@ -1,0 +1,61 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-x265-4.4",
+  "creationInfo": {
+    "created": "2026-12-12T04:27:16Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/x265-4.4.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-x265-src"
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-x265",
+      "fileName": "x265_4.4.tar.gz",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-x265-src",
+      "name": "x265",
+      "versionInfo": "4.4",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-12-12T04:27:16Z",
+      "licenseConcluded": "GPL-2.0-or-later",
+      "downloadLocation": "https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/x265@4.4",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-File-x265",
+      "relationshipType": "PACKAGE_OF",
+      "relatedSpdxElement": "SPDXRef-Archive-x265-src"
+    }
+  ]
+}

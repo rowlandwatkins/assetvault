@@ -21,8 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install libmpv and dylibbundler
-        run: brew install mpv dylibbundler
+      - name: Install pinned playback bottles and dylibbundler
+        run: |
+          brew install dylibbundler
+          sudo python3 scripts/fetch-macos-bottles.py \
+            --lock docs/macos-sequoia-playback-source-lock.json \
+            --prefix /opt/homebrew --force
 
       - uses: Swatinem/rust-cache@v2
 
@@ -45,7 +49,7 @@ jobs:
         run: bash build-app.sh release
 
       - name: Verify playback source lock
-        run: python3 scripts/verify-macos-playback.py --app target/AssetVault.app
+        run: python3 scripts/verify-macos-playback.py --lock docs/macos-sequoia-playback-source-lock.json --app target/AssetVault.app
 
       - name: Verify bundled libraries
         run: |

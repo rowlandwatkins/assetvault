@@ -1,0 +1,61 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-shaderc-2026.5",
+  "creationInfo": {
+    "created": "2026-12-03T04:33:35Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/shaderc-2026.5.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-shaderc-src"
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-shaderc",
+      "fileName": "v2026.5.tar.gz",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-shaderc-src",
+      "name": "shaderc",
+      "versionInfo": "2026.5",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-12-03T04:33:35Z",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/shaderc@2026.5",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-File-shaderc",
+      "relationshipType": "PACKAGE_OF",
+      "relatedSpdxElement": "SPDXRef-Archive-shaderc-src"
+    }
+  ]
+}

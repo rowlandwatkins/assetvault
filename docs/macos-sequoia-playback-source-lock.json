@@ -1,0 +1,3963 @@
+{
+  "bundle_hash_policy": "Require Mach-O UUID and original bottled source SHA-256; dylibbundler and codesign output bytes are host-toolchain dependent",
+  "entries": [
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/brotli/blobs/sha256:7b92f3978056e44ac3f4bb6f5fc1ec31278a6b5972706236e8988e7c255cb3d4",
+      "bottle_package": null,
+      "bottle_sha256": "7b92f3978056e44ac3f4bb6f5fc1ec31278a6b5972706236e8988e7c255cb3d4",
+      "cellar_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
+      "current_formula_api_license": "MIT",
+      "current_formula_api_source": {
+        "checksum": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/brotli-1.2.1.spdx.json",
+      "evidence_sha256": "427fd9aa572f4ceff27e660cd19026e7b6e557ddb037d763b6d489dc0cee8b38",
+      "formula": "brotli",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/brotli.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/b/brotli.rb",
+      "formula_sha256": "5e2f806ea663cf0b0e8d403236e043855619c22e0c646a23fbbb716461a872b3",
+      "frameworks": [
+        {
+          "cellar_sha256": "f3945ad1bdf51270fb9c82469172e834fe07f7418a878266b0d39f3efc3a7550",
+          "file": "libbrotlicommon.1.2.1.dylib",
+          "sha256": "f3945ad1bdf51270fb9c82469172e834fe07f7418a878266b0d39f3efc3a7550",
+          "source_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib",
+          "uuid": "C451B03D-E797-35A9-8211-99EAC9A69041"
+        },
+        {
+          "cellar_sha256": "d5f3a73570e05fe5ec0d7668319a844c7b42316d4e7ccd5491b717b889541bc6",
+          "file": "libbrotlidec.1.2.1.dylib",
+          "sha256": "d5f3a73570e05fe5ec0d7668319a844c7b42316d4e7ccd5491b717b889541bc6",
+          "source_path": "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlidec.1.2.1.dylib",
+          "uuid": "0A8BF023-4AED-38E3-AD71-5F0AD8916465"
+        }
+      ],
+      "license": "MIT",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-brotli-src",
+          "builtDate": "2026-10-21T13:10:51Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/brotli@1.2.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "MIT",
+          "licenseDeclared": "NOASSERTION",
+          "name": "brotli",
+          "versionInfo": "1.2.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/brotli-1.2.1.spdx.json",
+      "sbom_sha256": "427fd9aa572f4ceff27e660cd19026e7b6e557ddb037d763b6d489dc0cee8b38",
+      "source_download": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-brotli-src",
+        "builtDate": "2026-10-21T13:10:51Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/brotli@1.2.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "NOASSERTION",
+        "name": "brotli",
+        "versionInfo": "1.2.1"
+      },
+      "source_sha256": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.2.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/dav1d/blobs/sha256:fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125",
+      "bottle_package": null,
+      "bottle_sha256": "fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125",
+      "cellar_path": "/opt/homebrew/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
+      "current_formula_api_license": "BSD-2-Clause",
+      "current_formula_api_source": {
+        "checksum": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
+        "revision": null,
+        "tag": null,
+        "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/dav1d-1.5.5.spdx.json",
+      "evidence_sha256": "3fdefc682d29051920d07f8c9242c46a375e74ef98d23606bc6fd6dadd15b9b6",
+      "formula": "dav1d",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/dav1d.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/d/dav1d.rb",
+      "formula_sha256": "057fd3418d3e015b098fd1504209328a741adbe16ce333e5d3cf1b9b5d5ae7ef",
+      "frameworks": [
+        {
+          "cellar_sha256": "9d497f1cf5967c12199e6ea3647e1760dae972d811a89dbcc925d265b25d9b43",
+          "file": "libdav1d.7.dylib",
+          "sha256": "9d497f1cf5967c12199e6ea3647e1760dae972d811a89dbcc925d265b25d9b43",
+          "source_path": "/opt/homebrew/Cellar/dav1d/1.5.5/lib/libdav1d.7.dylib",
+          "uuid": "BEF9EF3C-48BD-3A9D-B98C-F7559EF3A945"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-dav1d-src",
+          "builtDate": "2026-11-16T15:53:07Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/dav1d@1.5.5",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-2-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "dav1d",
+          "versionInfo": "1.5.5"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/dav1d-1.5.5.spdx.json",
+      "sbom_sha256": "3fdefc682d29051920d07f8c9242c46a375e74ef98d23606bc6fd6dadd15b9b6",
+      "source_download": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-dav1d-src",
+        "builtDate": "2026-11-16T15:53:07Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/dav1d@1.5.5",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-2-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "dav1d",
+        "versionInfo": "1.5.5"
+      },
+      "source_sha256": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.5.5",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/ffmpeg/blobs/sha256:ea595af930edd643ed39dc46f0f7bc216268dc3b21a3982405612e7f48ac6566",
+      "bottle_package": null,
+      "bottle_sha256": "ea595af930edd643ed39dc46f0f7bc216268dc3b21a3982405612e7f48ac6566",
+      "cellar_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
+      "current_formula_api_license": "GPL-3.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+        "revision": null,
+        "tag": null,
+        "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/ffmpeg-9.1_1.spdx.json",
+      "evidence_sha256": "0971c6dfb80f4cfb583a3f0eaae5c82fa1095d82cdd736363fc7446a4851bb89",
+      "formula": "ffmpeg",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/ffmpeg.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/f/ffmpeg.rb",
+      "formula_sha256": "798a7e49ff683a13240e789ba9c0985610bba254f52f8bd2eb90131347617394",
+      "frameworks": [
+        {
+          "cellar_sha256": "b7440dcb148f9c0f4fe94fa41c01c227760faade5adfc8f5e24c09f8d0d0c04d",
+          "file": "libavcodec.63.24.100.dylib",
+          "sha256": "b7440dcb148f9c0f4fe94fa41c01c227760faade5adfc8f5e24c09f8d0d0c04d",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavcodec.63.24.100.dylib",
+          "uuid": "937E2DD5-032F-374F-BD91-632F0734B57E"
+        },
+        {
+          "cellar_sha256": "d90e33c59969c5c16627c4f9195fd1d420d1d1d3fc7f43fbe32332613fde06d8",
+          "file": "libavdevice.63.5.100.dylib",
+          "sha256": "d90e33c59969c5c16627c4f9195fd1d420d1d1d3fc7f43fbe32332613fde06d8",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavdevice.63.5.100.dylib",
+          "uuid": "7C30A770-336A-317D-AF2D-E3E3ED40D0A1"
+        },
+        {
+          "cellar_sha256": "0b30f635332934b661cbab2e3a98bc903867e220f82d5d39c1885828a838e127",
+          "file": "libavfilter.12.8.100.dylib",
+          "sha256": "0b30f635332934b661cbab2e3a98bc903867e220f82d5d39c1885828a838e127",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavfilter.12.8.100.dylib",
+          "uuid": "595CACD5-4EC3-3C46-B2EA-775B3485841B"
+        },
+        {
+          "cellar_sha256": "55f273e63d4cee3226a3bb283df8abbc27900f56bb391854ba93cca96d89457f",
+          "file": "libavformat.63.16.100.dylib",
+          "sha256": "55f273e63d4cee3226a3bb283df8abbc27900f56bb391854ba93cca96d89457f",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavformat.63.16.100.dylib",
+          "uuid": "D90DE065-1690-3050-8C8A-3181F04836BA"
+        },
+        {
+          "cellar_sha256": "eba445233b9b9cd463a8b475eb9e90065de17ee4468fce203e3ec9320f13ab08",
+          "file": "libavutil.61.19.100.dylib",
+          "sha256": "eba445233b9b9cd463a8b475eb9e90065de17ee4468fce203e3ec9320f13ab08",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libavutil.61.19.100.dylib",
+          "uuid": "3E634244-EF77-3FDA-B45D-0E4C85075701"
+        },
+        {
+          "cellar_sha256": "699f689df2a8afdd50850e6ec778d9a6e95a0fb6e5a6d8eb60173738202186cb",
+          "file": "libswresample.7.6.100.dylib",
+          "sha256": "699f689df2a8afdd50850e6ec778d9a6e95a0fb6e5a6d8eb60173738202186cb",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libswresample.7.6.100.dylib",
+          "uuid": "A2CBF889-4447-3B26-A509-FF529536ACE2"
+        },
+        {
+          "cellar_sha256": "a1abb896ee12859fc585c9ff96a7b7edc35c5baa1fbbc86c8328828baa6e1cb1",
+          "file": "libswscale.10.5.100.dylib",
+          "sha256": "a1abb896ee12859fc585c9ff96a7b7edc35c5baa1fbbc86c8328828baa6e1cb1",
+          "source_path": "/opt/homebrew/Cellar/ffmpeg/9.1_1/lib/libswscale.10.5.100.dylib",
+          "uuid": "6609304E-653B-375E-B418-01A078CE4418"
+        }
+      ],
+      "license": "GPL-3.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-ffmpeg-src",
+          "builtDate": "2026-11-20T00:16:03Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/ffmpeg@9.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-3.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "ffmpeg",
+          "versionInfo": "9.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/ffmpeg-9.1_1.spdx.json",
+      "sbom_sha256": "0971c6dfb80f4cfb583a3f0eaae5c82fa1095d82cdd736363fc7446a4851bb89",
+      "source_download": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-ffmpeg-src",
+        "builtDate": "2026-11-20T00:16:03Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/ffmpeg@9.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-3.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "ffmpeg",
+        "versionInfo": "9.1"
+      },
+      "source_sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "9.1_1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/fontconfig/blobs/sha256:cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b",
+      "bottle_package": null,
+      "bottle_sha256": "cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b",
+      "cellar_path": "/opt/homebrew/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
+      "current_formula_api_license": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+      "current_formula_api_source": {
+        "checksum": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112",
+        "revision": null,
+        "tag": null,
+        "url": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.4/fontconfig-2.18.4.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/fontconfig-2.18.4.spdx.json",
+      "evidence_sha256": "f25d67bb472511cd2248996814cf66637fb44a8c25e1345009d2dd1f557c00fc",
+      "formula": "fontconfig",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/fontconfig.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/f/fontconfig.rb",
+      "formula_sha256": "eeaa2c4247365c60b9a7d8f9e4334f5f718021f250f447117bb0e539f5f48d30",
+      "frameworks": [
+        {
+          "cellar_sha256": "f870af9cfd103b04a57619bc75ca461db9bbad05bfbd7398c181663186e3dcde",
+          "file": "libfontconfig.1.dylib",
+          "sha256": "f870af9cfd103b04a57619bc75ca461db9bbad05bfbd7398c181663186e3dcde",
+          "source_path": "/opt/homebrew/Cellar/fontconfig/2.18.4/lib/libfontconfig.1.dylib",
+          "uuid": "E45F447C-F0F1-3D75-82AA-44B6E5BCC6E8"
+        }
+      ],
+      "license": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-fontconfig-src",
+          "builtDate": "2026-11-18T11:53:03Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.4/fontconfig-2.18.4.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/fontconfig@2.18.4",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+          "licenseDeclared": "NOASSERTION",
+          "name": "fontconfig",
+          "versionInfo": "2.18.4"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/fontconfig-2.18.4.spdx.json",
+      "sbom_sha256": "f25d67bb472511cd2248996814cf66637fb44a8c25e1345009d2dd1f557c00fc",
+      "source_download": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.4/fontconfig-2.18.4.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-fontconfig-src",
+        "builtDate": "2026-11-18T11:53:03Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.4/fontconfig-2.18.4.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/fontconfig@2.18.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "HPND-sell-variant AND Unicode-3.0 AND MIT-Modern-Variant AND MIT AND LicenseRef-Homebrew-public-domain",
+        "licenseDeclared": "NOASSERTION",
+        "name": "fontconfig",
+        "versionInfo": "2.18.4"
+      },
+      "source_sha256": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2.18.4",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/freetype/blobs/sha256:74ee3577ff475f019e379070f89dca205e9d90742fe18623722ea455482a4d05",
+      "bottle_package": null,
+      "bottle_sha256": "74ee3577ff475f019e379070f89dca205e9d90742fe18623722ea455482a4d05",
+      "cellar_path": "/opt/homebrew/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
+      "current_formula_api_license": "FTL",
+      "current_formula_api_source": {
+        "checksum": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
+        "revision": null,
+        "tag": null,
+        "url": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/freetype-2.15.0.spdx.json",
+      "evidence_sha256": "cef694dc36ec082a0e1f0b98d19d8d8b4a24155cf877b020bad1863679c9f160",
+      "formula": "freetype",
+      "formula_commit": null,
+      "formula_commit_date": "2026-11-06T18:53:52Z",
+      "formula_commit_message": "freetype: disable hvf feature on Sequoia",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/freetype.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/f/freetype.rb",
+      "formula_sha256": "8329de81670a5bc6930efa3ed0f5255faab8f999a02db1fd19dffab7bd90c5f3",
+      "frameworks": [
+        {
+          "cellar_sha256": "c2640cfb332e253cab688395938460bf6fe3ce4bd7090a398e8f502137733eb4",
+          "file": "libfreetype.6.dylib",
+          "sha256": "c2640cfb332e253cab688395938460bf6fe3ce4bd7090a398e8f502137733eb4",
+          "source_path": "/opt/homebrew/Cellar/freetype/2.15.0/lib/libfreetype.6.dylib",
+          "uuid": "E86B17E8-3AC9-39BE-A3B3-42B1B97742BF"
+        }
+      ],
+      "license": "FTL",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-freetype-src",
+          "builtDate": "2026-10-11T20:47:22Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/freetype@2.15.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "FTL",
+          "licenseDeclared": "NOASSERTION",
+          "name": "freetype",
+          "versionInfo": "2.15.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/freetype-2.15.0.spdx.json",
+      "sbom_sha256": "cef694dc36ec082a0e1f0b98d19d8d8b4a24155cf877b020bad1863679c9f160",
+      "source_download": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-freetype-src",
+        "builtDate": "2026-10-11T20:47:22Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/freetype@2.15.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "FTL",
+        "licenseDeclared": "NOASSERTION",
+        "name": "freetype",
+        "versionInfo": "2.15.0"
+      },
+      "source_sha256": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2.15.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/fribidi/blobs/sha256:a6b2601a1cfa7c14ecc0b98a2018a5ec1b11a8ca939918442b770964abf601ca",
+      "bottle_package": null,
+      "bottle_sha256": "a6b2601a1cfa7c14ecc0b98a2018a5ec1b11a8ca939918442b770964abf601ca",
+      "cellar_path": "/opt/homebrew/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
+      "current_formula_api_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/fribidi-1.0.18.spdx.json",
+      "evidence_sha256": "a14b2dff67470d0a33bffbb1a500615cd46b8411c0c2979660019da9f36bedeb",
+      "formula": "fribidi",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/fribidi.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/f/fribidi.rb",
+      "formula_sha256": "aebb8b26fdaacbc188660b4b765705c1f22b45fc30914ca3e027a7de545704c3",
+      "frameworks": [
+        {
+          "cellar_sha256": "7cab9184905d7ded2dd1b10635a88ec42320ca331bc3a845bfed3a6accc76c94",
+          "file": "libfribidi.0.dylib",
+          "sha256": "7cab9184905d7ded2dd1b10635a88ec42320ca331bc3a845bfed3a6accc76c94",
+          "source_path": "/opt/homebrew/Cellar/fribidi/1.0.18/lib/libfribidi.0.dylib",
+          "uuid": "5545ABC5-3B62-3F35-B638-A93491C3E20A"
+        }
+      ],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-fribidi-src",
+          "builtDate": "2026-10-29T22:17:39Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/fribidi@1.0.18",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "fribidi",
+          "versionInfo": "1.0.18"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/fribidi-1.0.18.spdx.json",
+      "sbom_sha256": "a14b2dff67470d0a33bffbb1a500615cd46b8411c0c2979660019da9f36bedeb",
+      "source_download": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-fribidi-src",
+        "builtDate": "2026-10-29T22:17:39Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/fribidi@1.0.18",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "fribidi",
+        "versionInfo": "1.0.18"
+      },
+      "source_sha256": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.0.18",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/gettext/blobs/sha256:98a116d35792ccd730360ffc8c0d8fc5799b2282b96bb7696192c573f064a331",
+      "bottle_package": null,
+      "bottle_sha256": "98a116d35792ccd730360ffc8c0d8fc5799b2282b96bb7696192c573f064a331",
+      "cellar_path": "/opt/homebrew/Cellar/gettext/1.0/lib/libintl.8.dylib",
+      "current_formula_api_license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
+        "revision": null,
+        "tag": null,
+        "url": "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/gettext-1.0.spdx.json",
+      "evidence_sha256": "cf73cd61b857e903ee849abdf617a20d2378231fbf75beb072c5590a22f0f2f9",
+      "formula": "gettext",
+      "formula_commit": null,
+      "formula_commit_date": "2026-07-03T17:17:24Z",
+      "formula_commit_message": "gettext: add dependencies to fix `spit` binary",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/gettext.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/g/gettext.rb",
+      "formula_sha256": "74dbc9cbf1c427c148b5d5247adfb43957b5d02be20a4e1d162aa903f0dd614e",
+      "frameworks": [
+        {
+          "cellar_sha256": "6b7eb0dbb34ec9ee01b542f1f7770469791d792b6c7b2a2ca91b0bc39ea007ec",
+          "file": "libintl.8.dylib",
+          "sha256": "6b7eb0dbb34ec9ee01b542f1f7770469791d792b6c7b2a2ca91b0bc39ea007ec",
+          "source_path": "/opt/homebrew/Cellar/gettext/1.0/lib/libintl.8.dylib",
+          "uuid": "EC7405AD-C6DD-353F-AC21-A1553D22F30D"
+        }
+      ],
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-gettext-src",
+          "builtDate": "2026-01-28T23:54:42Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/gettext@1.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "gettext",
+          "versionInfo": "1.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/gettext-1.0.spdx.json",
+      "sbom_sha256": "cf73cd61b857e903ee849abdf617a20d2378231fbf75beb072c5590a22f0f2f9",
+      "source_download": "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-gettext-src",
+        "builtDate": "2026-01-28T23:54:42Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/gettext@1.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "gettext",
+        "versionInfo": "1.0"
+      },
+      "source_sha256": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.0",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/glib/blobs/sha256:501f09d5ec7a42388a5add8e346d8d94ee160a6bcd8cc1dc18cfda7b1441d9e9",
+      "bottle_package": null,
+      "bottle_sha256": "501f09d5ec7a42388a5add8e346d8d94ee160a6bcd8cc1dc18cfda7b1441d9e9",
+      "cellar_path": "/opt/homebrew/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
+      "current_formula_api_license": "LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574",
+        "revision": null,
+        "tag": null,
+        "url": "https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/glib-2.90.3.spdx.json",
+      "evidence_sha256": "2883092c41d8d9e9cb0c1bb76663ab39a41b9a735d3b3b8a77f051679d8406d8",
+      "formula": "glib",
+      "formula_commit": null,
+      "formula_commit_date": "2026-12-11T15:32:49Z",
+      "formula_commit_message": "glib: update 2.90.2 bottle.",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/glib.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/g/glib.rb",
+      "formula_sha256": "c66b2748830e85dcb47f2f440b297ed658bcc3e3bf8b31ba205dcb85657dadbf",
+      "frameworks": [
+        {
+          "cellar_sha256": "3b1e113b22f1ecc1c1a3066efe3203e49a8f5442d6c07708604fbda5dbe1951a",
+          "file": "libglib-2.0.0.dylib",
+          "sha256": "3b1e113b22f1ecc1c1a3066efe3203e49a8f5442d6c07708604fbda5dbe1951a",
+          "source_path": "/opt/homebrew/Cellar/glib/2.90.3/lib/libglib-2.0.0.dylib",
+          "uuid": "C42BD7AB-5A8E-321D-A156-C77C644E36B7"
+        }
+      ],
+      "license": "LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-glib-src",
+          "builtDate": "2026-12-18T14:56:50Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/glib@2.90.3",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "glib",
+          "versionInfo": "2.90.3"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/glib-2.90.3.spdx.json",
+      "sbom_sha256": "2883092c41d8d9e9cb0c1bb76663ab39a41b9a735d3b3b8a77f051679d8406d8",
+      "source_download": "https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-glib-src",
+        "builtDate": "2026-12-18T14:56:50Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/glib@2.90.3",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "glib",
+        "versionInfo": "2.90.3"
+      },
+      "source_sha256": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2.90.3",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/graphite2/blobs/sha256:bcbf8282acc59c6ed6a0c9a7cf076935735c21de1495bb4e22c3d6bf32f31ee0",
+      "bottle_package": null,
+      "bottle_sha256": "bcbf8282acc59c6ed6a0c9a7cf076935735c21de1495bb4e22c3d6bf32f31ee0",
+      "cellar_path": "/opt/homebrew/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
+      "current_formula_api_license": "MIT OR MPL-2.0 OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/graphite2-1.3.15.spdx.json",
+      "evidence_sha256": "29ee0d392621e893d8ec0c7627b612a4a3a37da7598cd6f9dafb070e5d0f93fc",
+      "formula": "graphite2",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/graphite2.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/g/graphite2.rb",
+      "formula_sha256": "dc60f1784330fbf36c320a92dbf31b0f4f5ed83bab6b252963cdade7b87f6d49",
+      "frameworks": [
+        {
+          "cellar_sha256": "cf311431d2d1018dd3d4b1310ad8fc946520792ac856b1bf751b89770ddfcd64",
+          "file": "libgraphite2.3.3.1.dylib",
+          "sha256": "cf311431d2d1018dd3d4b1310ad8fc946520792ac856b1bf751b89770ddfcd64",
+          "source_path": "/opt/homebrew/Cellar/graphite2/1.3.15/lib/libgraphite2.3.3.1.dylib",
+          "uuid": "869B6AE6-F82B-3FE7-904D-D1AE97255561"
+        }
+      ],
+      "license": "MIT OR MPL-2.0 OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-graphite2-src",
+          "builtDate": "2026-05-31T21:03:26Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1+",
+          "licenseDeclared": "NOASSERTION",
+          "name": "graphite2",
+          "versionInfo": "1.3.15"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/graphite2-1.3.15.spdx.json",
+      "sbom_sha256": "29ee0d392621e893d8ec0c7627b612a4a3a37da7598cd6f9dafb070e5d0f93fc",
+      "source_download": "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-graphite2-src",
+        "builtDate": "2026-05-31T21:03:26Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1+",
+        "licenseDeclared": "NOASSERTION",
+        "name": "graphite2",
+        "versionInfo": "1.3.15"
+      },
+      "source_sha256": "c6bc8b4252724665297f7cad0c55897285c673f9b8e6db3522ace833593fe0b1",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.3.15",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/harfbuzz/blobs/sha256:2ff0502456c4f74bed13cba420f13e25e4ddf511f91259958eeda940df48475e",
+      "bottle_package": null,
+      "bottle_sha256": "2ff0502456c4f74bed13cba420f13e25e4ddf511f91259958eeda940df48475e",
+      "cellar_path": "/opt/homebrew/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
+      "current_formula_api_license": "MIT",
+      "current_formula_api_source": {
+        "checksum": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/harfbuzz-15.2.0.spdx.json",
+      "evidence_sha256": "5e2e6d6111445e35539d278115d4a66c8b29749b37fb74e457ef263aa8428f04",
+      "formula": "harfbuzz",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/harfbuzz.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/h/harfbuzz.rb",
+      "formula_sha256": "458898a2cea6434480a664aa8a399b13b23b61f8caef60baeb9da686a4f4f178",
+      "frameworks": [
+        {
+          "cellar_sha256": "972369b60b77afa8bcde575847ea9481dd3d0cca75da0958bd6210bf83230dbf",
+          "file": "libharfbuzz.0.dylib",
+          "sha256": "972369b60b77afa8bcde575847ea9481dd3d0cca75da0958bd6210bf83230dbf",
+          "source_path": "/opt/homebrew/Cellar/harfbuzz/15.2.0/lib/libharfbuzz.0.dylib",
+          "uuid": "18A392B5-E51B-321F-B0AE-99FD1E10AC19"
+        }
+      ],
+      "license": "MIT",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-harfbuzz-src",
+          "builtDate": "2026-11-19T23:05:21Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/harfbuzz@15.2.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "MIT",
+          "licenseDeclared": "NOASSERTION",
+          "name": "harfbuzz",
+          "versionInfo": "15.2.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/harfbuzz-15.2.0.spdx.json",
+      "sbom_sha256": "5e2e6d6111445e35539d278115d4a66c8b29749b37fb74e457ef263aa8428f04",
+      "source_download": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-harfbuzz-src",
+        "builtDate": "2026-11-19T23:05:21Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/harfbuzz@15.2.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "NOASSERTION",
+        "name": "harfbuzz",
+        "versionInfo": "15.2.0"
+      },
+      "source_sha256": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "15.2.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3",
+      "bottle_package": null,
+      "bottle_sha256": "547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3",
+      "cellar_path": "/opt/homebrew/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
+      "current_formula_api_license": "IJG AND Zlib AND BSD-3-Clause",
+      "current_formula_api_source": {
+        "checksum": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.2/libjpeg-turbo-3.2.2.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/jpeg-turbo-3.2.2.spdx.json",
+      "evidence_sha256": "65183358a76f2188a7c152ac0467d1201ab0f77d2add30338b1a2f741c6ae369",
+      "formula": "jpeg-turbo",
+      "formula_commit": null,
+      "formula_commit_date": "2026-12-11T15:26:21Z",
+      "formula_commit_message": "jpeg-turbo: update 3.2.1 bottle.",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/jpeg-turbo.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/j/jpeg-turbo.rb",
+      "formula_sha256": "0240b123f5a2cc167e3270cefde64e9325711d0cb4b27d2919732670813c3c52",
+      "frameworks": [
+        {
+          "cellar_sha256": "0daf0014e2c55ce702a2f805ea9d3317d7501e27950992fcd38f3d2366455b8a",
+          "file": "libjpeg.8.3.2.dylib",
+          "sha256": "0daf0014e2c55ce702a2f805ea9d3317d7501e27950992fcd38f3d2366455b8a",
+          "source_path": "/opt/homebrew/Cellar/jpeg-turbo/3.2.2/lib/libjpeg.8.3.2.dylib",
+          "uuid": "2D740B54-82F2-312D-8642-D448731C851F"
+        }
+      ],
+      "license": "IJG AND Zlib AND BSD-3-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-jpeg-turbo-src",
+          "builtDate": "2026-12-15T19:27:54Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.2/libjpeg-turbo-3.2.2.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/jpeg-turbo@3.2.2",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "IJG AND Zlib AND BSD-3-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "jpeg-turbo",
+          "versionInfo": "3.2.2"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/jpeg-turbo-3.2.2.spdx.json",
+      "sbom_sha256": "65183358a76f2188a7c152ac0467d1201ab0f77d2add30338b1a2f741c6ae369",
+      "source_download": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.2/libjpeg-turbo-3.2.2.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-jpeg-turbo-src",
+        "builtDate": "2026-12-15T19:27:54Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.2/libjpeg-turbo-3.2.2.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/jpeg-turbo@3.2.2",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "IJG AND Zlib AND BSD-3-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "jpeg-turbo",
+        "versionInfo": "3.2.2"
+      },
+      "source_sha256": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "3.2.2",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/lame/blobs/sha256:e8734fa6582fcb12a485d7dcbdaded755d8b010d3b4b304b7ad5c3c54ad4952e",
+      "bottle_package": null,
+      "bottle_sha256": "e8734fa6582fcb12a485d7dcbdaded755d8b010d3b4b304b7ad5c3c54ad4952e",
+      "cellar_path": "/opt/homebrew/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
+      "current_formula_api_license": "LGPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
+        "revision": null,
+        "tag": null,
+        "url": "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/lame-4.1.spdx.json",
+      "evidence_sha256": "60bab9fcafb4568e57ab1dff3fe80468f42bc4cc9b99781d82fc031710694bd1",
+      "formula": "lame",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/lame.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/l/lame.rb",
+      "formula_sha256": "1de34a8ea09df9849dbd275762e726fee1648777f9349666aa22fd72cfcf2407",
+      "frameworks": [
+        {
+          "cellar_sha256": "d0ddde4cd43eaac76d09479f2e5f52a785e092a917866aa055cebe0ce8c7dbcc",
+          "file": "libmp3lame.0.dylib",
+          "sha256": "d0ddde4cd43eaac76d09479f2e5f52a785e092a917866aa055cebe0ce8c7dbcc",
+          "source_path": "/opt/homebrew/Cellar/lame/4.1/lib/libmp3lame.0.dylib",
+          "uuid": "BD2FAC81-CB07-32AA-AFCF-22BACAAE65CC"
+        }
+      ],
+      "license": "LGPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-lame-src",
+          "builtDate": "2026-12-09T12:06:06Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/lame@4.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "lame",
+          "versionInfo": "4.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/lame-4.1.spdx.json",
+      "sbom_sha256": "60bab9fcafb4568e57ab1dff3fe80468f42bc4cc9b99781d82fc031710694bd1",
+      "source_download": "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-lame-src",
+        "builtDate": "2026-12-09T12:06:06Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/lame@4.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "lame",
+        "versionInfo": "4.1"
+      },
+      "source_sha256": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "4.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libarchive/blobs/sha256:93fd0ff4cb92c465817383520120baae8d404fb1c97e7bd1c48ed2d23687ab4e",
+      "bottle_package": null,
+      "bottle_sha256": "93fd0ff4cb92c465817383520120baae8d404fb1c97e7bd1c48ed2d23687ab4e",
+      "cellar_path": "/opt/homebrew/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
+      "current_formula_api_license": "BSD-2-Clause",
+      "current_formula_api_source": {
+        "checksum": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2",
+        "revision": null,
+        "tag": null,
+        "url": "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libarchive-3.8.11.spdx.json",
+      "evidence_sha256": "acf8c3da4bce26397314916eef6ea4e9f5eb745fb57e2a8fbfef39639f2d8177",
+      "formula": "libarchive",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libarchive.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libarchive.rb",
+      "formula_sha256": "91d4febb6429d4d0c28ba8409ad0f91612da3370c3d5810c4664d7767246e5b4",
+      "frameworks": [
+        {
+          "cellar_sha256": "013384e080edecf4acf93db381c8f4f254967c369f0f9419accfa7a36a4a174e",
+          "file": "libarchive.13.dylib",
+          "sha256": "013384e080edecf4acf93db381c8f4f254967c369f0f9419accfa7a36a4a174e",
+          "source_path": "/opt/homebrew/Cellar/libarchive/3.8.11/lib/libarchive.13.dylib",
+          "uuid": "9273627A-5430-318A-AB11-A377CA614DDD"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libarchive-src",
+          "builtDate": "2026-10-30T20:36:39Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libarchive@3.8.11",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-2-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libarchive",
+          "versionInfo": "3.8.11"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libarchive-3.8.11.spdx.json",
+      "sbom_sha256": "acf8c3da4bce26397314916eef6ea4e9f5eb745fb57e2a8fbfef39639f2d8177",
+      "source_download": "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libarchive-src",
+        "builtDate": "2026-10-30T20:36:39Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libarchive@3.8.11",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-2-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libarchive",
+        "versionInfo": "3.8.11"
+      },
+      "source_sha256": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "3.8.11",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libass/blobs/sha256:b893a0f114554c1b9ea3e046d8102d59c6cf98106936da144835310cab2878f3",
+      "bottle_package": null,
+      "bottle_sha256": "b893a0f114554c1b9ea3e046d8102d59c6cf98106936da144835310cab2878f3",
+      "cellar_path": "/opt/homebrew/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
+      "current_formula_api_license": "ISC",
+      "current_formula_api_source": {
+        "checksum": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libass-0.17.5_1.spdx.json",
+      "evidence_sha256": "fb3658520caa4550c1f43fab36af5cd7fa7af8c9e7925130a5fe81ba4a7f6f86",
+      "formula": "libass",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libass.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libass.rb",
+      "formula_sha256": "4caf85bb4b72ada675b82248eece7061286aba93b6ea4f7828d8f85ab64b8311",
+      "frameworks": [
+        {
+          "cellar_sha256": "e4cb4abf392c88a9f534d8a4fdb6ebbc69aaed39e16f271a01e678fb02f99bd3",
+          "file": "libass.9.dylib",
+          "sha256": "e4cb4abf392c88a9f534d8a4fdb6ebbc69aaed39e16f271a01e678fb02f99bd3",
+          "source_path": "/opt/homebrew/Cellar/libass/0.17.5_1/lib/libass.9.dylib",
+          "uuid": "ED9A7939-6D7C-358A-911B-9DBBDF2EEFDC"
+        }
+      ],
+      "license": "ISC",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libass-src",
+          "builtDate": "2026-06-24T01:55:52Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libass@0.17.5",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "ISC",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libass",
+          "versionInfo": "0.17.5"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libass-0.17.5_1.spdx.json",
+      "sbom_sha256": "fb3658520caa4550c1f43fab36af5cd7fa7af8c9e7925130a5fe81ba4a7f6f86",
+      "source_download": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libass-src",
+        "builtDate": "2026-06-24T01:55:52Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libass@0.17.5",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "ISC",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libass",
+        "versionInfo": "0.17.5"
+      },
+      "source_sha256": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "0.17.5_1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libb2/blobs/sha256:cc4304b760722128b914944f85788795f1f02de3072d1fd8e921b836b508776f",
+      "bottle_package": null,
+      "bottle_sha256": "cc4304b760722128b914944f85788795f1f02de3072d1fd8e921b836b508776f",
+      "cellar_path": "/opt/homebrew/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
+      "current_formula_api_license": "CC0-1.0",
+      "current_formula_api_source": {
+        "checksum": "53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libb2-0.98.1.spdx.json",
+      "evidence_sha256": "4110169c2cbc35632d85e5b3eac420b2d9b550c71e5b2215888a631f82b04954",
+      "formula": "libb2",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libb2.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libb2.rb",
+      "formula_sha256": "e0c353e17c03fa5cb4aea32d8ed9cd299d2ee77d950c6a32ccd61082f0f9355c",
+      "frameworks": [
+        {
+          "cellar_sha256": "d7fdf63335073884cc89d0b3abc684c493fe07ebb9485e5af91cb3d8bee4bb3b",
+          "file": "libb2.1.dylib",
+          "sha256": "d7fdf63335073884cc89d0b3abc684c493fe07ebb9485e5af91cb3d8bee4bb3b",
+          "source_path": "/opt/homebrew/Cellar/libb2/0.98.1/lib/libb2.1.dylib",
+          "uuid": "C4431360-2960-3E50-B699-3691771ADE27"
+        }
+      ],
+      "license": "CC0-1.0",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libb2-src",
+          "builtDate": "2019-03-10 15:36:31 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "CC0-1.0",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libb2",
+          "versionInfo": "0.98.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libb2-0.98.1.spdx.json",
+      "sbom_sha256": "4110169c2cbc35632d85e5b3eac420b2d9b550c71e5b2215888a631f82b04954",
+      "source_download": "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libb2-src",
+        "builtDate": "2019-03-10 15:36:31 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "CC0-1.0",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libb2",
+        "versionInfo": "0.98.1"
+      },
+      "source_sha256": "53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "0.98.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libbluray/blobs/sha256:90d5839c5058c8fc7a1b5504a75c350bdd4ee65617a47c02c80d992fd3bba70c",
+      "bottle_package": null,
+      "bottle_sha256": "90d5839c5058c8fc7a1b5504a75c350bdd4ee65617a47c02c80d992fd3bba70c",
+      "cellar_path": "/opt/homebrew/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
+      "current_formula_api_license": "LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2",
+        "revision": null,
+        "tag": null,
+        "url": "https://download.videolan.org/videolan/libbluray/1.5.0/libbluray-1.5.0.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libbluray-1.5.0.spdx.json",
+      "evidence_sha256": "117fc43af97a87b6c7317d194c58a003039ed6cfc2743d01e25ed868d38bb8a0",
+      "formula": "libbluray",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libbluray.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libbluray.rb",
+      "formula_sha256": "0880cfce7d8a2cd60511e1cc79c1a404c1b9167903bbef0cce17c7c7e65f328c",
+      "frameworks": [
+        {
+          "cellar_sha256": "68ac0e701936a0e45c234ad5754d48dff53099031fa1f27da389e3595f9a02ed",
+          "file": "libbluray.4.dylib",
+          "sha256": "68ac0e701936a0e45c234ad5754d48dff53099031fa1f27da389e3595f9a02ed",
+          "source_path": "/opt/homebrew/Cellar/libbluray/1.5.0/lib/libbluray.4.dylib",
+          "uuid": "DD0C1543-498B-31EF-B205-6F0BE9F7B616"
+        }
+      ],
+      "license": "LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libbluray-src",
+          "builtDate": "2026-07-17T09:55:51Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://download.videolan.org/videolan/libbluray/1.5.0/libbluray-1.5.0.tar.xz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libbluray",
+          "versionInfo": "1.5.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libbluray-1.5.0.spdx.json",
+      "sbom_sha256": "117fc43af97a87b6c7317d194c58a003039ed6cfc2743d01e25ed868d38bb8a0",
+      "source_download": "https://download.videolan.org/videolan/libbluray/1.5.0/libbluray-1.5.0.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libbluray-src",
+        "builtDate": "2026-07-17T09:55:51Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://download.videolan.org/videolan/libbluray/1.5.0/libbluray-1.5.0.tar.xz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libbluray",
+        "versionInfo": "1.5.0"
+      },
+      "source_sha256": "f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.5.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libplacebo/blobs/sha256:a96048b194f3423ef6fc5c888fa349ea70979fb3135719b8c5290889ff6e44cd",
+      "bottle_package": null,
+      "bottle_sha256": "a96048b194f3423ef6fc5c888fa349ea70979fb3135719b8c5290889ff6e44cd",
+      "cellar_path": "/opt/homebrew/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
+      "current_formula_api_license": "LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2",
+        "revision": null,
+        "tag": null,
+        "url": "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libplacebo-7.387.0.spdx.json",
+      "evidence_sha256": "a54e4ce677dc735c5c5084d4eed59e35d2c1bb1810fdbbaa5f9c44a53beaefd5",
+      "formula": "libplacebo",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libplacebo.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libplacebo.rb",
+      "formula_sha256": "f1e1887d4defd6d0b7d768daacaf66403e279664220311d5b3131e9a94376c0b",
+      "frameworks": [
+        {
+          "cellar_sha256": "6b01c2f17e73fab043544e7c98ed37a79baa13216a6dee3857635a1c4c2f7b36",
+          "file": "libplacebo.387.dylib",
+          "sha256": "6b01c2f17e73fab043544e7c98ed37a79baa13216a6dee3857635a1c4c2f7b36",
+          "source_path": "/opt/homebrew/Cellar/libplacebo/7.387.0/lib/libplacebo.387.dylib",
+          "uuid": "182AC2F0-1D64-3EF4-9446-3D094B73EE10"
+        }
+      ],
+      "license": "LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libplacebo-src",
+          "builtDate": "2026-10-25T17:55:23Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.bz2",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libplacebo@7.387.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libplacebo",
+          "versionInfo": "7.387.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libplacebo-7.387.0.spdx.json",
+      "sbom_sha256": "a54e4ce677dc735c5c5084d4eed59e35d2c1bb1810fdbbaa5f9c44a53beaefd5",
+      "source_download": "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libplacebo-src",
+        "builtDate": "2026-10-25T17:55:23Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.bz2",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libplacebo@7.387.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libplacebo",
+        "versionInfo": "7.387.0"
+      },
+      "source_sha256": "14ceeeb14d1c08fcdb1a782a06129da11f842c6fddbf3a43c1c4061406ad03d2",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "7.387.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libpng/blobs/sha256:6461c4dde6a693b559c531357b32126bd649ab67f53db5a5b70c25a5c12de4f1",
+      "bottle_package": null,
+      "bottle_sha256": "6461c4dde6a693b559c531357b32126bd649ab67f53db5a5b70c25a5c12de4f1",
+      "cellar_path": "/opt/homebrew/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
+      "current_formula_api_license": "libpng-2.0",
+      "current_formula_api_source": {
+        "checksum": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389",
+        "revision": null,
+        "tag": null,
+        "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libpng-1.6.59.spdx.json",
+      "evidence_sha256": "50025d55eec36c405ae8fdd7b159f00cf854115bf318f4edb30d21fc32c2f2a1",
+      "formula": "libpng",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libpng.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libpng.rb",
+      "formula_sha256": "3ef2e9c5f499c302dc8e9f1f76980732ad850618a00606fbfac2522080632b37",
+      "frameworks": [
+        {
+          "cellar_sha256": "e4bd58a91432d5ec9b421dc4018ca4b53b0a0589d8c3ef00f17b7dc4597761bd",
+          "file": "libpng16.16.dylib",
+          "sha256": "e4bd58a91432d5ec9b421dc4018ca4b53b0a0589d8c3ef00f17b7dc4597761bd",
+          "source_path": "/opt/homebrew/Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
+          "uuid": "71FF9C24-B252-3AFB-93E1-89DAA2F8336C"
+        }
+      ],
+      "license": "libpng-2.0",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libpng-src",
+          "builtDate": "2026-09-28T20:58:10Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libpng@1.6.59",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "libpng-2.0",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libpng",
+          "versionInfo": "1.6.59"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libpng-1.6.59.spdx.json",
+      "sbom_sha256": "50025d55eec36c405ae8fdd7b159f00cf854115bf318f4edb30d21fc32c2f2a1",
+      "source_download": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libpng-src",
+        "builtDate": "2026-09-28T20:58:10Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libpng@1.6.59",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "libpng-2.0",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libpng",
+        "versionInfo": "1.6.59"
+      },
+      "source_sha256": "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.6.59",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libsamplerate/blobs/sha256:d51907988e3ab62f6e49ddd1253a723fd5964b78a0361453e8d9b75a2106b4e7",
+      "bottle_package": null,
+      "bottle_sha256": "d51907988e3ab62f6e49ddd1253a723fd5964b78a0361453e8d9b75a2106b4e7",
+      "cellar_path": "/opt/homebrew/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
+      "current_formula_api_license": "BSD-2-Clause",
+      "current_formula_api_source": {
+        "checksum": "3258da280511d24b49d6b08615bbe824d0cacc9842b0e4caf11c52cf2b043893",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/libsndfile/libsamplerate/releases/download/0.2.2/libsamplerate-0.2.2.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libsamplerate-0.2.2.spdx.json",
+      "evidence_sha256": "a484d71c4abb1134265df818b4d381a0420d75786066a4226ef86eb8fcb55b66",
+      "formula": "libsamplerate",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libsamplerate.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libsamplerate.rb",
+      "formula_sha256": "962bce9a018554328e010a834e8146c01ef19c656900f89b77b7822ebdbafe92",
+      "frameworks": [
+        {
+          "cellar_sha256": "be7c7d9d91e83c8fbacfdd2e89b42e50cdba82c8d72c69dcb3a9bf20a450e64e",
+          "file": "libsamplerate.0.2.2.dylib",
+          "sha256": "be7c7d9d91e83c8fbacfdd2e89b42e50cdba82c8d72c69dcb3a9bf20a450e64e",
+          "source_path": "/opt/homebrew/Cellar/libsamplerate/0.2.2/lib/libsamplerate.0.2.2.dylib",
+          "uuid": "208833B5-54AE-3245-B554-CACF3BCC4EFC"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libsamplerate-src",
+          "builtDate": "2021-09-05 11:48:12 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/libsndfile/libsamplerate/archive/refs/tags/0.2.2.tar.gz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-2-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libsamplerate",
+          "versionInfo": "0.2.2"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libsamplerate-0.2.2.spdx.json",
+      "sbom_sha256": "a484d71c4abb1134265df818b4d381a0420d75786066a4226ef86eb8fcb55b66",
+      "source_download": "https://github.com/libsndfile/libsamplerate/archive/refs/tags/0.2.2.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libsamplerate-src",
+        "builtDate": "2021-09-05 11:48:12 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/libsndfile/libsamplerate/archive/refs/tags/0.2.2.tar.gz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-2-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libsamplerate",
+        "versionInfo": "0.2.2"
+      },
+      "source_sha256": "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "0.2.2",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libudfread/blobs/sha256:a563689c17ca21d204a228773ec9380b5b0880bd3b0ab322170f8596be7f844a",
+      "bottle_package": null,
+      "bottle_sha256": "a563689c17ca21d204a228773ec9380b5b0880bd3b0ab322170f8596be7f844a",
+      "cellar_path": "/opt/homebrew/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
+      "current_formula_api_license": "LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f",
+        "revision": null,
+        "tag": null,
+        "url": "https://download.videolan.org/videolan/libudfread/libudfread-1.2.0.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libudfread-1.2.0.spdx.json",
+      "evidence_sha256": "ded12b4835677805a83cdbfda06521a63c884532146fdbcd1858bba489272776",
+      "formula": "libudfread",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libudfread.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libudfread.rb",
+      "formula_sha256": "32c951ebc864c3ecba9a120c62c72dca47eb7bcda9662e412c28afaf524678b7",
+      "frameworks": [
+        {
+          "cellar_sha256": "252c0f142e2b90053bc81427255b4dbf78ff8aaca418082adf3e51e21d419158",
+          "file": "libudfread.3.dylib",
+          "sha256": "252c0f142e2b90053bc81427255b4dbf78ff8aaca418082adf3e51e21d419158",
+          "source_path": "/opt/homebrew/Cellar/libudfread/1.2.0/lib/libudfread.3.dylib",
+          "uuid": "6996FECC-1136-3559-8C97-216853FCB9A4"
+        }
+      ],
+      "license": "LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libudfread-src",
+          "builtDate": "2025-08-11 20:17:53 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://download.videolan.org/videolan/libudfread/libudfread-1.2.0.tar.xz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libudfread",
+          "versionInfo": "1.2.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libudfread-1.2.0.spdx.json",
+      "sbom_sha256": "ded12b4835677805a83cdbfda06521a63c884532146fdbcd1858bba489272776",
+      "source_download": "https://download.videolan.org/videolan/libudfread/libudfread-1.2.0.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libudfread-src",
+        "builtDate": "2025-08-11 20:17:53 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://download.videolan.org/videolan/libudfread/libudfread-1.2.0.tar.xz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libudfread",
+        "versionInfo": "1.2.0"
+      },
+      "source_sha256": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.2.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libunibreak/blobs/sha256:840390fa9037b1a870aa8c703a8040c137b2699eb80a59f207b1548b4e2d7a04",
+      "bottle_package": null,
+      "bottle_sha256": "840390fa9037b1a870aa8c703a8040c137b2699eb80a59f207b1548b4e2d7a04",
+      "cellar_path": "/opt/homebrew/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
+      "current_formula_api_license": "Zlib",
+      "current_formula_api_source": {
+        "checksum": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libunibreak-8.0.1.spdx.json",
+      "evidence_sha256": "e34b67a551fb1d1315bdb9907c54317faf6fc687ded1fae6c340c5f0267f7e52",
+      "formula": "libunibreak",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libunibreak.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libunibreak.rb",
+      "formula_sha256": "83c93c86f66720c66596dc2750f151c1559d440fab43092a98aeb43edefc3d08",
+      "frameworks": [
+        {
+          "cellar_sha256": "a95d31db68e465eb1ed4c7e51008011413aa0ab7eed14a32f92c80cacc7fe9a6",
+          "file": "libunibreak.8.dylib",
+          "sha256": "a95d31db68e465eb1ed4c7e51008011413aa0ab7eed14a32f92c80cacc7fe9a6",
+          "source_path": "/opt/homebrew/Cellar/libunibreak/8.0.1/lib/libunibreak.8.dylib",
+          "uuid": "D3EFD8C8-5026-3F89-BB34-F8C26993D4FD"
+        }
+      ],
+      "license": "Zlib",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libunibreak-src",
+          "builtDate": "2026-11-16T11:34:00Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libunibreak@8.0.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "Zlib",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libunibreak",
+          "versionInfo": "8.0.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libunibreak-8.0.1.spdx.json",
+      "sbom_sha256": "e34b67a551fb1d1315bdb9907c54317faf6fc687ded1fae6c340c5f0267f7e52",
+      "source_download": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libunibreak-src",
+        "builtDate": "2026-11-16T11:34:00Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libunibreak@8.0.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "Zlib",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libunibreak",
+        "versionInfo": "8.0.1"
+      },
+      "source_sha256": "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "8.0.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libvmaf/blobs/sha256:d3cf35724639ceb6d9d92ee25a7fa4953f7ff952dc4be90aa83eb006910248b4",
+      "bottle_package": null,
+      "bottle_sha256": "d3cf35724639ceb6d9d92ee25a7fa4953f7ff952dc4be90aa83eb006910248b4",
+      "cellar_path": "/opt/homebrew/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
+      "current_formula_api_license": "BSD-2-Clause-Patent",
+      "current_formula_api_source": {
+        "checksum": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libvmaf-3.2.1.spdx.json",
+      "evidence_sha256": "ffcb4d0f7599420030cd1ad33c729ff310d1d8a6cfc8e091990afd14f3c06bc9",
+      "formula": "libvmaf",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libvmaf.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libvmaf.rb",
+      "formula_sha256": "42eb77b2768bf4f4ff1d64170f54e3c368264cf0d4c555bf3f7d9863f32fa68e",
+      "frameworks": [
+        {
+          "cellar_sha256": "16c0d28dfaad66a51ccb0d9000d3116f185095ab03b436f2cfed8271bf4ccd42",
+          "file": "libvmaf.3.dylib",
+          "sha256": "16c0d28dfaad66a51ccb0d9000d3116f185095ab03b436f2cfed8271bf4ccd42",
+          "source_path": "/opt/homebrew/Cellar/libvmaf/3.2.1/lib/libvmaf.3.dylib",
+          "uuid": "E31FC064-B8B1-3906-B4E9-DBF0EAF9FD8F"
+        }
+      ],
+      "license": "BSD-2-Clause-Patent",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libvmaf-src",
+          "builtDate": "2026-08-14T17:18:21Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libvmaf@3.2.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-2-Clause-Patent",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libvmaf",
+          "versionInfo": "3.2.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libvmaf-3.2.1.spdx.json",
+      "sbom_sha256": "ffcb4d0f7599420030cd1ad33c729ff310d1d8a6cfc8e091990afd14f3c06bc9",
+      "source_download": "https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libvmaf-src",
+        "builtDate": "2026-08-14T17:18:21Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libvmaf@3.2.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-2-Clause-Patent",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libvmaf",
+        "versionInfo": "3.2.1"
+      },
+      "source_sha256": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "3.2.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/libvpx/blobs/sha256:dd7924c0a05fa5f840f17ab9f5fac72d8672d75b2a7d44dbbf811274f70d17d6",
+      "bottle_package": null,
+      "bottle_sha256": "dd7924c0a05fa5f840f17ab9f5fac72d8672d75b2a7d44dbbf811274f70d17d6",
+      "cellar_path": "/opt/homebrew/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
+      "current_formula_api_license": "BSD-3-Clause",
+      "current_formula_api_source": {
+        "checksum": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/libvpx-1.17.0.spdx.json",
+      "evidence_sha256": "c92f7edf2e5d52bb20085ffad40874b4b94d77d9196daa01df9f7d0a76dce5a3",
+      "formula": "libvpx",
+      "formula_commit": null,
+      "formula_commit_date": "2026-09-21T08:07:53Z",
+      "formula_commit_message": "libvpx: add network sandboxing",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/libvpx.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/lib/libvpx.rb",
+      "formula_sha256": "ba588d5d2b2751a239a4d2d122d1c62ff47fa8aea89dddca6914e55c402b9ad4",
+      "frameworks": [
+        {
+          "cellar_sha256": "6b917c96b676e127f006e6c3e3d80cc042460df26e72ee989a0b6055e2537f26",
+          "file": "libvpx.12.dylib",
+          "sha256": "6b917c96b676e127f006e6c3e3d80cc042460df26e72ee989a0b6055e2537f26",
+          "source_path": "/opt/homebrew/Cellar/libvpx/1.17.0/lib/libvpx.12.dylib",
+          "uuid": "D6360066-7720-3A5D-802A-2084A7609E21"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-libvpx-src",
+          "builtDate": "2026-08-20T19:06:35Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/libvpx@1.17.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-3-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "libvpx",
+          "versionInfo": "1.17.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/libvpx-1.17.0.spdx.json",
+      "sbom_sha256": "c92f7edf2e5d52bb20085ffad40874b4b94d77d9196daa01df9f7d0a76dce5a3",
+      "source_download": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-libvpx-src",
+        "builtDate": "2026-08-20T19:06:35Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/libvpx@1.17.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "libvpx",
+        "versionInfo": "1.17.0"
+      },
+      "source_sha256": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.17.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/little-cms2/blobs/sha256:e04ebf2fc43c8ea39680a2255da8b6a7060ee38e5e1f159c8182c6344dd4c679",
+      "bottle_package": null,
+      "bottle_sha256": "e04ebf2fc43c8ea39680a2255da8b6a7060ee38e5e1f159c8182c6344dd4c679",
+      "cellar_path": "/opt/homebrew/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
+      "current_formula_api_license": "MIT",
+      "current_formula_api_source": {
+        "checksum": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9",
+        "revision": null,
+        "tag": null,
+        "url": "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/little-cms2-2.20.spdx.json",
+      "evidence_sha256": "6ebfb4627de30dcdc0344bb0ace66f8dfc0f7ff932191824c5ad99dd66e41f97",
+      "formula": "little-cms2",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/little-cms2.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/l/little-cms2.rb",
+      "formula_sha256": "cae38ed90fbf0bb4eef129bc0ae28582f208fd5f094414ff07754a3c4dcaeb47",
+      "frameworks": [
+        {
+          "cellar_sha256": "e82e569b1c241eedfd3c0887a6ea62bffa9bd4f482d9463ae6df0edd84d0ef68",
+          "file": "liblcms2.2.dylib",
+          "sha256": "e82e569b1c241eedfd3c0887a6ea62bffa9bd4f482d9463ae6df0edd84d0ef68",
+          "source_path": "/opt/homebrew/Cellar/little-cms2/2.20/lib/liblcms2.2.dylib",
+          "uuid": "8BED7B93-3699-3AD0-BC18-B5BBC253260A"
+        }
+      ],
+      "license": "MIT",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-little-cms2-src",
+          "builtDate": "2026-10-31T16:05:01Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/little-cms2@2.20",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "MIT",
+          "licenseDeclared": "NOASSERTION",
+          "name": "little-cms2",
+          "versionInfo": "2.20"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/little-cms2-2.20.spdx.json",
+      "sbom_sha256": "6ebfb4627de30dcdc0344bb0ace66f8dfc0f7ff932191824c5ad99dd66e41f97",
+      "source_download": "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-little-cms2-src",
+        "builtDate": "2026-10-31T16:05:01Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/little-cms2@2.20",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "NOASSERTION",
+        "name": "little-cms2",
+        "versionInfo": "2.20"
+      },
+      "source_sha256": "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2.20",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/luajit/blobs/sha256:56d0af8b0c783ead751b593e39cb4cc9c330d6d03e5b703ce6fef60ed2da33af",
+      "bottle_package": null,
+      "bottle_sha256": "56d0af8b0c783ead751b593e39cb4cc9c330d6d03e5b703ce6fef60ed2da33af",
+      "cellar_path": "/opt/homebrew/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
+      "current_formula_api_license": "MIT",
+      "current_formula_api_source": {
+        "checksum": "f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/luajit-2.1.1795877850.spdx.json",
+      "evidence_sha256": "05c5e91668387a40e2f192eeb9210d46c03d3fd43d3834d4c2279dc194397e4b",
+      "formula": "luajit",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/luajit.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/l/luajit.rb",
+      "formula_sha256": "9580080343e5504edb5289d8c152eff199c13076e7c5c96a7a47f520e3e35d00",
+      "frameworks": [
+        {
+          "cellar_sha256": "236ca90e8769ef15231916527514318e7d49ce047f4ba6d0f904f36da7e15f78",
+          "file": "libluajit-5.1.2.1.1795877850.dylib",
+          "sha256": "236ca90e8769ef15231916527514318e7d49ce047f4ba6d0f904f36da7e15f78",
+          "source_path": "/opt/homebrew/Cellar/luajit/2.1.1795877850/lib/libluajit-5.1.2.1.1795877850.dylib",
+          "uuid": "557AF4A0-A5E4-3704-B9DE-25BCDC11BFF6"
+        }
+      ],
+      "license": "MIT",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-luajit-src",
+          "builtDate": "2026-11-28T14:57:30Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/luajit@2.1.1795877850",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "MIT",
+          "licenseDeclared": "NOASSERTION",
+          "name": "luajit",
+          "versionInfo": "2.1.1795877850"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/luajit-2.1.1795877850.spdx.json",
+      "sbom_sha256": "05c5e91668387a40e2f192eeb9210d46c03d3fd43d3834d4c2279dc194397e4b",
+      "source_download": "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-luajit-src",
+        "builtDate": "2026-11-28T14:57:30Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/luajit@2.1.1795877850",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "NOASSERTION",
+        "name": "luajit",
+        "versionInfo": "2.1.1795877850"
+      },
+      "source_sha256": "f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2.1.1795877850",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/lz4/blobs/sha256:69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520",
+      "bottle_package": null,
+      "bottle_sha256": "69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520",
+      "cellar_path": "/opt/homebrew/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
+      "current_formula_api_license": "BSD-2-Clause",
+      "current_formula_api_source": {
+        "checksum": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/lz4-1.11.1.spdx.json",
+      "evidence_sha256": "a169953387ef7c86cb931a8ec337a9bfff05376d159fc39fbbd7b1a9ab8288e6",
+      "formula": "lz4",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/lz4.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/l/lz4.rb",
+      "formula_sha256": "7f2c22723df560284fc7e643892b61fc4e8f15859fada61c4e20ca4aac9f0ef4",
+      "frameworks": [
+        {
+          "cellar_sha256": "e0d2795b9726af16dc382fe5e5060c4356b4b6c6e42ed7c0a13f488925a58364",
+          "file": "liblz4.1.11.1.dylib",
+          "sha256": "e0d2795b9726af16dc382fe5e5060c4356b4b6c6e42ed7c0a13f488925a58364",
+          "source_path": "/opt/homebrew/Cellar/lz4/1.11.1/lib/liblz4.1.11.1.dylib",
+          "uuid": "A4E366E0-BCFF-37C7-9EC7-BD6174D23309"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-lz4-src",
+          "builtDate": "2026-11-10T05:21:42Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/lz4@1.11.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-2-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "lz4",
+          "versionInfo": "1.11.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/lz4-1.11.1.spdx.json",
+      "sbom_sha256": "a169953387ef7c86cb931a8ec337a9bfff05376d159fc39fbbd7b1a9ab8288e6",
+      "source_download": "https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-lz4-src",
+        "builtDate": "2026-11-10T05:21:42Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/lz4@1.11.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-2-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "lz4",
+        "versionInfo": "1.11.1"
+      },
+      "source_sha256": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.11.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/mpg123/blobs/sha256:1321f639d916fffc2475b9f08eaf8b40676032677c23e284e691de6a7fc3fd17",
+      "bottle_package": null,
+      "bottle_sha256": "1321f639d916fffc2475b9f08eaf8b40676032677c23e284e691de6a7fc3fd17",
+      "cellar_path": "/opt/homebrew/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
+      "current_formula_api_license": "LGPL-2.1-only",
+      "current_formula_api_source": {
+        "checksum": "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad",
+        "revision": null,
+        "tag": null,
+        "url": "https://www.mpg123.de/download/mpg123-1.34.1.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/mpg123-1.34.1.spdx.json",
+      "evidence_sha256": "b36599392e6eacf71f393dbfec137823e4c3d59bd7f9f62afa8b7d3c00bea85b",
+      "formula": "mpg123",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/mpg123.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/m/mpg123.rb",
+      "formula_sha256": "bd5d179d048b6c8a1ae35881e3428c03cdce02a713a58888a4421f95311a0c9f",
+      "frameworks": [
+        {
+          "cellar_sha256": "21c58d42e21008ef690e43d2ce150df5282af61a5834e0df7a3a61af62d335ed",
+          "file": "libmpg123.0.dylib",
+          "sha256": "21c58d42e21008ef690e43d2ce150df5282af61a5834e0df7a3a61af62d335ed",
+          "source_path": "/opt/homebrew/Cellar/mpg123/1.34.1/lib/libmpg123.0.dylib",
+          "uuid": "C2D2D6E4-78BB-3AC3-B08C-7CBE44ADA890"
+        }
+      ],
+      "license": "LGPL-2.1-only",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-mpg123-src",
+          "builtDate": "2026-12-04T08:22:28Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://www.mpg123.de/download/mpg123-1.34.1.tar.bz2",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/mpg123@1.34.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "LGPL-2.1-only",
+          "licenseDeclared": "NOASSERTION",
+          "name": "mpg123",
+          "versionInfo": "1.34.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/mpg123-1.34.1.spdx.json",
+      "sbom_sha256": "b36599392e6eacf71f393dbfec137823e4c3d59bd7f9f62afa8b7d3c00bea85b",
+      "source_download": "https://www.mpg123.de/download/mpg123-1.34.1.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-mpg123-src",
+        "builtDate": "2026-12-04T08:22:28Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://www.mpg123.de/download/mpg123-1.34.1.tar.bz2",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/mpg123@1.34.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "LGPL-2.1-only",
+        "licenseDeclared": "NOASSERTION",
+        "name": "mpg123",
+        "versionInfo": "1.34.1"
+      },
+      "source_sha256": "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.34.1",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/mpv/blobs/sha256:05850494459b51fee48c8b5c394257b616318cf226d58a108a2eb0232b233601",
+      "bottle_package": null,
+      "bottle_sha256": "05850494459b51fee48c8b5c394257b616318cf226d58a108a2eb0232b233601",
+      "cellar_path": "/opt/homebrew/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
+      "current_formula_api_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/mpv-0.42.0_1.spdx.json",
+      "evidence_sha256": "2696a4cc8913b31ade54fd55588ebaaad8cea31d85d90f99bfad1ef564bc89fd",
+      "formula": "mpv",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/mpv.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/m/mpv.rb",
+      "formula_sha256": "a53bdf2e892fec86e3d6ec55d95d9fbe56c11581df5a8168293f230e488ca105",
+      "frameworks": [
+        {
+          "cellar_sha256": "572c7f638ffac4ec442fbabe21370131d6fb2856c4cbc169973dd89db8df13b3",
+          "file": "libmpv.2.dylib",
+          "sha256": "572c7f638ffac4ec442fbabe21370131d6fb2856c4cbc169973dd89db8df13b3",
+          "source_path": "/opt/homebrew/Cellar/mpv/0.42.0_1/lib/libmpv.2.dylib",
+          "uuid": "87451C22-CE00-38F9-845D-36F304708D8C"
+        }
+      ],
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-mpv-src",
+          "builtDate": "2026-11-04T23:33:41Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/mpv@0.42.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "mpv",
+          "versionInfo": "0.42.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/mpv-0.42.0_1.spdx.json",
+      "sbom_sha256": "2696a4cc8913b31ade54fd55588ebaaad8cea31d85d90f99bfad1ef564bc89fd",
+      "source_download": "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-mpv-src",
+        "builtDate": "2026-11-04T23:33:41Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/mpv@0.42.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "mpv",
+        "versionInfo": "0.42.0"
+      },
+      "source_sha256": "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "0.42.0_1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/mujs/blobs/sha256:aa9870c50c9719b443e085dc8391d133971b66702d69752f1ecb48e71355e640",
+      "bottle_package": null,
+      "bottle_sha256": "aa9870c50c9719b443e085dc8391d133971b66702d69752f1ecb48e71355e640",
+      "cellar_path": "/opt/homebrew/Cellar/mujs/1.3.11/lib/libmujs.dylib",
+      "current_formula_api_license": "ISC",
+      "current_formula_api_source": {
+        "checksum": "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4",
+        "revision": null,
+        "tag": null,
+        "url": "https://mujs.com/downloads/mujs-1.3.11.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/mujs-1.3.11.spdx.json",
+      "evidence_sha256": "c694597c1ecf622e6de2002c198c43d5d6d0dfd28fe647271967cf04580e71d3",
+      "formula": "mujs",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/mujs.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/m/mujs.rb",
+      "formula_sha256": "e4437b4a3976322eb0ac4d172df92e233c60d644047da108b41300fdbb096263",
+      "frameworks": [
+        {
+          "cellar_sha256": "27143abcd4498ff91b6ce563f79bf5043a9709fd4e13dba6d24b16a3b863e9dc",
+          "file": "libmujs.dylib",
+          "sha256": "27143abcd4498ff91b6ce563f79bf5043a9709fd4e13dba6d24b16a3b863e9dc",
+          "source_path": "/opt/homebrew/Cellar/mujs/1.3.11/lib/libmujs.dylib",
+          "uuid": "A36EACDC-F30E-3016-B387-59442BD03055"
+        }
+      ],
+      "license": "ISC",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-mujs-src",
+          "builtDate": "2026-10-19T19:19:20Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://mujs.com/downloads/mujs-1.3.11.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/mujs@1.3.11",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "ISC",
+          "licenseDeclared": "NOASSERTION",
+          "name": "mujs",
+          "versionInfo": "1.3.11"
+        },
+        {
+          "SPDXID": "SPDXRef-Patch-mujs-0",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "e10de8b9c3a62ffe121b61fe60b67ba8faa68eaace9a3b17a13f46a2cc795a11"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/ccxvii/mujs/commit/e21c6bfdce374e19800f2455f45828a90fce39da.patch?full_index=1",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "NOASSERTION",
+          "licenseDeclared": "NOASSERTION",
+          "name": "mujs patch 0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/mujs-1.3.11.spdx.json",
+      "sbom_sha256": "c694597c1ecf622e6de2002c198c43d5d6d0dfd28fe647271967cf04580e71d3",
+      "source_download": "https://mujs.com/downloads/mujs-1.3.11.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-mujs-src",
+        "builtDate": "2026-10-19T19:19:20Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://mujs.com/downloads/mujs-1.3.11.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/mujs@1.3.11",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "ISC",
+        "licenseDeclared": "NOASSERTION",
+        "name": "mujs",
+        "versionInfo": "1.3.11"
+      },
+      "source_sha256": "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.3.11",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/openssl/4/blobs/sha256:5113ce59c9aa7434c1bc3fd30e0c6d8d37454e345d1dba5fbe2d0492a88fc8b9",
+      "bottle_package": null,
+      "bottle_sha256": "5113ce59c9aa7434c1bc3fd30e0c6d8d37454e345d1dba5fbe2d0492a88fc8b9",
+      "cellar_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
+      "current_formula_api_license": "Apache-2.0",
+      "current_formula_api_source": {
+        "checksum": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/openssl@4-4.1.1.spdx.json",
+      "evidence_sha256": "2fb8a8bc10cea28061895667208aaa4f30e464746405a758e814b3335ab1c6ba",
+      "formula": "openssl@4",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/openssl@4.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/o/openssl@4.rb",
+      "formula_sha256": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
+      "frameworks": [
+        {
+          "cellar_sha256": "3919d4ab403711958be7c002631bab65dde73a9c5411fe4396af4eb230e7e92f",
+          "file": "libcrypto.4.dylib",
+          "sha256": "3919d4ab403711958be7c002631bab65dde73a9c5411fe4396af4eb230e7e92f",
+          "source_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libcrypto.4.dylib",
+          "uuid": "538389B2-CC82-37BE-B090-14BE638252AA"
+        },
+        {
+          "cellar_sha256": "64585b71ee15c09936a043597adf49e43fb40732aea0907483273d34fe471c7f",
+          "file": "libssl.4.dylib",
+          "sha256": "64585b71ee15c09936a043597adf49e43fb40732aea0907483273d34fe471c7f",
+          "source_path": "/opt/homebrew/Cellar/openssl@4/4.1.1/lib/libssl.4.dylib",
+          "uuid": "213FD897-7A64-3B08-816E-76C2210D66E2"
+        }
+      ],
+      "license": "Apache-2.0",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-openssl.40.4-src",
+          "builtDate": "2026-12-01T14:08:34Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/openssl%404@4.1.1",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "Apache-2.0",
+          "licenseDeclared": "NOASSERTION",
+          "name": "openssl@4",
+          "versionInfo": "4.1.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/openssl@4-4.1.1.spdx.json",
+      "sbom_sha256": "2fb8a8bc10cea28061895667208aaa4f30e464746405a758e814b3335ab1c6ba",
+      "source_download": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-openssl.40.4-src",
+        "builtDate": "2026-12-01T14:08:34Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/openssl%404@4.1.1",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "Apache-2.0",
+        "licenseDeclared": "NOASSERTION",
+        "name": "openssl@4",
+        "versionInfo": "4.1.1"
+      },
+      "source_sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "4.1.1",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/opus/blobs/sha256:85d6f1e885117016478e468f92033f648d9bab05210708fe195cacefe5be8266",
+      "bottle_package": null,
+      "bottle_sha256": "85d6f1e885117016478e468f92033f648d9bab05210708fe195cacefe5be8266",
+      "cellar_path": "/opt/homebrew/Cellar/opus/1.6.1/lib/libopus.0.dylib",
+      "current_formula_api_license": "BSD-3-Clause",
+      "current_formula_api_source": {
+        "checksum": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+        "revision": null,
+        "tag": null,
+        "url": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/opus-1.6.1.spdx.json",
+      "evidence_sha256": "6b7ccf9e69864df7dbd25776ec8a60e28cc929d8da422aa1f0608d402495ccd3",
+      "formula": "opus",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/opus.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/o/opus.rb",
+      "formula_sha256": "7ebe72e9352ceb9236cfb49c8ba7134556295ca330ea9054135b1401257f03c4",
+      "frameworks": [
+        {
+          "cellar_sha256": "60de3d221352b716f47b0b9d1f82036846dea25782fbb9e6a252aebd7d81b2ce",
+          "file": "libopus.0.dylib",
+          "sha256": "60de3d221352b716f47b0b9d1f82036846dea25782fbb9e6a252aebd7d81b2ce",
+          "source_path": "/opt/homebrew/Cellar/opus/1.6.1/lib/libopus.0.dylib",
+          "uuid": "87BCA674-677D-3FA7-8707-616A4B595B97"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-opus-src",
+          "builtDate": "2026-01-15 00:30:48 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-3-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "opus",
+          "versionInfo": "1.6.1"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/opus-1.6.1.spdx.json",
+      "sbom_sha256": "6b7ccf9e69864df7dbd25776ec8a60e28cc929d8da422aa1f0608d402495ccd3",
+      "source_download": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-opus-src",
+        "builtDate": "2026-01-15 00:30:48 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "opus",
+        "versionInfo": "1.6.1"
+      },
+      "source_sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.6.1",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/pcre2/blobs/sha256:5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0",
+      "bottle_package": null,
+      "bottle_sha256": "5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0",
+      "cellar_path": "/opt/homebrew/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
+      "current_formula_api_license": "BSD-3-Clause",
+      "current_formula_api_source": {
+        "checksum": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/pcre2-10.50.spdx.json",
+      "evidence_sha256": "512053ce4158404a80a79d79245319b7bb1347b0e035ede459324e5b31f87634",
+      "formula": "pcre2",
+      "formula_commit": null,
+      "formula_commit_date": "2026-12-11T17:12:31Z",
+      "formula_commit_message": "pcre2: update 10.49 bottle.",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/pcre2.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/p/pcre2.rb",
+      "formula_sha256": "b23dc416ac31ed2566677e23450c1187a441fc1b15c7a15d05ec7799a4d2e8cb",
+      "frameworks": [
+        {
+          "cellar_sha256": "1b430f0c5da9f23a1945d7168bf261343aed0052cc6908242ef29cd490dd4a1c",
+          "file": "libpcre2-8.0.dylib",
+          "sha256": "1b430f0c5da9f23a1945d7168bf261343aed0052cc6908242ef29cd490dd4a1c",
+          "source_path": "/opt/homebrew/Cellar/pcre2/10.50/lib/libpcre2-8.0.dylib",
+          "uuid": "EA74BEE3-31F4-3BB0-BB35-0887BEFA8523"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-pcre2-src",
+          "builtDate": "2026-12-14T22:23:05Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/pcre2@10.50",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-3-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "pcre2",
+          "versionInfo": "10.50"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/pcre2-10.50.spdx.json",
+      "sbom_sha256": "512053ce4158404a80a79d79245319b7bb1347b0e035ede459324e5b31f87634",
+      "source_download": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-pcre2-src",
+        "builtDate": "2026-12-14T22:23:05Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/pcre2@10.50",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "pcre2",
+        "versionInfo": "10.50"
+      },
+      "source_sha256": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "10.50",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/rubberband/blobs/sha256:5ac29718f68b181de61e81dd42bc85cc74cb1fc4ed5fdca541a94224bc43feaa",
+      "bottle_package": null,
+      "bottle_sha256": "5ac29718f68b181de61e81dd42bc85cc74cb1fc4ed5fdca541a94224bc43feaa",
+      "cellar_path": "/opt/homebrew/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
+      "current_formula_api_license": "GPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9",
+        "revision": null,
+        "tag": null,
+        "url": "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/rubberband-4.0.0.spdx.json",
+      "evidence_sha256": "00e7620cb2e8222943b64ffc5f4c6de1817d3ecf5231c099e67617b7eff8841f",
+      "formula": "rubberband",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/rubberband.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/r/rubberband.rb",
+      "formula_sha256": "a1d22994631250656a964bda9396973e4e796f4f341034af74159ebd94ba230c",
+      "frameworks": [
+        {
+          "cellar_sha256": "4e216aeb9c1cf52104df73e3684c3fd18c1916b5b26738aedec61fe21c0f51d9",
+          "file": "librubberband.3.dylib",
+          "sha256": "4e216aeb9c1cf52104df73e3684c3fd18c1916b5b26738aedec61fe21c0f51d9",
+          "source_path": "/opt/homebrew/Cellar/rubberband/4.0.0/lib/librubberband.3.dylib",
+          "uuid": "045496A5-64FD-3BA0-8A01-899DCA3829E8"
+        }
+      ],
+      "license": "GPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-rubberband-src",
+          "builtDate": "2024-10-25 16:26:08 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "rubberband",
+          "versionInfo": "4.0.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/rubberband-4.0.0.spdx.json",
+      "sbom_sha256": "00e7620cb2e8222943b64ffc5f4c6de1817d3ecf5231c099e67617b7eff8841f",
+      "source_download": "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-rubberband-src",
+        "builtDate": "2024-10-25 16:26:08 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "rubberband",
+        "versionInfo": "4.0.0"
+      },
+      "source_sha256": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "4.0.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/shaderc/blobs/sha256:30d5ab5629449818562e3b09e75e545978a2111ec7074e3b9fc3af2e44a89d62",
+      "bottle_package": null,
+      "bottle_sha256": "30d5ab5629449818562e3b09e75e545978a2111ec7074e3b9fc3af2e44a89d62",
+      "cellar_path": "/opt/homebrew/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
+      "current_formula_api_license": "Apache-2.0",
+      "current_formula_api_source": {
+        "checksum": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/shaderc-2026.5.spdx.json",
+      "evidence_sha256": "a73b881ba5b1d3dedc44641b3b96b47460e01f80bdc77fe1c8aa761d7b7dd8bd",
+      "formula": "shaderc",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/shaderc.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/s/shaderc.rb",
+      "formula_sha256": "cb09ab7a4a7efe219d711319a024486abeddfc1af5b30ca46674aa91c0751c6f",
+      "frameworks": [
+        {
+          "cellar_sha256": "7ee27cf720329fbf525f96cf7e0a874ccd77673ecca28ad495841a30ce1fe723",
+          "file": "libshaderc_shared.1.dylib",
+          "sha256": "7ee27cf720329fbf525f96cf7e0a874ccd77673ecca28ad495841a30ce1fe723",
+          "source_path": "/opt/homebrew/Cellar/shaderc/2026.5/lib/libshaderc_shared.1.dylib",
+          "uuid": "A0C5F133-8B48-3F88-809D-3160B2C64AB5"
+        }
+      ],
+      "license": "Apache-2.0",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-shaderc-src",
+          "builtDate": "2026-12-03T04:33:35Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/shaderc@2026.5",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "Apache-2.0",
+          "licenseDeclared": "NOASSERTION",
+          "name": "shaderc",
+          "versionInfo": "2026.5"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/shaderc-2026.5.spdx.json",
+      "sbom_sha256": "a73b881ba5b1d3dedc44641b3b96b47460e01f80bdc77fe1c8aa761d7b7dd8bd",
+      "source_download": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-shaderc-src",
+        "builtDate": "2026-12-03T04:33:35Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/shaderc@2026.5",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "Apache-2.0",
+        "licenseDeclared": "NOASSERTION",
+        "name": "shaderc",
+        "versionInfo": "2026.5"
+      },
+      "source_sha256": "3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "2026.5",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/svt-av1/blobs/sha256:99c39895e407e8a344ceb3d4139b102cab2c35e1b380051b19b3896ad82975bc",
+      "bottle_package": null,
+      "bottle_sha256": "99c39895e407e8a344ceb3d4139b102cab2c35e1b380051b19b3896ad82975bc",
+      "cellar_path": "/opt/homebrew/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
+      "current_formula_api_license": "BSD-3-Clause",
+      "current_formula_api_source": {
+        "checksum": "9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d",
+        "revision": null,
+        "tag": null,
+        "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.bz2",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/svt-av1-4.3.0.spdx.json",
+      "evidence_sha256": "ed7e70fb7c2d31ead60df3cd906379bd6b84b0cc7d87badf67b3e4a03650fffc",
+      "formula": "svt-av1",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/svt-av1.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/s/svt-av1.rb",
+      "formula_sha256": "b2257e616925a4cfb29a9862a64b1a2632904e965469f3802e12d0e0c335a6ad",
+      "frameworks": [
+        {
+          "cellar_sha256": "5d5bbd708ab573cc31b7c6241194b8ccb62727cb9c989e67e417d8ca2f406131",
+          "file": "libSvtAv1Enc.4.3.0.dylib",
+          "sha256": "5d5bbd708ab573cc31b7c6241194b8ccb62727cb9c989e67e417d8ca2f406131",
+          "source_path": "/opt/homebrew/Cellar/svt-av1/4.3.0/lib/libSvtAv1Enc.4.3.0.dylib",
+          "uuid": "EECAA711-E405-3DFC-8B02-2A21BEBA9CD2"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-svt-av1-src",
+          "builtDate": "2026-11-02T07:20:12Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.bz2",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/svt-av1@4.3.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "BSD-3-Clause",
+          "licenseDeclared": "NOASSERTION",
+          "name": "svt-av1",
+          "versionInfo": "4.3.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/svt-av1-4.3.0.spdx.json",
+      "sbom_sha256": "ed7e70fb7c2d31ead60df3cd906379bd6b84b0cc7d87badf67b3e4a03650fffc",
+      "source_download": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.bz2",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-svt-av1-src",
+        "builtDate": "2026-11-02T07:20:12Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.bz2",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/svt-av1@4.3.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "BSD-3-Clause",
+        "licenseDeclared": "NOASSERTION",
+        "name": "svt-av1",
+        "versionInfo": "4.3.0"
+      },
+      "source_sha256": "9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "4.3.0",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/uchardet/blobs/sha256:171e31b14ade23db98fd45f32cebdd1c278ce5b5d629d4e3be7c81a56bee03a7",
+      "bottle_package": null,
+      "bottle_sha256": "171e31b14ade23db98fd45f32cebdd1c278ce5b5d629d4e3be7c81a56bee03a7",
+      "cellar_path": "/opt/homebrew/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
+      "current_formula_api_license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "current_formula_api_source": {
+        "checksum": "e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0",
+        "revision": null,
+        "tag": null,
+        "url": "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/uchardet-0.0.8.spdx.json",
+      "evidence_sha256": "cfd52d7bb151750d1c5abc742f435bfe7dc7a3ce8807a2a6199c3b70a0d092a6",
+      "formula": "uchardet",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/uchardet.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/u/uchardet.rb",
+      "formula_sha256": "8886f635169d69f43745f610567597231ddb3c924bb7e78ffb8d5f32351904a4",
+      "frameworks": [
+        {
+          "cellar_sha256": "18e36c1696182c69d5e26a585281e5e0b6d409047229cf215445dc8f0ad54753",
+          "file": "libuchardet.0.0.8.dylib",
+          "sha256": "18e36c1696182c69d5e26a585281e5e0b6d409047229cf215445dc8f0ad54753",
+          "source_path": "/opt/homebrew/Cellar/uchardet/0.0.8/lib/libuchardet.0.0.8.dylib",
+          "uuid": "0A840A53-8858-3CA9-A5BF-9B9A155C494E"
+        }
+      ],
+      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-uchardet-src",
+          "builtDate": "2022-12-08 20:52:25 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "uchardet",
+          "versionInfo": "0.0.8"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/uchardet-0.0.8.spdx.json",
+      "sbom_sha256": "cfd52d7bb151750d1c5abc742f435bfe7dc7a3ce8807a2a6199c3b70a0d092a6",
+      "source_download": "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-uchardet-src",
+        "builtDate": "2022-12-08 20:52:25 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "uchardet",
+        "versionInfo": "0.0.8"
+      },
+      "source_sha256": "e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "0.0.8",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/vulkan-loader/blobs/sha256:59d44afe10ba6287295d2f1f678fa3625a685c1965e18bd2b81b25d631a32934",
+      "bottle_package": null,
+      "bottle_sha256": "59d44afe10ba6287295d2f1f678fa3625a685c1965e18bd2b81b25d631a32934",
+      "cellar_path": "/opt/homebrew/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
+      "current_formula_api_license": "Apache-2.0",
+      "current_formula_api_source": {
+        "checksum": "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/vulkan-loader-1.4.370.0.spdx.json",
+      "evidence_sha256": "cbf28ca55de2e244d3130e74f5d1e2f8d2b55dcea9555014a37926810c2cee9d",
+      "formula": "vulkan-loader",
+      "formula_commit": null,
+      "formula_commit_date": "2026-12-11T18:02:17Z",
+      "formula_commit_message": "vulkan-loader: update 1.4.363.0 bottle.",
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/vulkan-loader.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/v/vulkan-loader.rb",
+      "formula_sha256": "b9effe3db44773a3b9b49f514e0cfa536511158937614a1fb29a340f389c695a",
+      "frameworks": [
+        {
+          "cellar_sha256": "39f6f8bdfb878c5e1af6c13a62d4dd2422950168f357ca0b7d5971c7880ade93",
+          "file": "libvulkan.1.4.370.dylib",
+          "sha256": "39f6f8bdfb878c5e1af6c13a62d4dd2422950168f357ca0b7d5971c7880ade93",
+          "source_path": "/opt/homebrew/Cellar/vulkan-loader/1.4.370.0/lib/libvulkan.1.4.370.dylib",
+          "uuid": "8564B814-7C8D-300B-81BD-F6FF9E0E96D4"
+        }
+      ],
+      "license": "Apache-2.0",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-vulkan-loader-src",
+          "builtDate": "2026-12-04T16:32:45Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/vulkan-loader@1.4.370.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "Apache-2.0",
+          "licenseDeclared": "NOASSERTION",
+          "name": "vulkan-loader",
+          "versionInfo": "1.4.370.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/vulkan-loader-1.4.370.0.spdx.json",
+      "sbom_sha256": "cbf28ca55de2e244d3130e74f5d1e2f8d2b55dcea9555014a37926810c2cee9d",
+      "source_download": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-vulkan-loader-src",
+        "builtDate": "2026-12-04T16:32:45Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/vulkan-loader@1.4.370.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "Apache-2.0",
+        "licenseDeclared": "NOASSERTION",
+        "name": "vulkan-loader",
+        "versionInfo": "1.4.370.0"
+      },
+      "source_sha256": "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.4.370.0",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/x264/blobs/sha256:a613d44ead5d3999270970f41283eadfad8001061faf063945def6b8fb5145f4",
+      "bottle_package": null,
+      "bottle_sha256": "a613d44ead5d3999270970f41283eadfad8001061faf063945def6b8fb5145f4",
+      "cellar_path": "/opt/homebrew/Cellar/x264/r3222/lib/libx264.165.dylib",
+      "current_formula_api_license": "GPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": null,
+        "revision": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+        "tag": null,
+        "url": "https://code.videolan.org/videolan/x264.git",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/x264-r3222.spdx.json",
+      "evidence_sha256": "50a3e09cd088d4e7f6191f2b16b13a055e026f38ed38f2b322dbca5f621d8e9a",
+      "formula": "x264",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/x264.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/x/x264.rb",
+      "formula_sha256": "9165e288b689999b374401c1045a1904102ff279fb534f514d6569fcb608e264",
+      "frameworks": [
+        {
+          "cellar_sha256": "cacbf480a37db2b165a41c2d09567593f600a15ade1bbdf77689bd1b7c1a0169",
+          "file": "libx264.165.dylib",
+          "sha256": "cacbf480a37db2b165a41c2d09567593f600a15ade1bbdf77689bd1b7c1a0169",
+          "source_path": "/opt/homebrew/Cellar/x264/r3222/lib/libx264.165.dylib",
+          "uuid": "0BE38C8B-A748-37B2-9113-7B7B7DD073C0"
+        }
+      ],
+      "license": "GPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-x264-src",
+          "builtDate": "2025-06-08 16:24:23 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": ""
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://code.videolan.org/videolan/x264.git",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "x264",
+          "versionInfo": "r3222"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/x264-r3222.spdx.json",
+      "sbom_sha256": "50a3e09cd088d4e7f6191f2b16b13a055e026f38ed38f2b322dbca5f621d8e9a",
+      "source_download": "https://code.videolan.org/videolan/x264.git",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-x264-src",
+        "builtDate": "2025-06-08 16:24:23 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": ""
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://code.videolan.org/videolan/x264.git",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "x264",
+        "versionInfo": "r3222"
+      },
+      "source_revision": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+      "source_sha256": null,
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "r3222",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/x265/blobs/sha256:7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555",
+      "bottle_package": null,
+      "bottle_sha256": "7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555",
+      "cellar_path": "/opt/homebrew/Cellar/x265/4.4/lib/libx265.224.dylib",
+      "current_formula_api_license": "GPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/x265-4.4.spdx.json",
+      "evidence_sha256": "67d29c4cef9e2b9c167c59913f0910365b0c608b1c2bac8a47399e89f55363a1",
+      "formula": "x265",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/x265.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/x/x265.rb",
+      "formula_sha256": "846e3cd670933a36493d12d7ad19b0478d3eca81f71d0dca25e1f42779289391",
+      "frameworks": [
+        {
+          "cellar_sha256": "07596dfd364d14795f4f6ec2567daf30ec77e8dda36b90ce72766f2a80fce15c",
+          "file": "libx265.224.dylib",
+          "sha256": "07596dfd364d14795f4f6ec2567daf30ec77e8dda36b90ce72766f2a80fce15c",
+          "source_path": "/opt/homebrew/Cellar/x265/4.4/lib/libx265.224.dylib",
+          "uuid": "F0D6CEB9-9A1B-35A8-B952-43AA2F1F068C"
+        }
+      ],
+      "license": "GPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-x265-src",
+          "builtDate": "2026-12-12T04:27:16Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/x265@4.4",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "GPL-2.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "x265",
+          "versionInfo": "4.4"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/x265-4.4.spdx.json",
+      "sbom_sha256": "67d29c4cef9e2b9c167c59913f0910365b0c608b1c2bac8a47399e89f55363a1",
+      "source_download": "https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-x265-src",
+        "builtDate": "2026-12-12T04:27:16Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/x265@4.4",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "GPL-2.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "x265",
+        "versionInfo": "4.4"
+      },
+      "source_sha256": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "4.4",
+      "version_text_present": false
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/xz/blobs/sha256:b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd",
+      "bottle_package": null,
+      "bottle_sha256": "b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd",
+      "cellar_path": "/opt/homebrew/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
+      "current_formula_api_license": "0BSD AND GPL-2.0-or-later",
+      "current_formula_api_source": {
+        "checksum": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/xz-5.8.5.spdx.json",
+      "evidence_sha256": "7455480f911e9b54b80ebb6afaa0657c8d7a7e4fe2debf7a3733cd99467f0c0a",
+      "formula": "xz",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/xz.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/x/xz.rb",
+      "formula_sha256": "75a97fed10491f97f2934ed98fbd9d3c002c71972bb34f96e29f47798f63222c",
+      "frameworks": [
+        {
+          "cellar_sha256": "a7d4895300274f5e1758b2bd754b83ef003f37ef76732007286ebbdfd7894686",
+          "file": "liblzma.5.dylib",
+          "sha256": "a7d4895300274f5e1758b2bd754b83ef003f37ef76732007286ebbdfd7894686",
+          "source_path": "/opt/homebrew/Cellar/xz/5.8.5/lib/liblzma.5.dylib",
+          "uuid": "CC24244F-A28B-3E3F-BEC5-2878A7EC98FE"
+        }
+      ],
+      "license": "0BSD AND GPL-2.0-or-later",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-xz-src",
+          "builtDate": "2026-12-03T15:57:57Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/xz@5.8.5",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "0BSD AND GPL-2.0-or-later",
+          "licenseDeclared": "NOASSERTION",
+          "name": "xz",
+          "versionInfo": "5.8.5"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/xz-5.8.5.spdx.json",
+      "sbom_sha256": "7455480f911e9b54b80ebb6afaa0657c8d7a7e4fe2debf7a3733cd99467f0c0a",
+      "source_download": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-xz-src",
+        "builtDate": "2026-12-03T15:57:57Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/xz@5.8.5",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "0BSD AND GPL-2.0-or-later",
+        "licenseDeclared": "NOASSERTION",
+        "name": "xz",
+        "versionInfo": "5.8.5"
+      },
+      "source_sha256": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "5.8.5",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/zimg/blobs/sha256:ee8314ce01c48102e3f977540d6095a444ceb8bce71f1868199c47cad4ce12e4",
+      "bottle_package": null,
+      "bottle_sha256": "ee8314ce01c48102e3f977540d6095a444ceb8bce71f1868199c47cad4ce12e4",
+      "cellar_path": "/opt/homebrew/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
+      "current_formula_api_license": "WTFPL",
+      "current_formula_api_source": {
+        "checksum": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-3.0.6.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/zimg-3.0.6.spdx.json",
+      "evidence_sha256": "4df7899d5124a7cd9114a4383016a6462768b3a19e3f2895faf23c8d15ff76d1",
+      "formula": "zimg",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/zimg.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/z/zimg.rb",
+      "formula_sha256": "ea7f96c5503a87cd9fe38470a518937ad2567a0ea2e81101799b77cb169cbfdb",
+      "frameworks": [
+        {
+          "cellar_sha256": "0db781edb4343717baa9f52684c38fd04fa376b330221d1849d445879f77c8bd",
+          "file": "libzimg.2.dylib",
+          "sha256": "0db781edb4343717baa9f52684c38fd04fa376b330221d1849d445879f77c8bd",
+          "source_path": "/opt/homebrew/Cellar/zimg/3.0.6/lib/libzimg.2.dylib",
+          "uuid": "0C569959-1317-3A1A-AFFA-C8B2D0BDF069"
+        }
+      ],
+      "license": "WTFPL",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-zimg-src",
+          "builtDate": "2025-08-15 05:03:07 UTC",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-3.0.6.tar.gz",
+          "externalRefs": [],
+          "filesAnalyzed": false,
+          "licenseConcluded": "WTFPL",
+          "licenseDeclared": "NOASSERTION",
+          "name": "zimg",
+          "versionInfo": "3.0.6"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/zimg-3.0.6.spdx.json",
+      "sbom_sha256": "4df7899d5124a7cd9114a4383016a6462768b3a19e3f2895faf23c8d15ff76d1",
+      "source_download": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-3.0.6.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-zimg-src",
+        "builtDate": "2025-08-15 05:03:07 UTC",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-3.0.6.tar.gz",
+        "externalRefs": [],
+        "filesAnalyzed": false,
+        "licenseConcluded": "WTFPL",
+        "licenseDeclared": "NOASSERTION",
+        "name": "zimg",
+        "versionInfo": "3.0.6"
+      },
+      "source_sha256": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "3.0.6",
+      "version_text_present": true
+    },
+    {
+      "bottle_built_date": null,
+      "bottle_download": "https://ghcr.io/v2/homebrew/core/zstd/blobs/sha256:7c49194de54641895c5c965446472552d4619e30170eb8fd9d10eef223919730",
+      "bottle_package": null,
+      "bottle_sha256": "7c49194de54641895c5c965446472552d4619e30170eb8fd9d10eef223919730",
+      "cellar_path": "/opt/homebrew/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
+      "current_formula_api_license": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+      "current_formula_api_source": {
+        "checksum": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+        "revision": null,
+        "tag": null,
+        "url": "https://github.com/meta/zstd/archive/refs/tags/v1.6.0.tar.gz",
+        "using": null
+      },
+      "current_formula_api_tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "evidence_file": "docs/macos-sequoia-sboms/zstd-1.6.0.spdx.json",
+      "evidence_sha256": "f4d7a64205f9bbdcb0b7152badf0527c000ed6d8bc36e5ac6c78843fa1a4a821",
+      "formula": "zstd",
+      "formula_commit": null,
+      "formula_commit_date": null,
+      "formula_commit_message": null,
+      "formula_commit_url": null,
+      "formula_file": "docs/macos-sequoia-formulae/zstd.rb",
+      "formula_match_evidence": "exact bottle recipe, bottle digest and SBOM source hash",
+      "formula_match_verified": true,
+      "formula_path": "Formula/z/zstd.rb",
+      "formula_sha256": "4c5128ea49d4bb18f44acb352d80c7143a9c088205ffe6b885e364db498ab914",
+      "frameworks": [
+        {
+          "cellar_sha256": "7509b028e31e271c907354615cadc25a5856a7b9d84a161f9cc88db90f1eabfc",
+          "file": "libzstd.1.6.0.dylib",
+          "sha256": "7509b028e31e271c907354615cadc25a5856a7b9d84a161f9cc88db90f1eabfc",
+          "source_path": "/opt/homebrew/Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
+          "uuid": "4B3F8AB1-F214-3B00-8BBF-5883232AC31F"
+        }
+      ],
+      "license": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+      "packages": [
+        {
+          "SPDXID": "SPDXRef-Archive-zstd-src",
+          "builtDate": "2026-11-23T22:40:52Z",
+          "checksums": [
+            {
+              "algorithm": "SHA256",
+              "checksumValue": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e"
+            }
+          ],
+          "copyrightText": "NOASSERTION",
+          "downloadLocation": "https://github.com/meta/zstd/archive/refs/tags/v1.6.0.tar.gz",
+          "externalRefs": [
+            {
+              "referenceCategory": "PACKAGE-MANAGER",
+              "referenceLocator": "pkg:brew/homebrew/core/zstd@1.6.0",
+              "referenceType": "purl"
+            }
+          ],
+          "filesAnalyzed": false,
+          "licenseConcluded": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+          "licenseDeclared": "NOASSERTION",
+          "name": "zstd",
+          "versionInfo": "1.6.0"
+        }
+      ],
+      "sbom_path": "docs/macos-sequoia-sboms/zstd-1.6.0.spdx.json",
+      "sbom_sha256": "f4d7a64205f9bbdcb0b7152badf0527c000ed6d8bc36e5ac6c78843fa1a4a821",
+      "source_download": "https://github.com/meta/zstd/archive/refs/tags/v1.6.0.tar.gz",
+      "source_package": {
+        "SPDXID": "SPDXRef-Archive-zstd-src",
+        "builtDate": "2026-11-23T22:40:52Z",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e"
+          }
+        ],
+        "copyrightText": "NOASSERTION",
+        "downloadLocation": "https://github.com/meta/zstd/archive/refs/tags/v1.6.0.tar.gz",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceLocator": "pkg:brew/homebrew/core/zstd@1.6.0",
+            "referenceType": "purl"
+          }
+        ],
+        "filesAnalyzed": false,
+        "licenseConcluded": "(BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT",
+        "licenseDeclared": "NOASSERTION",
+        "name": "zstd",
+        "versionInfo": "1.6.0"
+      },
+      "source_sha256": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+      "tap_git_head": "2de1781ae813b0c7e821555c4a8c3d3064ab4f6e",
+      "version": "1.6.0",
+      "version_text_present": true
+    }
+  ],
+  "formula_count": 42,
+  "framework_count": 50,
+  "onnxruntime": {
+    "sha256": "2767064106b7a7d22a04e6afdc5fe323be68b5a34ce45757e0134d8c7695ead8",
+    "source_path": "assets/ort/macos-arm64/libonnxruntime.dylib",
+    "source_sha256": "51c5a25a3dfafd74f62f403e6e0dc7881d97c0e627c703a4d9548c5677abc8fd",
+    "uuid": "43267E53-94AC-3526-9DCF-DDED79B3C611"
+  },
+  "platform": "arm64_sequoia",
+  "prefix": "/opt/homebrew",
+  "receipt_count": 0,
+  "sbom_count": 42,
+  "schema": 1,
+  "status": "verified engineering evidence; distribution review remains open",
+  "verification": "exact Sequoia bottle downloads, formula recipes, SBOM source hashes and Mach-O UUIDs"
+}

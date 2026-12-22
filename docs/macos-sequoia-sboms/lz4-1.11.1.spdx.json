@@ -1,0 +1,61 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-lz4-1.11.1",
+  "creationInfo": {
+    "created": "2026-11-10T05:21:42Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/lz4-1.11.1.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-lz4-src"
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-lz4",
+      "fileName": "v1.11.1.tar.gz",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-lz4-src",
+      "name": "lz4",
+      "versionInfo": "1.11.1",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-11-10T05:21:42Z",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/lz4@1.11.1",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-File-lz4",
+      "relationshipType": "PACKAGE_OF",
+      "relatedSpdxElement": "SPDXRef-Archive-lz4-src"
+    }
+  ]
+}

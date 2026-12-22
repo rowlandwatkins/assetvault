@@ -1,90 +1,170 @@
 {
-  "schema": 1,
-  "status": "review-only",
+  "linux": {
+    "external": "libmpv.so.2",
+    "review": "System library supplied by the distribution. Check the actual target package, dynamic linkage and licence compatibility. No playback binaries or source archives supplied here."
+  },
+  "macos": {
+    "build": [
+      "docs/playback-software.json",
+      "docs/macos-bottles.json",
+      "scripts/mpv-0.42.0-coreaudio.patch",
+      "scripts/playback-bundle.py",
+      "build-app.sh"
+    ],
+    "evidence": "3215fb469cb722a18addbd566998e05396a2a1ee0504127dacbcbc81f7c6cb79",
+    "instructions": [
+      "docs/macos-bottles.md",
+      "docs/playback-review.md"
+    ]
+  },
+  "macos-private": {
+    "build": [
+      "docs/playback-private.json",
+      "scripts/mpv-0.42.0-coreaudio.patch",
+      "scripts/playback-private-macos.sh",
+      "scripts/test-coretext.c",
+      "scripts/playback-bundle.py",
+      "build-app.sh"
+    ],
+    "instructions": [
+      "docs/playback-private.md"
+    ],
+    "libraries": {
+      "dav1d": [
+        "libdav1d.7.dylib"
+      ],
+      "ffmpeg": [
+        "libavcodec.63.24.100.dylib",
+        "libavfilter.12.8.100.dylib",
+        "libavformat.63.16.100.dylib",
+        "libavutil.61.19.100.dylib",
+        "libswresample.7.6.100.dylib",
+        "libswscale.10.5.100.dylib"
+      ],
+      "freetype": [
+        "libfreetype.6.dylib"
+      ],
+      "fribidi": [
+        "libfribidi.0.dylib"
+      ],
+      "harfbuzz": [
+        "libharfbuzz.0.dylib"
+      ],
+      "libass": [
+        "libass.9.dylib"
+      ],
+      "libplacebo": [
+        "libplacebo.387.dylib"
+      ],
+      "mpv": [
+        "libmpv.2.dylib"
+      ]
+    }
+  },
+  "pins": {
+    "build-app.sh": "f3f15b2ed73222d3e20f2d25fb496606195f89828729ce33ec9dcd37d069085c",
+    "docs/macos-bottles.json": "6f4349de4b68bef59772468a7d0d8a625bf00418949dfeeecb5293c7393ec23e",
+    "docs/playback-macos.json": "d6308ce6af3f02d372f6bdee6a6e5dc3912db4dc1428cd4a062d26a527f90b1f",
+    "docs/playback-private.json": "0c6ed4627612fa773b72f9873dad62609b9f8ec20812049635be2365d01ab802",
+    "docs/playback-software.json": "464a8044e60d5122e89e9762de82ef25da9106030bb9dfcb943a456beba572bf",
+    "docs/windows-toolchain.json": "7e2d1507de68a7f4ff33f4ab6eb5c4ce7b8ae3aee50d7e7f526581cf2937f467",
+    "scripts/build-playback.sh": "63ce0a6721b09df8a0e8018c9bf6cc3c5cb94642772d97a5191c70347540d727",
+    "scripts/mingw64.ini": "3015777c371025e42b86fafef9f3104e3041c432d41a9be9aac8fcbb968134fd",
+    "scripts/mpv-0.42.0-coreaudio.patch": "ef79c1d88a40567bbc69b88f90763f5c1cdc9ef794845818214b92af4f0ef948",
+    "scripts/playback-bundle.py": "d55c19dbe8ed18ce9f7b53ccba200b7307c5c63f3b9088d6cbfdcf8e4545aece",
+    "scripts/playback-mingw.sh": "644a6c45725eff74d8836c52810a67f51f4eb3fe745bc25d6e76c88f1b1785c7",
+    "scripts/playback-pe.py": "ba56e513209ab3265bc01c1d4fe832590ba5c533de4790646e0179a79de0d171",
+    "scripts/playback-private-macos.sh": "900774480a57160fed5e18f84edb9c42823d67284394acff0cb82240e602cef5",
+    "scripts/playback-repro.py": "5e705cd75d231c08d0868e5416d56f51e5f3122b017e534c020ca1dc59175a4f",
+    "scripts/playback-review.py": "0fc7a02c3ae7751275fe49cbb95618c6066dea75d92b44df523a6cb0f4398a72",
+    "scripts/test-coretext.c": "0b98c0a4c57e75fd8c6de2a9cc87cbe38b705a79e60a50d2fbb2cccfc86e261b"
+  },
   "release_blockers": [
     "Reconcile final binaries, link maps, generated inputs and native security advisories.",
     "Review licence choices, notices, patents, relinking and source delivery for the combined distribution."
   ],
-  "pins": {
-    "docs/playback-macos.json": "d6308ce6af3f02d372f6bdee6a6e5dc3912db4dc1428cd4a062d26a527f90b1f",
-    "docs/playback-software.json": "464a8044e60d5122e89e9762de82ef25da9106030bb9dfcb943a456beba572bf",
-    "docs/macos-bottles.json": "6f4349de4b68bef59772468a7d0d8a625bf00418949dfeeecb5293c7393ec23e",
-    "docs/windows-toolchain.json": "7e2d1507de68a7f4ff33f4ab6eb5c4ce7b8ae3aee50d7e7f526581cf2937f467",
-    "scripts/playback-review.py": "0fc7a02c3ae7751275fe49cbb95618c6066dea75d92b44df523a6cb0f4398a72",
-    "scripts/build-playback.sh": "63ce0a6721b09df8a0e8018c9bf6cc3c5cb94642772d97a5191c70347540d727",
-    "scripts/playback-repro.py": "5e705cd75d231c08d0868e5416d56f51e5f3122b017e534c020ca1dc59175a4f",
-    "docs/playback-private.json": "0c6ed4627612fa773b72f9873dad62609b9f8ec20812049635be2365d01ab802",
-    "scripts/playback-private-macos.sh": "900774480a57160fed5e18f84edb9c42823d67284394acff0cb82240e602cef5",
-    "scripts/test-coretext.c": "0b98c0a4c57e75fd8c6de2a9cc87cbe38b705a79e60a50d2fbb2cccfc86e261b",
-    "scripts/mpv-0.42.0-coreaudio.patch": "ef79c1d88a40567bbc69b88f90763f5c1cdc9ef794845818214b92af4f0ef948",
-    "scripts/playback-bundle.py": "d55c19dbe8ed18ce9f7b53ccba200b7307c5c63f3b9088d6cbfdcf8e4545aece",
-    "scripts/playback-mingw.sh": "644a6c45725eff74d8836c52810a67f51f4eb3fe745bc25d6e76c88f1b1785c7",
-    "scripts/mingw64.ini": "3015777c371025e42b86fafef9f3104e3041c432d41a9be9aac8fcbb968134fd",
-    "scripts/playback-pe.py": "ba56e513209ab3265bc01c1d4fe832590ba5c533de4790646e0179a79de0d171",
-    "build-app.sh": "f3f15b2ed73222d3e20f2d25fb496606195f89828729ce33ec9dcd37d069085c"
-  },
-  "unicode": {"version": "18.0 data / License V3 snapshot", "url": "https://www.unicode.org/license.txt", "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"},
   "review": {
-    "mpv": "Check Copyright and file-level grants; disabling GPL features is not a licence grant.",
-    "ffmpeg": "Check LGPL configuration, enabled objects and codec patent terms.",
-    "libplacebo": "Check LGPL, compiler headers including possible fast_float and generated Vulkan stubs. Native libplacebo and mpv builds can read host Vulkan headers even without a graphics backend; reconcile both dependency traces.",
-    "libass": "Retain ISC attribution and check shaping dependencies.",
+    "Vulkan-Headers": "Build headers, not a Vulkan Loader DLL. Check individual header terms.",
+    "brotli": "Retain MIT notice for decoder and common libraries.",
     "dav1d": "Retain BSD conditions and disclaimer.",
+    "ffmpeg": "Check LGPL configuration, enabled objects and codec patent terms.",
     "freetype": "FTL candidate; check documentation credit and bundled modules.",
     "fribidi": "Separate LGPL library files from GPL tools and check generated data.",
-    "harfbuzz": "Check Old MIT and Microsoft shaping material, Unicode and registry data.",
-    "brotli": "Retain MIT notice for decoder and common libraries.",
+    "gcc": "GPLv3 and Runtime Library Exception 3.1; assess eligibility per object and build process.",
     "gettext": "Check libintl LGPL terms separately from GPL tools.",
     "glib": "Check LGPL terms, Homebrew modifications and generated inputs.",
+    "gobject-introspection": "Build input; distinguish typelib library from tools.",
     "graphite2": "Resolve alternative grants and file-specific conditions.",
+    "harfbuzz": "Check Old MIT and Microsoft shaping material, Unicode and registry data.",
+    "homebrew": "Preserve BSD terms for build recipes and patches.",
+    "libass": "Retain ISC attribution and check shaping dependencies.",
+    "libplacebo": "Check LGPL, compiler headers including possible fast_float and generated Vulkan stubs. Native libplacebo and mpv builds can read host Vulkan headers even without a graphics backend; reconcile both dependency traces.",
     "libpng": "Retain libpng terms and credits.",
     "libunibreak": "Check zlib-style licence and Unicode data.",
-    "pcre2": "Check BSD terms and bundled JIT notices.",
-    "Vulkan-Headers": "Build headers, not a Vulkan Loader DLL. Check individual header terms.",
-    "gcc": "GPLv3 and Runtime Library Exception 3.1; assess eligibility per object and build process.",
     "mingw": "Review CRT, startup code, headers and Wine-derived material.",
-    "winpthreads": "Retain MinGW, Intel and Lockless credits; check bootstrap archive and Regents notice.",
-    "zlib": "FreeType-modified sources; check marking and preserve original notice.",
+    "mpv": "Check Copyright and file-level grants; disabling GPL features is not a licence grant.",
+    "pcre2": "Check BSD terms and bundled JIT notices.",
     "unicode": "Confirm exact data grants and recover generation inputs; notice alone is insufficient.",
-    "homebrew": "Preserve BSD terms for build recipes and patches.",
-    "gobject-introspection": "Build input; distinguish typelib library from tools."
+    "winpthreads": "Retain MinGW, Intel and Lockless credits; check bootstrap archive and Regents notice.",
+    "zlib": "FreeType-modified sources; check marking and preserve original notice."
   },
-  "linux": {"external": "libmpv.so.2", "review": "System library supplied by the distribution. Check the actual target package, dynamic linkage and licence compatibility. No playback binaries or source archives supplied here."},
-  "macos": {
-    "evidence": "3215fb469cb722a18addbd566998e05396a2a1ee0504127dacbcbc81f7c6cb79",
-    "build": ["docs/playback-software.json", "docs/macos-bottles.json", "scripts/mpv-0.42.0-coreaudio.patch", "scripts/playback-bundle.py", "build-app.sh"],
-    "instructions": ["docs/macos-bottles.md", "docs/playback-review.md"]
-  },
-  "macos-private": {
-    "build": ["docs/playback-private.json", "scripts/mpv-0.42.0-coreaudio.patch", "scripts/playback-private-macos.sh", "scripts/test-coretext.c", "scripts/playback-bundle.py", "build-app.sh"],
-    "instructions": ["docs/playback-private.md"],
-    "libraries": {
-      "mpv": ["libmpv.2.dylib"],
-      "libplacebo": ["libplacebo.387.dylib"],
-      "ffmpeg": ["libavcodec.63.24.100.dylib", "libavfilter.12.8.100.dylib", "libavformat.63.16.100.dylib", "libavutil.61.19.100.dylib", "libswresample.7.6.100.dylib", "libswscale.10.5.100.dylib"],
-      "dav1d": ["libdav1d.7.dylib"],
-      "freetype": ["libfreetype.6.dylib"],
-      "fribidi": ["libfribidi.0.dylib"],
-      "harfbuzz": ["libharfbuzz.0.dylib"],
-      "libass": ["libass.9.dylib"]
-    }
+  "schema": 1,
+  "status": "review-only",
+  "unicode": {
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "url": "https://www.unicode.org/license.txt",
+    "version": "18.0 data / License V3 snapshot"
   },
   "windows": {
+    "build": [
+      "docs/windows-toolchain.json",
+      "scripts/playback-mingw.sh",
+      "scripts/mingw64.ini",
+      "scripts/playback-pe.py"
+    ],
     "evidence": "4b0e968ffa020d58edbeca55fb1fcb6f12ca59b9d2d2af38791a9ab4bf10a439",
     "imports": "f7f25d1edad4dbe78dfeb2ee89c06b7083881e8186a251efa621089fced26758",
-    "build": ["docs/windows-toolchain.json", "scripts/playback-mingw.sh", "scripts/mingw64.ini", "scripts/playback-pe.py"],
-    "instructions": ["docs/windows-toolchain.md", "docs/playback-windows.md"],
+    "instructions": [
+      "docs/windows-toolchain.md",
+      "docs/playback-windows.md"
+    ],
     "libraries": {
-      "mpv": ["libmpv-2.dll"],
-      "libass": ["libass-9.dll"],
-      "libplacebo": ["libplacebo-387.dll"],
-      "dav1d": ["libdav1d.dll"],
-      "freetype": ["libfreetype-6.dll"],
-      "fribidi": ["libfribidi-0.dll"],
-      "harfbuzz": ["libharfbuzz-0.dll"],
-      "ffmpeg": ["avcodec-63.dll", "avfilter-12.dll", "avformat-63.dll", "avutil-61.dll", "swresample-7.dll", "swscale-10.dll"],
-      "gcc": ["libgcc_s_seh-1.dll", "libstdc++-6.dll"],
-      "winpthreads": ["libwinpthread-1.dll"]
+      "dav1d": [
+        "libdav1d.dll"
+      ],
+      "ffmpeg": [
+        "avcodec-63.dll",
+        "avfilter-12.dll",
+        "avformat-63.dll",
+        "avutil-61.dll",
+        "swresample-7.dll",
+        "swscale-10.dll"
+      ],
+      "freetype": [
+        "libfreetype-6.dll"
+      ],
+      "fribidi": [
+        "libfribidi-0.dll"
+      ],
+      "gcc": [
+        "libgcc_s_seh-1.dll",
+        "libstdc++-6.dll"
+      ],
+      "harfbuzz": [
+        "libharfbuzz-0.dll"
+      ],
+      "libass": [
+        "libass-9.dll"
+      ],
+      "libplacebo": [
+        "libplacebo-387.dll"
+      ],
+      "mpv": [
+        "libmpv-2.dll"
+      ],
+      "winpthreads": [
+        "libwinpthread-1.dll"
+      ]
     }
   }
 }
