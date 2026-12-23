@@ -68,8 +68,8 @@ The real inference test passed; its output is retained at
   `298633d94d0031d2081c0893f29c82eab7f0df00b08483ba8f29d1e979441217`).
   The card identifies Danbooru training images with IDs modulo 0000–0899 and
   validation images modulo 0950–0999.
-- **Vocabulary:** original AssetVault text, not the former byte-for-byte copy
-  of `AssetVault` at `ef79030b63b68d31ec58a4983e9d33ba940bd715`.
+- **Vocabulary:** original AssetVault text (140 labels), authored by the
+  maintainer on 2026-12-22; no third-party list is imported.
 
 The Apache-2.0 text and these provenance notes are packaged in
 `assets/notices/TAG_MODELS.txt` and `THIRD_PARTY_NOTICES.txt`. A model licence
@@ -86,13 +86,8 @@ to a separate conversion.
    derived-model review is still required and is not legal clearance.
 2. Qualified review of WD/Danbooru model and tag distribution, including the
    underlying dataset material and Danbooru's uploader-warranty limitation.
-3. Ported source-code provenance. `src/tags/mod.rs` explicitly identifies a
-   AssetVault port; `src/tags/labels.rs` closely mirrors `AssetVault/src/lib.rs`
-   and `AssetVault/src/media/labels.rs`, and `scripts/make-tag-labels.py`
-   needs comparison with `AssetVault/src/bin/make-labels.rs`. No explicit
-   upstream AssetVault licence was found. Replacing `labels.txt` does not clear
-   these source files. Obtain permission, complete a clean-room replacement,
-   or keep the release held for qualified review.
+3. The semantic-tag implementation is the maintainer's original work;
+   authorship of it and its source project was confirmed on 2026-12-22.
 
 Do not tag or publish a new release on the assumption that an Apache-2.0 model
 label resolves all of these questions.

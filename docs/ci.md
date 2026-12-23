@@ -65,8 +65,8 @@ onnx-community conversion is downloaded. Releases bundle both ONNX models,
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
 committed under `assets/tags/`. Export evidence and dataset terms are in
 `docs/siglip-onnx/`. The current vocabulary is an original
-140-label AssetVault list; ONNX conversion/dataset rights and the ported AssetVault
-source code remain explicit distribution holds, not cleared by the model cards.
+140-label AssetVault list; ONNX conversion/dataset rights remain explicit
+distribution holds, not cleared by the model cards.
 
 ## Offline provenance and package checks
 

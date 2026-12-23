@@ -47,7 +47,7 @@ install -m644 "$SRC/SOURCE-OFFER.md" "$PKG/usr/share/doc/assetvault/SOURCE-OFFER
   printf 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n'
   printf 'Upstream-Name: AssetVault\nSource: https://github.com/rowlandwatkins/assetvault\n\n'
   printf 'Files: usr/bin/assetvault usr/lib/assetvault/assetvault usr/share/applications/assetvault.desktop usr/share/metainfo/assetvault.metainfo.xml usr/share/doc/assetvault/README.md usr/share/doc/assetvault/SOURCE-OFFER.md usr/share/doc/assetvault/changelog.gz usr/share/icons/hicolor/256x256/apps/assetvault.png\n'
-  printf 'Copyright: Rowland Watkins\nLicense: GPL-3.0-or-later\n'
+  printf 'Copyright: Rowland Watkins\nLicense: MIT\n'
   sed 's/^/ /; s/^ $/ ./' "$SRC/LICENSE"
   printf '\n# Bundled third-party components retain their own licences.\n'
   printf '# See THIRD_PARTY_NOTICES.txt in this directory and /usr/lib/assetvault/.\n'

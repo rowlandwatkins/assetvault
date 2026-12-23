@@ -47,7 +47,7 @@ fn upgrades_legacy_and_current_packages_but_requires_staged_notices() {
 }
 
 #[test]
-fn source_offer_is_required_for_candidates_but_not_legacy_installs() {
+fn source_offer_is_optional_for_candidates_and_legacy_installs() {
     let tmp = tempfile::tempdir().unwrap();
     let target = tmp.path().join("old");
     let staged = tmp.path().join("new");
@@ -56,8 +56,9 @@ fn source_offer_is_required_for_candidates_but_not_legacy_installs() {
     fs::remove_file(target.join(SOURCE_OFFER)).unwrap();
     let installed = Package::installed(&target).unwrap();
     fs::remove_file(staged.join(SOURCE_OFFER)).unwrap();
-    assert!(Pair::prepare(installed, &target, &staged).is_err());
-    fs::write(staged.join(SOURCE_OFFER), "source offer").unwrap();
+    let pair = Pair::prepare(installed, &target, &staged).unwrap();
+    pair.check(&target, &staged).unwrap();
+    fs::write(staged.join(SOURCE_OFFER), "source information").unwrap();
     let pair = Pair::prepare(Package::installed(&target).unwrap(), &target, &staged).unwrap();
     pair.check(&target, &staged).unwrap();
 }

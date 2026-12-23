@@ -102,16 +102,19 @@ qualified review in `canonical-README.md`, `webli-paper.html`,
 - SmilingWolf's WD ViT Tagger v3 card declares **Apache-2.0** at commit
   `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f` and identifies Danbooru training
   images.
-- Danbooru's Terms of Service grant a worldwide, royalty-free, perpetual,
-  irrevocable, non-exclusive, transferable, and sublicensable licence to use,
-  copy, modify, adapt, distribute, create derivative works from, allow
-  downloads of, and display user content.
+- By submitting content, the uploader grants Danbooru a worldwide,
+  royalty-free, perpetual, irrevocable, non-exclusive, transferable, and
+  sublicensable licence to use, copy, modify, adapt, distribute, create
+  derivative works from, allow downloads of, and display user content. The
+  retained terms do not themselves document a direct sublicense to AssetVault
+  or its recipients.
 - The same terms require uploaders to represent that they have the necessary
   rights and disclaim Danbooru's responsibility for user content. This is not a
   guarantee that every uploader actually owned or licensed every image.
 - The terms also say factual information is generally not copyrightable and
   explicitly include tags among examples. AssetVault distributes no Danbooru
   images; `danbooru_tags.csv` contains tag names, categories, and counts.
+  That statement does not separately resolve compilation or database rights.
 
 The model card, API metadata, Danbooru terms, and Danbooru's separate software
 licence are retained in `wd-model-api.json`, `danbooru-terms.erb`, and
@@ -123,5 +126,4 @@ legal conclusion that all training images or derived weights are cleared.
 The **onnx-community conversion dependency is removed** and the reproduction
 path is tested. WebLI and Danbooru evidence is now explicit and packaged, but
 **qualified distribution review is still required**. This document is not
-legal advice or legal clearance. The separate AssetVault source-code provenance
-issue remains independent of this work.
+legal advice or legal clearance.

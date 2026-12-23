@@ -183,17 +183,8 @@ right:
   `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f`, but its card identifies
   Danbooru training images. That statement does not establish rights in every
   underlying image or tag; qualified review remains necessary.
-- Replacing the vocabulary does **not** clear ported source code.
-  `src/tags/mod.rs` explicitly says it was ported from AssetVault.
-  `src/tags/labels.rs` closely mirrors the VLBL reader/writer in
-  `AssetVault/src/lib.rs` and `Vocabulary::top` in
-  `AssetVault/src/media/labels.rs` from `AssetVault` at
-  `ef79030b63b68d31ec58a4983e9d33ba940bd715`; `scripts/make-tag-labels.py`
-  also needs comparison with `AssetVault/src/bin/make-labels.rs`. No explicit
-  original-code licence was found. Obtain permission, complete a clean-room
-  replacement, or keep the release held for qualified review.
 - Natural Earth regeneration is now exact, but third-party contributor notices
   on its retained terms page still belong in distribution review.
 
-Accordingly, the v0.5.4 release tag remains blocked until these source/model
-questions and the other distribution gates are signed off.
+Accordingly, the v0.5.4 release tag remains blocked until the remaining
+model/dataset and distribution gates are signed off.

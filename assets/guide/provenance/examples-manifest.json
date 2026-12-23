@@ -52,11 +52,11 @@
       "sha256": "99f60f2d986638f43beaf1d5581183cf41d88014337bfbf1e266cef7edfe8145"
     },
     {
-      "bytes": 14121,
+      "bytes": 14123,
       "file": "08-screenshot.png",
       "origin": "generate-examples.py",
       "regeneration": "byte-identical",
-      "sha256": "8060b032b5d2794ff0227e5352d4428ac12bef5aee8b2a59e9c59a366369e7a9"
+      "sha256": "0350aeaa6e7a193575b6f11cbc6b832c486000945e592202418788e392ee1d1c"
     },
     {
       "bytes": 62204,
@@ -119,14 +119,14 @@
       "file": "17-torus.stl",
       "origin": "generate-examples.py",
       "regeneration": "byte-identical",
-      "sha256": "6cc5c447be57144c51a8c20fd84d989cbaff3ce1131bc9cf9c7b1b47f36f1149"
+      "sha256": "61250ab7f1dcc304c233f4ac555ebd55966caf9e2c891161be199716234c4d75"
     },
     {
-      "bytes": 288,
+      "bytes": 290,
       "file": "18-cube.obj",
       "origin": "generate-examples.py",
       "regeneration": "byte-identical",
-      "sha256": "e79bb71f466ed75e11a3e97212e4d4c9ecbfec81885775b2c2c581de1a5a03e7"
+      "sha256": "ced376bcdadaaf5963f8d2297bbc0cef600923a31cbab87407063329a7a1560c"
     },
     {
       "bytes": 1010,
@@ -150,7 +150,7 @@
   ],
   "font": "Aileron Regular 1.102; see license-evidence/Aileron-Provenance.txt",
   "generator": "generate-examples.py",
-  "generator_sha256": "b7ef02adb7b2bc0d3a72385495eff3de4908dc4e05e97d8e913d3ea18ce7a085",
+  "generator_sha256": "a91348b4adf1579afc512f7157219ce1ff11aa4fd47a3e658256a0f5a2300b64",
   "sips": {
     "avif_sha256": "be61cdba0a2509db8c070214cf9d05717026d1e2d1827d2d2ac6bbc99908348a",
     "byte_identical": true,

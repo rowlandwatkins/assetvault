@@ -1,6 +1,6 @@
 # Windows playback toolchain — provenance review
 
-**Engineering evidence, not redistribution clearance.** This covers the three compiler DLLs in the [experimental MinGW x64 playback build](playback-windows.md), plus selected header and embedded-source material. It does not describe the shinchiro binary in the current workflows, every input to the Rust executable, or every DLL in a future build. New AssetVault releases are being prepared under GPL-3.0-or-later; this evidence is not redistribution clearance.
+**Engineering evidence, not redistribution clearance.** This covers the three compiler DLLs in the [experimental MinGW x64 playback build](playback-windows.md), plus selected header and embedded-source material. It does not describe the shinchiro binary in the current workflows, every input to the Rust executable, or every DLL in a future build. AssetVault's own code is MIT; this evidence is not redistribution clearance.
 
 ## What the package evidence establishes
 

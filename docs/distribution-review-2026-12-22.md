@@ -20,9 +20,9 @@ Repeat the artifact checks on the exact v0.5.4 outputs after any packaging or pl
 
 The maintainer subsequently chose to **drop AppImage completely**. The packaging script and AppImage-only `AppRun` are removed, release CI no longer builds or uploads AppImage artifacts and rejects them if present, and current documentation lists only the portable tarball, `.deb` and pacman package. New builds run with `$APPIMAGE` set retain a legacy migration guard: update checks/downloads are disabled and Settings links to supported Linux downloads. This does not retroactively change v0.5.3 binaries; their users must stop using the built-in updater and migrate manually. The AppImage findings below remain historical evidence for that old artifact; they are not a request to rebuild it. The macOS/Windows playback and notice/provenance decisions remain separate.
 
-## Decision update — GPL-3.0-or-later strategy
+## Decision update — MIT project licence (GPL candidate reverted)
 
-The maintainer subsequently selected **GPL-3.0-or-later for new project releases**, including macOS, Windows, Linux and source, while preserving prior MIT releases and all third-party licences. The Windows strategy is a reproducible pinned-source runtime rather than the opaque shinchiro DLL: native candidate run `51095695018` and GPL run `51105468247` passed **331 tests with 3 ignored**, application smoke and 16-DLL packaging, and produced a deterministic source-candidate archive. macOS exact-bottle run `51129164109` also passed **331 tests with 3 ignored**, all 51 locked UUIDs, codesign and packaging. All 42 macOS Homebrew formula recipes were matched to exact bottle digests and source hashes on both Golden Gate and Sequoia evidence sets. Licence metadata and offline source offers are migrated, and deterministic Windows/macOS source archives plus Rust/native notice inventories are complete. **No GPL release is tagged or cleared** until model/guide provenance, final recipient application rebuilds and qualified review are finished.
+The earlier GPL candidate was reverted. AssetVault's own code is **MIT**, including macOS, Windows, Linux and source, while all third-party licences remain unchanged. The Windows strategy is a reproducible pinned-source runtime rather than the opaque shinchiro DLL: native candidate run `51095695018` and GPL run `51105468247` passed **331 tests with 3 ignored**, application smoke and 16-DLL packaging, and produced a deterministic source-candidate archive. macOS exact-bottle run `51129164109` also passed **331 tests with 3 ignored**, all 51 locked UUIDs, codesign and packaging. All 42 macOS Homebrew formula recipes were matched to exact bottle digests and source hashes on both Golden Gate and Sequoia evidence sets. Licence metadata and optional source information are maintained, and deterministic Windows/macOS source archives plus Rust/native notice inventories are complete. **No release is tagged or cleared** until model/guide provenance, final recipient application rebuilds and qualified review are finished.
 
 ## Provenance update — synthetic guides, original vocabulary and Natural Earth
 
@@ -30,7 +30,7 @@ A later same-day audit reviewed and hash-pinned all 26 guide JPEGs. It replaced 
 
 The byte-for-byte AssetVault vocabulary was replaced with an original 140-label AssetVault list. Two embedding builds were byte-identical and real semantic inference passed. Natural Earth `src/media/land.txt` now regenerates byte-for-byte from pinned commit `ca96624a56bd078437bca8184e78163e5039ad19` using `scripts/build-land-data.py`; its input, terms and test are retained. Package notices now include guide/MakeHuman, Natural Earth and explicit model-provenance status.
 
-These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Seven offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The onnx-community converter has since been replaced by a reproducible canonical export; WebLI/Danbooru evidence is packaged in `docs/siglip-onnx/`, but qualified dataset and derived-model review remains open. A new source comparison also found that `src/tags/labels.rs` closely mirrors AssetVault' VLBL reader/writer and ranking code, while `src/tags/mod.rs` explicitly identifies a AssetVault port; no explicit upstream AssetVault licence was found. Permission or a clean-room replacement is required for that code. **The release remains on HOLD.**
+These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Seven offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The onnx-community converter has since been replaced by a reproducible canonical export; WebLI/Danbooru evidence is packaged in `docs/siglip-onnx/`, but qualified dataset and derived-model review remains open. The semantic-tag implementation is the maintainer's original work, confirmed on 2026-12-22. **The release remains on HOLD.**
 
 ## Executive findings
 
@@ -41,7 +41,7 @@ These steps resolve the affected **guide images, copied vocabulary and map-data 
 | Blocker | `THIRD_PARTY_NOTICES.txt` is deliberately limited to icons, models and ONNX Runtime. It is not a Rust, native playback, AppImage or complete asset notice roll-up. | Expand and verify notices for the actual files shipped in each package. |
 | High | The AppImage collects a rolling host's dependency closure: 182 top-level runtime files and 872 MiB extracted. linuxdeploy rewrites RPATH to `$ORIGIN`; there is no pinned clean build root or recipient-ready source manifest. | Rebuild in a pinned, minimal environment with an explicit dependency policy and generated SBOM/source inventory. |
 | High | Existing Mac review evidence is stale for important current binaries; the default Windows shinchiro stack is not the experimental stack covered by the private review packets. | Do not reuse those packets as corresponding source for the current artifacts. |
-| High | Initial review found undocumented SigLIP conversion/vocabulary/dataset rights and public Civitai guide material. Guide images and the copied vocabulary have been replaced, and the onnx-community converter has been replaced by a canonical export. Qualified WebLI/Danbooru review and AssetVault source-code provenance remain open. | Keep the release held for qualified dataset/derived-model review and AssetVault permission or clean-room replacement; see `docs/siglip-onnx/README.md`. |
+| High | Initial review found undocumented SigLIP conversion/vocabulary/dataset rights and public Civitai guide material. Guide images and the copied vocabulary have been replaced, and the onnx-community converter has been replaced by a canonical export. Qualified WebLI/Danbooru review remains open. | Keep the release held for qualified dataset/derived-model review; see `docs/siglip-onnx/README.md`. |
 | Medium | Codec patents, vendored downloader provenance and file-level native licence choices still need review. | Track explicitly; package-manager licence metadata alone is insufficient. |
 
 ## Exact artifact evidence
@@ -133,8 +133,8 @@ Merely linking dynamically, listing project names, linking to an upstream home p
 - ONNX Runtime 1.32.0 archive pins and shipped notices matched. This does not clear other components.
 - SigLIP 2 ONNX towers are now exported directly from Google's canonical Apache-2.0 checkpoint with repeated cross-platform hash matches; the onnx-community converter is no longer used. WD identifies Danbooru training images. WebLI and Danbooru terms, limitations, export hashes and numerical validation are packaged in `docs/siglip-onnx/`; qualified dataset and derived-model review is still required.
 - All ten affected AI Browser/People guide captures were replaced with original synthetic/programmatic media and fictional metadata. Generators, licence evidence and capture hashes are in `assets/guide/provenance/`.
-- `src/civitai_download/` originates from Rowland Watkins' separate MIT-licensed `civitaidownloader`; this does not resolve the separate AssetVault semantic-tag port.
-- `src/tags/labels.rs` closely mirrors `AssetVault/src/lib.rs` and `AssetVault/src/media/labels.rs` at `ef79030b63b68d31ec58a4983e9d33ba940bd715`; `src/tags/mod.rs` explicitly identifies a AssetVault port. No explicit original-code licence was found. Obtain permission or complete a clean-room replacement.
+- `src/civitai_download/` originates from Rowland Watkins' separate MIT-licensed `civitaidownloader`.
+- The semantic-tag implementation (`src/tags/mod.rs`, `src/tags/labels.rs`, `scripts/make-tag-labels.py`) is the maintainer's original work, confirmed on 2026-12-22.
 - Natural Earth attribution and exact pinned input/generator are now included in `assets/notices/NATURAL_EARTH.txt` and `docs/natural-earth/`; regeneration is byte-identical.
 - No release-path embedded font loading was found in the inspected application/GPUI Kit code. GPUI's IBM Plex/Lilex `include_bytes!` occurrences are under `#[cfg(test)]`. Recheck final binaries if font embedding changes; this is not a blanket clearance for every dependency asset.
 
@@ -148,19 +148,19 @@ The portable tarball, `.deb` and pacman packages use system `libmpv2` rather tha
 
 Publish only packages that use a reviewed system playback dependency, and defer the AppImage. For macOS/Windows, either require an external reviewed libmpv or adopt a separately reviewed non-GPL playback build. This requires UX, installation, playback and updater retesting. Do not assume that simply turning off `--enable-gpl` resolves all mpv/FFmpeg file-level terms.
 
-### Path B — retain the current macOS/Windows bundles
+### Path B — retain the current macOS/Windows bundles (current strategy)
 
-Complete and test the GPL/LGPL corresponding-source and notice package for the exact default binaries, then obtain qualified sign-off. Independently rebuild the AppImage in a pinned clean environment without the Intel/OpenCL host chain, or clear its exact Intel terms and GPL compatibility. The current AppImage remains no-publish under either path.
+Complete and test the GPL/LGPL corresponding-source and notice package for the exact default binaries, then obtain qualified sign-off. AppImage is discontinued and is not a release path; its historical findings remain no-publish.
 
 ### Required before any v0.5.4 tag
 
-- Maintainer selects Path A or Path B and decides whether AppImage is deferred.
+- AppImage remains discontinued and AUR remains skipped; do not publish either format.
 - Complete package-specific notices and source-delivery evidence for the chosen path.
-- Complete qualified WebLI/Danbooru dataset and derived-model review, and obtain AssetVault permission or complete a clean-room semantic-tag source replacement. The canonical SigLIP export, guide-image replacement and copied-vocabulary replacement are complete but do not clear these items.
+- Complete qualified WebLI/Danbooru dataset and derived-model review. The canonical SigLIP export, guide-image replacement and original vocabulary are complete.
 - Confirm remaining asset licences and generated inputs.
 - Rebuild in a reproducible, minimally provisioned environment; generate an SBOM from that environment.
 - Recheck exact final artifacts, native security advisories, codec/patent questions and recipient source restoration/rebuild instructions with a qualified reviewer.
 
 ## Review result
 
-**Distribution/licence sign-off is not granted by this engineering review.** The first two manual gates are accepted by the maintainer; distribution remains the release blocker. No release tag or master release push should occur until the chosen path is implemented and the final artifacts pass review.
+**Distribution/licence sign-off is not granted by this engineering review.** The first two manual gates are accepted by the maintainer; distribution remains the release blocker. No release tag or master release push should occur until the current MIT strategy is implemented and the final artifacts pass review.

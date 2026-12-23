@@ -18,7 +18,8 @@ const LINUX: &[&str] = &[
     "AssetVault.desktop",
     "assetvault.png",
 ];
-// Older installs predate notices/source offers. All incoming releases require them.
+// Older installs predate the notice file. All incoming releases require it.
+// SOURCE-OFFER.md is optional source information, not a licence requirement.
 const NOTICES: &str = "THIRD_PARTY_NOTICES.txt";
 const SOURCE_OFFER: &str = "SOURCE-OFFER.md";
 const COMMON: &[&str] = &[
@@ -133,10 +134,8 @@ impl Package {
         if split && !PLAYBACK.lines().all(|p| files.contains_key(Path::new(p))) {
             return Err("Incomplete Windows playback runtime".into());
         }
-        if (complete || split)
-            && (!files.contains_key(Path::new(NOTICES)) || !files.contains_key(Path::new(SOURCE_OFFER)))
-        {
-            return Err("Update is missing third-party notices or its source offer".into());
+        if (complete || split) && !files.contains_key(Path::new(NOTICES)) {
+            return Err("Update is missing third-party notices".into());
         }
         if complete && !MODELS.iter().all(|p| files.contains_key(Path::new(p))) {
             return Err("Update is missing a tag model".into());

@@ -1,4 +1,4 @@
-"""Build offline notices and verify licence/source-offer files in releases."""
+"""Build offline notices and verify licence files and optional source information."""
 import argparse
 from pathlib import Path
 import tarfile
@@ -49,7 +49,13 @@ def verify(archive, prefix):
 
     if archive.suffix == '.zip':
         with zipfile.ZipFile(archive) as package:
+            names = set(package.namelist())
             for name in list(expected):
+                if name not in names:
+                    if name == prefix + SOURCE_OFFER:
+                        expected.pop(name)
+                        continue
+                    raise ValueError(f'{archive}: missing {name}')
                 check(name, package.read(name))
     else:
         with tarfile.open(archive, 'r|gz') as package:
@@ -58,6 +64,8 @@ def verify(archive, prefix):
                     check(entry.name, package.extractfile(entry).read())
                     if not expected:
                         break
+        # Source information is optional; notices and LICENSE are not.
+        expected.pop(prefix + SOURCE_OFFER, None)
     if expected:
         raise ValueError(f'{archive}: missing {list(expected)}')
 

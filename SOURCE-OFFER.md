@@ -1,8 +1,7 @@
-# AssetVault source offer
+# AssetVault source information
 
-New AssetVault releases are distributed under **GPL-3.0-or-later**. Releases
-through v0.5.3 remain under their original MIT licence. Third-party components
-retain their own licences; see `THIRD_PARTY_NOTICES.txt`.
+AssetVault's own code is released under the **MIT licence**. Third-party
+components retain their own licences; see `THIRD_PARTY_NOTICES.txt`.
 
 The corresponding AssetVault source is the exact commit identified by the
 application's About panel and the release tag at:
@@ -10,13 +9,26 @@ application's About panel and the release tag at:
 <https://github.com/rowlandwatkins/assetvault>
 
 Platform source archives and build instructions are published alongside the
-release. The Windows playback archive is named
+release when available. The Windows playback archive is named
 `AssetVault-<version>-windows-playback-source.tar.gz`; its recipe and exact
-DLL report are included. macOS playback evidence is locked to exact Homebrew
-Cellar UUIDs, SBOM source hashes and bottle digests.
+DLL report are included. The macOS archive is named
+`AssetVault-<version>-macos-playback-source.tar.gz`. macOS playback evidence is
+locked to exact Homebrew Cellar UUIDs, SBOM source hashes and bottle digests.
+
+For semantic models, the corresponding source archives include the canonical
+and WD raw cards, exact checkpoint commit/hash pins and output hashes, conversion and
+validation scripts, `docs/siglip-onnx/export-manifest.json`,
+`docs/siglip-onnx/validation.json`, `docs/siglip-onnx/validation-macos.json`,
+`docs/siglip-onnx/reproducibility.json`, `docs/siglip-onnx/source-pins.json`,
+and `docs/siglip-onnx/review-2026-12-22.md`.
+
+These archives are provided for convenience and reproducibility. MIT does not
+impose GPL corresponding-source obligations; third-party components may have
+their own source and notice requirements, which remain independent of
+AssetVault's MIT licence.
 
 **Release status: source-package candidate.** This file does not assert that
-corresponding-source delivery, generated-input recovery, third-party notices,
-model/image provenance or qualified distribution review is complete. Do not
-publish a GPL binary release until those gates are satisfied and this status
-is updated for the exact release artifacts.
+source delivery, generated-input recovery, third-party notices, model/image
+provenance or qualified distribution review is complete. Do not publish a
+release until those gates are satisfied and this status is updated for the
+exact release artifacts.
