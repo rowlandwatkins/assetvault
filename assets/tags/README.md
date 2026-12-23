@@ -117,11 +117,14 @@ to a separate conversion.
 
 1. The onnx-community conversion dependency has been removed and replaced by a
    reproducible canonical export. WebLI and Danbooru source terms and their
-   limitations are packaged in `docs/siglip-onnx/`; qualified dataset and
+   limitations are packaged in `docs/siglip-onnx/`; maintainer dataset and
    derived-model review is still required and is not legal clearance. See
-   `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`; no external
-   reviewer, target jurisdiction, or approval decision is recorded.
-2. Qualified review of WD/Danbooru model and tag distribution, including the
+   `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`. The
+   maintainer is the sole reviewer/contact; no external reviewer or written
+   response **from the maintainer** is required. No target jurisdiction or
+   release approval decision is recorded. Third-party evidence questions remain
+   independent.
+2. Maintainer review of WD/Danbooru model and tag distribution, including the
    underlying dataset material and Danbooru's uploader-warranty limitation.
 
 Do not tag or publish a new release on the assumption that an Apache-2.0 model

@@ -27,10 +27,12 @@ and reproducibility materials, not a GPL corresponding-source offer. They
 include exact source pins, build instructions, model evidence and notices where
 available. Third-party source and notice obligations remain separate.
 
-Engineering evidence is not legal clearance. Qualified WebLI/Danbooru
-model/dataset review and qualified distribution review remain open. See the
-[current distribution review](distribution-review-2026-12-23.md),
+Engineering evidence is not legal clearance. Maintainer WebLI/Danbooru
+model/dataset review and maintainer distribution review remain open. The
+maintainer is the sole reviewer/contact; no external reviewer or written
+response **from the maintainer** is required. Third-party rights and evidence
+questions remain independent. See the [current distribution review](distribution-review-2026-12-23.md),
 [model evidence review](siglip-onnx/review-2026-12-23.md), and
-[Google/WebLI qualified-review packet](siglip-onnx/webli-qualified-review-packet-2026-12-23.md).
-No external WebLI reviewer, jurisdiction, or approval decision is recorded.
-AppImage remains discontinued.
+[Google/WebLI maintainer review packet](siglip-onnx/webli-qualified-review-packet-2026-12-23.md).
+No target jurisdiction or release approval decision is recorded. AppImage
+remains discontinued.

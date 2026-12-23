@@ -4,11 +4,14 @@
 
 This review covers the current MIT working tree and the subsequent
 distribution/WebLI review corrections documented here. It is an engineering inventory, not legal
-advice or qualified distribution sign-off. AssetVault's own code is MIT; that
+advice or maintainer distribution sign-off. AssetVault's own code is MIT; that
 does not relicense bundled components or resolve their distribution terms.
 
-The current release is **not approved for push or tagging**. External qualified
-review and the external model/author confirmations listed below remain open.
+The current release is **not approved for push or tagging**. The maintainer is
+the sole developer/reviewer/contact and has determined that no external
+reviewer or written response **from the maintainer** is required. Third-party
+rights/evidence questions, substantive maintainer distribution decisions and
+final-artifact gates remain independent and open.
 
 ## 1. Actual package evidence
 
@@ -37,7 +40,7 @@ section 7.
 | Area | Current engineering evidence | Remaining gate |
 |---|---|---|
 | Project licence | `LICENSE` and `Cargo.toml` now say MIT; packaging metadata also says MIT. | Confirm every final package retains the MIT text and does not describe the complete bundle as MIT-only. |
-| Modification notices | Vision FP16 and builder-only text INT8 conversions, unchanged tokenizer, and derived `labels.bin` are now described explicitly. | Qualified reviewer must confirm prominence and accuracy for every distributed derivative. |
+| Modification notices | Vision FP16 and builder-only text INT8 conversions, unchanged tokenizer, and derived `labels.bin` are now described explicitly. | Maintainer must confirm prominence and accuracy for every distributed derivative. |
 | Source-form attribution | Exact `Copyright 2024 Big Vision Authors` and `Copyright 2022 Big Vision Authors` lines and source hashes are included. No separate NOTICE file was found in the reviewed inventories. | Confirm whether any other source form carries additional notice requirements. |
 | Rust notices | `assets/notices/rust-dependencies.txt` is included in the aggregated notice file. | Rerun dependency inventory/audit on the final lockfile and inspect file-level exceptions. |
 | Native playback notices | `assets/notices/macos-playback.txt` and `windows-playback.txt` are included. | Reconcile them with final link maps and actual shipped files; package-level metadata is not enough. |
@@ -54,8 +57,8 @@ and incomplete for host toolchains, generated inputs and some headers.
 
 | Component | Engineering evidence | Required before distribution |
 |---|---|---|
-| Default macOS playback | Exact bottle/UUID locks and native notice inventory exist. | Final CI artifact inventory, compile/link map, corresponding source and patches, recipient relink/build instructions, clean-host launch, and qualified GPL/LGPL review. |
-| Default Windows playback | Pinned 16-DLL report and native notice inventory exist. | Exact linked components and build options, complete source/build recipes, CRT/runtime notices, recipient instructions, native application smoke and updater tests, and qualified review. |
+| Default macOS playback | Exact bottle/UUID locks and native notice inventory exist. | Final CI artifact inventory, compile/link map, corresponding source and patches, recipient relink/build instructions, clean-host launch, and maintainer GPL/LGPL review. |
+| Default Windows playback | Pinned 16-DLL report and native notice inventory exist. | Exact linked components and build options, complete source/build recipes, CRT/runtime notices, recipient instructions, native application smoke and updater tests, and maintainer review. |
 | MinGW/compiler runtime | Signed package/source evidence and toolchain review exist. | GCC Runtime Library Exception applicability per object, winpthreads/MinGW CRT members, generated Unicode/Vulkan inputs, and file-specific notices. |
 | Linux system libmpv | The application uses the distribution's `libmpv.so.2`, not the macOS bundle. | Confirm target-distribution versions, linkage obligations, codec terms and actual CI binary dependencies. |
 | Intel oneAPI/AppImage | Historical inventory found five Intel runtime files and unsatisfied redistribution conditions. | **AppImage is discontinued and remains no-publish.** Do not rebuild it for this release or imply that old artifacts are cleared. |
@@ -78,7 +81,9 @@ missing dataset specification, and tag-compilation questions. In particular:
 - SigLIP 2's *CLIP the Bias* and *No Filter* references describe M4 and
   `globe`/`en`/`globe-tl` variants, while the PaLI datasheet records 2021–2022
   collection and a refreshable “stable version.” The exact checkpoint snapshot
-  remains unconfirmed. The external request is **draft, unsent**; see
+  remains unconfirmed. The former maintainer-review request is an **unused
+  historical draft**, not an active gate for that step; third-party evidence
+  questions remain independent. See
   `siglip-onnx/webli-external-review-request-2026-12-23.md` and
   `siglip-onnx/webli-evidence-extract.json`.
 - Danbooru's terms record an **uploader-to-Danbooru** grant, not a documented
@@ -107,23 +112,25 @@ README edit or a model-card label.
   manifest signatures and recipient restoration tests must be regenerated after
   the last content change.
 
-## 6. Required external sign-offs
+## 6. Required maintainer sign-offs
 
-- [ ] Qualified distribution/licence review of the exact final binaries and
+- [ ] Maintainer distribution/licence review of the exact final binaries and
       their third-party terms, codec patents and proprietary runtime terms.
 - [ ] Complete corresponding-source, notice and recipient build/relink packages
       for default macOS and Windows playback, with restoration evidence.
 - [ ] GCC exception, winpthreads/MinGW CRT and generated-input review.
-- [ ] Google/WebLI grantor, derivative-weight and jurisdiction review, including
-      an approved external request and a retained written response.
+- [ ] Maintainer Google/WebLI grantor, derivative-weight and jurisdiction
+      review; no external reviewer or written response **from the maintainer**
+      is required.
 - [ ] Written SmilingWolf/Danbooru chain-of-title confirmation for the exact WD
       ONNX and downstream recipients, or a maintainer-approved disable/replace
-      decision followed by qualified review.
-- [ ] Tag CSV compilation and any database-rights review.
+      decision. This third-party evidence question is independent of the
+      maintainer review-contact decision.
+- [ ] Maintainer tag CSV compilation and any database-rights review.
 - [ ] Separate treatment of earlier released artifacts.
 - [ ] Final native macOS/Windows artifact, clean-host, updater and recipient
       rebuild acceptance.
-- [ ] Reviewer, jurisdiction, date, decision and conditions recorded.
+- [ ] Maintainer decision, jurisdiction (if selected), date and conditions recorded.
 
 ## 7. Validation
 

@@ -2,10 +2,10 @@
   "review_date": "2026-12-22",
   "current_review_date": "2026-12-23",
   "current_distribution_review": "docs/distribution-review-2026-12-23.md",
-  "current_distribution_review_sha256": "d83d57f06b54a66769ee34ef32b7bc7d11256f88a95051ccbcef3eca43cc48ef",
+  "current_distribution_review_sha256": "2fbaf3c6c158a0df134494b1c3b948e72e5cd30424e0ee9e74d143b882c55b52",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
-  "current_model_review_sha256": "a9c5ed9c55e42e5975af3afabe23090f52d169dd555b369c65c65eebe6162f3a",
-  "status": "HOLD — engineering review; qualified legal/distribution sign-off not given",
+  "current_model_review_sha256": "7863e13a2bbc1b422b83651df807e278dcea3b0be962d1d5eb58e1115848e70b",
+  "status": "HOLD — maintainer-led engineering/distribution review; no legal clearance or release approval",
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
     "commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
@@ -94,7 +94,7 @@
   },
   "webli_review": {
     "packet": "docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md",
-    "packet_sha256": "21b88d4a29bf5749655c27187c5bca8158ababdefe2e9fb762b50387faddaf29",
+    "packet_sha256": "3eb1031eafdd8ad9e0a3a290749443c04bfffae9f4b16ccae842ba9ee7d5c3ed",
     "source_manifest": "docs/siglip-onnx/webli-review-sources/manifest.json",
     "source_manifest_sha256": "f1e6f60379ff3261557beb70126ea46af9faac0bd3fddc91d794122b07ae7e29",
     "evidence_extract": {
@@ -103,15 +103,26 @@
     },
     "external_request": {
       "file": "docs/siglip-onnx/webli-external-review-request-2026-12-23.md",
-      "sha256": "4b56b2c1eee8b2ced8ce22e115036088e3e9f586b0aeed9f61b43281c9c1f85a",
-      "status": "draft_unsent",
+      "sha256": "a14645330006b233ab91478c967615d0e028b8bab22bbeeef6faff83c0026cf1",
+      "status": "not_required_maintainer_decision",
+      "required": false,
       "sent": false,
-      "response": null
+      "response": null,
+      "note": "Unused historical draft for the maintainer review step. The maintainer states that they are the sole developer/reviewer/contact and no external reviewer or written response from the maintainer is required. Third-party rights and evidence questions remain independent."
+    },
+    "review_contact": {
+      "type": "maintainer",
+      "sole_developer": true,
+      "external_review_required": false,
+      "written_response_required": false,
+      "decision_date": "2026-12-23",
+      "note": "Maintainer-led review only; no external reviewer or written response from the maintainer is required. This process decision is not legal clearance, release approval, or a waiver of third-party rights/evidence questions."
     },
     "qualified_reviewer": null,
+    "external_review_required": false,
     "target_jurisdictions": [],
     "decision": null,
-    "status": "HOLD — external qualified review required; no legal clearance"
+    "status": "HOLD — maintainer-led review; no external reviewer/response from the maintainer is required; third-party evidence and final-artifact gates remain independent; no legal clearance"
   },
   "danbooru_terms": {
     "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",

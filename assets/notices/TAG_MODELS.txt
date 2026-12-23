@@ -64,13 +64,15 @@ The semantic vocabulary is an original 140-label AssetVault list authored
 labels.bin SHA-256:
   e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a
 
-DISTRIBUTION STATUS: the onnx-community converter is removed, but qualified
+DISTRIBUTION STATUS: the onnx-community converter is removed, but maintainer
 WebLI/Danbooru dataset and derived-model review remains open.
 See assets/tags/README.md, docs/siglip-onnx/README.md, and docs/licensing.md.
 The Google/WebLI grantor, Apache and jurisdiction packet is
 `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`; its raw primary
 sources are indexed by `docs/siglip-onnx/webli-review-sources/manifest.json`.
-No external reviewer, target jurisdiction, or approval decision is recorded.
+The maintainer is the sole reviewer/contact; no external reviewer or written
+response **from the maintainer** is required. No target jurisdiction or release
+approval decision is recorded. Third-party evidence questions remain independent.
 The Apache-2.0 text below is reproduced for the models whose model cards
 declare that licence; it is not a licence grant from dataset contributors.
 

@@ -111,7 +111,7 @@ exported models. The exporter fails if canonical or output hashes differ.
 Accordingly, the opaque converter question is closed, but no claim is made
 that WebLI's underlying images have been independently cleared. The canonical
 model licence, datasheet, paper, and this distinction are preserved for
-qualified review in `canonical-README.md`, `webli-paper.html`,
+maintainer review in `canonical-README.md`, `webli-paper.html`,
 `webli-review-sources/siglip2-paper.html`, `google-model-api.json`, and
 `big-vision-LICENSE`. The detailed grantor,
 Apache-notice and jurisdiction questions are in
@@ -119,11 +119,13 @@ Apache-notice and jurisdiction questions are in
 with raw primary sources indexed by
 [`webli-review-sources/manifest.json`](webli-review-sources/manifest.json).
 Normalized verbatim excerpts are in
-[`webli-evidence-extract.json`](webli-evidence-extract.json). The specific
-external questions are in the **unsent**
+[`webli-evidence-extract.json`](webli-evidence-extract.json). The former
+external questions are retained in the **unused historical draft**
 [`webli-external-review-request-2026-12-23.md`](webli-external-review-request-2026-12-23.md).
-No external reviewer, target jurisdiction, approval decision, request, or
-response is recorded.
+The maintainer is the sole developer/reviewer/contact; no external reviewer or
+written response **from the maintainer** is required. No target jurisdiction or
+release approval decision is recorded. Third-party rights and evidence
+questions remain independent.
 
 ## Danbooru evidence and limits
 
@@ -146,15 +148,15 @@ response is recorded.
 
 The raw model card, API metadata, Danbooru terms, and Danbooru's separate software
 licence are retained in `wd-README.md`, `wd-model-api.json`, `danbooru-terms.erb`, and
-`danbooru-LICENSE`. These sources are evidence for qualified review, not a
+`danbooru-LICENSE`. These sources are evidence for maintainer review, not a
 legal conclusion that all training images or derived weights are cleared.
 
 ## Status
 
 The **onnx-community conversion dependency is removed** and the reproduction
 path is tested. WebLI and Danbooru evidence is now explicit and packaged, but
-**qualified distribution review is still required**. This document is not
+**maintainer distribution review is still required**. This document is not
 legal advice or legal clearance. See the current
 [model evidence review](review-2026-12-23.md) and
 [distribution review](../distribution-review-2026-12-23.md) for current findings
-and open external approvals.
+and open maintainer distribution decisions.

@@ -109,7 +109,9 @@ class WebliReviewTests(unittest.TestCase):
         flat = ' '.join(text.split())
         for required in (
             'Status: HOLD', 'No target jurisdiction', 'Not recorded',
-            'No legal clearance is granted', 'Section 2', 'Section 3', 'Section 4',
+            'No legal clearance or release approval is granted',
+            'sole developer/reviewer/contact', 'unused historical draft',
+            'Section 2', 'Section 3', 'Section 4',
             'bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3',
             '5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d',
             '175e7c3bda1de44a747713629b9ef613258ef2fca202438e70ad611b4a014169',
@@ -125,7 +127,7 @@ class WebliReviewTests(unittest.TestCase):
                 continue
             self.assertTrue((PACKET.parent / target.split('#')[0]).exists(), target)
 
-    def test_verbatim_extract_and_unsent_request(self):
+    def test_verbatim_extract_and_maintainer_contact_decision(self):
         extract = load(EVIDENCE / 'webli-evidence-extract.json')
         self.assertIsNone(extract['exact_webli_snapshot'])
         self.assertIsNone(extract['external_confirmation'])
@@ -137,23 +139,33 @@ class WebliReviewTests(unittest.TestCase):
                 self.assertIn(excerpt['text'], text, (path, excerpt['location']))
         request = (EVIDENCE / 'webli-external-review-request-2026-12-23.md').read_text(encoding='utf-8')
         flat = ' '.join(request.split())
-        for required in ('DRAFT, UNSENT', 'No request has been sent', 'exact WebLI snapshot',
-                         'globe', 'CLIP the Bias', 'No Filter', 'Not sent',
-                         'No external confirmation or legal clearance exists'):
+        for required in ('UNUSED HISTORICAL DRAFT', 'no external reviewer or written response',
+                         'from the maintainer', 'No request has been sent',
+                         'no response from the maintainer is required',
+                         'exact WebLI snapshot', 'globe', 'CLIP the Bias', 'No Filter',
+                         'Not sent — not required',
+                         'No external confirmation, legal clearance, or release approval exists'):
             self.assertIn(required, flat)
         review = load(EVIDENCE / 'source-pins.json')['webli_review']
         self.assertEqual(review['evidence_extract']['sha256'], sha256(EVIDENCE / 'webli-evidence-extract.json'))
         self.assertEqual(review['external_request']['sha256'], sha256(EVIDENCE / 'webli-external-review-request-2026-12-23.md'))
-        self.assertEqual(review['external_request']['status'], 'draft_unsent')
+        self.assertEqual(review['external_request']['status'], 'not_required_maintainer_decision')
+        self.assertFalse(review['external_request']['required'])
         self.assertFalse(review['external_request']['sent'])
         self.assertIsNone(review['external_request']['response'])
+        self.assertEqual(review['review_contact']['type'], 'maintainer')
+        self.assertTrue(review['review_contact']['sole_developer'])
+        self.assertFalse(review['review_contact']['external_review_required'])
+        self.assertFalse(review['review_contact']['written_response_required'])
+        self.assertFalse(review['external_review_required'])
 
     def test_model_notice_and_approval_pins(self):
         pins = load(EVIDENCE / 'source-pins.json')
         review = pins['webli_review']
         self.assertEqual(review['packet_sha256'], sha256(PACKET))
         self.assertEqual(review['source_manifest_sha256'], sha256(SOURCES / 'manifest.json'))
-        self.assertIsNone(review['qualified_reviewer'])
+        self.assertIsNone(review['qualified_reviewer'])  # no independent external reviewer
+        self.assertEqual(review['review_contact']['type'], 'maintainer')
         self.assertEqual(review['target_jurisdictions'], [])
         self.assertIsNone(review['decision'])
         self.assertIn('HOLD', review['status'])

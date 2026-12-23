@@ -25,8 +25,12 @@ validation scripts, `docs/siglip-onnx/export-manifest.json`,
 `docs/siglip-onnx/big-vision-source-notices.txt`,
 `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`,
 `docs/siglip-onnx/webli-review-sources/manifest.json` with its raw primary
-sources, `docs/siglip-onnx/webli-evidence-extract.json`, and the **unsent**
-`docs/siglip-onnx/webli-external-review-request-2026-12-23.md`.
+sources, `docs/siglip-onnx/webli-evidence-extract.json`, and the **unused
+historical draft** `docs/siglip-onnx/webli-external-review-request-2026-12-23.md`.
+The maintainer is the sole reviewer/contact; no external reviewer or written
+response **from the maintainer** is required, and the draft is not an active
+approval gate for that step. Third-party rights and evidence questions remain
+independent.
 
 These archives are provided for convenience and reproducibility. MIT does not
 impose GPL corresponding-source obligations; third-party components may have
@@ -35,6 +39,6 @@ AssetVault's MIT licence.
 
 **Release status: source-package candidate.** This file does not assert that
 source delivery, generated-input recovery, third-party notices, model/image
-provenance or qualified distribution review is complete. Do not publish a
+provenance or maintainer distribution review is complete. Do not publish a
 release until those gates are satisfied and this status is updated for the
 exact release artifacts.

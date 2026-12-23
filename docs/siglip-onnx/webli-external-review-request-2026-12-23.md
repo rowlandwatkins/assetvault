@@ -1,14 +1,17 @@
-# Google / WebLI external review request — DRAFT, UNSENT
+# Google / WebLI external review request — UNUSED HISTORICAL DRAFT
 
-**Status: draft only. No request has been sent, no response has been received,
-and no approval has been given.** This document is prepared for maintainer
-review before any external communication. It is not legal advice, a legal
-opinion, or a representation that Google, a dataset owner, or a qualified
-reviewer has accepted any proposition.
+> **Maintainer decision — 2026-12-23: no external reviewer or written response
+> from the maintainer is required.** The maintainer is the sole
+> developer/reviewer/contact. This document is retained only as an unused
+> historical draft for that review step, not as an active release gate. Do not
+> send it unless the maintainer later changes that decision. This does not
+> waive any third-party rights, permissions, or evidence questions.
 
-Do not send this request until the maintainer selects the recipient and
-completes the factual distribution details in section 4. Use an official
-project or institutional contact channel; no personal email addresses are
+**Status: unused draft for the maintainer review step. No request has been
+sent, no response from the maintainer is required, and no approval has been
+given.** The historical questions below are not legal
+advice, a legal opinion, or a representation that Google, a dataset owner, or
+any reviewer has accepted any proposition. No personal email addresses are
 included here.
 
 ## 1. Exact materials to provide
@@ -97,7 +100,7 @@ Please confirm in writing, for the exact checkpoint identified above:
 7. An official contact and a dated written response that can be retained with
    the release evidence.
 
-## 4. Facts the maintainer must supply before sending
+## 4. Historical facts to supply only if external review is later requested
 
 - Training and export locations, if known; do not guess them.
 - Intended distribution territories and recipient categories.
@@ -107,16 +110,17 @@ Please confirm in writing, for the exact checkpoint identified above:
 - Selected qualified reviewer and official Google/WebLI contact channel.
 - The maintainer's requested decision deadline and permitted follow-up contact.
 
-## 5. Response record — currently empty
+## 5. Response record — not required under the maintainer's decision
 
 | Item | Record |
 |---|---|
-| Qualified reviewer / organisation | **Not selected** |
-| Google/WebLI respondent / official channel | **Not selected** |
-| Request sent date | **Not sent** |
-| Response received date | **None** |
+| Reviewer / contact | **Maintainer — sole developer/reviewer/contact** |
+| Google/WebLI respondent / official channel | **Not contacted — no maintainer response required; third-party questions remain independent** |
+| Maintainer review request sent date | **Not sent — not required** |
+| Maintainer review response received date | **Not required from the maintainer** |
 | Jurisdictions reviewed | **None selected** |
 | Decision and conditions | **HOLD / no approval** |
 | Evidence reference for response | **None** |
 
-**This draft is unsent. No external confirmation or legal clearance exists.**
+**This unused draft is not an active gate. No external confirmation, legal
+clearance, or release approval exists.**

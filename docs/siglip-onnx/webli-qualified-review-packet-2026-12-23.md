@@ -1,14 +1,17 @@
-# Google / WebLI item 1 — qualified-review packet
+# Google / WebLI item 1 — maintainer distribution-review packet
 
-**Status: HOLD — engineering packet complete; qualified legal acceptance is not given.**
+**Status: HOLD — engineering packet complete; maintainer-led review, with no legal clearance or release approval.**
 
 This packet supports review of Google's authority to license the exact SigLIP
 weights, Apache-2.0 notice compliance, and jurisdiction-specific training-data
 questions. It is not legal advice, a legal opinion, or a determination that
 training, conversion, distribution, or recipient use is lawful. **No target
-jurisdiction, reviewer, decision, or approval date has been selected or
-recorded.** The matrix below is issue-spotting for a qualified reviewer, not a
-substitute for that reviewer.
+jurisdiction, release decision, or approval date has been selected or
+recorded.** The maintainer is the sole developer/reviewer/contact and has
+determined that no external reviewer or written response **from the
+maintainer** is required. Third-party rights and evidence questions remain
+independent. The matrix below is issue-spotting for maintainer review and any
+adviser the maintainer chooses, not a legal conclusion.
 
 The raw primary sources and their exact hashes are indexed in
 [`webli-review-sources/manifest.json`](webli-review-sources/manifest.json).
@@ -53,7 +56,8 @@ The canonical model card separately identifies SigLIP 2 paper
 useful WebLI dataset evidence, but must not be substituted for the SigLIP 2
 paper or treated as proof of the exact WebLI release used for this checkpoint.
 **The exact WebLI snapshot, filtering release, and applicable terms remain
-unconfirmed and require Google/dataset-owner evidence or qualified review.**
+unconfirmed and require maintainer review and any evidence the maintainer
+chooses to obtain.**
 
 ### Filtering and datasheet facts requiring confirmation
 
@@ -114,7 +118,7 @@ distribution locations, recipient locations, and the places where rights are
 asserted must be established before applying this matrix. The linked files are
 evidence copies; their hashes are verified by `scripts/test-webli-review.py`.
 
-| Jurisdiction | Primary source retained | Issues for qualified review |
+| Jurisdiction | Primary source retained | Issues for maintainer review |
 |---|---|---|
 | United States | [17 U.S.C. §107, official GPO 2024 text](webli-review-sources/us-17-usc-107.html), SHA-256 `5e8ab99889bfbdbec8afc745765f401dd5cbaa5637d0119243c41a5d7a1fe3f3`; [U.S. Copyright Office Fair Use Index](webli-review-sources/us-copyright-office-fair-use.html), SHA-256 `98c5d79ac8b77b4b8c5daaf73be10608d860c4953d095fdec580a88c0a97c9f3`. | Apply all four factors: purpose/character including commercial versus transformative use, nature of the works, amount and substantiality, and market effect. Fair use is fact-specific; commercial status is not automatically disqualifying, and transformative use is not automatically sufficient. Assess training separately from commercial export/distribution and any substitution for image markets. |
 | European Union | [Directive (EU) 2019/790 Article 3](webli-review-sources/eu-2019-790-article-3.html), SHA-256 `65f9de5d133b8a741aec69f163ad29f928a5c996b0f29cc7c0b1ec944e97fd4f`; [Article 4](webli-review-sources/eu-2019-790-article-4.html), SHA-256 `62cecd9370001fe8e6a2065a2adfb0b46a2f29af5a7926ea105fb9c4d6c438ba`. | Article 3 addresses reproductions/extractions by research organisations and cultural heritage institutions for scientific research with lawful access and secure retention. Article 4 provides a general TDM exception unless rightholders expressly reserve use appropriately, including machine-readable means online. Determine whether Google's activity qualifies, whether any reservation applies, and whether later commercial distribution is separately restricted. These are UK-hosted EU texts, not a claimed fresh EUR-Lex retrieval; counsel should obtain the applicable EU version and national implementation. |
@@ -144,7 +148,7 @@ Do not claim that the weights contain no training images or that they are
 necessarily non-infringing. If counsel requires technical evidence, define and
 review an appropriate study rather than inferring it from model hashes.
 
-## 6. Questions for the qualified reviewer
+## 6. Questions for the maintainer's distribution review
 
 1. Which jurisdictions govern training, conversion, distribution, and recipient
    use, and what facts establish those connections?
@@ -162,16 +166,17 @@ review an appropriate study rather than inferring it from model hashes.
 7. Are earlier released artifacts covered, or do they need separate notices or
    restrictions?
 
-The specific questions and requested written responses are collected in
+The former external request is retained as an **unused historical draft** in
 [`webli-external-review-request-2026-12-23.md`](webli-external-review-request-2026-12-23.md).
-It is **DRAFT, UNSENT**: no request has been sent and no response has been
-received.
+It is not an active gate for the maintainer review step: the maintainer has
+determined that no external reviewer or written response **from the maintainer**
+is required. Third-party evidence questions remain independent.
 
-## 7. External approval record — pending
+## 7. Review and approval record — maintainer-led / pending
 
 | Reviewer / organisation | Jurisdiction(s) | Review date | Decision | Conditions / evidence reference |
 |---|---|---|---|---|
-| **Not recorded** | **Not selected** | **Not recorded** | **HOLD / no approval** | Qualified review required |
+| **Maintainer — sole developer/reviewer/contact** | **Not selected** | **Not recorded** | **HOLD / no release approval** | External correspondence not required; substantive gates remain |
 
 - [ ] Governing jurisdictions and connecting facts established.
 - [ ] Grantor authority and exact Source/Object scope accepted.
@@ -179,9 +184,10 @@ received.
 - [ ] Training and distribution analyzed separately in each relevant
       jurisdiction.
 - [ ] Any required Google/dataset confirmation obtained.
-- [ ] External request sent through an approved official channel and response retained.
+- [x] Maintainer confirmed no external reviewer or written response **from the maintainer** is required (process only, not legal clearance or a third-party waiver).
 - [ ] Exact final native packages and durable source access accepted.
 - [ ] Reviewer, jurisdiction, date, decision, and conditions recorded.
 
-**Item 1 engineering packet is complete. Qualified legal acceptance and release
-remain open. No legal clearance is granted.**
+**Item 1 engineering packet is complete. Substantive distribution questions and
+release remain open for maintainer review. No legal clearance or release
+approval is granted.**
