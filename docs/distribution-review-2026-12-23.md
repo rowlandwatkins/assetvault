@@ -75,6 +75,12 @@ missing dataset specification, and tag-compilation questions. In particular:
   The separately pinned SigLIP 2 paper describes WebLI training but does not
   identify the exact dataset snapshot or grant rights in derivative weights.
   See `siglip-onnx/webli-qualified-review-packet-2026-12-23.md`.
+- SigLIP 2's *CLIP the Bias* and *No Filter* references describe M4 and
+  `globe`/`en`/`globe-tl` variants, while the PaLI datasheet records 2021–2022
+  collection and a refreshable “stable version.” The exact checkpoint snapshot
+  remains unconfirmed. The external request is **draft, unsent**; see
+  `siglip-onnx/webli-external-review-request-2026-12-23.md` and
+  `siglip-onnx/webli-evidence-extract.json`.
 - Danbooru's terms record an **uploader-to-Danbooru** grant, not a documented
   direct sublicense to AssetVault or its recipients.
 - `datasets/aibooru.json` is absent from the reviewed training branches and the
@@ -108,7 +114,8 @@ README edit or a model-card label.
 - [ ] Complete corresponding-source, notice and recipient build/relink packages
       for default macOS and Windows playback, with restoration evidence.
 - [ ] GCC exception, winpthreads/MinGW CRT and generated-input review.
-- [ ] Google/WebLI grantor, derivative-weight and jurisdiction review.
+- [ ] Google/WebLI grantor, derivative-weight and jurisdiction review, including
+      an approved external request and a retained written response.
 - [ ] Written SmilingWolf/Danbooru chain-of-title confirmation for the exact WD
       ONNX and downstream recipients, or a maintainer-approved disable/replace
       decision followed by qualified review.
@@ -124,9 +131,9 @@ README edit or a model-card label.
   passed MIT licence, model-hash, modification/attribution notice and normalized
   source-offer link checks. The builder-only text model was absent as intended.
 - Both deterministic source archive pairs matched byte-for-byte. Extracted
-  archives passed all **4 WebLI**, 7 guide-provenance and 10 candidate-packaging
+  archives passed all **5 WebLI**, 7 guide-provenance and 10 candidate-packaging
   tests, and both regenerated every native notice and inventory byte-identically.
-- All **574 macOS `SHA256SUMS` entries** passed. No `provenance/upstream/*`
+- All **580 macOS `SHA256SUMS` entries** passed. No `provenance/upstream/*`
   paths remain, and the new review/raw-card/source-notice/primary-source files
   are present.
 - Full Rust suite: **343 passed, 0 failed, 4 ignored**. Clippy with warnings

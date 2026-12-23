@@ -98,6 +98,15 @@ exported models. The exporter fails if canonical or output hashes differ.
   training recipe but does not pin the exact dataset snapshot or grant rights in
   images or derivative weights. See `webli-review-sources/siglip2-paper.html`
   and `webli-review-sources/siglip2-abs.html`.
+- SigLIP 2's filtering references are *CLIP the Bias* (M4, 2403.04547v1) and
+  *No Filter* (2405.13777v3), which describes `globe`, `en`, and `globe-tl`
+  WebLI subsets. Both display arXiv's perpetual non-exclusive licence, not CC
+  BY. These methods and variants do not identify the checkpoint's exact
+  filtering release.
+- The PaLI datasheet records **2021–2022** collection, **no ethical review**,
+  likely offensive web-collected content, and a “stable version” subject to
+  refresh. Its distribution answer does not establish the terms or snapshot for
+  the pinned SigLIP 2 checkpoint.
 
 Accordingly, the opaque converter question is closed, but no claim is made
 that WebLI's underlying images have been independently cleared. The canonical
@@ -109,7 +118,12 @@ Apache-notice and jurisdiction questions are in
 [`webli-qualified-review-packet-2026-12-23.md`](webli-qualified-review-packet-2026-12-23.md),
 with raw primary sources indexed by
 [`webli-review-sources/manifest.json`](webli-review-sources/manifest.json).
-No external reviewer, target jurisdiction, or approval decision is recorded.
+Normalized verbatim excerpts are in
+[`webli-evidence-extract.json`](webli-evidence-extract.json). The specific
+external questions are in the **unsent**
+[`webli-external-review-request-2026-12-23.md`](webli-external-review-request-2026-12-23.md).
+No external reviewer, target jurisdiction, approval decision, request, or
+response is recorded.
 
 ## Danbooru evidence and limits
 

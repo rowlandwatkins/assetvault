@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import unittest
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,11 +23,29 @@ def load(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+class TextExtract(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def source_text(path):
+    raw = path.read_text(encoding='utf-8')
+    if path.suffix == '.html':
+        parser = TextExtract()
+        parser.feed(raw)
+        raw = ' '.join(parser.parts)
+    return ' '.join(raw.split())
+
+
 class WebliReviewTests(unittest.TestCase):
     def test_manifest_is_complete_and_byte_pinned(self):
         manifest = load(SOURCES / 'manifest.json')
         records = manifest['sources']
-        self.assertEqual(len(records), 12)
+        self.assertEqual(len(records), 16)
         self.assertEqual(len({record['file'] for record in records}), len(records))
         expected = {record['file'] for record in records} | {'manifest.json'}
         actual = {path.name for path in SOURCES.iterdir() if path.is_file()}
@@ -96,6 +115,8 @@ class WebliReviewTests(unittest.TestCase):
             '175e7c3bda1de44a747713629b9ef613258ef2fca202438e70ad611b4a014169',
             'webli-review-sources/manifest.json', 'maintainer authorship is an',
             'siglip2-paper.html', 'pali-webli-paper.html', 'exact WebLI snapshot',
+            'webli-evidence-extract.json', 'webli-external-review-request-2026-12-23.md',
+            '2021–2022', 'CLIP the Bias', 'No Filter',
         ):
             self.assertIn(required, flat)
         self.assertNotIn('co-authored', text.lower())
@@ -103,6 +124,29 @@ class WebliReviewTests(unittest.TestCase):
             if '://' in target or target.startswith('#'):
                 continue
             self.assertTrue((PACKET.parent / target.split('#')[0]).exists(), target)
+
+    def test_verbatim_extract_and_unsent_request(self):
+        extract = load(EVIDENCE / 'webli-evidence-extract.json')
+        self.assertIsNone(extract['exact_webli_snapshot'])
+        self.assertIsNone(extract['external_confirmation'])
+        for record in extract['records']:
+            path = EVIDENCE / record['file']
+            self.assertEqual(sha256(path), record['sha256'], path)
+            text = source_text(path)
+            for excerpt in record['excerpts']:
+                self.assertIn(excerpt['text'], text, (path, excerpt['location']))
+        request = (EVIDENCE / 'webli-external-review-request-2026-12-23.md').read_text(encoding='utf-8')
+        flat = ' '.join(request.split())
+        for required in ('DRAFT, UNSENT', 'No request has been sent', 'exact WebLI snapshot',
+                         'globe', 'CLIP the Bias', 'No Filter', 'Not sent',
+                         'No external confirmation or legal clearance exists'):
+            self.assertIn(required, flat)
+        review = load(EVIDENCE / 'source-pins.json')['webli_review']
+        self.assertEqual(review['evidence_extract']['sha256'], sha256(EVIDENCE / 'webli-evidence-extract.json'))
+        self.assertEqual(review['external_request']['sha256'], sha256(EVIDENCE / 'webli-external-review-request-2026-12-23.md'))
+        self.assertEqual(review['external_request']['status'], 'draft_unsent')
+        self.assertFalse(review['external_request']['sent'])
+        self.assertIsNone(review['external_request']['response'])
 
     def test_model_notice_and_approval_pins(self):
         pins = load(EVIDENCE / 'source-pins.json')
@@ -119,6 +163,13 @@ class WebliReviewTests(unittest.TestCase):
         self.assertEqual(pins['siglip2_paper']['html_sha256'], sha256(SOURCES / 'siglip2-paper.html'))
         self.assertEqual(pins['siglip2_paper']['abstract_sha256'], sha256(SOURCES / 'siglip2-abs.html'))
         self.assertIsNone(pins['siglip2_paper']['exact_dataset_release'])
+        references = pins['siglip2_paper']['filtering_references']
+        self.assertEqual(len(references), 2)
+        for reference in references:
+            self.assertEqual(reference['html_sha256'], sha256(EVIDENCE / reference['html_file']))
+            self.assertEqual(reference['abstract_sha256'], sha256(EVIDENCE / reference['abstract_file']))
+            self.assertEqual(reference['license'], 'arXiv.org perpetual non-exclusive license')
+            self.assertIsNone(reference['exact_checkpoint_subset'])
         self.assertEqual(pins['dataset_research']['gwern_2021_structured_license'], 'CC0-1.0')
         self.assertNotIn(' gwern_2021_structured_license', pins['dataset_research'])
         export = load(EVIDENCE / 'export-manifest.json')

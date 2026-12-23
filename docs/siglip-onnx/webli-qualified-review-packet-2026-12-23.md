@@ -55,6 +55,22 @@ paper or treated as proof of the exact WebLI release used for this checkpoint.
 **The exact WebLI snapshot, filtering release, and applicable terms remain
 unconfirmed and require Google/dataset-owner evidence or qualified review.**
 
+### Filtering and datasheet facts requiring confirmation
+
+- SigLIP 2 reference [2] is *CLIP the Bias: How Useful is Balancing Data in
+  Multimodal Learning?* (arXiv `2403.04547v1`), including Multi-Modal Moment
+  Matching (M4). Reference [49] is *No Filter* (arXiv `2405.13777v3`), which
+  describes WebLI `globe`, `en`, and `globe-tl` subsets and quality filters.
+  Both papers display arXiv's perpetual non-exclusive licence, not CC BY.
+- The earlier PaLI datasheet records collection during **2021–2022**, **no
+  ethical review process**, likely offensive/web-collected content, and a
+  “stable version” that will be refreshed. Its distribution answer is **No**.
+  These statements do not establish the snapshot or terms for the pinned 2025
+  SigLIP 2 checkpoint.
+- Normalized verbatim excerpts and locations are indexed in
+  [`webli-evidence-extract.json`](webli-evidence-extract.json). The additional
+  papers and abstract/version records are pinned in the source manifest.
+
 ## 3. Apache-2.0 review questions
 
 ### Section 2 — copyright grant
@@ -146,6 +162,11 @@ review an appropriate study rather than inferring it from model hashes.
 7. Are earlier released artifacts covered, or do they need separate notices or
    restrictions?
 
+The specific questions and requested written responses are collected in
+[`webli-external-review-request-2026-12-23.md`](webli-external-review-request-2026-12-23.md).
+It is **DRAFT, UNSENT**: no request has been sent and no response has been
+received.
+
 ## 7. External approval record — pending
 
 | Reviewer / organisation | Jurisdiction(s) | Review date | Decision | Conditions / evidence reference |
@@ -158,6 +179,7 @@ review an appropriate study rather than inferring it from model hashes.
 - [ ] Training and distribution analyzed separately in each relevant
       jurisdiction.
 - [ ] Any required Google/dataset confirmation obtained.
+- [ ] External request sent through an approved official channel and response retained.
 - [ ] Exact final native packages and durable source access accepted.
 - [ ] Reviewer, jurisdiction, date, decision, and conditions recorded.
 

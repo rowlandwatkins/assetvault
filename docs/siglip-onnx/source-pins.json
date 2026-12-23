@@ -2,9 +2,9 @@
   "review_date": "2026-12-22",
   "current_review_date": "2026-12-23",
   "current_distribution_review": "docs/distribution-review-2026-12-23.md",
-  "current_distribution_review_sha256": "79e2d8dc9383b0cb75a30a855854844e9dfcf22abfde6872851057a1cbbf095b",
+  "current_distribution_review_sha256": "d83d57f06b54a66769ee34ef32b7bc7d11256f88a95051ccbcef3eca43cc48ef",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
-  "current_model_review_sha256": "7f0857633f070ff8c72fd9a17279e07ead349de8afd38a51b88bb2ff7b0118c1",
+  "current_model_review_sha256": "a9c5ed9c55e42e5975af3afabe23090f52d169dd555b369c65c65eebe6162f3a",
   "status": "HOLD — engineering review; qualified legal/distribution sign-off not given",
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
@@ -55,6 +55,30 @@
     "abstract_sha256": "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8",
     "paper_license": "CC BY 4.0",
     "training_data_statement": "Section 2.1 describes WebLI as 10 billion images and 12 billion alt-texts across 109 languages, with a 90% English/10% non-English mixture and filtering.",
+    "filtering_references": [
+      {
+        "id": "[2]",
+        "title": "CLIP the Bias: How Useful is Balancing Data in Multimodal Learning?",
+        "arxiv": "2403.04547v1",
+        "html_file": "webli-review-sources/clip-the-bias.html",
+        "html_sha256": "d267fb5c440f774387ec2490f84bcdeb07451e301d681f6e2b6bc1119865161d",
+        "abstract_file": "webli-review-sources/clip-the-bias-abs.html",
+        "abstract_sha256": "e67e76b6af25459ce5ab2a9cbac29b9c2e171f7f84fc2b71a05087a06f507daa",
+        "license": "arXiv.org perpetual non-exclusive license",
+        "exact_checkpoint_subset": null
+      },
+      {
+        "id": "[49]",
+        "title": "No Filter: Cultural and Socioeconomic Diversity in Contrastive Vision-Language Models",
+        "arxiv": "2405.13777v3",
+        "html_file": "webli-review-sources/no-filter.html",
+        "html_sha256": "662d935d1d2370c82c4587b46edf81d1030d08805557977d9f03c2ac26e0310b",
+        "abstract_file": "webli-review-sources/no-filter-abs.html",
+        "abstract_sha256": "71256d8a1e1390d888b99f00877833c7094e7ea8af180a32342feaee6865f088",
+        "license": "arXiv.org perpetual non-exclusive license",
+        "exact_checkpoint_subset": null
+      }
+    ],
     "exact_dataset_release": null
   },
   "big_vision_license": {
@@ -70,9 +94,20 @@
   },
   "webli_review": {
     "packet": "docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md",
-    "packet_sha256": "1db4bc6adbdc834bed9b285b569dea0760bf9455c433f4f715760917cc739e8b",
+    "packet_sha256": "21b88d4a29bf5749655c27187c5bca8158ababdefe2e9fb762b50387faddaf29",
     "source_manifest": "docs/siglip-onnx/webli-review-sources/manifest.json",
-    "source_manifest_sha256": "2e6130318afdf3c1c69122065e964d1b0f0dff95a94be47974647a4093629d04",
+    "source_manifest_sha256": "f1e6f60379ff3261557beb70126ea46af9faac0bd3fddc91d794122b07ae7e29",
+    "evidence_extract": {
+      "file": "docs/siglip-onnx/webli-evidence-extract.json",
+      "sha256": "3d9811389a339b4fc7e4e78186d8343b2446bc21bca991e0f6204f6cbff8d8b5"
+    },
+    "external_request": {
+      "file": "docs/siglip-onnx/webli-external-review-request-2026-12-23.md",
+      "sha256": "4b56b2c1eee8b2ced8ce22e115036088e3e9f586b0aeed9f61b43281c9c1f85a",
+      "status": "draft_unsent",
+      "sent": false,
+      "response": null
+    },
     "qualified_reviewer": null,
     "target_jurisdictions": [],
     "decision": null,

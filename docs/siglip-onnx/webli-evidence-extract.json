@@ -1,0 +1,59 @@
+{
+  "review_date": "2026-12-23",
+  "status": "Normalized verbatim evidence excerpts for qualified review; not legal conclusions or clearance",
+  "extract_method": "HTML tags are removed and whitespace is normalized; each excerpt must occur as a substring of the identified source text.",
+  "exact_webli_snapshot": null,
+  "external_confirmation": null,
+  "records": [
+    {
+      "file": "canonical-README.md",
+      "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad",
+      "excerpts": [
+        {"location": "YAML front matter", "text": "license: apache-2.0"},
+        {"location": "Training data", "text": "SigLIP 2 is pre-trained on the WebLI dataset"},
+        {"location": "SigLIP 2 citation", "text": "https://arxiv.org/abs/2502.14786"}
+      ]
+    },
+    {
+      "file": "webli-review-sources/siglip2-paper.html",
+      "sha256": "59d3a85238e3a46dc4e65f7e5f8dfef68e1f4d31d1edb2fbdfb2b6a00cb7f737",
+      "excerpts": [
+        {"location": "Section 2.1", "text": "We use the WebLI dataset"},
+        {"location": "Section 2.1", "text": "10 billion images and 12 billion alt-texts covering 109 languages"},
+        {"location": "Section 2.1", "text": "90% of the training image-text pairs is sourced from English web pages, and the remaining 10% from non-English web pages"},
+        {"location": "Reference [2]", "text": "Clip the bias: How useful is balancing data in multimodal learning?"},
+        {"location": "Reference [49]", "text": "No filter: Cultural and socioeconomic diversity"},
+        {"location": "arXiv licence box", "text": "License: CC BY 4.0"}
+      ]
+    },
+    {
+      "file": "webli-review-sources/pali-webli-paper.html",
+      "sha256": "d598d2c29a234e63b89a430c25ccd3a12b2ea74ea0ea79846226c8b955fc635d",
+      "excerpts": [
+        {"location": "Appendix G, Collection Process", "text": "Over what timeframe was the data collected? 2021-2022"},
+        {"location": "Appendix G, Collection Process", "text": "Were any ethical review processes conducted? No."},
+        {"location": "Appendix G, Uses", "text": "The dataset is in a stable version and will be refreshed in the future to follow data policies."},
+        {"location": "Appendix G, Distribution", "text": "Will the dataset be distributed to third parties outside of the entity (e.g., company, institution, organization) on behalf of which the dataset was created? No."},
+        {"location": "Appendix G, Composition", "text": "The dataset likely contains data that might be considered offensive, insulting or threatening as the data is collected from the web."}
+      ]
+    },
+    {
+      "file": "webli-review-sources/clip-the-bias.html",
+      "sha256": "d267fb5c440f774387ec2490f84bcdeb07451e301d681f6e2b6bc1119865161d",
+      "excerpts": [
+        {"location": "Abstract / Section 5", "text": "Multi-Modal Moment Matching (M4)"},
+        {"location": "Training configuration", "text": "from the WebLI dataset"},
+        {"location": "arXiv licence box", "text": "License: arXiv.org perpetual non-exclusive license"}
+      ]
+    },
+    {
+      "file": "webli-review-sources/no-filter.html",
+      "sha256": "662d935d1d2370c82c4587b46edf81d1030d08805557977d9f03c2ac26e0310b",
+      "excerpts": [
+        {"location": "Pretraining Data", "text": "We base our analysis on a range of models trained on different subsets of the WebLI dataset"},
+        {"location": "Pretraining Data", "text": "globe-tl"},
+        {"location": "arXiv licence box", "text": "License: arXiv.org perpetual non-exclusive license"}
+      ]
+    }
+  ]
+}

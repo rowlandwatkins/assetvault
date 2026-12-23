@@ -23,9 +23,10 @@ validation scripts, `docs/siglip-onnx/export-manifest.json`,
 `docs/siglip-onnx/review-2026-12-22.md`, `docs/distribution-review-2026-12-23.md`,
 `docs/siglip-onnx/review-2026-12-23.md`, `docs/siglip-onnx/wd-README.md`,
 `docs/siglip-onnx/big-vision-source-notices.txt`,
-`docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`, and
+`docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`,
 `docs/siglip-onnx/webli-review-sources/manifest.json` with its raw primary
-sources.
+sources, `docs/siglip-onnx/webli-evidence-extract.json`, and the **unsent**
+`docs/siglip-onnx/webli-external-review-request-2026-12-23.md`.
 
 These archives are provided for convenience and reproducibility. MIT does not
 impose GPL corresponding-source obligations; third-party components may have

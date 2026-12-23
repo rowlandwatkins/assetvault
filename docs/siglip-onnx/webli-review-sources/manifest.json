@@ -109,6 +109,42 @@
       "sha256": "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8",
       "role": "SigLIP 2 arXiv abstract/version and licence metadata",
       "notes": "Pins the v1 abstract, submission date and CC BY 4.0 metadata separately from the full HTML paper."
+    },
+    {
+      "file": "clip-the-bias.html",
+      "url": "https://arxiv.org/html/2403.04547v1",
+      "retrieved": "2026-12-23",
+      "bytes": 521392,
+      "sha256": "d267fb5c440f774387ec2490f84bcdeb07451e301d681f6e2b6bc1119865161d",
+      "role": "CLIP the Bias: How Useful is Balancing Data in Multimodal Learning? (ICLR 2024), arXiv 2403.04547v1",
+      "notes": "SigLIP 2 reference [2]. Describes Multi-Modal Moment Matching (M4) and experiments using WebLI. The HTML displays arXiv.org perpetual non-exclusive licence, not CC BY; this paper does not identify the exact SigLIP 2 checkpoint snapshot."
+    },
+    {
+      "file": "clip-the-bias-abs.html",
+      "url": "https://arxiv.org/abs/2403.04547v1",
+      "retrieved": "2026-12-23",
+      "bytes": 42589,
+      "sha256": "e67e76b6af25459ce5ab2a9cbac29b9c2e171f7f84fc2b71a05087a06f507daa",
+      "role": "CLIP the Bias arXiv v1 abstract and submission metadata",
+      "notes": "Pins the exact v1 abstract and 2024-03-07 submission metadata separately from the full HTML paper."
+    },
+    {
+      "file": "no-filter.html",
+      "url": "https://arxiv.org/html/2405.13777v3",
+      "retrieved": "2026-12-23",
+      "bytes": 283012,
+      "sha256": "662d935d1d2370c82c4587b46edf81d1030d08805557977d9f03c2ac26e0310b",
+      "role": "No Filter: Cultural and Socioeconomic Diversity in Contrastive Vision-Language Models, arXiv 2405.13777v3",
+      "notes": "SigLIP 2 reference [49]. Describes WebLI globe, en and globe-tl subsets and quality filters. The HTML displays arXiv.org perpetual non-exclusive licence, not CC BY; these variants do not prove which subset the pinned checkpoint used."
+    },
+    {
+      "file": "no-filter-abs.html",
+      "url": "https://arxiv.org/abs/2405.13777v3",
+      "retrieved": "2026-12-23",
+      "bytes": 41530,
+      "sha256": "71256d8a1e1390d888b99f00877833c7094e7ea8af180a32342feaee6865f088",
+      "role": "No Filter arXiv v3 abstract, revision and licence metadata",
+      "notes": "Pins v3, submitted 2024-05-22 and last revised 2024-10-23, separately from the full HTML paper."
     }
   ]
 }
