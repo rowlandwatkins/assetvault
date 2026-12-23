@@ -637,7 +637,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -4431,7 +4431,8 @@ impl PhotosApp {
         }
         let mut row_ix = 0usize;
         let mut heading_ix = 0usize;
-        let mut meta_section: Option<String> = None;
+        let mut sections = Vec::new();
+        let mut current_section: Option<(String, usize, bool)> = None;
         for entry in entries {
             match entry {
                 MetaEntry::Message(msg) => {
@@ -4449,46 +4450,17 @@ impl PhotosApp {
                     let ix = heading_ix;
                     let first = heading_ix == 0;
                     heading_ix += 1;
-                    let collapsed = self.collapsed_meta_sections.contains(&title);
-                    meta_section = Some(title.clone());
-                    let toggle = title.clone();
-                    meta_rows.push(
-                        div()
-                            .id(("meta-heading", ix))
-                            .w_full()
-                            .pt(px(if first { 0. } else { 8. }))
-                            .pb(px(2.))
-                            .rounded(px(4.))
-                            .cursor_pointer()
-                            .hover(|style| style.bg(cx.theme().secondary))
-                            .text_xs()
-                            .font_weight(gpui_kit::FontWeight::BOLD)
-                            .text_color(cx.theme().secondary_foreground)
-                            .on_click(cx.listener(move |app, _, _, cx| {
-                                if app.collapsed_meta_sections.contains(&toggle) {
-                                    app.collapsed_meta_sections.remove(&toggle);
-                                } else {
-                                    app.collapsed_meta_sections.insert(toggle.clone());
-                                }
-                                cx.notify();
-                            }))
-                            .child(
-                                h_flex()
-                                    .w_full()
-                                    .items_center()
-                                    .gap_2()
-                                    .child(div().w(px(12.)).child(if collapsed { "▸" } else { "▾" }))
-                                    .child(div().flex_1().min_w_0().child(title)),
-                            )
-                            .into_any_element(),
-                    );
+                    if let Some((previous_title, previous_ix, previous_first)) = current_section.take() {
+                        sections.push(inspector::MetaSection {
+                            title: previous_title,
+                            index: previous_ix,
+                            first: previous_first,
+                            rows: std::mem::take(&mut meta_rows),
+                        });
+                    }
+                    current_section = Some((title, ix, first));
                 }
                 MetaEntry::Row(label, value) => {
-                    if meta_section.as_ref().is_some_and(|section| {
-                        self.collapsed_meta_sections.contains(section)
-                    }) {
-                        continue;
-                    }
                     let ix = row_ix;
                     row_ix += 1;
                     if label == "Creator"
@@ -4621,6 +4593,18 @@ impl PhotosApp {
                     );
                 }
             }
+        }
+
+        if let Some((title, index, first)) = current_section.take() {
+            sections.push(inspector::MetaSection {
+                title,
+                index,
+                first,
+                rows: std::mem::take(&mut meta_rows),
+            });
+        }
+        for section in sections {
+            meta_rows.push(self.render_meta_section(section, window, cx));
         }
 
         let map_w = inspector_width as u32 - 24;

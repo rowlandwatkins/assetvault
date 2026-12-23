@@ -1,6 +1,102 @@
 //! Shared File tab. Never substitute thumbnail or downsampled preview dimensions.
 use super::{MetaEntry, ai_indicator, format_size, format_time, media};
 
+pub(crate) struct MetaSection {
+    pub title: String,
+    pub index: usize,
+    pub first: bool,
+    pub rows: Vec<gpui_kit::AnyElement>,
+}
+
+const SECTION_CHEVRON: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="M4.5 3 7.5 6 4.5 9" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
+
+fn chevron_angle(progress: f32) -> f32 {
+    progress.clamp(0., 1.) * std::f32::consts::FRAC_PI_2
+}
+
+impl super::PhotosApp {
+    pub(crate) fn render_meta_section(
+        &self,
+        section: MetaSection,
+        window: &mut super::Window,
+        cx: &mut super::Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        use super::*;
+        use gpui_kit::prelude::FluentBuilder as _;
+        let collapsed = self.collapsed_meta_sections.contains(&section.title);
+        let motion_id = gpui_kit::ElementId::from(("meta-section", section.index));
+        let progress = gpui_kit::base::spring(
+            motion_id.clone(),
+            if collapsed { 0. } else { 1. },
+            cx.theme().motion_tokens().spring_control,
+            window,
+            cx,
+        );
+        let toggle = section.title.clone();
+        let heading = div()
+            .id(("meta-heading", section.index))
+            .w_full()
+            .pt(px(if section.first { 0. } else { 8. }))
+            .pb(px(2.))
+            .rounded(px(4.))
+            .cursor_pointer()
+            .hover(|style| style.bg(cx.theme().secondary))
+            .text_xs()
+            .font_weight(gpui_kit::FontWeight::BOLD)
+            .text_color(cx.theme().secondary_foreground)
+            .aria_expanded(!collapsed)
+            .on_click(cx.listener(move |app, _, _, cx| {
+                if app.collapsed_meta_sections.contains(&toggle) {
+                    app.collapsed_meta_sections.remove(&toggle);
+                } else {
+                    app.collapsed_meta_sections.insert(toggle.clone());
+                }
+                cx.notify();
+            }))
+            .child(
+                h_flex()
+                    .w_full()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        gpui_kit::svg()
+                            .data(SECTION_CHEVRON)
+                            .with_transformation(gpui_kit::Transformation::rotate(
+                                gpui_kit::radians(chevron_angle(progress)),
+                            ))
+                            .w(px(12.))
+                            .h(px(12.))
+                            .text_color(cx.theme().muted_foreground),
+                    )
+                    .child(div().flex_1().min_w_0().child(section.title.clone())),
+            );
+        let content = v_flex().w_full().gap_2().children(section.rows);
+        v_flex()
+            .w_full()
+            .child(heading)
+            .child(
+                gpui_kit::component::collapsible::Collapsible::new()
+                    .motion_id(motion_id)
+                    .open(!collapsed)
+                    .opacity(progress)
+                    .when(collapsed && progress <= 0.001, |this| this.invisible())
+                    .content(content),
+            )
+            .into_any_element()
+    }
+}
+
+#[cfg(test)]
+mod section_tests {
+    #[test]
+    fn chevron_rotation_spans_right_to_down() {
+        assert_eq!(super::chevron_angle(0.), 0.);
+        assert_eq!(super::chevron_angle(0.5), std::f32::consts::FRAC_PI_4);
+        assert_eq!(super::chevron_angle(1.), std::f32::consts::FRAC_PI_2);
+        assert_eq!(super::chevron_angle(2.), std::f32::consts::FRAC_PI_2);
+    }
+}
+
 fn metadata_text(entries: &[MetaEntry]) -> String {
     let mut lines = Vec::new();
     for entry in entries {

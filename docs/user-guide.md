@@ -61,7 +61,7 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 
 With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF / Tags** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
 
-Select a metadata section heading to collapse or expand that section for the current app session. Metadata, Settings and Activity have independent scrollbars; Settings also keeps its Done/action footer visible.
+Select a metadata section heading or its chevron to collapse or expand that section for the current app session. The arrow rotates while the section’s height and opacity animate smoothly; Reduce Motion is respected, and headings expose their expanded state to accessibility clients. Metadata, Settings and Activity have independent scrollbars; Settings also keeps its Done/action footer visible.
 
 Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten.
 

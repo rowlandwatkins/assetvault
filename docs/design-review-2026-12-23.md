@@ -47,6 +47,15 @@ The local changes address the findings as follows:
 - **364 tests passed with 4 ignored**, including concurrent aggregation, byte progress, per-tab clearing, cancellation, active-run retention and stale-worker regressions. Linux and strict macOS clippy passed, and Windows GNU compile passed.
 - GPUI validation used a fresh 200-file synthetic library and a four-portrait ML scan. It verified live counters, an **about 1 min left** ETA, completed states, finished-job expansion, per-tab clearing, narrow/dark layouts, and cache-aware follow-up work limited to 10 HEIC metadata jobs. No public download was used; transfer-byte behavior is covered by direct registry tests rather than a live native transfer.
 
+### Properties section animation
+
+**Status: implemented and validated locally; maintainer review, push and release remain pending.**
+
+- Metadata headings now group their rows and use a shared spring for chevron rotation, measured height, and opacity. Title text stays stable while the arrow rotates and the section reveals or collapses.
+- Rows remain mounted during the transition, avoiding snapping. Fully collapsed content becomes invisible only at the endpoint, preserving measurement for reopening and keeping hidden rows out of the accessibility tree. Headings expose `aria-expanded`.
+- The spring honors the existing Reduce Motion policy. Rapid reversal and independent Dates, Metadata, and Storage state were verified with consecutive GPUI frames, including partial clipping/fading and final restored layouts.
+- **365 tests passed with 4 ignored**, including chevron angle coverage. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign. Reduce Motion was not toggled at the OS level during this review.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).
