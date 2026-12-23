@@ -1,0 +1,78 @@
+# AssetVault aesthetic and design review — 2026-12-23
+
+## Verdict
+
+AssetVault has a **coherent, credible desktop-tool aesthetic**: a quiet neutral canvas, blue selection accents, consistent cards and badges, clear source/metadata regions, and useful light and dark themes. The default 1200×800 layout presents browsing and inspection well. The main design weakness is **narrow-window space allocation**, followed by dense metadata and a few ambiguous status summaries.
+
+This is a visual and interaction review, not a security audit, a full accessibility certification, or a usability study with participants. Recommendations below are not implemented by this document.
+
+## Capture and coverage
+
+- **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).
+- Contact sheets: [complete set](../assets/design-review-2026-12-23/contact-00-all.jpg), [browser and metadata](../assets/design-review-2026-12-23/contact-01-browser.jpg), [formats and vaults](../assets/design-review-2026-12-23/contact-02-formats-vaults.jpg), [People](../assets/design-review-2026-12-23/contact-03-people.jpg), [AI Browser](../assets/design-review-2026-12-23/contact-04-ai.jpg), and [Library, Activity, Archive and responsive layouts](../assets/design-review-2026-12-23/contact-05-library-activity-responsive.jpg).
+- Captured on an Apple silicon Mac debug build from the v0.5.4 application commit `5aa36a2330fda556bd140814345f676374135d1cc2f7dbef0ce56e9af7e97085`, using `GPUI_KIT_DRIVER=stdin`. Standard 2400×1602 frames and variable-size responsive frames were fitted to 900×600 JPEGs.
+- All captures used scratch `HOME`/XDG directories, original synthetic images, encrypted demo vaults, a fictional loopback AI catalogue, and synthetic offline records. **No personal files, public downloads, screencapture, AppleScript, or CGEvent automation were used.**
+
+### Explicit limitations
+
+The following were **not** captured and are not silently treated as reviewed:
+
+- Native macOS Open/Save panels and the native About menu dialog. The GPUI driver captures the app window, not those native surfaces. The New Vault and Add Photos actions did not expose a capturable panel.
+- Populated Model Library and archive-destination selection. The Library root requires the native folder picker. The empty Library chooser and Archive review form are captured instead.
+- Windows and Linux rendering, native Windows dialogs, real downloads, destructive People remove/merge operations, and every dark-mode map/dialog. Dark mode was verified on the main grid, not asserted for every surface.
+- Real user data and a participant usability study. The People clusters are synthetic and should not be used to judge recognition quality.
+
+## What works well
+
+### Visual system and hierarchy
+
+- The three-region browser is easy to understand: sources on the left, media in the center, metadata on the right, and Activity/status along the bottom. Open/New, search, sort, and Display Options have consistent placement.
+- Neutral surfaces let the media lead. Blue selection rings, rounded cards, restrained dividers, and color-coded format badges form a consistent visual language in both themes ([overview](../assets/design-review-2026-12-23/01-overview.jpg), [dark mode](../assets/design-review-2026-12-23/25c-dark-mode.jpg)).
+- The gallery uses a quiet black backdrop, a useful filmstrip, clear zoom/fit controls, and File/EXIF/Tags tabs. The map adds a marker, scale, north indicator, attribution, Open in Maps, and Close rather than trapping the user ([gallery](../assets/design-review-2026-12-23/07b-viewer-inspector.jpg), [map](../assets/design-review-2026-12-23/10b-map-overlay.jpg)).
+- Empty states are specific and actionable: no search results, no videos, no people, no folder images, no activity, and the offline Library chooser all explain the next step instead of showing a blank panel.
+
+### Workflow clarity
+
+- AI Browser separates Discover/Library, Models/Images/Videos, filters, details, tags, and creator context. Tag Viewer and User Viewer retain **Back** and **Refresh**, which preserves orientation ([AI Browser](../assets/design-review-2026-12-23/contact-04-ai.jpg)).
+- People makes local processing and editing visible: empty state, completed clusters, person filter, gallery boxes, context menu, and inline rename are all understandable ([People](../assets/design-review-2026-12-23/contact-03-people.jpg)).
+- Archive review states SHA-256 requirements, metadata-only behavior, missing-file behavior, and the fact that archives are unencrypted. Start is correctly disabled until a library folder exists ([Archive review](../assets/design-review-2026-12-23/48-archive-model.jpg), [additive archive](../assets/design-review-2026-12-23/49-archive-add-missing.jpg)).
+- Hiding the inspector and then sources at 760 px substantially improves thumbnail size and filename readability ([inspector hidden](../assets/design-review-2026-12-23/52b-responsive-760-inspector-hidden.jpg), [both hidden](../assets/design-review-2026-12-23/52c-responsive-760-panels-hidden.jpg)).
+
+## Prioritized findings and recommendations
+
+| Priority | Finding and evidence | Recommendation |
+|---|---|---|
+| **P1 — narrow layout** | At 760 px, five columns + 160 px sources + 300 px inspector leave extremely small cards. Badges cover much of the image and filenames collapse to a few characters ([default](../assets/design-review-2026-12-23/52-responsive-760.jpg)). | Make responsiveness structural, not just manual. Collapse the inspector to an overlay below roughly 1000 px and sources below roughly 800 px; use 2–3 columns at the smallest widths or a list view. Hide secondary badges before hiding the image itself. The hidden-panel captures show the improvement. |
+| **P1 — metadata density** | Generation metadata, face-backend details, format counts, and settings helpers are small and extend below the fold ([AI details](../assets/design-review-2026-12-23/35-ai-details.jpg), [Image Browser settings](../assets/design-review-2026-12-23/06-settings-image-browser.jpg)). | Use collapsible groups, shorter helper text, stronger secondary-text contrast, sticky section headers and a persistent Done/action footer. Add a visible scroll fade or scrollbar affordance. Show the first few formats with a “more” expansion instead of pushing AI indicators off-screen. |
+| **P2 — Activity meaning** | Activity says `Completed · 34 photos · 0 face(s)` even though earlier captures contain faces ([Activity](../assets/design-review-2026-12-23/47d-activity-tags.jpg)). It is unclear whether zero means new, total, or failed detection. History also resets between sessions. | Separate **processed**, **new faces**, and **known faces**: for example, `34 scanned · 0 new · 18 known`. Label history **This session** and explain that it is not persistent. |
+| **P2 — long names and paths** | Filenames ellipsize heavily at narrow widths, and the long vault name approaches the sidebar edge ([portrait overview](../assets/design-review-2026-12-23/01b-portrait-overview.jpg), [760 px](../assets/design-review-2026-12-23/52-responsive-760.jpg)). | Offer two-line names, middle elision for paths, and full-name focus/hover pills. Let the sources pane become an overlay instead of permanently sacrificing grid width. Verify keyboard-focus equivalents to hover. |
+| **P2 — scroll and dialog affordance** | Guide sections and settings continue below the visible area, but the scroll affordance is subtle ([Guide](../assets/design-review-2026-12-23/24-user-guide.jpg), [Updates](../assets/design-review-2026-12-23/46b-settings-updates.jpg)). | Add scroll shadows or a visible scrollbar, sticky dialog actions, and clear section navigation. Keep primary actions visible without hiding the content that explains them. |
+| **P3 — badge density** | Format, AI, GPS, and HDR badges occupy much of a small thumbnail ([760 px](../assets/design-review-2026-12-23/52-responsive-760.jpg)). | Use compact icon-only badges at small sizes, prioritize AI/GPS/3D over routine format labels, and adapt badge visibility to available width. Preserve the existing manual display options. |
+| **P3 — People card copy** | `Unnamed person` and the combined count/edit hint wrap into dense two-line blocks ([People](../assets/design-review-2026-12-23/28-people-scanned.jpg)). | Put counts on one metadata line and the edit action in a separate hint or pencil tooltip. Evaluate naming and clustering with real data; the synthetic 16+2 grouping is a fixture limitation, not evidence of a visual defect. |
+| **P3 — map instructions** | The overlay’s coordinate/gesture line is long and small ([map](../assets/design-review-2026-12-23/10b-map-overlay.jpg)). | Split coordinates from gesture help, move shortcuts into a concise help popover, and retain scale, north, attribution, and Close at readable sizes. |
+
+## Responsive design detail
+
+The 900 px and 1600 px layouts remain coherent, and the wide grid uses available width rather than leaving a dead right column ([900 px](../assets/design-review-2026-12-23/51-responsive-900.jpg), [1600 px](../assets/design-review-2026-12-23/53-wide.jpg)). The problem is specifically the default narrow composition:
+
+1. **Default 760 px:** both panels remain open and the media becomes secondary to badges and metadata.
+2. **Inspector hidden:** cards and filenames immediately become more useful.
+3. **Both panels hidden:** the grid is comfortable, proving that overlay/drawer behavior is a better narrow-screen default than permanent regions.
+
+The best fix is therefore not simply “more columns.” It is **progressive disclosure**: preserve the three-pane layout when space permits, then convert metadata and sources to overlays as width decreases.
+
+## Accessibility and cross-platform follow-up
+
+- Recheck text contrast and hit targets at native size, especially muted helper text, small badges, checkbox rows, and filmstrip controls. This review does not claim WCAG conformance.
+- Verify visible keyboard focus, arrow navigation, Escape behavior, and focus return after every modal. Hover-only filenames need a keyboard/touch equivalent.
+- Repeat the capture and review on Windows and Linux before calling the design cross-platform. macOS alone does not establish native-menu, font, DPI, or window-manager consistency.
+- Manually review native Open/Save panels and About, then populate Model Library through the native picker. Those are coverage gaps in this capture process, not evidence that the screens are absent or broken.
+- Include dark map, dark gallery dialogs, and dark archive/settings screens in the next pass.
+
+## Suggested order of work
+
+1. Fix narrow-window panel behavior and badge density first.
+2. Clarify Activity counts and session lifetime.
+3. Reduce metadata density and improve scroll/focus affordances.
+4. Improve long-name handling and People card copy.
+5. Complete native-panel, Windows/Linux, and remaining dark-mode reviews before changing the visual system more broadly.

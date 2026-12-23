@@ -1,0 +1,647 @@
+{
+  "schema": 1,
+  "capture_date": "2026-12-23",
+  "application_tag": "v0.5.4",
+  "application_commit": "5aa36a2330fda556bd140814345f676374135d1cc2f7dbef0ce56e9af7e97085",
+  "capture_method": "macOS arm64 debug build driven by GPUI_KIT_DRIVER=stdin; no screencapture, AppleScript, or CGEvent automation",
+  "fixtures": "Scratch HOME/XDG directories with original synthetic images, demo encrypted vaults, fictional loopback AI catalogue, and synthetic offline records. No personal files and no public downloads.",
+  "coverage_note": "Curated app-owned screens and states. Native Open/Save panels, the native About menu dialog, and populated Model Library/archive destination views were not reachable with the GPUI driver and are explicitly excluded rather than represented as captured.",
+  "files": [
+    {
+      "file": "01-overview.jpg",
+      "category": "Image Browser",
+      "title": "Mixed-format folder overview",
+      "source_capture": "assetvault-design-examples-overview.png",
+      "source_sha256": "af26f17ad56bdf9acb089b467ab57919d640b1acf3095616aec6af24b2a06b11",
+      "jpeg_sha256": "7de16350fcb1c0deddeacc07110a09af59525b3acc84b324abbad2f42c5a80e3",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "01b-portrait-overview.jpg",
+      "category": "Image Browser",
+      "title": "Portrait folder overview",
+      "source_capture": "assetvault-design-01-overview.png",
+      "source_sha256": "f5da39c922737a36baa8b42bbbc47daf5b6273f46a210602142e4192145b281d",
+      "jpeg_sha256": "8dab6d8ba0792de731c7ae7314f9b1668ae57f505a7c9dafdbffea7572bb2b77",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "02-sort.jpg",
+      "category": "Image Browser",
+      "title": "Sort menu",
+      "source_capture": "assetvault-design-02-sort.png",
+      "source_sha256": "6b9dcb5f4b786c82e10397a1d1b6bf504c116f200b171f5b72b1b8a770790586",
+      "jpeg_sha256": "064c237a99aac78fbf7d32bc80dcbf626e5018547e66b1d45cf0d1e9739e7e6f",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "03-search.jpg",
+      "category": "Image Browser",
+      "title": "Filename search",
+      "source_capture": "assetvault-design-03-search.png",
+      "source_sha256": "9c2a260c8253054c75689b11ea2ed30a8fb2dcece5e6a4c5c012443c4921b4d0",
+      "jpeg_sha256": "469bc259a8e50c3f8aa6fc938f95567e896563f7e4c13339e1c9ef3f535b306a",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "03b-search-empty.jpg",
+      "category": "Image Browser",
+      "title": "No-search-results state",
+      "source_capture": "assetvault-design-03b-search-empty.png",
+      "source_sha256": "09bd253df1897ed8919a71873b4f8d14f5cb10039bd256f59885b91a79888728",
+      "jpeg_sha256": "b1001b0fa1c71da15b3742b3924e1bf2ca543c8200286c1f974937aedcd49004",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "04-display-options.jpg",
+      "category": "Image Browser",
+      "title": "Display Options popover",
+      "source_capture": "assetvault-design-04-display-options.png",
+      "source_sha256": "efe4d841fdd2aad351b0fca0fca3d88c9b229e7f7dbbbc52c7a7e61db18dba61",
+      "jpeg_sha256": "bd0ab31ed83ce5d99696c4179c6aceb6c965d1efbc94bb9d3f311a4158d1504f",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "05-new-menu.jpg",
+      "category": "Image Browser",
+      "title": "New menu",
+      "source_capture": "assetvault-design-05-new-menu.png",
+      "source_sha256": "47463639ff29f6c5dfbe1bc21edf759c594ac745777c97013328023cf99123ee",
+      "jpeg_sha256": "2b679fe505466082432ed44a6ee584b390998434dfd8d1b3a108d114f2a6ffa8",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "06-settings-image-browser.jpg",
+      "category": "Settings",
+      "title": "Image Browser settings",
+      "source_capture": "assetvault-design-06-settings-image-browser.png",
+      "source_sha256": "01b78890c8642c75f872a2dfa61ee2ebbed2fa38c3342b1fbb9486f85a0bacba",
+      "jpeg_sha256": "584837a483bdcb832830cbdd541230a04954a7d77f354079eb297c0feb0cd09c",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "07-viewer-london.jpg",
+      "category": "Gallery",
+      "title": "Image gallery",
+      "source_capture": "assetvault-design-07-viewer-london.png",
+      "source_sha256": "8e423b97ffb04f9a708fa9bb88bfeeaf48f797925d3fabeec4cde1d2aa33a335",
+      "jpeg_sha256": "80f0290f700b9eff6800c68547f1d3badf27cf1ddd8cdbce22acfba8f01b4384",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "07b-viewer-inspector.jpg",
+      "category": "Gallery",
+      "title": "File inspector and mini-map",
+      "source_capture": "assetvault-design-07b-viewer-inspector.png",
+      "source_sha256": "88aee8590921467c41808143191408269258fd09ec1dc04150ed02fc8392c307",
+      "jpeg_sha256": "703c286d330cc45ff5a4a8b95bb22bc4f56a7a2cb4b5dae0c403f3da4d2701a9",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "08b-exif.jpg",
+      "category": "Metadata",
+      "title": "GPS EXIF metadata",
+      "source_capture": "assetvault-design-08b-exif.png",
+      "source_sha256": "b328203a4ff430734e4805e5ca55697a72ecf2c32197e4dcbec9d89592fdadac",
+      "jpeg_sha256": "8fdb7742ea96b8929f32e45874cb69e56855dd69b4518763a61f30191add87ce",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "09b-tags.jpg",
+      "category": "Metadata",
+      "title": "Tag computation in progress",
+      "source_capture": "assetvault-design-09b-tags.png",
+      "source_sha256": "b62583057fcd869d9ebd86fe5bb8c53d7cda2c6e0740b03450596b69f2bb1e96",
+      "jpeg_sha256": "7e1f831425afcf980438e61b627423816017a3061d426cb8931ffe9f95626bcd",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "10b-map-overlay.jpg",
+      "category": "Maps",
+      "title": "Offline map overlay",
+      "source_capture": "assetvault-design-10b-map-overlay.png",
+      "source_sha256": "54019f53617a0e76193a03791780a8e324fbfd8286ec8f383f6305b654414295",
+      "jpeg_sha256": "d26734419270bdbfe995bd6c64839763ec4e86ea891afbad3b97608b9b58d758",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "11c-exif-rich.jpg",
+      "category": "Metadata",
+      "title": "Rich camera EXIF",
+      "source_capture": "assetvault-design-11c-exif-rich.png",
+      "source_sha256": "effa96488b9a6246bbfbc90842a9c1f2771c7e87a0caf43bb9ce0cc14294d5bc",
+      "jpeg_sha256": "215e40ba19e64d39fd6425e8f08e81b87e5269bebb4b36128443e9e5a0ce2cfd",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "12c-tags-complete.jpg",
+      "category": "Metadata",
+      "title": "Completed local tags",
+      "source_capture": "assetvault-design-12c-tags-complete.png",
+      "source_sha256": "366334b8d0cd86e8141d60e54e8e2e33c37b163719bb7ef59ce1f382c13e64dd",
+      "jpeg_sha256": "7a6ba1f447c7e0ac88a2b19ad11e9edda448283985845852f8820700bb2b6df9",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "13-torus-stl.jpg",
+      "category": "3D",
+      "title": "STL viewer",
+      "source_capture": "assetvault-design-13-torus-stl.png",
+      "source_sha256": "ae73288899be3ae55811dd38529c690700d346648cac28a0a7acb0067d146a6c",
+      "jpeg_sha256": "69f4de5f4c9a2ef9e5a0731721f2189ac2f5e8bf298b45852171a99bd7ce4b5a",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "14-cube-obj.jpg",
+      "category": "3D",
+      "title": "OBJ viewer",
+      "source_capture": "assetvault-design-14-cube-obj.png",
+      "source_sha256": "e169f720a3e3c5e79bc3ba90ed2515fc6c62c7a5fee7743652c20fbb60b72fff",
+      "jpeg_sha256": "fc93513fd7787217aa2ce042c89104d2c598d48c51a4788f752fcd9439316c72",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "15-pyramid-3mf.jpg",
+      "category": "3D",
+      "title": "3MF viewer",
+      "source_capture": "assetvault-design-15-pyramid-3mf.png",
+      "source_sha256": "a0780b77b2e4e04f8b9060a2c5b17be9def603fae4f21e316c229845fae9e682",
+      "jpeg_sha256": "068f44c7024e1507d5f22b1336f67b6b16e9cc99e0457d7861280199b3bcb6fa",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "16-heic-viewer.jpg",
+      "category": "Gallery",
+      "title": "HEIC viewer",
+      "source_capture": "assetvault-design-16-heic-viewer.png",
+      "source_sha256": "c9b6bb8ea8e401e94afe50ff3c4ddfa5fd126471d4b8195ace94b2f296e5c73f",
+      "jpeg_sha256": "c07944cf32bc54d2e7b4f2a69bb1b360de8be633275ed458752d1a64336c7532",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "17-avif-viewer.jpg",
+      "category": "Gallery",
+      "title": "AVIF viewer",
+      "source_capture": "assetvault-design-17-avif-viewer.png",
+      "source_sha256": "1a2028437cd6eca40ba0cf0f6fbc25182b593f727327bf6f843708bdb5e243da",
+      "jpeg_sha256": "271ccba4e08bbcbd3352350226a555dc39406a08fbece5f8c23fbe707bc53840",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "18c-vault-unlock.jpg",
+      "category": "Vaults",
+      "title": "Vault unlock dialog",
+      "source_capture": "assetvault-design-18c-vault-unlock.png",
+      "source_sha256": "0b27b40b8d58b1f5e3c8837a881050a3a6d721dc2053d03d6e25a7b19aa11c9b",
+      "jpeg_sha256": "44347abe74c6ff3a2c8d3cde8a36b20554091c764553d4ba9ac9ed2ed1478025",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "19c-vault-grid.jpg",
+      "category": "Vaults",
+      "title": "Unlocked vault grid",
+      "source_capture": "assetvault-design-19c-vault-grid.png",
+      "source_sha256": "e4b5032ee685d5279acb8882af2fa8a45867ee5848d2c0f2025bffe686dccd0a",
+      "jpeg_sha256": "102f289d29c34d929c3767031a8dfaa6cfa974f2ea59cc05f2f4500ab32894c1",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "20-vault-viewer.jpg",
+      "category": "Vaults",
+      "title": "Vault gallery",
+      "source_capture": "assetvault-design-20-vault-viewer.png",
+      "source_sha256": "b005d27f6200ae6646d54b21f4b9984ac8a7d5ce2494c50ae31f8e8eaeca3718",
+      "jpeg_sha256": "71f59d6c676f2222ec9ffeab282d0f0b076f9ce2a5f2ce6a2ebf176d51348560",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "24-user-guide.jpg",
+      "category": "Help",
+      "title": "In-app User Guide overview",
+      "source_capture": "assetvault-design-24-user-guide.png",
+      "source_sha256": "8676fbc8ed5c3ee4a8b979aa3654864a621ce418d55f8b5ca220430f8894549a",
+      "jpeg_sha256": "3d0a240a183129f87608c2e1a0b41b472e60fa7d44d676d3385271bdadce4bb7",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "24d-guide-ai.jpg",
+      "category": "Help",
+      "title": "User Guide AI Browser section",
+      "source_capture": "assetvault-design-24d-guide-ai.png",
+      "source_sha256": "3201ea87ac27b1974bbe781735635802db66cf38e142162c9d50b5ffd0297b77",
+      "jpeg_sha256": "2b7d6e7eccac7b5f36b93b4bbfb8ee3454916117ab455ef361b79a84bb6fa832",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "25c-dark-mode.jpg",
+      "category": "Appearance",
+      "title": "Dark appearance",
+      "source_capture": "assetvault-design-25c-dark-mode.png",
+      "source_sha256": "22ca3bf985091749c13f53c12560591eb7b54828507d2fa5b0e0c07732b5394c",
+      "jpeg_sha256": "eb91d588cc19106bdac29f04c77cada1761d42e66bca35e8af5531b595bb055a",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "27-people-empty.jpg",
+      "category": "People",
+      "title": "Empty People workspace",
+      "source_capture": "assetvault-design-27-people-empty.png",
+      "source_sha256": "1e60cb4434255ca4a135783e29f806c1048250dcd97baba5c4bbf514c4b28b1e",
+      "jpeg_sha256": "e80ee17f2cda593d2bc87af184fed6af06d33a68f31a34b6b3c4ebc4fccf0786",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "28-people-scanned.jpg",
+      "category": "People",
+      "title": "Completed face scan and clusters",
+      "source_capture": "assetvault-design-28-people-scanned.png",
+      "source_sha256": "362ddfd181a56c2c317988097978b847568447766882f36f4f5185363815cdf9",
+      "jpeg_sha256": "15d97c7eec54145922b2e24bae099604fec8f084dca8f7b93a1f868556a5869c",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "29d-people-filter.jpg",
+      "category": "People",
+      "title": "Person-filtered grid",
+      "source_capture": "assetvault-design-29d-people-filter.png",
+      "source_sha256": "7df7f878be8e4bf58667e96fe042b29467dc3fcc252d3acbc28519af9a51b393",
+      "jpeg_sha256": "6cb47866cd24ce1e0b657283d7f32b7c13051623d52a5492763f37e442d52001",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "30d-people-overlay.jpg",
+      "category": "People",
+      "title": "Gallery face overlay",
+      "source_capture": "assetvault-design-30d-people-overlay.png",
+      "source_sha256": "faa5f0c1be7563e7bdc466bd3a296155c0e509aaa1944e4dc59bb5526c5cdcd8",
+      "jpeg_sha256": "f3d6b6626045729bbb79016441643defae4d870ba506ddf1d641410cc3f3d703",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "31d-people-context.jpg",
+      "category": "People",
+      "title": "Person-card context menu",
+      "source_capture": "assetvault-design-31d-people-context.png",
+      "source_sha256": "fe3eca3522e9ae33fef70c5c993f9e6e49a7b20db562e3efc3a398014923c8a9",
+      "jpeg_sha256": "bad3a8048b735a9f00ef76ade736038bcf6ddfef6f5ece6bb7743502a3ebdb05",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "32d-people-rename.jpg",
+      "category": "People",
+      "title": "Inline person rename",
+      "source_capture": "assetvault-design-32d-people-rename.png",
+      "source_sha256": "1cc56ad7ca631f60d19c9e635360ac790a424f8cfe53937c087c6a7fc0504f4f",
+      "jpeg_sha256": "594569872daade56766a6232ea9ad3dffc9db8f2117de8370585b084f2920f0e",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "33-ai-models.jpg",
+      "category": "AI Browser",
+      "title": "Model discovery grid",
+      "source_capture": "assetvault-design-33-ai-models.png",
+      "source_sha256": "110b4b50f18510a94cb079458473ed8a38fcef1c8508d6cbebc906d0e4185861",
+      "jpeg_sha256": "f4b5d017260054eda487885cfef442b869f413ca2f29eddce048995b05e8adc1",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "34-ai-filters.jpg",
+      "category": "AI Browser",
+      "title": "Model filters dialog",
+      "source_capture": "assetvault-design-34-ai-filters.png",
+      "source_sha256": "64b8385335a5ddbd184cf659b0b027090a79a603a0a927c41fcf96407f880f19",
+      "jpeg_sha256": "64e0fb9abe5d8aabee6dd71d896e8b386f6ca87248c1fffa0b8d522bd3acf43a",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "35-ai-details.jpg",
+      "category": "AI Browser",
+      "title": "Model details and generation metadata",
+      "source_capture": "assetvault-design-35-ai-details.png",
+      "source_sha256": "f2b2aa62e89a81154004636fd47a5a0d932abba8d29829ddc82ddea5203c3bb2",
+      "jpeg_sha256": "ee87c107bc3e1c954fc7041837db7e95898c5855018b77590011db9570bcc130",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "36-ai-image-tags.jpg",
+      "category": "AI Browser",
+      "title": "Image tags and metadata",
+      "source_capture": "assetvault-design-36-ai-image-tags.png",
+      "source_sha256": "c804e18afb232bf471f7da2b99a7c0a2890740b91e71a3c8de58e7487c7ba660",
+      "jpeg_sha256": "9ecf16ec5fd21503583d2ff7246760bdbdc7489a281ffb36326deb7b47e4c120",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "37-ai-tag-viewer.jpg",
+      "category": "AI Browser",
+      "title": "Tag Viewer",
+      "source_capture": "assetvault-design-37-ai-tag-viewer.png",
+      "source_sha256": "c643c6905d0820bf9f7d5bba0379206d2f2424fc1801afb5367e4cd27971872e",
+      "jpeg_sha256": "0c9cc190e5f0212543bf60095e1eb922d0025699106a3bf89bff48cea8a052a7",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "38-ai-user-viewer.jpg",
+      "category": "AI Browser",
+      "title": "Creator User Viewer",
+      "source_capture": "assetvault-design-38-ai-user-viewer.png",
+      "source_sha256": "d137193edbf9d890b3e5b65857bde42cba6e12c1391a66f31c51c7dd9aafb0c1",
+      "jpeg_sha256": "00981c932ed4e0f1fb32bbba9de0649509109d99680d54f0b336881d77ce6e4f",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "39-ai-downloads.jpg",
+      "category": "AI Browser",
+      "title": "Media download review form",
+      "source_capture": "assetvault-design-39-ai-downloads.png",
+      "source_sha256": "c0227f96db98b8caee6e0d4deef95cb5ef1157bc3d4db08b623cffd5ef3de102",
+      "jpeg_sha256": "b4ee897a62ab3dd7c3104fdeed58a7e47dae4a8bdca187a194ee8ad9aeabd45a",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "40-ai-videos-empty.jpg",
+      "category": "AI Browser",
+      "title": "Empty Videos state",
+      "source_capture": "assetvault-design-40-ai-videos-empty.png",
+      "source_sha256": "d0bcc7e3daa8c46b5ec537e1fa767d41b842c645576d1b9e01452788d3712fa6",
+      "jpeg_sha256": "47f956682d77732e5de22b62fb0ab9156bf3bc66f158f6831de8fc3f0fb5e34b",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "41-ai-settings.jpg",
+      "category": "Settings",
+      "title": "AI Browser settings",
+      "source_capture": "assetvault-design-41-ai-settings.png",
+      "source_sha256": "c53f48fa87f24f75b7c793869622b19ec6369d78c79622cf6d6eee1a821f9cb7",
+      "jpeg_sha256": "6d8b06481dbf3fe20632d6f099a3b9bad29b5a1ff3f1f63228abfc00178481ca",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "42-library-chooser.jpg",
+      "category": "Model Library",
+      "title": "Offline Library folder chooser",
+      "source_capture": "assetvault-design-42-library-chooser.png",
+      "source_sha256": "4e8f9c9446e5d9d30fa2015862d01758b0ef2b82e7658af57334a19fb4746e43",
+      "jpeg_sha256": "e62b732fd7a7aedbccd3cafdd104beec02b0a6fe2b6297cd364a359e5be6650d",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "44-activity-local-tasks.jpg",
+      "category": "Activity",
+      "title": "Empty Activity panel",
+      "source_capture": "assetvault-design-44-activity-local-tasks.png",
+      "source_sha256": "f86b5a28ccc6a4c53b0bce16cbe2220235fb2e26bad039ffa557e231e05b69e0",
+      "jpeg_sha256": "e087c88a0bdd5b36a055cad2ff158aa49a5af36d9b7babbb6c2730e7a2693029",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "46b-settings-updates.jpg",
+      "category": "Settings",
+      "title": "Updates and recovery settings",
+      "source_capture": "assetvault-design-46b-settings-updates.png",
+      "source_sha256": "31f501ebf81ecb746b3a2ff8bc093750896d91cc1904dc1714688d7849fe67cb",
+      "jpeg_sha256": "c55d98d9fc6cd1bbd7dcf201a816760817d672182f486bc77cdf6ed77ee3d2c4",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "47d-activity-tags.jpg",
+      "category": "Activity",
+      "title": "Completed local tasks",
+      "source_capture": "assetvault-design-47d-activity-tags.png",
+      "source_sha256": "1c9a63aece036abbb8543ac70ced7f1f09dbc06268b106ad22e517fd87956fed",
+      "jpeg_sha256": "085132c2e0d6925bde63b663b13b56937a1b6c7d0b9dab0aaa1ec3cd2a665c42",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "48-archive-model.jpg",
+      "category": "Archive",
+      "title": "Archive model review",
+      "source_capture": "assetvault-design-48-archive-model.png",
+      "source_sha256": "3bdab1ffdfdb7b38a8371e6c62e831af90e2fd6028f6d398a34360ed16bc42fb",
+      "jpeg_sha256": "68ef4d7843ce80d876d607851850e931c9cc993e784e6a9368f2587140bade9c",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "49-archive-add-missing.jpg",
+      "category": "Archive",
+      "title": "Add missing items to an existing archive",
+      "source_capture": "assetvault-design-49-archive-add-missing.png",
+      "source_sha256": "8daf11af1b92e6ad876e545342afedb5de57c30c6f7f41153efc821d4bd6f791",
+      "jpeg_sha256": "4ac33eadc2b300f5e468cc560fe00908457e912faaa3fdf930ce18c0cb7722f3",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "50-empty-workspace.jpg",
+      "category": "Image Browser",
+      "title": "Empty folder state",
+      "source_capture": "assetvault-design-50-empty-workspace.png",
+      "source_sha256": "ed0919c9bb3652037ebff749f328a1f2fbef5d25aa4cd75836fd4409b669bf5d",
+      "jpeg_sha256": "fb15abb4ec245b2d52e301d9a762b587b2747fc6b1e552f771cf1b5bc1ef8a45",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "51-responsive-900.jpg",
+      "category": "Responsive",
+      "title": "900px layout",
+      "source_capture": "assetvault-design-51-responsive-900.png",
+      "source_sha256": "79c1ab5a08bf6a284d5268604ad64f2a74774a8ca7769a4be95569553dc308ea",
+      "jpeg_sha256": "48eef7cd3060e8d9a87cfca3bf54e2255d61bb17333fa75b6f7e48388fe11d60",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "52-responsive-760.jpg",
+      "category": "Responsive",
+      "title": "760px layout with both panels",
+      "source_capture": "assetvault-design-52-responsive-760.png",
+      "source_sha256": "d1be0b40bcb105c72a058de5899126a4ff630613e09a58f467969a3c8ebcbb8c",
+      "jpeg_sha256": "26330b107621dc5534cd008062767a5d07dd403e66b7715bc61fbb9a5790d499",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "52b-responsive-760-inspector-hidden.jpg",
+      "category": "Responsive",
+      "title": "760px with inspector hidden",
+      "source_capture": "assetvault-design-52b-responsive-760-inspector-hidden.png",
+      "source_sha256": "da6593365ac7f422dd18b20c76ac5711271d18be94cc3be0bdb98a413c392ca3",
+      "jpeg_sha256": "b46964e26d14ff688d5c7e2fc1e24094b42da71874d9eed6b291077a4fc27a9f",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "52c-responsive-760-panels-hidden.jpg",
+      "category": "Responsive",
+      "title": "760px with both panels hidden",
+      "source_capture": "assetvault-design-52c-responsive-760-panels-hidden.png",
+      "source_sha256": "16d180182a50396a52955beeee1a39b23c0ca398cbc81ac8dbe8cc100a35a241",
+      "jpeg_sha256": "2087ea563c74ffb84d4241326dfee26b404d9b15689fd5fe0d4700a369cb3dc1",
+      "dimensions": [
+        900,
+        600
+      ]
+    },
+    {
+      "file": "53-wide.jpg",
+      "category": "Responsive",
+      "title": "1600px wide layout",
+      "source_capture": "assetvault-design-53-wide.png",
+      "source_sha256": "3b8fd9eee84e4c448ec4592ea2ba362108ad3e6395ed1e322e7d709bd6801ce3",
+      "jpeg_sha256": "dc58eac01c226ca5e7549a1880b81d2bf27c553c507224cf85611c13cca3ecdb",
+      "dimensions": [
+        900,
+        600
+      ]
+    }
+  ]
+}

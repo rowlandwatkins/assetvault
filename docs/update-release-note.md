@@ -2,14 +2,14 @@
 
 AssetVault 0.5.4 replaces `vision_model_fp16.onnx` with a reproducible export from Google's canonical checkpoint. Its SHA-256 changes, so **AssetVault 0.5.3 and earlier installations must install the full package once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest. The WD model pin is unchanged. Back up separately, download the **full** archive (not `-core-`), verify its checksum, and install it in a new location as described below.
 
-### AssetVault 0.5.4 (release candidate)
+### AssetVault 0.5.4
 
 - Reproduce SigLIP 2 vision and builder-only text ONNX towers directly from Google's pinned canonical checkpoint, with hash-locked export tools, numerical validation, and byte-identical model outputs on repeated Linux exports. The reviewed 140-label vocabulary and `labels.bin` are retained.
 - Use reproducible, hash-pinned playback and source packages: self-contained macOS and Windows bundles, exact macOS playback UUID/source verification, and system `libmpv` on Linux. **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb`, and pacman package. AUR remains unsupported.
 - Keep the updater's complete-folder staging, recovery, retained previous installation, and v2-only routes. The SigLIP vision-pin transition above requires one full installation for v0.5.3 and earlier before later core updates.
 - Add HEIF HDR/SDR badges, retain STL/OBJ/3MF support, and complete focused warning/dead-code cleanup without changing the supported 3D formats.
 - Refresh guide/media provenance, the original 140-label semantic vocabulary, Natural Earth regeneration, deterministic source archives, and offline third-party notices. AssetVault's own code remains MIT; third-party terms are unchanged.
-- Describe the application explicitly as cross-platform for macOS, Windows, and Linux. Validation includes clean offline Linux and macOS builds, real face/SigLIP/Danbooru inference, deterministic recipient source archives, strict macOS codesign, and all 51 locked playback UUIDs. Final release CI and artifact acceptance remain required before tagging.
+- Describe the application explicitly as cross-platform for macOS, Windows, and Linux. Validation includes clean offline Linux and macOS builds, real face/SigLIP/Danbooru inference, deterministic recipient source archives, strict macOS codesign, all 51 locked playback UUIDs, and native Windows CI. Release artifacts and the signed update manifest are verified before publication.
 
 ### AssetVault 0.5.3
 

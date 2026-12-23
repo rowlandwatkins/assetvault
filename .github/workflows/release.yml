@@ -101,6 +101,13 @@ jobs:
           ditto -c -k --keepParent staging-core/AssetVault.app "$CORE"
           shasum -a 256 "$CORE" | tee "${CORE}.sha256"
 
+      - name: Package macOS playback source
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          python3 scripts/package-macos-source.py "AssetVault-${VERSION}-macos-playback-source.tar.gz" --fetch
+          shasum -a 256 "AssetVault-${VERSION}-macos-playback-source.tar.gz" | tee "AssetVault-${VERSION}-macos-playback-source.tar.gz.sha256"
+
       - uses: actions/upload-artifact@v7
         with:
           name: release-macos-arm64
@@ -109,6 +116,8 @@ jobs:
             AssetVault-*-macOS-arm64.zip.sha256
             AssetVault-*-core-macOS-arm64.zip
             AssetVault-*-core-macOS-arm64.zip.sha256
+            AssetVault-*-macos-playback-source.tar.gz
+            AssetVault-*-macos-playback-source.tar.gz.sha256
           retention-days: 7
 
   windows-playback:
@@ -452,7 +461,7 @@ jobs:
           ASSETVAULT_UPDATE_SIGNING_KEY: ${{ secrets.ASSETVAULT_UPDATE_SIGNING_KEY }}
 
       - name: List release assets
-        run: ls -lh dist
+        run: find dist -type f \( -name 'AssetVault-*' -o -name 'latest.json' -o -name 'latest.json.sig' \) -exec ls -lh {} +
 
       - name: Publish GitHub Release
         env:
@@ -460,10 +469,16 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          mapfile -d '' assets < <(find dist -type f \( -name 'AssetVault-*' -o -name 'latest.json' -o -name 'latest.json.sig' \) -print0)
+          if ((${#assets[@]} == 0)); then
+            echo '::error title=No release files::No regular release files found'
+            exit 1
+          fi
+          printf 'Publishing %d regular files\n' "${#assets[@]}"
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
+            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" dist/* \
+            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" \
               --title "AssetVault ${VERSION}" \
               --notes-file docs/update-release-note.md \
               --generate-notes

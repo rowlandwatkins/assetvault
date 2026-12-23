@@ -3,7 +3,7 @@
 AssetVault uses a small in-app updater built on the existing tag-triggered
 GitHub Releases workflow.
 
-**Version scope:** **v0.5.3** was the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. **v0.5.4 is the current release candidate** and retains those safeguards. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The v0.5.4 SigLIP vision-model pin change also means **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
+**Version scope:** **v0.5.3** was the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. **v0.5.4 is the current release** and retains those safeguards. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The v0.5.4 SigLIP vision-model pin change also means **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
 
 ## User flow
 
@@ -70,7 +70,16 @@ for development releases lives outside the repository at
 
 ## Released versions
 
-**v0.5.3** is the current release: background vault imports and Local tasks, vault writer exclusion and recovery, safe media/sidecar publication and numbered CSV reports, crash-safe update staging/recovery with v2 routes, retained previous installations, and refreshed guide/notices:
+**v0.5.4** is the current release: it retains the v0.5.3 recovery safeguards and adds the reproducible canonical SigLIP export, deterministic playback/source packages, refreshed guide/media provenance and notices, and AppImage removal:
+https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4
+
+| Platform | Core archive (v0.5.4) | Full archive (v0.5.4) |
+|---|---:|---:|
+| macOS arm64 | 66.2 MB | 589.5 MB |
+| Windows x86-64 | 42.5 MB | 565.3 MB |
+| Linux x86-64 | 45.6 MB | 568.3 MB |
+
+**v0.5.3** was the previous release: background vault imports and Local tasks, vault writer exclusion and recovery, safe media/sidecar publication and numbered CSV reports, crash-safe update staging/recovery with v2 routes, retained previous installations, and refreshed guide/notices:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.3
 
 | Platform | Core archive (v0.5.3) | Full archive (v0.5.3) |

@@ -37,8 +37,8 @@ impose GPL corresponding-source obligations; third-party components may have
 their own source and notice requirements, which remain independent of
 AssetVault's MIT licence.
 
-**Release status: source-package candidate.** This file does not assert that
-source delivery, generated-input recovery, third-party notices, model/image
-provenance or maintainer distribution review is complete. Do not publish a
-release until those gates are satisfied and this status is updated for the
-exact release artifacts.
+**Release status: v0.5.4 published.** Platform source archives and evidence
+accompany the release at <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4>.
+This file does not assert that generated-input recovery, third-party notices,
+model/image provenance or maintainer distribution review is complete; documented
+limitations and follow-up checks remain. It is not legal clearance.

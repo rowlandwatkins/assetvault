@@ -1,17 +1,17 @@
 # AssetVault distribution review — 2026-12-23
 
-## Status: HOLD — engineering review, not legal clearance
+## Status: PUBLISHED — v0.5.4 with documented follow-ups, not legal clearance
 
 This review covers the current MIT working tree and the subsequent
 distribution/WebLI review corrections documented here. It is an engineering inventory, not legal
 advice or maintainer distribution sign-off. AssetVault's own code is MIT; that
 does not relicense bundled components or resolve their distribution terms.
 
-The current release is **not approved for push or tagging**. The maintainer is
-the sole developer/reviewer/contact and has determined that no external
-reviewer or written response **from the maintainer** is required. Third-party
-rights/evidence questions, substantive maintainer distribution decisions and
-final-artifact gates remain independent and open.
+**v0.5.4 is published** with 22 byte-verified assets. The maintainer is the
+sole developer/reviewer/contact and has determined that no external reviewer or
+written response **from the maintainer** is required. Third-party rights/evidence
+questions, substantive maintainer distribution decisions and native updater
+follow-ups remain independent and open; publication is not legal clearance.
 
 ## Maintainer disposition — 2026-12-23
 
@@ -106,9 +106,11 @@ README edit or a model-card label.
 
 ## 5. Release mechanics
 
-- `Cargo.toml` and `Cargo.lock` are **0.5.4 (release candidate)**; the latest
-  published tag remains **v0.5.3**. The v0.5.4 tag must match the workflow
-  check and will be created only after CI and final artifact acceptance.
+- `Cargo.toml` and `Cargo.lock` are **0.5.4**, and tag **v0.5.4** is published at
+  <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4> with 22
+  verified assets. The initial publish job rejected directory uploads; the
+  workflow now selects regular files only, and the existing artifacts were
+  verified and published without moving the tag.
 - `origin` is restored to `https://github.com/rowlandwatkins/assetvault.git`.
   Remote HEAD is `4db378891eade530e6380c14423aad40ba4413f10507ffaf4c8027bfc886da5d`,
   while the local rewritten history differs. Review divergence before any push;

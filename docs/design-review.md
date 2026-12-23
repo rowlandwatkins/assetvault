@@ -1,5 +1,7 @@
 # AssetVault design review
 
+> **Current visual review — 2026-12-23:** see the [53-screen aesthetic and design review](design-review-2026-12-23.md), with curated captures, contact sheets, prioritized findings, responsive comparisons, and explicit native-panel/cross-platform coverage limits. This older review is retained as historical direction.
+
 **Scope:** the 14 images in `assets/guide/` and the README. This is a visual review, not a usability test or security audit. The screenshots are 900 × 601; check type sizes, hit targets and contrast at native resolution before drawing conclusions about accessibility.
 
 ## Direction

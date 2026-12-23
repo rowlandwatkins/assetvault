@@ -140,6 +140,7 @@ git push origin vX.Y.Z
 The workflow publishes these assets on the GitHub Release:
 
 - `AssetVault-<version>-macOS-arm64.zip` and `.sha256`
+- `AssetVault-<version>-macos-playback-source.tar.gz` and `.sha256`
 - `AssetVault-<version>-windows-x86_64.zip` and `.sha256` (contains
   `assetvault.exe` + the pinned runtime DLLs; unsigned, so SmartScreen may warn)
 - `AssetVault-<version>-windows-playback-source.tar.gz` and `.sha256`
