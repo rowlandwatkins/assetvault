@@ -1,0 +1,171 @@
+{
+  "sha": "9e9c9ff956133614257826c1f04a755aa994ac17",
+  "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/trees/9e9c9ff956133614257826c1f04a755aa994ac17",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68bc17f9ff2104a9d7b6777058bb4c343ca72609",
+      "size": 3078,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/68bc17f9ff2104a9d7b6777058bb4c343ca72609"
+    },
+    {
+      "path": "Generators",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ddb74a45bd80a40b5373a9a05eb80f59c0604759",
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/trees/ddb74a45bd80a40b5373a9a05eb80f59c0604759"
+    },
+    {
+      "path": "Generators/SimMIMGen.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0a81ba01b349ace11e52a330f0285f3a44909a7",
+      "size": 13328,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/d0a81ba01b349ace11e52a330f0285f3a44909a7"
+    },
+    {
+      "path": "Generators/WDTaggerGen.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec83263ff0a7372e126b3f40bc6477914e7adfd0",
+      "size": 12891,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/ec83263ff0a7372e126b3f40bc6477914e7adfd0"
+    },
+    {
+      "path": "Metrics",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "76bc0180f086419c0c7608e2b30274221a9c5b4d",
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/trees/76bc0180f086419c0c7608e2b30274221a9c5b4d"
+    },
+    {
+      "path": "Metrics/ConfusionMatrix.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fd6f0be36c097506f0c12fb802848bc655276ba",
+      "size": 4570,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/4fd6f0be36c097506f0c12fb802848bc655276ba"
+    },
+    {
+      "path": "Metrics/Precision.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ccf9292307aa08b079a4f293b8a05f146dbfb22",
+      "size": 1570,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/6ccf9292307aa08b079a4f293b8a05f146dbfb22"
+    },
+    {
+      "path": "Metrics/Recall.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1932dc66b6b76a88a7b3bb94a12b2e07559eeec9",
+      "size": 1651,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/1932dc66b6b76a88a7b3bb94a12b2e07559eeec9"
+    },
+    {
+      "path": "Models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ea7083479a1ef8e3c5af0f6cd071df727aee57ec",
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/trees/ea7083479a1ef8e3c5af0f6cd071df727aee57ec"
+    },
+    {
+      "path": "Models/ConvNext.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "415a1a7b905652eecac1929de82794a93dfbf9cf",
+      "size": 9236,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/415a1a7b905652eecac1929de82794a93dfbf9cf"
+    },
+    {
+      "path": "Models/EVA02.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a450cf4a39e291dc3316a4c1e4b497c2d28fbbf",
+      "size": 17414,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/5a450cf4a39e291dc3316a4c1e4b497c2d28fbbf"
+    },
+    {
+      "path": "Models/HiViT.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9503bacb9212d430489b92589806c5be5472ba75",
+      "size": 12812,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/9503bacb9212d430489b92589806c5be5472ba75"
+    },
+    {
+      "path": "Models/SimMIM.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3104391ce890405e26f7bd073ceb3026f22a9512",
+      "size": 14524,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/3104391ce890405e26f7bd073ceb3026f22a9512"
+    },
+    {
+      "path": "Models/SwinV2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "238d759e31a3716035155d5420ddcc3e62c0aa68",
+      "size": 25497,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/238d759e31a3716035155d5420ddcc3e62c0aa68"
+    },
+    {
+      "path": "Models/VGG.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b7d44bcd84a0a2a0086e8f5e68831f53bb70526",
+      "size": 3538,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/4b7d44bcd84a0a2a0086e8f5e68831f53bb70526"
+    },
+    {
+      "path": "Models/ViT.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09a7fc7037dc7e3772cca8ae8813ace800fe299d",
+      "size": 9011,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/09a7fc7037dc7e3772cca8ae8813ace800fe299d"
+    },
+    {
+      "path": "Models/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8269fd62a9d74b0511586bff378062710052bbb",
+      "size": 1881,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/d8269fd62a9d74b0511586bff378062710052bbb"
+    },
+    {
+      "path": "Translators",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1e63c61303b99a96a888955370ce08eb0a29e530",
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/trees/1e63c61303b99a96a888955370ce08eb0a29e530"
+    },
+    {
+      "path": "Translators/TFRecord.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95768cfa13bedc75621ff0d985b3f6263ebf7ed1",
+      "size": 8109,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/95768cfa13bedc75621ff0d985b3f6263ebf7ed1"
+    },
+    {
+      "path": "pretraining_loop.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc3a89dd62e45d9714cae996ea8e9fa901f3f124",
+      "size": 16681,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/cc3a89dd62e45d9714cae996ea8e9fa901f3f124"
+    },
+    {
+      "path": "training_loop.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccf4410d678f469ab4ef719fe12a73560263c190",
+      "size": 19868,
+      "url": "https://api.github.com/repos/SmilingWolf/JAX-CV/git/blobs/ccf4410d678f469ab4ef719fe12a73560263c190"
+    }
+  ],
+  "truncated": false
+}

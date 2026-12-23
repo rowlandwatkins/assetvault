@@ -125,6 +125,12 @@ class GuideProvenanceTests(unittest.TestCase):
         reproducibility = json.loads((ROOT / 'docs/siglip-onnx/reproducibility.json').read_text())
         self.assertTrue(reproducibility['model_files_byte_identical_across_repeated_exports_and_platforms'])
         self.assertTrue(reproducibility['labels_bin']['same_platform_regeneration_deterministic'])
+        pins = json.loads((ROOT / 'docs/siglip-onnx/source-pins.json').read_text())
+        self.assertEqual(pins['assetvault_export']['vision_sha256'], manifest['files']['vision_model_fp16.onnx']['sha256'])
+        self.assertEqual(pins['assetvault_export']['text_sha256'], manifest['files']['text_model_int8.onnx']['sha256'])
+        self.assertEqual(pins['wd_model']['selected_tags_sha256'], sha256(ROOT / 'assets/tags/danbooru_tags.csv'))
+        self.assertTrue((ROOT / 'docs/siglip-onnx/review-2026-12-22.md').is_file())
+        self.assertFalse(pins['jaxcv']['training_code_distributed'])
         vision = ROOT / 'assets/tags/vision_model_fp16.onnx'
         if vision.exists():
             self.assertEqual(

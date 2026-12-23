@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "84bc9a26f99179b0793d8a860bba5fe714104185",
+    "node_id": "C_kwDOAAer6NoAKDg0YmM5YTI2Zjk5MTc5YjA3OTNkOGE4NjBiYmE1ZmU3MTQxMDQxODU",
+    "commit": {
+      "author": {
+        "name": "evazion",
+        "email": "noizave@gmail.com",
+        "date": "2024-02-29T07:49:17Z"
+      },
+      "committer": {
+        "name": "evazion",
+        "email": "noizave@gmail.com",
+        "date": "2024-02-29T10:25:15Z"
+      },
+      "message": "config: clean up Danbooru.config.canonical_url and Danbooru.config.hostname uses.\n\n* Rename the `canonical_url` view helper to `seo_canonical_url` to avoid confusion. The term\n  \"canonical URL\" is used in multiple places with different meanings.\n\n* Fix `seo_canonical_url` so that on alternate subdomains like safebooru.donmai.us or\n  sonohara.donmai.us, it returns the URL of the primary domain (danbooru.donmai.us) in the\n  <link rel=\"canonical\" href=\"...\"> tag. This informs Google that danbooru.donmai.us is the primary\n  website and that pages on other subdomains are duplicates.\n\n* Fix RSS feeds generating feed URLs for the primary domain instead of the current subdomain.\n\n* Avoid using Danbooru.config.hostname in favor of Danbooru.config.canonical_url. They're both used\n  for the same thing (to give the site's main URL), except Danbooru.config.hostname doesn't contain\n  the port so it doesn't work when the site is on a non-default port (such as in development when\n  the default URL is http://localhost:3000).",
+      "tree": {
+        "sha": "f60a0f7d349fc0d30a6c80a3367617695a1f807f",
+        "url": "https://api.github.com/repos/danbooru/danbooru/git/trees/f60a0f7d349fc0d30a6c80a3367617695a1f807f"
+      },
+      "url": "https://api.github.com/repos/danbooru/danbooru/git/commits/84bc9a26f99179b0793d8a860bba5fe714104185",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\niQJGBAABCgAwFiEEHTzOltkQ73DLiPXvzdYzB0JmGoYFAmXgW7wSHG5vaXphdmVA\nZ21haWwuY29tAAoJEM3WMwdCZhqG+rsQAIrVZ67j/BjYdr9Cjcf3eO9bbOHHGoTW\nfW3HY9P87jSVy3cNcrvt2bzysy4IIkARaDUoSiCB4qioFgaAOKP1WCCXSP6AliYs\nyZIR7re4sWY8LZ5d1RK+VlpLnQS3FNcwvveUPq3azMC/kDLWCAHVAZUKwsHU5DmW\nFLxiFWPqguCIH6YlyIIizeBf/uRWUpR/Mmnf7aUR1MmzO4HRjW30ZzZxIcN9ujI6\nDB5SwJfJnVJ44nWTHzrXnL9M8TU2Yaiw1ifGVzU28bvChlKYLl06+VMbtfApSCX6\nsCbJzoHIp3z2JdHIX6lwW0LJye7BCGrgyb/zy9p3xU6QiBTJMNX1KNxjLO6vYUkF\ngq0mxSCu+aSEdl8Y//4+8b96Z79DgW9Pq64gjkCAnYW4ZkpRyGP2oom1PHipNAl3\nBcKCtU15OCpgezKwAtJYSo8y41AHoJJBSfesJ7xlJhjSdRDvD0RXpjliPJqzacfd\n3W7vvn/nnJc8MU/IakO+QOllucdygS11z8FL20USo47gfh7XRuepdJulPGuImJuT\n63eEaZiEUQ/zI9lifce4aDVW+YS+xloFaEc1eW/dbLkVTv6QTW1bOAQ1XKhZpc00\ngjcWXq1oC2Ou0T1/4On0apFeS6JSGY3S/BV954KppBqdm2bS/x+5oXkKfQGDOdVJ\nmGbxjy5nKqzu\n=T7ui\n-----END PGP SIGNATURE-----",
+        "payload": "tree f60a0f7d349fc0d30a6c80a3367617695a1f807f\nparent fef704fdfeba7f6deedd5b18352b2a81df1b00fb\nauthor evazion <noizave@gmail.com> 1709192957 +0000\ncommitter evazion <noizave@gmail.com> 1709202315 +0000\n\nconfig: clean up Danbooru.config.canonical_url and Danbooru.config.hostname uses.\n\n* Rename the `canonical_url` view helper to `seo_canonical_url` to avoid confusion. The term\n  \"canonical URL\" is used in multiple places with different meanings.\n\n* Fix `seo_canonical_url` so that on alternate subdomains like safebooru.donmai.us or\n  sonohara.donmai.us, it returns the URL of the primary domain (danbooru.donmai.us) in the\n  <link rel=\"canonical\" href=\"...\"> tag. This informs Google that danbooru.donmai.us is the primary\n  website and that pages on other subdomains are duplicates.\n\n* Fix RSS feeds generating feed URLs for the primary domain instead of the current subdomain.\n\n* Avoid using Danbooru.config.hostname in favor of Danbooru.config.canonical_url. They're both used\n  for the same thing (to give the site's main URL), except Danbooru.config.hostname doesn't contain\n  the port so it doesn't work when the site is on a non-default port (such as in development when\n  the default URL is http://localhost:3000).\n",
+        "verified_at": "2024-11-28T06:07:59Z"
+      }
+    },
+    "url": "https://api.github.com/repos/danbooru/danbooru/commits/84bc9a26f99179b0793d8a860bba5fe714104185",
+    "html_url": "https://github.com/danbooru/danbooru/commit/84bc9a26f99179b0793d8a860bba5fe714104185",
+    "comments_url": "https://api.github.com/repos/danbooru/danbooru/commits/84bc9a26f99179b0793d8a860bba5fe714104185/comments",
+    "author": {
+      "login": "evazion",
+      "id": 8430473,
+      "node_id": "MDQ6VXNlcjg0MzA0NzM=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/8430473?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/evazion",
+      "html_url": "https://github.com/evazion",
+      "followers_url": "https://api.github.com/users/evazion/followers",
+      "following_url": "https://api.github.com/users/evazion/following{/other_user}",
+      "gists_url": "https://api.github.com/users/evazion/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/evazion/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/evazion/subscriptions",
+      "organizations_url": "https://api.github.com/users/evazion/orgs",
+      "repos_url": "https://api.github.com/users/evazion/repos",
+      "events_url": "https://api.github.com/users/evazion/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/evazion/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "evazion",
+      "id": 8430473,
+      "node_id": "MDQ6VXNlcjg0MzA0NzM=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/8430473?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/evazion",
+      "html_url": "https://github.com/evazion",
+      "followers_url": "https://api.github.com/users/evazion/followers",
+      "following_url": "https://api.github.com/users/evazion/following{/other_user}",
+      "gists_url": "https://api.github.com/users/evazion/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/evazion/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/evazion/subscriptions",
+      "organizations_url": "https://api.github.com/users/evazion/orgs",
+      "repos_url": "https://api.github.com/users/evazion/repos",
+      "events_url": "https://api.github.com/users/evazion/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/evazion/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "fef704fdfeba7f6deedd5b18352b2a81df1b00fb",
+        "url": "https://api.github.com/repos/danbooru/danbooru/commits/fef704fdfeba7f6deedd5b18352b2a81df1b00fb",
+        "html_url": "https://github.com/danbooru/danbooru/commit/fef704fdfeba7f6deedd5b18352b2a81df1b00fb"
+      }
+    ]
+  }
+]

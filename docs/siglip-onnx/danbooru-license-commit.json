@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "f4e5cc12b9ce676439cc8928aa89ec10c875aab0",
+    "node_id": "C_kwDOAAer6NoAKGY0ZTVjYzEyYjljZTY3NjQzOWNjODkyOGFhODllYzEwYzg3NWFhYjA",
+    "commit": {
+      "author": {
+        "name": "nonamethanks",
+        "email": "hellafrickingepic@gmail.com",
+        "date": "2026-05-24T11:15:51Z"
+      },
+      "committer": {
+        "name": "nonamethanks",
+        "email": "hellafrickingepic@gmail.com",
+        "date": "2026-05-24T11:15:51Z"
+      },
+      "message": "Update LICENSE",
+      "tree": {
+        "sha": "95a1fcee544e389473785f9f05d698d1075a5262",
+        "url": "https://api.github.com/repos/danbooru/danbooru/git/trees/95a1fcee544e389473785f9f05d698d1075a5262"
+      },
+      "url": "https://api.github.com/repos/danbooru/danbooru/git/commits/f4e5cc12b9ce676439cc8928aa89ec10c875aab0",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\niQGzBAABCgAdFiEEROkGJ73yFH0ptMwCDVAjTHihbiUFAmoS3egACgkQDVAjTHih\nbiVt3AwAjj+m6drPTeHeX0Sl4tUb18iH/XhWGWQuHLB/hTbJVFnB1u4dsPNXHGwd\ngCLTWln3HgjgMQdMzUtlVGtP5HwBa06fj58WB4DvIktsYL2Dump0plMX7O9SoWqe\nckcSdUkJCjLV+e+T8bfMUVnhwkouItPvJ8lBkDNhd1KxWahCyS1OSrgPHmXmQuLl\nPxVD6CBXQT6YNY68STKw2KxpBOKB4AhbFFWXNRsbmBQEmXloFwY4L5ODGa5HvRsS\n19R+xuHb8hwUvJGQHtzI178rQSttajPq/qEZQbnldt6+MI8rk5TtmLMrOJmptS8A\nqL7E7Yv3d900FTfayHztgczDDQCGfezPhU54KvBTQqAbWH20ai9UcUqeiC5p330k\nPLZqVT+JFtyOEoqQ/JZFAQMF6KotzFDuaPVyDhDGhtKXw5OIRyK4/PtPX+BaN5SG\n4ztu2WK2kW1JlWQFEkwlBODcyxq8x1EaVPVx/x5S5EjczR0Z8/FC7IVUqFjTIj+j\nZ0TYcTwO\n=6MaM\n-----END PGP SIGNATURE-----",
+        "payload": "tree 95a1fcee544e389473785f9f05d698d1075a5262\nparent 2960361ae015f4fb97aa884503de40908bccda8c\nauthor nonamethanks <hellafrickingepic@gmail.com> 1779621351 +0000\ncommitter nonamethanks <hellafrickingepic@gmail.com> 1779621351 +0000\n\nUpdate LICENSE\n",
+        "verified_at": "2026-05-24T11:27:27Z"
+      }
+    },
+    "url": "https://api.github.com/repos/danbooru/danbooru/commits/f4e5cc12b9ce676439cc8928aa89ec10c875aab0",
+    "html_url": "https://github.com/danbooru/danbooru/commit/f4e5cc12b9ce676439cc8928aa89ec10c875aab0",
+    "comments_url": "https://api.github.com/repos/danbooru/danbooru/commits/f4e5cc12b9ce676439cc8928aa89ec10c875aab0/comments",
+    "author": {
+      "login": "nonamethanks",
+      "id": 12946050,
+      "node_id": "MDQ6VXNlcjEyOTQ2MDUw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12946050?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/nonamethanks",
+      "html_url": "https://github.com/nonamethanks",
+      "followers_url": "https://api.github.com/users/nonamethanks/followers",
+      "following_url": "https://api.github.com/users/nonamethanks/following{/other_user}",
+      "gists_url": "https://api.github.com/users/nonamethanks/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/nonamethanks/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/nonamethanks/subscriptions",
+      "organizations_url": "https://api.github.com/users/nonamethanks/orgs",
+      "repos_url": "https://api.github.com/users/nonamethanks/repos",
+      "events_url": "https://api.github.com/users/nonamethanks/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/nonamethanks/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "nonamethanks",
+      "id": 12946050,
+      "node_id": "MDQ6VXNlcjEyOTQ2MDUw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12946050?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/nonamethanks",
+      "html_url": "https://github.com/nonamethanks",
+      "followers_url": "https://api.github.com/users/nonamethanks/followers",
+      "following_url": "https://api.github.com/users/nonamethanks/following{/other_user}",
+      "gists_url": "https://api.github.com/users/nonamethanks/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/nonamethanks/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/nonamethanks/subscriptions",
+      "organizations_url": "https://api.github.com/users/nonamethanks/orgs",
+      "repos_url": "https://api.github.com/users/nonamethanks/repos",
+      "events_url": "https://api.github.com/users/nonamethanks/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/nonamethanks/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "2960361ae015f4fb97aa884503de40908bccda8c",
+        "url": "https://api.github.com/repos/danbooru/danbooru/commits/2960361ae015f4fb97aa884503de40908bccda8c",
+        "html_url": "https://github.com/danbooru/danbooru/commit/2960361ae015f4fb97aa884503de40908bccda8c"
+      }
+    ]
+  }
+]
