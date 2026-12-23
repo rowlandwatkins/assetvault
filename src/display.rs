@@ -24,6 +24,8 @@ pub struct DisplayOptions {
     pub gallery_strip: bool,
     pub gallery_inspector: bool,
     pub face_overlays: bool,
+    /// Optional native Image Browser navigation material (macOS only).
+    pub glass_navigation: bool,
     pub gallery_size: crate::panels::GallerySize,
     pub model_detail_size: crate::panels::GallerySize,
     pub panels: crate::panels::PanelPreferences,
@@ -47,6 +49,7 @@ impl Default for DisplayOptions {
             gallery_strip: true,
             gallery_inspector: false,
             face_overlays: true,
+            glass_navigation: false,
             gallery_size: Default::default(),
             model_detail_size: Default::default(),
             panels: Default::default(),
@@ -85,6 +88,7 @@ impl DisplayOptions {
         self.separate_search = false;
         self.gallery_strip = true;
         self.gallery_inspector = false;
+        self.glass_navigation = false;
         self.gallery_size = Default::default();
         self.model_detail_size = Default::default();
     }
@@ -229,6 +233,21 @@ mod tests {
         assert_eq!(options.caption(".hidden"), ".hidden");
         options.filenames = false;
         assert_eq!(options.caption("one.two.jpg"), "");
+    }
+
+    #[test]
+    fn glass_navigation_is_opt_in_and_reset() {
+        let defaults = DisplayOptions::default();
+        assert!(!defaults.glass_navigation);
+        let saved = DisplayOptions::decode(br#"{"glass_navigation":true}"#);
+        assert!(saved.glass_navigation);
+        assert_eq!(
+            DisplayOptions::decode(&serde_json::to_vec(&saved).unwrap()),
+            saved
+        );
+        let mut reset = saved;
+        reset.restore_layout();
+        assert!(!reset.glass_navigation);
     }
 
     #[test]

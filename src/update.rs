@@ -232,7 +232,7 @@ fn current_install_target() -> Result<PathBuf, String> {
             }
             path = parent;
         }
-        return Err("Updates can only be installed from the AssetVault.app bundle.".into());
+        Err("Updates can only be installed from the AssetVault.app bundle.".into())
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -392,7 +392,7 @@ fn stage_download(
         let extract = staging.path();
         run_command({
             let mut cmd = std::process::Command::new("ditto");
-            cmd.arg("-x").arg("-k").arg(archive).arg(&extract);
+            cmd.arg("-x").arg("-k").arg(archive).arg(extract);
             cmd
         })
         .map_err(|e| format!("Could not extract update archive: {e}"))?;

@@ -26,6 +26,17 @@ The local changes address the findings as follows:
 - Sources remains manually controlled at narrow width rather than adding a second automatic overlay; the validated 760 px layout remains readable with Sources visible. Collapsible sections/scrollbars are used instead of sticky headers/scroll shadows, routine-badge suppression instead of icon-only badges, and two-line map help instead of a new popover.
 - Native Open/Save/About panels, Windows/Linux rendering, every dark-mode surface, populated native-picker Library flows, destructive People operations, and real-target updater scenarios remain separate review work. No WCAG conformance or cross-platform visual certification is claimed.
 
+### Optional Liquid Glass navigation prototype
+
+**Status: local prototype only, disabled by default; maintainer review, real-window visual acceptance, push and release remain pending.**
+
+- The normal Image Browser can optionally use `NSGlassEffectView` behind its activity rail and visible Sources panel on macOS 26+. Gallery, People, AI Browser, other workspaces, Reduce Transparency, Increase Contrast, and unavailable systems retain the opaque UI.
+- The implementation uses a per-window retained native host below GPUI, content-mask clipping, flipped-coordinate conversion, and `Drop` cleanup. It has no global frame list. Manual host frames do not generate Auto Layout constraints, which previously caused AppKit to clamp a 760 px resize to 970 px.
+- Window transparency changes only during GPUI paint. Settings actions and startup do not call transitions or native window APIs outside their allowed lifecycle.
+- **355 tests passed with 4 ignored**. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign.
+- GPUI checks covered opt-in/out, exact 760 px resizing, narrow layout, Sources hide/show, light/dark appearance, AI Browser/People/Gallery switching, relaunch persistence, and Restore Default Layout. The restored off-state PNG was byte-identical to the original off-state (SHA-256 `01aba813585023385a36ffe4491b340487fa60641492e5882728cd2f5f3dae76`).
+- Offscreen/driver captures verify layout and interaction but **do not prove desktop refraction**. Real-window visual acceptance by the maintainer is still required. Older-system fallback, Reduce Transparency, Increase Contrast, popover/content refraction, and multi-window behavior were not hardware-tested. This is not a release-ready effect or legal clearance.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

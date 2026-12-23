@@ -219,6 +219,8 @@ impl Render for Panel {
 impl PhotosApp {
     pub(super) fn restore_layout(&mut self, cx: &mut Context<Self>) {
         self.inspector_auto_opened = false;
+        #[cfg(target_os = "macos")]
+        self.reset_navigation_glass();
         self.display.restore_layout();
         self.display.save();
         self.reveal_selection = true;

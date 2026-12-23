@@ -71,6 +71,8 @@ Drag the right edge of Sources or the left edge of the inspector, above or below
 
 **View → Restore Default Layout** or **Settings → Layout → Restore Default Layout** reopens both side panels at their default widths and returns search and sort to the main toolbar. It leaves display preferences and badges alone. **Restore Defaults** resets all Image Browser preferences, including the layout.
 
+**Liquid Glass navigation (prototype)** is off by default. On macOS 26+, enabling it applies `NSGlassEffectView` to the normal Image Browser activity rail and visible Sources panel. Gallery, People, AI Browser, other workspaces, Reduce Transparency, Increase Contrast, and unavailable systems keep the opaque UI. Restore Default Layout turns the prototype off. This is a local prototype: layout and interaction can be tested with the GPUI driver, but offscreen captures do not prove desktop refraction and real-window visual acceptance is still required.
+
 ## Image Browser settings and grid badges
 
 Open **AssetVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.

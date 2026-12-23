@@ -481,6 +481,10 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
         let a = &self.activity;
+        #[cfg(target_os = "macos")]
+        let glass_active = self.navigation_glass_is_active();
+        #[cfg(not(target_os = "macos"))]
+        let glass_active = false;
         let target_h = height(
             self.display.activity_height,
             window.viewport_size().height.as_f32(),
@@ -758,7 +762,7 @@ impl PhotosApp {
                         .flex_shrink_0()
                         .h(px(target_h))
                         .overflow_hidden()
-                        .bg(cx.theme().background)
+                        .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
                         .border_t_1()
                         .border_color(cx.theme().border)
                         .child(header)

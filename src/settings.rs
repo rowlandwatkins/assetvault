@@ -175,6 +175,7 @@ impl PhotosApp {
                 .child(checkbox("Put search and sort on a second bar", |p| {
                     &mut p.separate_search
                 }))
+                .children(self.navigation_glass_setting(cx))
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))
                 .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))
@@ -291,6 +292,8 @@ impl PhotosApp {
                                     ..DisplayOptions::default()
                                 };
                                 app.inspector_auto_opened = false;
+                                #[cfg(target_os = "macos")]
+                                app.reset_navigation_glass();
                                 app.rebuild_row_sizes();
                                 app.reveal_selection = true;
                                 app.set_card_size(DEFAULT_SIZE, window, cx);

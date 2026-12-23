@@ -5,6 +5,7 @@ mod civitai_download;
 mod display;
 mod dock;
 mod gallery;
+mod glass;
 mod inspector;
 mod media;
 mod overview;
@@ -52,6 +53,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+#[cfg(target_os = "macos")]
+use std::cell::Cell;
 use std::time::Duration;
 
 // ─── Actions ────────────────────────────────────────────────────────────────
@@ -405,6 +408,16 @@ struct PhotosApp {
     settings_scroll_handle: VirtualListScrollHandle,
     collapsed_meta_sections: HashSet<String>,
     inspector_auto_opened: bool,
+    #[cfg(target_os = "macos")]
+    navigation_glass: Option<Rc<glass::NavigationGlass>>,
+    /// Window transparency applied by the paint callback.
+    #[cfg(target_os = "macos")]
+    glass_window_active: Rc<Cell<bool>>,
+    /// Desired state for the current render, before paint applies it.
+    #[cfg(target_os = "macos")]
+    glass_pending_active: bool,
+    #[cfg(target_os = "macos")]
+    navigation_glass_error: Option<String>,
     folders: Vec<PathBuf>,
     current_folder: Option<usize>,
     files: Rc<Vec<media::scan::MediaFile>>,
@@ -1505,6 +1518,14 @@ impl PhotosApp {
             settings_scroll_handle: VirtualListScrollHandle::new(),
             collapsed_meta_sections: HashSet::new(),
             inspector_auto_opened: false,
+            #[cfg(target_os = "macos")]
+            navigation_glass: None,
+            #[cfg(target_os = "macos")]
+            glass_window_active: Rc::new(Cell::new(false)),
+            #[cfg(target_os = "macos")]
+            glass_pending_active: false,
+            #[cfg(target_os = "macos")]
+            navigation_glass_error: None,
             current_folder: (!folders.is_empty()).then_some(0),
             folders,
             files: Rc::new(Vec::new()),
@@ -4695,6 +4716,12 @@ impl PhotosApp {
             } else {
                 self.grid_zoom_controls(compact, cx)
             });
+        #[cfg(target_os = "macos")]
+        let bottom_bar = if self.navigation_glass_is_active() {
+            bottom_bar.bg(cx.theme().transparent)
+        } else {
+            bottom_bar
+        };
 
         // ── Grid ──
         // The virtual list indexes *rows*; each row renders up to COLUMNS cells.
@@ -5902,6 +5929,14 @@ impl Render for PhotosApp {
             self.begin_people_rename(key, window, cx);
         }
         let workspace = self.render_workspace(window, cx);
+        #[cfg(target_os = "macos")]
+        let glass_width = self.navigation_glass_width(window, cx);
+        #[cfg(target_os = "macos")]
+        let glass_active = self.update_navigation_glass(window, cx, glass_width);
+        #[cfg(target_os = "macos")]
+        let glass_canvas_needed = self.display.glass_navigation || self.glass_window_active.get();
+        #[cfg(not(target_os = "macos"))]
+        let (glass_active, glass_canvas_needed, glass_width) = (false, false, 0.);
         let window_h = window.viewport_size().height;
         let overlay = if self.map_overlay.is_some() {
             Some(self.render_map_overlay(window, cx))
@@ -6053,6 +6088,16 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
             .on_action(cx.listener(|_, _: &ZoomWindow, window, _| {
                 window.zoom_window()
+            }))
+            .children(glass_canvas_needed.then(|| self.navigation_glass_element(glass_width, cx)).flatten())
+            .children(glass_active.then(|| {
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(px(glass_width))
+                    .right_0()
+                    .bg(cx.theme().background)
             }))
             .child(workspace)
             .children(filters_modal)

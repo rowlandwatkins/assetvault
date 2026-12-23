@@ -46,6 +46,9 @@ codegen-units = 1
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
+raw-window-handle = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "NSGraphics", "NSAppearance", "NSGlassEffectView", "NSWorkspace", "NSLayoutConstraint", "objc2-core-foundation"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["CFCGTypes"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }

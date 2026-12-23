@@ -107,6 +107,7 @@ impl PhotosApp {
         )
     }
 
+    #[cfg(not(target_os = "macos"))]
     pub(super) fn metadata_toggle(&self, inspector: bool, cx: &Context<Self>) -> Button {
         self.metadata_toggle_sized(inspector, false, cx)
     }
@@ -157,7 +158,8 @@ impl PhotosApp {
         // while the rail's divider slides left underneath the lights.
         let rail_progress = self.rail_progress(window, cx);
         let inset = RAIL_WIDTH - RAIL_WIDTH * rail_progress;
-        gpui_kit::component::TitleBar::new()
+        let glass_active = self.navigation_glass_is_active();
+        let title_bar = gpui_kit::component::TitleBar::new()
             .pl(px(inset + 4.))
             .pr_0()
             .h(px(TITLE_HEIGHT))
@@ -193,7 +195,12 @@ impl PhotosApp {
                             .on_click(|_, _, cx| cx.stop_propagation())
                             .child(self.metadata_toggle_sized(visible, true, cx))
                     })),
-            )
+            );
+        if glass_active {
+            title_bar.bg(cx.theme().transparent)
+        } else {
+            title_bar
+        }
     }
 
     pub(super) fn toggle_inspector(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -229,6 +236,10 @@ impl PhotosApp {
     }
 
     fn activity_bar(&self, cx: &Context<Self>) -> impl IntoElement {
+        #[cfg(target_os = "macos")]
+        let glass_active = self.navigation_glass_is_active();
+        #[cfg(not(target_os = "macos"))]
+        let glass_active = false;
         let hint = if self.display.panels.collapsed {
             "Image Browser — show sources"
         } else {
@@ -251,7 +262,7 @@ impl PhotosApp {
             .pt(px(TITLE_HEIGHT + 2.))
             .pb_2()
             .gap_1()
-            .bg(cx.theme().background)
+            .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
             .child(
                 div()
                     .rounded(px(8.))
@@ -317,6 +328,10 @@ impl PhotosApp {
         let rail_progress = self.rail_progress(window, cx);
         let rail_width = RAIL_WIDTH * rail_progress;
         let show_rail = !self.display.panels.hide_activity || rail_progress > 0.001;
+        #[cfg(target_os = "macos")]
+        let glass_active = self.navigation_glass_is_active();
+        #[cfg(not(target_os = "macos"))]
+        let glass_active = false;
         h_flex()
             .size_full()
             .items_stretch()
@@ -327,7 +342,7 @@ impl PhotosApp {
                     .h_full()
                     .flex_shrink_0()
                     .overflow_hidden()
-                    .bg(cx.theme().background)
+                    .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
                     .border_r_1()
                     .border_color(cx.theme().border)
                     .child(
