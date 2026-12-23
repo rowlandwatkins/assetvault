@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -164,6 +165,9 @@ class WebliReviewTests(unittest.TestCase):
         pins = load(EVIDENCE / 'source-pins.json')
         disposition = pins['maintainer_disposition']
         self.assertEqual(disposition['action'], 'keep_all_and_proceed_with_candidate_validation')
+        self.assertEqual(disposition['candidate_version'], '0.5.4')
+        with (ROOT / 'Cargo.toml').open('rb') as stream:
+            self.assertEqual(tomllib.load(stream)['package']['version'], disposition['candidate_version'])
         self.assertEqual(set(disposition['components'].values()), {'keep'})
         self.assertIsNone(disposition['release_approval'])
         review = pins['webli_review']

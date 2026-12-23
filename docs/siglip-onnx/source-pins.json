@@ -2,7 +2,7 @@
   "review_date": "2026-12-22",
   "current_review_date": "2026-12-23",
   "current_distribution_review": "docs/distribution-review-2026-12-23.md",
-  "current_distribution_review_sha256": "d94ce36867d6059fbaeca1004c6d2c2368090ce73902d456060ebbc872b747b1",
+  "current_distribution_review_sha256": "230848c14accc031d5674eb909eddd89282a9c597a121bf3fcdf40d58c83f258",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
   "current_model_review_sha256": "39ca0f0f0992cc7835d08c063308bc1f5f49f87f242b25cabb00003e2d1d8397",
   "status": "HOLD — maintainer keep-all disposition recorded; candidate validation and final release decision remain open; no legal clearance",
@@ -15,6 +15,7 @@
       "playback_and_other_third_party": "keep"
     },
     "action": "keep_all_and_proceed_with_candidate_validation",
+    "candidate_version": "0.5.4",
     "release_approval": null,
     "note": "Maintainer elected to keep all current components and proceed with technical validation and conditional v0.5.4 preparation. This is not independent legal clearance; documented evidence limitations remain."
   },

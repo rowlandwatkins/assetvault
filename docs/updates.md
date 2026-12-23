@@ -3,7 +3,7 @@
 AssetVault uses a small in-app updater built on the existing tag-triggered
 GitHub Releases workflow.
 
-**Version scope:** **v0.5.3** is the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The next candidate also changes the SigLIP vision-model pin, so **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
+**Version scope:** **v0.5.3** was the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. **v0.5.4 is the current release candidate** and retains those safeguards. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The v0.5.4 SigLIP vision-model pin change also means **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
 
 ## User flow
 

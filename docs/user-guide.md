@@ -283,7 +283,7 @@ After a confirmed update, **Show previous installation** in Updates reveals the 
 
 > **Upgrading from AssetVault 0.5.0–0.5.2:** those versions shipped an older installer that cannot safely replace itself. Do not use **Restart & Install** in the old app. Quit it, back up vaults separately, download the **full** archive for your system, verify its SHA-256, and install it in a **new, separate folder** (or separate Mac app location). Open the new copy, check its version and location, then update shortcuts; keep the old copy until satisfied and never open the same vault in both versions at once. This one-time installation does not create an automatic backup. Subsequent compatible releases can use the in-app updater. See the [upgrade note](update-release-note.md).
 >
-> **SigLIP model-pin transition:** the next candidate changes `vision_model_fp16.onnx`, so **AssetVault 0.5.3 and earlier also need one full archive once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest; the WD model pin is unchanged.
+> **SigLIP model-pin transition:** v0.5.4 changes `vision_model_fp16.onnx`, so **AssetVault 0.5.3 and earlier also need one full archive once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest; the WD model pin is unchanged.
 
 ## Grid
 
@@ -417,7 +417,7 @@ temporary directory that is deleted immediately).
 
 ## Appearance (light & dark)
 
-![Dark mode](assets/guide/14-dark-mode.jpg)
+![Dark mode](../assets/guide/14-dark-mode.jpg)
 
 Switch between light and dark themes with the **moon / sun** button at the
 bottom of the activity rail (under **User Guide**), or **View → Appearance →

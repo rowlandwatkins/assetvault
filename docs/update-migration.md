@@ -1,8 +1,8 @@
 # Migrating from the v0.5.x updater
 
-**One manual full installation in a separate location is required for v0.5.0–v0.5.2.** No in-app bridge, even if playback packaging stays unchanged. **v0.5.3 is published with v2-only routes.** The historical “do not tag” hold applied before that release; native released-binary and live upgrade verification remain follow-up checks, not a reason to describe v0.5.3 as unpublished.
+**One manual full installation in a separate location is required for v0.5.0–v0.5.2.** No in-app bridge, even if playback packaging stays unchanged. **v0.5.3 is published with v2-only routes, and v0.5.4 is the current release candidate with the same v2-only routes.** The historical “do not tag” hold applied before the v0.5.3 release; native released-binary and live upgrade verification remain follow-up checks, not a reason to describe v0.5.3 as unpublished.
 
-**SigLIP model-pin transition:** the next candidate replaces the vision model with a reproducible canonical export. Its SHA-256 changes from `fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db` to `bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3`. Because core selection requires an exact installed-model hash match, **v0.5.3 and earlier installations also need one full archive once** before later core updates. The WD model pin is unchanged. Historical release fixtures and signatures are not modified.
+**SigLIP model-pin transition:** v0.5.4 replaces the vision model with a reproducible canonical export. Its SHA-256 changes from `fe9ad8020a6d3d98d394c9be8f07064066135fc2f87ec11692de0b677c0ac4db` to `bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3`. Because core selection requires an exact installed-model hash match, **v0.5.3 and earlier installations also need one full archive once** before later core updates. The WD model pin is unchanged. Historical release fixtures and signatures are not modified.
 
 ## Why the first hop matters
 

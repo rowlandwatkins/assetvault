@@ -106,9 +106,9 @@ README edit or a model-card label.
 
 ## 5. Release mechanics
 
-- `Cargo.toml` is **0.5.3** and the latest local tag is **v0.5.3**. A new release
-  needs an explicit version bump in `Cargo.toml`, `Cargo.lock`, release notes
-  and migration documentation, with the tag matching the workflow check.
+- `Cargo.toml` and `Cargo.lock` are **0.5.4 (release candidate)**; the latest
+  published tag remains **v0.5.3**. The v0.5.4 tag must match the workflow
+  check and will be created only after CI and final artifact acceptance.
 - `origin` is restored to `https://github.com/rowlandwatkins/assetvault.git`.
   Remote HEAD is `4db378891eade530e6380c14423aad40ba4413f10507ffaf4c8027bfc886da5d`,
   while the local rewritten history differs. Review divergence before any push;
