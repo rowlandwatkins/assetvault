@@ -1,8 +1,8 @@
 AssetVault — Rust dependency attributions and licence texts
 Status: COMPLETE EVIDENCE INVENTORY
-Package versions: 829. Scope: declared target graph, including build/test dependencies; not a binary-only SBOM.
+Package versions: 827. Scope: declared target graph, including build/test dependencies; not a binary-only SBOM.
 Declared licence expressions are preserved; no licence choice is inferred. Exact evidence origins and SHA-256 values are recorded.
-Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3, canonical=4, unresolved=0
+Evidence coverage: root=763, nested=2, README=35, upstream=24, source_headers=3, canonical=4, unresolved=0
 
 === PACKAGE ATTRIBUTIONS ===
 
@@ -286,11 +286,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:async-fs-2.3.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
   - crate:async-fs-2.3.0/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
-[async-io 2.6.0] licence: Apache-2.0 OR MIT
-  crate checksum: 456b8a8feb6f42d237746d4b3e9a178494627745c3c56c6ea55d92ba50d026fc
+[async-io 2.7.0] licence: Apache-2.0 OR MIT
+  crate checksum: a2e652d45e3db18e801f4895dee115f87caeffee0b3b991606756c2c8a950087
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:async-io-2.6.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:async-io-2.6.0/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:async-io-2.7.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:async-io-2.7.0/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [async-lock 3.5.0] licence: Apache-2.0 OR MIT
   crate checksum: 0876700b0d007ad25d5508865a4259c3af9af6d296bf663a0d586d0bc3369f6f
@@ -392,10 +392,10 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:backtrace-0.3.77/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
   - crate:backtrace-0.3.77/LICENSE-MIT (SHA-256 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397)
 
-[base62 2.2.6] licence: MIT
-  crate checksum: a3a647dce9631f152a99ec16cfc09267ae55fe280d5dc288964027d458076323
+[base62 2.3.0] licence: MIT
+  crate checksum: 84e9c8874692250393ab7171cda29ebd106778dfaeda25eb8adcdf8e0281b2f9
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:base62-2.2.6/LICENSE (SHA-256 2b50b5084eee99480311fcafdcacb9b87a5bc4c0872de89511fde15b1341ad99)
+  - crate:base62-2.3.0/LICENSE (SHA-256 2b50b5084eee99480311fcafdcacb9b87a5bc4c0872de89511fde15b1341ad99)
 
 [base64 0.22.1] licence: MIT OR Apache-2.0
   crate checksum: 72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6
@@ -464,11 +464,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:blake3-1.8.9/LICENSE_A2LLVM (SHA-256 a5695f57ea0c221e0e8b7d784ff774c35e88c3d3270353646a925880bb3492cc)
   - crate:blake3-1.8.9/LICENSE_CC0 (SHA-256 a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499)
 
-[block-buffer 0.12.2] licence: MIT OR Apache-2.0
-  crate checksum: b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7
+[block-buffer 0.12.3] licence: MIT OR Apache-2.0
+  crate checksum: 43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:block-buffer-0.12.2/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
-  - crate:block-buffer-0.12.2/LICENSE-MIT (SHA-256 98181e7249d0c01737645ec982499ce99a0f07eb8f7d625b8840d799d10dbc01)
+  - crate:block-buffer-0.12.3/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
+  - crate:block-buffer-0.12.3/LICENSE-MIT (SHA-256 98181e7249d0c01737645ec982499ce99a0f07eb8f7d625b8840d799d10dbc01)
 
 [block-padding 0.4.2] licence: MIT OR Apache-2.0
   crate checksum: 710f1dd022ef4e93f8a438b4ba958de7f64308434fa6a87104481645cc30068b
@@ -603,11 +603,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: aarch64-apple-darwin
   - crate:cbindgen-0.29.4/LICENSE (SHA-256 1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5)
 
-[cc 1.14.0] licence: MIT OR Apache-2.0
-  crate checksum: e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9
+[cc 1.15.0] licence: MIT OR Apache-2.0
+  crate checksum: 6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:cc-1.14.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:cc-1.14.0/LICENSE-MIT (SHA-256 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397)
+  - crate:cc-1.15.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:cc-1.15.0/LICENSE-MIT (SHA-256 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397)
 
 [cfg-if 1.0.5] licence: MIT OR Apache-2.0
   crate checksum: 4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600
@@ -653,11 +653,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
   - crate:ciborium-ll-0.2.2/LICENSE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
 
-[cipher 0.5.2] licence: MIT OR Apache-2.0
-  crate checksum: e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c
+[cipher 0.5.3] licence: MIT OR Apache-2.0
+  crate checksum: 45b4c992923b8e9b6bbf40cbc26a6e531c07c128d8baf2ec9ff67fddbfaf88b5
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:cipher-0.5.2/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
-  - crate:cipher-0.5.2/LICENSE-MIT (SHA-256 950d712c518a02fcb7cff96950aee304a1cc5283361712c980ea21e8d6d669a5)
+  - crate:cipher-0.5.3/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
+  - crate:cipher-0.5.3/LICENSE-MIT (SHA-256 950d712c518a02fcb7cff96950aee304a1cc5283361712c980ea21e8d6d669a5)
 
 [clap 4.6.10] licence: MIT OR Apache-2.0
   crate checksum: 50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3
@@ -877,11 +877,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:crypto-common-0.2.2/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
   - crate:crypto-common-0.2.2/LICENSE-MIT (SHA-256 d2e7ec5355c96eeade56b09187ceb48a6a30299da3ce7531a66d3d11405ab963)
 
-[ctor 1.0.14] licence: Apache-2.0 OR MIT
-  crate checksum: ea691ed9f36489d087419b8b2ba3ef27d89621380b4178c73e2445a379e4e0f4
+[ctor 1.0.15] licence: Apache-2.0 OR MIT
+  crate checksum: 634fddd2efdd9320b175eef51a91fa8c787e76f8f848024daf372cf4fd286392
   targets: aarch64-apple-darwin
-  - crate:ctor-1.0.14/LICENSE-APACHE (SHA-256 a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae)
-  - crate:ctor-1.0.14/LICENSE-MIT (SHA-256 bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3)
+  - crate:ctor-1.0.15/LICENSE-APACHE (SHA-256 a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae)
+  - crate:ctor-1.0.15/LICENSE-MIT (SHA-256 bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3)
 
 [ctutils 0.4.9] licence: Apache-2.0 OR MIT
   crate checksum: 46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13
@@ -1416,80 +1416,80 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
   - crate:gpui-0.3.0/LICENSE-APACHE (SHA-256 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a)
 
-[gpui-base 1.0.0] licence: Apache-2.0
-  crate checksum: 4c7a05a747520b5773fdb405b8b22aec17148831864905274dae850125d58783
+[gpui-base 1.1.0] licence: Apache-2.0
+  crate checksum: 3de2f30a2c48143ede7656e7aab45684e39734f2f9eb087f4df2c71ac520c594
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-base-1.0.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
+  - crate:gpui-base-1.1.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
 
-[gpui-component 1.0.0] licence: Apache-2.0
-  crate checksum: 9f7120d6584a1008974c4cd47085dc7e3a418db22dc499fa2fac062961300339
+[gpui-component 1.1.0] licence: Apache-2.0
+  crate checksum: fc086c257e6fe82d2b71bcd895ed95fe45439878b3bc4978ed1f5498188c7920
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-component-1.0.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
+  - crate:gpui-component-1.1.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
 
-[gpui-component-macros 1.0.0] licence: Apache-2.0
-  crate checksum: d066f0c6accbee54fb11fa742c88aee45b5dc5ecbb7e02b6f7a272f48377e009
+[gpui-component-macros 1.1.0] licence: Apache-2.0
+  crate checksum: 5cd9c46f9899409634509fe98af0d66f458fb0943fbf1224f5fdf08211b3056c
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-component-macros-1.0.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
+  - crate:gpui-component-macros-1.1.0/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
 
-[gpui-fast 0.1.23] licence: Apache-2.0
-  crate checksum: 40c4466236cb0d02818afc625222bf6189ae9b4e8013c57c6df3cadaab304d39
+[gpui-fast 0.1.24] licence: Apache-2.0
+  crate checksum: f7124dfc2d1ac20f672de5723b8bbe9d13e25e7c099854c80f9e8f9a86324c69
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-fast-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-apple 0.1.23] licence: Apache-2.0
-  crate checksum: f02857bf7e02597504f9439e4c2ee462140eccd5a30cbfcb4cdfff572373286e
+[gpui-fast-apple 0.1.24] licence: Apache-2.0
+  crate checksum: 2b5d220867f350a7c9c2360efb2029d02e5e0db20dacd6a8581e2e839a74c63b
   targets: aarch64-apple-darwin
-  - crate:gpui-fast-apple-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-apple-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-d3d11 0.1.23] licence: Apache-2.0
-  crate checksum: 9bc27ced73eaaed02d6285aac2e3790e2d190fa40281aacc0e128707df40bdf7
+[gpui-fast-d3d11 0.1.24] licence: Apache-2.0
+  crate checksum: aa510f3e9f7fab0440928a7e65b9e41547fc415a99ab2b195e1eb5161a9f5393
   targets: x86_64-pc-windows-gnu
-  - crate:gpui-fast-d3d11-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-d3d11-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-linux 0.1.23] licence: Apache-2.0
-  crate checksum: d70b560ad4935053b3846294c408b65441a04ea501d1a3aaa3a22ae075a09199
+[gpui-fast-linux 0.1.24] licence: Apache-2.0
+  crate checksum: 6cc51a31e5e6ced7a24010af692016d99c3748c5aaa00873e6f9179dd94e24ec
   targets: x86_64-unknown-linux-gnu
-  - crate:gpui-fast-linux-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-linux-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-macos 0.1.23] licence: Apache-2.0
-  crate checksum: f5c6dbbe6012cd4cd0645f846b522a6ca65ebb434d0fdac8e31a9965c6b3d90e
+[gpui-fast-macos 0.1.24] licence: Apache-2.0
+  crate checksum: 3e15462c66a6e085ed8456618f5f4d0d5747d436eb6ee7731dd1397af796b28d
   targets: aarch64-apple-darwin
-  - crate:gpui-fast-macos-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-macos-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-macros 0.1.23] licence: Apache-2.0
-  crate checksum: dda06254962656340b520a1063619dc58df3b15a80f9afc4f88cd48b10ee253e
+[gpui-fast-macros 0.1.24] licence: Apache-2.0
+  crate checksum: 7f2827bfd92abc7d10017522ed5cc37a687fc6cad7b35692cd0d222754c0cf3c
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-fast-macros-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-macros-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-platform 0.1.23] licence: Apache-2.0
-  crate checksum: c76174fd190eac7ae476fc2ae20fc39f431dbc2f45f61e4d18860a9829e4ce6b
+[gpui-fast-platform 0.1.24] licence: Apache-2.0
+  crate checksum: 6a53b139b48bb16be453ca55c592533226a985eaa88fcfed084dc37da3be7e63
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-fast-platform-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-platform-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-scheduler 0.1.23] licence: Apache-2.0
-  crate checksum: fee2319abae6f68438f86f421ea51d54b8eacfe5c1e334a9fc94e3c6e3f82385
+[gpui-fast-scheduler 0.1.24] licence: Apache-2.0
+  crate checksum: a973a9a7b4d5636358692691f50fb5026ef2660a2882cd929687bd50d30fad08
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-fast-scheduler-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-scheduler-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-wgpu 0.1.23] licence: Apache-2.0
-  crate checksum: e885157c304d7c41a92b4f3e48bb7c178645e14b0c1025ca37a27414957eb96e
+[gpui-fast-wgpu 0.1.24] licence: Apache-2.0
+  crate checksum: 7df1e27a9689cb0d26b5107473baacd1210dae6ef12913b98f5f253a683731e9
   targets: x86_64-unknown-linux-gnu
-  - crate:gpui-fast-wgpu-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-wgpu-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-fast-windows 0.1.23] licence: Apache-2.0
-  crate checksum: 990758fb623aff96f8d097d103cd41e6ad1c6538ae9399c8d3346b0b99a703ab
+[gpui-fast-windows 0.1.24] licence: Apache-2.0
+  crate checksum: 43c0ec15494d9264a6e012b932775a330b58fa58b16bcd85e4c615f3b3037e6e
   targets: x86_64-pc-windows-gnu
-  - crate:gpui-fast-windows-0.1.23/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
+  - crate:gpui-fast-windows-0.1.24/LICENSE (SHA-256 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4)
 
-[gpui-kit 1.0.0] licence: Apache-2.0
-  crate checksum: 2b2797e88b77e930850d93578ae78d0d650e77a0a586bb05e0b8a275aeb9ab31
+[gpui-kit 1.1.0] licence: Apache-2.0
+  crate checksum: 431e4389c1a6e6b03f0b0f594c23e414071e800cf7a4b0c5c9ae44de20ac2ce7
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - https://raw.githubusercontent.com/longbridge/gpui-kit/9c586e3a6ee147841a75aed97a33dcc8f47a870f/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
+  - https://raw.githubusercontent.com/longbridge/gpui-kit/69b14e8f8481e4e675b179c38dfff33e29b304f5/LICENSE-APACHE (SHA-256 d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811)
 
-[gpui-kit-assets 1.0.0] licence: Apache-2.0
-  crate checksum: 7bf6f23ad9a0092be888e41ae8d9b7f4eba4d269353c0e26490ed9e4aba0a874
+[gpui-kit-assets 1.1.0] licence: Apache-2.0
+  crate checksum: 55fdd445b22974572102383c9d6ece249fb9344f78f90094412903b1aa06f984
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:gpui-kit-assets-1.0.0/LICENSE-LUCIDE (SHA-256 b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57)
+  - crate:gpui-kit-assets-1.1.0/LICENSE-LUCIDE (SHA-256 b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57)
 
 [gpui-macros 0.3.0] licence: Apache-2.0
   crate checksum: 162fc413a9240af4af03d54e03eb4d0f27854334243891dbcb53bf4a50662dfe
@@ -1849,11 +1849,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:inout-0.2.6/LICENSE-APACHE (SHA-256 a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5)
   - crate:inout-0.2.6/LICENSE-MIT (SHA-256 a07fcacc3c60de4dc0fab10ac9d6aaba7379974e28451c99da7f7df09c25b28c)
 
-[inventory 0.3.26] licence: MIT OR Apache-2.0
-  crate checksum: 2f6a34cdc93c0207f6866c9d06c997c5d1dba66f39aac2866d351f5911f67da1
+[inventory 0.3.27] licence: MIT OR Apache-2.0
+  crate checksum: 5e1441be27a32db5bbd5cc938e6f105fb6b3b89a00b89640c85faed43d1287fe
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:inventory-0.3.26/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
-  - crate:inventory-0.3.26/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:inventory-0.3.27/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
+  - crate:inventory-0.3.27/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [ipnet 2.12.3] licence: MIT OR Apache-2.0
   crate checksum: 007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433
@@ -2002,11 +2002,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:khronos-egl-6.0.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
   - crate:khronos-egl-6.0.0/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
-[kurbo 0.13.1] licence: Apache-2.0 OR MIT
-  crate checksum: 4b60dfc32f652b926df6192e55525b16d186c69d47876c3ead4da5cc9f8450e2
+[kurbo 0.13.2] licence: Apache-2.0 OR MIT
+  crate checksum: d81955189231c3ba88324091588384f55ff31b2b651958892675a852cc0237ed
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:kurbo-0.13.1/LICENSE-APACHE (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30)
-  - crate:kurbo-0.13.1/LICENSE-MIT (SHA-256 23c23145f6eac25c28cdcc03d38506a5712a9a8cffb5bd5301457f6173ea696e)
+  - crate:kurbo-0.13.2/LICENSE-APACHE (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30)
+  - crate:kurbo-0.13.2/LICENSE-MIT (SHA-256 23c23145f6eac25c28cdcc03d38506a5712a9a8cffb5bd5301457f6173ea696e)
 
 [lazy_static 1.5.1] licence: MIT OR Apache-2.0
   crate checksum: 20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb
@@ -2019,11 +2019,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
   - crate:lebe-0.5.3/LICENSE-BSD-3-Clause (SHA-256 f1b2855ae21da69e0a02499e13f57f3be92db7abbbffe9a89f33e04e9e21ec81)
 
-[libc 0.2.191] licence: MIT OR Apache-2.0
-  crate checksum: 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a
+[libc 0.2.192] licence: MIT OR Apache-2.0
+  crate checksum: 8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:libc-0.2.191/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
-  - crate:libc-0.2.191/LICENSE-MIT (SHA-256 123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e)
+  - crate:libc-0.2.192/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
+  - crate:libc-0.2.192/LICENSE-MIT (SHA-256 123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e)
 
 [libloading 0.8.9] licence: ISC
   crate checksum: d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55
@@ -2056,11 +2056,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:linebender_resource_handle-0.1.1/LICENSE-APACHE (SHA-256 a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9)
   - crate:linebender_resource_handle-0.1.1/LICENSE-MIT (SHA-256 508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1)
 
-[link-section 0.19.4] licence: Apache-2.0 OR MIT
-  crate checksum: 4d9aae57673c1a235149777a74d152f3210ebd3e3b13346d2cdb6809e566bd3c
+[link-section 0.19.5] licence: Apache-2.0 OR MIT
+  crate checksum: 91d3c7928816ab9ebef4682f0ade7e64c74f0ecd50428cef4eeaa5aa62155307
   targets: aarch64-apple-darwin
-  - crate:link-section-0.19.4/LICENSE-APACHE (SHA-256 a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae)
-  - crate:link-section-0.19.4/LICENSE-MIT (SHA-256 bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3)
+  - crate:link-section-0.19.5/LICENSE-APACHE (SHA-256 a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae)
+  - crate:link-section-0.19.5/LICENSE-MIT (SHA-256 bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3)
 
 [linktime-proc-macro 0.2.3] licence: Apache-2.0 OR MIT
   crate checksum: 7e57c38c1e860fd37c604281cdfb1dd2216977fd76a50f85ba2f388ef3219616
@@ -2333,16 +2333,16 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:normpath-1.5.2/LICENSE-MIT (SHA-256 e021c8dfcb52f12bc62d0405c14b5273fab253ae593852a23efc5a66b6bfc0f8)
   - crate:normpath-1.5.2/LICENSE-THIRD-PARTY (SHA-256 6caa651183dd30c01d321ad676a7505ec533db132c8c0b081764621f77dfc6a0)
 
-[notify 9.0.0] licence: CC0-1.0
-  crate checksum: 5482d5bd11b91a337521980e5d52fe115bdccfb4c217099daaf0abd69159dc4e
+[notify 9.0.1] licence: CC0-1.0
+  crate checksum: e881f5cf1b314c98756a76a7e169f7108228ab74654c749b1c7bcf9127ce257f
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:notify-9.0.0/LICENSE-CC0 (SHA-256 e0456cbab4f7b5e7203e678faff37eadbdfef02e822db3b7a52a1dd9d3dc514a)
+  - crate:notify-9.0.1/LICENSE-CC0 (SHA-256 e0456cbab4f7b5e7203e678faff37eadbdfef02e822db3b7a52a1dd9d3dc514a)
 
-[notify-rust 4.19.0] licence: MIT OR Apache-2.0
-  crate checksum: 57da5b5d3b7809bf71858da5a2818c3404ca4688c02c8abecdda0fcdec235df3
+[notify-rust 4.19.1] licence: MIT OR Apache-2.0
+  crate checksum: 218ebf2ec539038fbd9ffbc292e78a186586efcf1e39e51a2df102d0b9b4ef46
   targets: x86_64-unknown-linux-gnu
-  - crate:notify-rust-4.19.0/LICENSE-Apache (SHA-256 b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1)
-  - crate:notify-rust-4.19.0/LICENSE-MIT (SHA-256 d848c165548bd3f33419b71c3c3bb7cacec620d93383483393410688cba68431)
+  - crate:notify-rust-4.19.1/LICENSE-Apache (SHA-256 b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1)
+  - crate:notify-rust-4.19.1/LICENSE-MIT (SHA-256 d848c165548bd3f33419b71c3c3bb7cacec620d93383483393410688cba68431)
 
 [notify-types 2.3.1] licence: MIT OR Apache-2.0
   crate checksum: cbd044e85df3d939d8e32a1c35a3b737c7d0a4eeb7acd737bd207644e00f4e5f
@@ -2597,11 +2597,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:ordered-float-5.5.1/LICENSE-MIT (SHA-256 f7715d38a3fa1b4ac97c5729740752505a39cb92ee83ab5b102aeb5eaa7cdea4)
 
-[ordered-stream 0.2.0] licence: MIT OR Apache-2.0
-  crate checksum: 9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50
+[ordered-stream 0.2.1] licence: MIT OR Apache-2.0
+  crate checksum: 7e27344bab6bd370563c941d3bc338c1af8c6b93245abbe4a9a75f7c03a8c41f
   targets: x86_64-unknown-linux-gnu
-  - crate:ordered-stream-0.2.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:ordered-stream-0.2.0/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:ordered-stream-0.2.1/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:ordered-stream-0.2.1/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [ort 2.0.0-rc.15] licence: MIT OR Apache-2.0
   crate checksum: 37c87aa7a90b7ff3e0fe36cccd475df8d67f15f07f4d6c370c4b38464232813c
@@ -2946,11 +2946,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:proptest-macro-0.6.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
   - crate:proptest-macro-0.6.0/LICENSE-MIT (SHA-256 d8e0806926ce9f0a5030c382ecc0ffdf6de6fbea5c69a458435fd443fa7a5b92)
 
-[pxfm 0.2.2] licence: BSD-3-Clause OR Apache-2.0
-  crate checksum: 9d5207175643fe365c695fd1305b42d6092df342c55a9e9468fed7f65b6ad54f
+[pxfm 0.2.3] licence: BSD-3-Clause OR Apache-2.0
+  crate checksum: ea015e6c901a4b227b5ac92585b059d1720fe90df351638af4557da4823a5aca
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:pxfm-0.2.2/LICENSE-APACHE.md (SHA-256 90bf2d659c43045111b65c733ab2a6d4cbcb422a098368c8c58a9ba3db4ed0c5)
-  - crate:pxfm-0.2.2/LICENSE.md (SHA-256 2aa92cada6431e75615e3fe6cb1a9082c98f777d48ae1c087c0da0e37f7b8bff)
+  - crate:pxfm-0.2.3/LICENSE-APACHE.md (SHA-256 90bf2d659c43045111b65c733ab2a6d4cbcb422a098368c8c58a9ba3db4ed0c5)
+  - crate:pxfm-0.2.3/LICENSE.md (SHA-256 2aa92cada6431e75615e3fe6cb1a9082c98f777d48ae1c087c0da0e37f7b8bff)
 
 [qoi 0.4.1] licence: MIT/Apache-2.0
   crate checksum: 7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001
@@ -3069,11 +3069,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:rand_xorshift-0.5.0/LICENSE-APACHE (SHA-256 35242e7a83f69875e6edeff02291e688c97caafe2f8902e4e19b49d3e78b4cab)
   - crate:rand_xorshift-0.5.0/LICENSE-MIT (SHA-256 209fbbe0ad52d9235e37badf9cadfe4dbdc87203179c0899e738b39ade42177b)
 
-[rangemap 1.9.0] licence: MIT/Apache-2.0
-  crate checksum: f2d43a8c8c74056248124068fde0df374d1ddf9039e747d190f01c36faeaab08
+[rangemap 1.10.0] licence: MIT/Apache-2.0
+  crate checksum: 29c02dfcabcb2d496f41c9cdf9d5a33e115455225c68012e1a98f589e04dbffd
   targets: x86_64-unknown-linux-gnu
-  - crate:rangemap-1.9.0/LICENSE-APACHE (SHA-256 1c7745cc26c7294bc9dbc883bcd50700b99a8c0f4859bfce84ec555098ce1ab5)
-  - crate:rangemap-1.9.0/LICENSE-MIT (SHA-256 29a4c3823ee29ee5a97c145574a1bac20629fd5e6708be1df0d25bab563e093c)
+  - crate:rangemap-1.10.0/LICENSE-APACHE (SHA-256 1c7745cc26c7294bc9dbc883bcd50700b99a8c0f4859bfce84ec555098ce1ab5)
+  - crate:rangemap-1.10.0/LICENSE-MIT (SHA-256 29a4c3823ee29ee5a97c145574a1bac20629fd5e6708be1df0d25bab563e093c)
 
 [rav1e 0.8.1] licence: BSD-2-Clause
   crate checksum: 43b6dd56e85d9483277cde964fd1bdb0428de4fec5ebba7540995639a21cb32b
@@ -3259,13 +3259,13 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:rustc_version-0.4.1/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
   - crate:rustc_version-0.4.1/LICENSE-MIT (SHA-256 c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5)
 
-[rustix 1.1.6] licence: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-  crate checksum: e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa
+[rustix 1.1.7] licence: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+  crate checksum: 78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:rustix-1.1.6/COPYRIGHT (SHA-256 377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9)
-  - crate:rustix-1.1.6/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:rustix-1.1.6/LICENSE-Apache-2.0_WITH_LLVM-exception (SHA-256 268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5)
-  - crate:rustix-1.1.6/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:rustix-1.1.7/COPYRIGHT (SHA-256 377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9)
+  - crate:rustix-1.1.7/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:rustix-1.1.7/LICENSE-Apache-2.0_WITH_LLVM-exception (SHA-256 268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5)
+  - crate:rustix-1.1.7/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [rustls 0.23.49] licence: Apache-2.0 OR ISC OR MIT
   crate checksum: 4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f
@@ -3537,11 +3537,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
   - crate:slotmap-1.1.1/LICENSE (SHA-256 6cec81441b2ab2b5090954c1fb5d0bcca81b86487b5849061fa8952d20ef67d4)
 
-[smallvec 1.16.6] licence: MIT OR Apache-2.0
-  crate checksum: 3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59
+[smallvec 1.16.7] licence: MIT OR Apache-2.0
+  crate checksum: a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:smallvec-1.16.6/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:smallvec-1.16.6/LICENSE-MIT (SHA-256 0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9)
+  - crate:smallvec-1.16.7/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:smallvec-1.16.7/LICENSE-MIT (SHA-256 0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9)
 
 [smol 2.0.2] licence: Apache-2.0 OR MIT
   crate checksum: a33bd3e260892199c3ccfc487c88b2da2265080acb316cd920da72fdfd7c599f
@@ -3729,11 +3729,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:thiserror-1.0.69/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
   - crate:thiserror-1.0.69/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
-[thiserror 2.0.21] licence: MIT OR Apache-2.0
-  crate checksum: 09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e
+[thiserror 2.0.24] licence: MIT OR Apache-2.0
+  crate checksum: c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:thiserror-2.0.21/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
-  - crate:thiserror-2.0.21/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:thiserror-2.0.24/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
+  - crate:thiserror-2.0.24/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [thiserror-impl 1.0.69] licence: MIT OR Apache-2.0
   crate checksum: 4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1
@@ -3741,11 +3741,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:thiserror-impl-1.0.69/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
   - crate:thiserror-impl-1.0.69/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
-[thiserror-impl 2.0.21] licence: MIT OR Apache-2.0
-  crate checksum: fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524
+[thiserror-impl 2.0.24] licence: MIT OR Apache-2.0
+  crate checksum: a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:thiserror-impl-2.0.21/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
-  - crate:thiserror-impl-2.0.21/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
+  - crate:thiserror-impl-2.0.24/LICENSE-APACHE (SHA-256 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a)
+  - crate:thiserror-impl-2.0.24/LICENSE-MIT (SHA-256 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3)
 
 [tiff 0.11.3] licence: MIT
   crate checksum: b63feaf3343d35b6ca4d50483f94843803b0f51634937cc2ec519fc32232bc52
@@ -3785,10 +3785,10 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:tinyvec-1.13.3/LICENSE-MIT.md (SHA-256 fd80a26fbb3f644af1fa994134446702932968519797227e07a1368dea80f0bc)
   - crate:tinyvec-1.13.3/LICENSE-ZLIB.md (SHA-256 84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151)
 
-[tokio 1.54.2] licence: MIT
-  crate checksum: f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312
+[tokio 1.55.0] licence: MIT
+  crate checksum: ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:tokio-1.54.2/LICENSE (SHA-256 253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552)
+  - crate:tokio-1.55.0/LICENSE (SHA-256 253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552)
 
 [tokio-macros 2.7.2] licence: MIT
   crate checksum: 78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e
@@ -3848,11 +3848,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:toml_edit-0.22.27/LICENSE-APACHE (SHA-256 c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08)
   - crate:toml_edit-0.22.27/LICENSE-MIT (SHA-256 6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6)
 
-[toml_edit 0.25.21+spec-1.1.0] licence: MIT OR Apache-2.0
-  crate checksum: 88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4
+[toml_edit 0.25.22+spec-1.1.0] licence: MIT OR Apache-2.0
+  crate checksum: 6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:toml_edit-0.25.21+spec-1.1.0/LICENSE-APACHE (SHA-256 249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe)
-  - crate:toml_edit-0.25.21+spec-1.1.0/LICENSE-MIT (SHA-256 6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6)
+  - crate:toml_edit-0.25.22+spec-1.1.0/LICENSE-APACHE (SHA-256 249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe)
+  - crate:toml_edit-0.25.22+spec-1.1.0/LICENSE-MIT (SHA-256 6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6)
 
 [toml_parser 1.1.7+spec-1.1.0] licence: MIT OR Apache-2.0
   crate checksum: 0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a
@@ -4055,11 +4055,11 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   - crate:utf_types-1.0.0/LICENSE-APACHE (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30)
   - crate:utf_types-1.0.0/LICENSE-MIT (SHA-256 3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c)
 
-[uuid 1.29.3] licence: Apache-2.0 OR MIT
-  crate checksum: 3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64
+[uuid 1.30.0] licence: Apache-2.0 OR MIT
+  crate checksum: 22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:uuid-1.29.3/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
-  - crate:uuid-1.29.3/LICENSE-MIT (SHA-256 436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d)
+  - crate:uuid-1.30.0/LICENSE-APACHE (SHA-256 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2)
+  - crate:uuid-1.30.0/LICENSE-MIT (SHA-256 436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d)
 
 [v_frame 0.3.9] licence: BSD-2-Clause
   crate checksum: 666b7727c8875d6ab5db9533418d7c764233ac9c0cff1d469aec8fa127597be2
@@ -4502,16 +4502,6 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:xcursor-0.3.12/LICENSE (SHA-256 31dc8e96da19f1bb02bb4b6cd18d35c50287fa778c4722efd349ae2f2d5938be)
 
-[xim-ctext 0.3.0] licence: MIT
-  crate checksum: 2ac61a7062c40f3c37b6e82eeeef835d5cc7824b632a72784a89b3963c33284c
-  targets: x86_64-unknown-linux-gnu
-  - crate:xim-ctext-0.3.0/README.md (SHA-256 fa121baa984ec1f1ea4472dbb4d57a7b4e5f6513100cbc9df2aaa1c54c0e4175)
-
-[xim-parser 0.2.2] licence: MIT
-  crate checksum: 5dcee45f89572d5a65180af3a84e7ddb24f5ea690a6d3aa9de231281544dd7b7
-  targets: x86_64-unknown-linux-gnu
-  - https://raw.githubusercontent.com/Riey/xim-rs/7300de35a111de2df1a694bf70454532a8419685/LICENSE (SHA-256 efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e)
-
 [xkbcommon 0.8.0] licence: MIT
   crate checksum: 8d66ca9352cbd4eecbbc40871d8a11b4ac8107cfc528a6e14d7c19c69d0e1ac9
   targets: x86_64-unknown-linux-gnu
@@ -4576,10 +4566,10 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:zbus-5.19.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
 
-[zbus 6.6.0] licence: MIT
-  crate checksum: 1e0ea2f1a9da0558d47969ca08a4bb5397aa0a2d1e700e599c72f2064b2c0abe
+[zbus 6.8.0] licence: MIT
+  crate checksum: 9aefdaeb64fd23280fd64bb0a13426ee68489806517c05b2702156b0c7199882
   targets: x86_64-unknown-linux-gnu
-  - crate:zbus-6.6.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
+  - crate:zbus-6.8.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
 
 [zbus-lockstep 0.5.2] licence: MIT
   crate checksum: 6998de05217a084b7578728a9443d04ea4cd80f2a0839b8d78770b76ccd45863
@@ -4596,10 +4586,10 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:zbus_macros-5.19.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
 
-[zbus_macros 6.6.0] licence: MIT
-  crate checksum: f6101224e3a5ff01f23f19510837e30aae926060869781b79f7b230203420c26
+[zbus_macros 6.8.0] licence: MIT
+  crate checksum: 1dfa059ddc1df07102fa4990cce0fa04b784ed11da0633e4ef77b0fdf088b9e8
   targets: x86_64-unknown-linux-gnu
-  - crate:zbus_macros-6.6.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
+  - crate:zbus_macros-6.8.0/LICENSE (SHA-256 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad)
 
 [zbus_names 4.3.5] licence: MIT
   crate checksum: 812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd
@@ -4642,11 +4632,6 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   crate checksum: 3dc92e83160e7754e56e465c4859734da70b01b4f47f33339ada5fa2f27af0cf
   targets: x86_64-unknown-linux-gnu
   - crate:zed-xim-0.3.0/LICENSE (SHA-256 efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e)
-
-[zed-xim 0.4.0-zed] licence: MIT
-  crate checksum: 0c0b46ed118eba34d9ba53d94ddc0b665e0e06a2cf874cfa2dd5dec278148642
-  targets: x86_64-unknown-linux-gnu
-  - crate:zed-xim-0.4.0-zed/LICENSE (SHA-256 efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e)
 
 [zed-xim-ctext 0.3.0] licence: MIT
   crate checksum: b072c7a07c47f1c1867d654ae92de34089343f8f59627c083a8e9313fdebeb93
@@ -4725,10 +4710,10 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:zgvariant_derive-2.0.0/LICENSE (SHA-256 8ff2b8d1240c1bb6a0cf00b6e2acbd2bd530f4874c6b101c8b68c7d0d4c22660)
 
-[zip 9.10.0] licence: MIT
-  crate checksum: 9fffaf455379727f22cc7e9c3cbb53957829e61d7d92d8462d626e7f9114d304
+[zip 9.10.1] licence: MIT
+  crate checksum: 2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:zip-9.10.0/LICENSE (SHA-256 58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79)
+  - crate:zip-9.10.1/LICENSE (SHA-256 58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79)
 
 [zlib-rs 0.6.10] licence: Zlib
   crate checksum: 7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14
@@ -4745,31 +4730,36 @@ Evidence coverage: root=763, nested=2, README=36, upstream=25, source_headers=3,
   targets: x86_64-unknown-linux-gnu
   - crate:zocket-0.2.1/LICENSE (SHA-256 b4c00db7dba80e6f08a72c5343bb560a21318f561b742fff9597ba168e3f8171)
 
+[zoter 0.3.0] licence: MIT
+  crate checksum: f443372a23cd604c033c0ada0ac496fab76f72d77bc994ab6a25b71a293bb71b
+  targets: x86_64-unknown-linux-gnu
+  - crate:zoter-0.3.0/LICENSE (SHA-256 a76d10f662356f54b99048d616d400a5b758a342e91fb1a1809abafd70305a3a)
+
 [zruntime 0.2.5] licence: MIT
   crate checksum: 48c0667dd8e1db295f4b839a567215743351653ab1668026f47bf8ebc848eb23
   targets: x86_64-unknown-linux-gnu
   - crate:zruntime-0.2.5/LICENSE (SHA-256 ec2e030f7cd75edbe3e981d10b458a100a90a6c6056334538ab933f8db71654e)
 
-[zune-core 0.5.5] licence: MIT OR Apache-2.0 OR Zlib
-  crate checksum: 3514e5fd6f1c692bc739bae3db0800e91556c305919b06c4d757f69be1da4453
+[zune-core 0.5.6] licence: MIT OR Apache-2.0 OR Zlib
+  crate checksum: 7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:zune-core-0.5.5/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
-  - crate:zune-core-0.5.5/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
-  - crate:zune-core-0.5.5/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
+  - crate:zune-core-0.5.6/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
+  - crate:zune-core-0.5.6/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
+  - crate:zune-core-0.5.6/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
 
-[zune-inflate 0.2.55] licence: MIT OR Apache-2.0 OR Zlib
-  crate checksum: 486bacec05a987e052652dcf937e695b83e3920e19c02e01836b2d2dc561eac9
+[zune-inflate 0.2.56] licence: MIT OR Apache-2.0 OR Zlib
+  crate checksum: f41c20b71bae2b388b396e3316503f6f3a02174633e33fa0f8bda9d8ecd3e7e1
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:zune-inflate-0.2.55/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
-  - crate:zune-inflate-0.2.55/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
-  - crate:zune-inflate-0.2.55/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
+  - crate:zune-inflate-0.2.56/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
+  - crate:zune-inflate-0.2.56/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
+  - crate:zune-inflate-0.2.56/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
 
-[zune-jpeg 0.5.15] licence: MIT OR Apache-2.0 OR Zlib
-  crate checksum: 27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296
+[zune-jpeg 0.5.19] licence: MIT OR Apache-2.0 OR Zlib
+  crate checksum: e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15
   targets: aarch64-apple-darwin, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu
-  - crate:zune-jpeg-0.5.15/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
-  - crate:zune-jpeg-0.5.15/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
-  - crate:zune-jpeg-0.5.15/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
+  - crate:zune-jpeg-0.5.19/LICENSE-APACHE (SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4)
+  - crate:zune-jpeg-0.5.19/LICENSE-MIT (SHA-256 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745)
+  - crate:zune-jpeg-0.5.19/LICENSE-ZLIB (SHA-256 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c)
 
 [zvariant 5.15.1] licence: MIT
   crate checksum: 80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7
@@ -7093,7 +7083,7 @@ see that for related crates.
 
 
 --- TEXT 0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9 ---
-origin: crate:smallvec-1.16.6/LICENSE-MIT
+origin: crate:smallvec-1.16.7/LICENSE-MIT
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -7915,7 +7905,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 --- TEXT 123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e ---
-origin: crate:libc-0.2.191/LICENSE-MIT
+origin: crate:libc-0.2.192/LICENSE-MIT
 
 Copyright (c) The Rust Project Developers
 
@@ -8338,7 +8328,7 @@ freely, subject to the following restrictions:
 
 
 --- TEXT 1c7745cc26c7294bc9dbc883bcd50700b99a8c0f4859bfce84ec555098ce1ab5 ---
-origin: crate:rangemap-1.9.0/LICENSE-APACHE
+origin: crate:rangemap-1.10.0/LICENSE-APACHE
 
 
                                  Apache License
@@ -9513,7 +9503,7 @@ according to those terms.
 
 
 --- TEXT 23c23145f6eac25c28cdcc03d38506a5712a9a8cffb5bd5301457f6173ea696e ---
-origin: crate:kurbo-0.13.1/LICENSE-MIT
+origin: crate:kurbo-0.13.2/LICENSE-MIT
 origin: crate:polycool-0.4.0/LICENSE-MIT
 
 Copyright (c) 2018 Raph Levien
@@ -9572,7 +9562,7 @@ origin: crate:anyhow-1.0.105/LICENSE-MIT
 origin: crate:async-channel-2.5.0/LICENSE-MIT
 origin: crate:async-executor-1.14.1/LICENSE-MIT
 origin: crate:async-fs-2.3.0/LICENSE-MIT
-origin: crate:async-io-2.6.0/LICENSE-MIT
+origin: crate:async-io-2.7.0/LICENSE-MIT
 origin: crate:async-lock-3.5.0/LICENSE-MIT
 origin: crate:async-net-2.0.0/LICENSE-MIT
 origin: crate:async-process-2.6.0/LICENSE-MIT
@@ -9594,13 +9584,13 @@ origin: crate:event-listener-5.4.2/LICENSE-MIT
 origin: crate:event-listener-strategy-0.5.4/LICENSE-MIT
 origin: crate:fastrand-2.5.0/LICENSE-MIT
 origin: crate:futures-lite-2.7.0/LICENSE-MIT
-origin: crate:inventory-0.3.26/LICENSE-MIT
+origin: crate:inventory-0.3.27/LICENSE-MIT
 origin: crate:itoa-1.0.19/LICENSE-MIT
 origin: crate:khronos-egl-6.0.0/LICENSE-MIT
 origin: crate:lazy_static-1.5.1/LICENSE-MIT
 origin: crate:linux-raw-sys-0.12.1/LICENSE-MIT
 origin: crate:once_cell-1.21.4/LICENSE-MIT
-origin: crate:ordered-stream-0.2.0/LICENSE-MIT
+origin: crate:ordered-stream-0.2.1/LICENSE-MIT
 origin: crate:parking-2.2.1/LICENSE-MIT
 origin: crate:paste-1.0.15/LICENSE-MIT
 origin: crate:pastey-0.1.1/LICENSE-MIT
@@ -9618,7 +9608,7 @@ origin: crate:quote-1.0.47/LICENSE-MIT
 origin: crate:ref-cast-1.0.27/LICENSE-MIT
 origin: crate:ref-cast-impl-1.0.27/LICENSE-MIT
 origin: crate:rustc-hash-1.1.0/LICENSE-MIT
-origin: crate:rustix-1.1.6/LICENSE-MIT
+origin: crate:rustix-1.1.7/LICENSE-MIT
 origin: crate:rustversion-1.0.23/LICENSE-MIT
 origin: crate:semver-1.0.28/LICENSE-MIT
 origin: crate:serde-1.0.230/LICENSE-MIT
@@ -9634,9 +9624,9 @@ origin: crate:smol_str-0.3.7/LICENSE-MIT
 origin: crate:syn-2.0.119/LICENSE-MIT
 origin: crate:syn-3.0.10/LICENSE-MIT
 origin: crate:thiserror-1.0.69/LICENSE-MIT
-origin: crate:thiserror-2.0.21/LICENSE-MIT
+origin: crate:thiserror-2.0.24/LICENSE-MIT
 origin: crate:thiserror-impl-1.0.69/LICENSE-MIT
-origin: crate:thiserror-impl-2.0.21/LICENSE-MIT
+origin: crate:thiserror-impl-2.0.24/LICENSE-MIT
 origin: crate:typed-path-0.13.0/LICENSE-MIT
 origin: crate:unicode-ident-1.0.27/LICENSE-MIT
 origin: crate:utf-8-0.7.6/LICENSE-MIT
@@ -9723,7 +9713,7 @@ origin: crate:env_logger-0.11.13/LICENSE-APACHE
 origin: crate:serde_spanned-1.1.3/LICENSE-APACHE
 origin: crate:toml-1.2.3+spec-1.1.0/LICENSE-APACHE
 origin: crate:toml_datetime-1.1.3+spec-1.1.0/LICENSE-APACHE
-origin: crate:toml_edit-0.25.21+spec-1.1.0/LICENSE-APACHE
+origin: crate:toml_edit-0.25.22+spec-1.1.0/LICENSE-APACHE
 origin: crate:toml_parser-1.1.7+spec-1.1.0/LICENSE-APACHE
 origin: crate:toml_writer-1.2.0+spec-1.1.0/LICENSE-APACHE
 
@@ -9989,7 +9979,7 @@ SOFTWARE.
 
 
 --- TEXT 253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552 ---
-origin: crate:tokio-1.54.2/LICENSE
+origin: crate:tokio-1.55.0/LICENSE
 origin: crate:tokio-util-0.7.20/LICENSE
 
 MIT License
@@ -10307,9 +10297,9 @@ DEALINGS IN THE SOFTWARE.
 
 --- TEXT 260e4ff3fc493695880c90774283eb1e3d018f898fabe655bbd52dd2cbd2fcad ---
 origin: crate:zbus-5.19.0/LICENSE
-origin: crate:zbus-6.6.0/LICENSE
+origin: crate:zbus-6.8.0/LICENSE
 origin: crate:zbus_macros-5.19.0/LICENSE
-origin: crate:zbus_macros-6.6.0/LICENSE
+origin: crate:zbus_macros-6.8.0/LICENSE
 origin: crate:zbus_names-4.3.5/LICENSE
 origin: crate:zbus_utils-6.2.0/LICENSE
 origin: crate:zbus_xml-5.2.1/LICENSE
@@ -10387,7 +10377,7 @@ License: MIT
 
 --- TEXT 268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5 ---
 origin: crate:linux-raw-sys-0.12.1/LICENSE-Apache-2.0_WITH_LLVM-exception
-origin: crate:rustix-1.1.6/LICENSE-Apache-2.0_WITH_LLVM-exception
+origin: crate:rustix-1.1.7/LICENSE-Apache-2.0_WITH_LLVM-exception
 
 
                                  Apache License
@@ -10922,7 +10912,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- TEXT 29a4c3823ee29ee5a97c145574a1bac20629fd5e6708be1df0d25bab563e093c ---
-origin: crate:rangemap-1.9.0/LICENSE-MIT
+origin: crate:rangemap-1.10.0/LICENSE-MIT
 
 Copyright 2019 Jeffrey Parsons
 
@@ -10966,7 +10956,7 @@ DEALINGS IN THE SOFTWARE.
 
 --- TEXT 2aa92cada6431e75615e3fe6cb1a9082c98f777d48ae1c087c0da0e37f7b8bff ---
 origin: crate:moxcms-0.8.2/LICENSE.md
-origin: crate:pxfm-0.2.2/LICENSE.md
+origin: crate:pxfm-0.2.3/LICENSE.md
 
 Copyright (c) Radzivon Bartoshyk. All rights reserved.
 
@@ -11026,7 +11016,7 @@ SOFTWARE.
 
 
 --- TEXT 2b50b5084eee99480311fcafdcacb9b87a5bc4c0872de89511fde15b1341ad99 ---
-origin: crate:base62-2.2.6/LICENSE
+origin: crate:base62-2.3.0/LICENSE
 
 Copyright (c) 2015 François Bernier
 
@@ -11756,7 +11746,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- TEXT 377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9 ---
-origin: crate:rustix-1.1.6/COPYRIGHT
+origin: crate:rustix-1.1.7/COPYRIGHT
 
 Short version for non-lawyers:
 
@@ -11791,7 +11781,7 @@ at your option.
 
 --- TEXT 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397 ---
 origin: crate:backtrace-0.3.77/LICENSE-MIT
-origin: crate:cc-1.14.0/LICENSE-MIT
+origin: crate:cc-1.15.0/LICENSE-MIT
 origin: crate:cfg-if-1.0.5/LICENSE-MIT
 origin: crate:find-msvc-tools-0.1.18/LICENSE-MIT
 origin: crate:jobserver-0.1.36/LICENSE-MIT
@@ -12756,7 +12746,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- TEXT 436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d ---
-origin: crate:uuid-1.29.3/LICENSE-MIT
+origin: crate:uuid-1.30.0/LICENSE-MIT
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -14211,7 +14201,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- TEXT 58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79 ---
-origin: crate:zip-9.10.0/LICENSE
+origin: crate:zip-9.10.1/LICENSE
 
 The MIT License (MIT)
 
@@ -14666,16 +14656,16 @@ copied, modified, or distributed except according to those terms.
 
 
 --- TEXT 5f78a733701db49b73da93addad8cb74f816f3789ef30c3c0e959e943ecd99b4 ---
-origin: crate:gpui-fast-0.1.23/LICENSE
-origin: crate:gpui-fast-apple-0.1.23/LICENSE
-origin: crate:gpui-fast-d3d11-0.1.23/LICENSE
-origin: crate:gpui-fast-linux-0.1.23/LICENSE
-origin: crate:gpui-fast-macos-0.1.23/LICENSE
-origin: crate:gpui-fast-macros-0.1.23/LICENSE
-origin: crate:gpui-fast-platform-0.1.23/LICENSE
-origin: crate:gpui-fast-scheduler-0.1.23/LICENSE
-origin: crate:gpui-fast-wgpu-0.1.23/LICENSE
-origin: crate:gpui-fast-windows-0.1.23/LICENSE
+origin: crate:gpui-fast-0.1.24/LICENSE
+origin: crate:gpui-fast-apple-0.1.24/LICENSE
+origin: crate:gpui-fast-d3d11-0.1.24/LICENSE
+origin: crate:gpui-fast-linux-0.1.24/LICENSE
+origin: crate:gpui-fast-macos-0.1.24/LICENSE
+origin: crate:gpui-fast-macros-0.1.24/LICENSE
+origin: crate:gpui-fast-platform-0.1.24/LICENSE
+origin: crate:gpui-fast-scheduler-0.1.24/LICENSE
+origin: crate:gpui-fast-wgpu-0.1.24/LICENSE
+origin: crate:gpui-fast-windows-0.1.24/LICENSE
 
 Copyright 2022 - 2025 Zed Industries, Inc.
 Copyright 2026 Longbridge.
@@ -15270,9 +15260,9 @@ origin: crate:async-trait-0.1.92/LICENSE-APACHE
 origin: crate:constant_time_eq-0.6.2/LICENSE-APACHE
 origin: crate:dyn-clone-1.0.20/LICENSE-APACHE
 origin: crate:enumn-0.1.14/LICENSE-APACHE
-origin: crate:inventory-0.3.26/LICENSE-APACHE
+origin: crate:inventory-0.3.27/LICENSE-APACHE
 origin: crate:itoa-1.0.19/LICENSE-APACHE
-origin: crate:libc-0.2.191/LICENSE-APACHE
+origin: crate:libc-0.2.192/LICENSE-APACHE
 origin: crate:litrs-1.1.0/LICENSE-APACHE
 origin: crate:mach2-0.6.0/LICENSE-APACHE
 origin: crate:mach2-0.8.1/LICENSE-APACHE
@@ -15298,9 +15288,9 @@ origin: crate:serde_urlencoded-0.7.1/LICENSE-APACHE
 origin: crate:syn-2.0.119/LICENSE-APACHE
 origin: crate:syn-3.0.10/LICENSE-APACHE
 origin: crate:thiserror-1.0.69/LICENSE-APACHE
-origin: crate:thiserror-2.0.21/LICENSE-APACHE
+origin: crate:thiserror-2.0.24/LICENSE-APACHE
 origin: crate:thiserror-impl-1.0.69/LICENSE-APACHE
-origin: crate:thiserror-impl-2.0.21/LICENSE-APACHE
+origin: crate:thiserror-impl-2.0.24/LICENSE-APACHE
 origin: crate:typed-path-0.13.0/LICENSE-APACHE
 origin: crate:unicode-ident-1.0.27/LICENSE-APACHE
 origin: crate:utf-8-0.7.6/LICENSE-APACHE
@@ -17867,7 +17857,7 @@ origin: crate:toml_datetime-0.6.11/LICENSE-MIT
 origin: crate:toml_datetime-0.7.5+spec-1.1.0/LICENSE-MIT
 origin: crate:toml_datetime-1.1.3+spec-1.1.0/LICENSE-MIT
 origin: crate:toml_edit-0.22.27/LICENSE-MIT
-origin: crate:toml_edit-0.25.21+spec-1.1.0/LICENSE-MIT
+origin: crate:toml_edit-0.25.22+spec-1.1.0/LICENSE-MIT
 origin: crate:toml_parser-1.1.7+spec-1.1.0/LICENSE-MIT
 origin: crate:toml_write-0.1.2/LICENSE-MIT
 origin: crate:toml_writer-1.2.0+spec-1.1.0/LICENSE-MIT
@@ -21653,7 +21643,7 @@ DEALINGS IN THE SOFTWARE.
 
 --- TEXT 90bf2d659c43045111b65c733ab2a6d4cbcb422a098368c8c58a9ba3db4ed0c5 ---
 origin: crate:moxcms-0.8.2/LICENSE-APACHE.md
-origin: crate:pxfm-0.2.2/LICENSE-APACHE.md
+origin: crate:pxfm-0.2.3/LICENSE-APACHE.md
 
                                  Apache License
                            Version 2.0, January 2004
@@ -22271,7 +22261,7 @@ limitations under the License.
 
 
 --- TEXT 950d712c518a02fcb7cff96950aee304a1cc5283361712c980ea21e8d6d669a5 ---
-origin: crate:cipher-0.5.2/LICENSE-MIT
+origin: crate:cipher-0.5.3/LICENSE-MIT
 
 Copyright (c) 2016-2025 RustCrypto Developers
 
@@ -22877,7 +22867,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --- TEXT 98181e7249d0c01737645ec982499ce99a0f07eb8f7d625b8840d799d10dbc01 ---
-origin: crate:block-buffer-0.12.2/LICENSE-MIT
+origin: crate:block-buffer-0.12.3/LICENSE-MIT
 origin: crate:block-padding-0.4.2/LICENSE-MIT
 
 Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -23946,7 +23936,7 @@ origin: crate:async-channel-2.5.0/LICENSE-APACHE
 origin: crate:async-compression-0.4.54/LICENSE-APACHE
 origin: crate:async-executor-1.14.1/LICENSE-APACHE
 origin: crate:async-fs-2.3.0/LICENSE-APACHE
-origin: crate:async-io-2.6.0/LICENSE-APACHE
+origin: crate:async-io-2.7.0/LICENSE-APACHE
 origin: crate:async-lock-3.5.0/LICENSE-APACHE
 origin: crate:async-net-2.0.0/LICENSE-APACHE
 origin: crate:async-process-2.6.0/LICENSE-APACHE
@@ -23966,7 +23956,7 @@ origin: crate:bstr-1.14.0/LICENSE-APACHE
 origin: crate:bumpalo-3.20.4/LICENSE-APACHE
 origin: crate:c-enum-0.2.3/LICENSE-APACHE
 origin: crate:cast-0.3.0/LICENSE-APACHE
-origin: crate:cc-1.14.0/LICENSE-APACHE
+origin: crate:cc-1.15.0/LICENSE-APACHE
 origin: crate:cfg-if-1.0.5/LICENSE-APACHE
 origin: crate:compression-codecs-0.4.49/LICENSE-APACHE
 origin: crate:compression-core-0.4.34/LICENSE-APACHE
@@ -24045,7 +24035,7 @@ origin: crate:num_cpus-1.17.0/LICENSE-APACHE
 origin: crate:object-0.40.0/LICENSE-APACHE
 origin: crate:once_cell-1.21.4/LICENSE-APACHE
 origin: crate:openssl-probe-0.2.2/LICENSE-APACHE
-origin: crate:ordered-stream-0.2.0/LICENSE-APACHE
+origin: crate:ordered-stream-0.2.1/LICENSE-APACHE
 origin: crate:parking-2.2.1/LICENSE-APACHE
 origin: crate:parking_lot-0.12.5/LICENSE-APACHE
 origin: crate:parking_lot_core-0.9.12/LICENSE-APACHE
@@ -24072,7 +24062,7 @@ origin: crate:roxmltree-0.21.3/LICENSE-APACHE
 origin: crate:rustc-demangle-0.1.28/LICENSE-APACHE
 origin: crate:rustc-hash-1.1.0/LICENSE-APACHE
 origin: crate:rustc_version-0.4.1/LICENSE-APACHE
-origin: crate:rustix-1.1.6/LICENSE-APACHE
+origin: crate:rustix-1.1.7/LICENSE-APACHE
 origin: crate:rustls-0.23.49/LICENSE-APACHE
 origin: crate:rustls-native-certs-0.8.5/LICENSE-APACHE
 origin: crate:rusty-fork-0.3.1/LICENSE-APACHE
@@ -24084,7 +24074,7 @@ origin: crate:shellexpand-3.1.2/LICENSE-APACHE
 origin: crate:signal-hook-registry-1.4.9/LICENSE-APACHE
 origin: crate:similar-2.7.0/LICENSE
 origin: crate:simplecss-0.2.2/LICENSE-APACHE
-origin: crate:smallvec-1.16.6/LICENSE-APACHE
+origin: crate:smallvec-1.16.7/LICENSE-APACHE
 origin: crate:smol-2.0.2/LICENSE-APACHE
 origin: crate:smol_str-0.3.7/LICENSE-APACHE
 origin: crate:socket2-0.6.7/LICENSE-APACHE
@@ -24106,7 +24096,7 @@ origin: crate:unicode-segmentation-1.14.0/LICENSE-APACHE
 origin: crate:unicode-vo-0.1.0/LICENSE-APACHE
 origin: crate:unicode-width-0.2.3/LICENSE-APACHE
 origin: crate:url-2.5.9/LICENSE-APACHE
-origin: crate:uuid-1.29.3/LICENSE-APACHE
+origin: crate:uuid-1.30.0/LICENSE-APACHE
 origin: crate:version_check-0.9.5/LICENSE-APACHE
 origin: crate:wait-timeout-0.2.1/LICENSE-APACHE
 origin: crate:waker-fn-1.2.0/LICENSE-APACHE
@@ -24780,6 +24770,36 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
+--- TEXT a76d10f662356f54b99048d616d400a5b758a342e91fb1a1809abafd70305a3a ---
+origin: crate:zoter-0.3.0/LICENSE
+
+Copyright (c) 2026 Zeeshan Ali Khan & zoter contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
 --- TEXT a825bd853ab71619a4923d7b4311221427848070ff44d990da39b0b274c1683f ---
 origin: crate:typenum-1.20.1/LICENSE-MIT
 
@@ -24807,8 +24827,8 @@ SOFTWARE.
 
 
 --- TEXT a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae ---
-origin: crate:ctor-1.0.14/LICENSE-APACHE
-origin: crate:link-section-0.19.4/LICENSE-APACHE
+origin: crate:ctor-1.0.15/LICENSE-APACHE
+origin: crate:link-section-0.19.5/LICENSE-APACHE
 origin: crate:linktime-proc-macro-0.2.3/LICENSE-APACHE
 
 Apache License
@@ -25019,12 +25039,12 @@ origin: crate:aes-0.9.4/LICENSE-APACHE
 origin: crate:argon2-0.6.0/LICENSE-APACHE
 origin: crate:base64ct-1.8.3/LICENSE-APACHE
 origin: crate:blake2-0.11.0/LICENSE-APACHE
-origin: crate:block-buffer-0.12.2/LICENSE-APACHE
+origin: crate:block-buffer-0.12.3/LICENSE-APACHE
 origin: crate:block-padding-0.4.2/LICENSE-APACHE
 origin: crate:cbc-0.2.1/LICENSE-APACHE
 origin: crate:chacha20-0.10.2/LICENSE-APACHE
 origin: crate:chacha20poly1305-0.11.0/LICENSE-APACHE
-origin: crate:cipher-0.5.2/LICENSE-APACHE
+origin: crate:cipher-0.5.3/LICENSE-APACHE
 origin: crate:const-oid-0.10.3/LICENSE-APACHE
 origin: crate:cpubits-0.1.1/LICENSE-APACHE
 origin: crate:cpufeatures-0.3.2/LICENSE-APACHE
@@ -26087,7 +26107,7 @@ freely, subject to the following restrictions:
 
 --- TEXT b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1 ---
 origin: crate:bit_field-0.10.4/LICENSE-APACHE
-origin: crate:notify-rust-4.19.0/LICENSE-Apache
+origin: crate:notify-rust-4.19.1/LICENSE-Apache
 origin: crate:winapi-0.3.9/LICENSE-APACHE
 
                                  Apache License
@@ -26330,7 +26350,7 @@ see that for related crates.
 
 
 --- TEXT b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57 ---
-origin: crate:gpui-kit-assets-1.0.0/LICENSE-LUCIDE
+origin: crate:gpui-kit-assets-1.1.0/LICENSE-LUCIDE
 
 ISC License
 
@@ -27271,8 +27291,8 @@ HarfBuzz is [licensed](https://github.com/harfbuzz/harfbuzz/blob/main/COPYING) u
 
 
 --- TEXT bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3 ---
-origin: crate:ctor-1.0.14/LICENSE-MIT
-origin: crate:link-section-0.19.4/LICENSE-MIT
+origin: crate:ctor-1.0.15/LICENSE-MIT
+origin: crate:link-section-0.19.5/LICENSE-MIT
 origin: crate:linktime-proc-macro-0.2.3/LICENSE-MIT
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -28345,9 +28365,9 @@ origin: crate:self_cell-1.3.0/LICENSE-APACHE
 origin: crate:sys-locale-0.3.2/LICENSE-APACHE
 origin: crate:unarray-0.1.4/LICENSE-APACHE
 origin: crate:unicode-linebreak-0.1.5/LICENSE
-origin: crate:zune-core-0.5.5/LICENSE-APACHE
-origin: crate:zune-inflate-0.2.55/LICENSE-APACHE
-origin: crate:zune-jpeg-0.5.15/LICENSE-APACHE
+origin: crate:zune-core-0.5.6/LICENSE-APACHE
+origin: crate:zune-inflate-0.2.56/LICENSE-APACHE
+origin: crate:zune-jpeg-0.5.19/LICENSE-APACHE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -29328,7 +29348,7 @@ origin: crate:cmov-0.5.4/LICENSE-APACHE
 origin: crate:ctutils-0.4.9/LICENSE-APACHE
 origin: crate:encode_unicode-1.0.0/LICENSE-APACHE
 origin: crate:encoding_rs-0.8.44/LICENSE-APACHE
-origin: crate:kurbo-0.13.1/LICENSE-APACHE
+origin: crate:kurbo-0.13.2/LICENSE-APACHE
 origin: crate:lru-slab-0.1.3/LICENSE-APACHE
 origin: crate:multiversion-0.8.1/LICENSE-APACHE
 origin: crate:multiversion-macros-0.8.1/LICENSE-APACHE
@@ -29604,10 +29624,10 @@ see that for related crates.
 
 
 --- TEXT d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 ---
-origin: crate:gpui-base-1.0.0/LICENSE-APACHE
-origin: crate:gpui-component-1.0.0/LICENSE-APACHE
-origin: crate:gpui-component-macros-1.0.0/LICENSE-APACHE
-origin: https://raw.githubusercontent.com/longbridge/gpui-kit/9c586e3a6ee147841a75aed97a33dcc8f47a870f/LICENSE-APACHE
+origin: crate:gpui-base-1.1.0/LICENSE-APACHE
+origin: crate:gpui-component-1.1.0/LICENSE-APACHE
+origin: crate:gpui-component-macros-1.1.0/LICENSE-APACHE
+origin: https://raw.githubusercontent.com/longbridge/gpui-kit/69b14e8f8481e4e675b179c38dfff33e29b304f5/LICENSE-APACHE
 
 Copyright 2024 - 2026 Longbridge <https://longbridge.com>
 
@@ -29837,9 +29857,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- TEXT d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c ---
-origin: crate:zune-core-0.5.5/LICENSE-ZLIB
-origin: crate:zune-inflate-0.2.55/LICENSE-ZLIB
-origin: crate:zune-jpeg-0.5.15/LICENSE-ZLIB
+origin: crate:zune-core-0.5.6/LICENSE-ZLIB
+origin: crate:zune-inflate-0.2.56/LICENSE-ZLIB
+origin: crate:zune-jpeg-0.5.19/LICENSE-ZLIB
 
 zlib License
 
@@ -29944,9 +29964,9 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- TEXT d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745 ---
-origin: crate:zune-core-0.5.5/LICENSE-MIT
-origin: crate:zune-inflate-0.2.55/LICENSE-MIT
-origin: crate:zune-jpeg-0.5.15/LICENSE-MIT
+origin: crate:zune-core-0.5.6/LICENSE-MIT
+origin: crate:zune-inflate-0.2.56/LICENSE-MIT
+origin: crate:zune-jpeg-0.5.19/LICENSE-MIT
 
 MIT License
 
@@ -30527,7 +30547,7 @@ of these licenses, at your option.
 
 
 --- TEXT d848c165548bd3f33419b71c3c3bb7cacec620d93383483393410688cba68431 ---
-origin: crate:notify-rust-4.19.0/LICENSE-MIT
+origin: crate:notify-rust-4.19.1/LICENSE-MIT
 
 MIT License
 
@@ -31239,7 +31259,7 @@ SOFTWARE.
 
 
 --- TEXT e0456cbab4f7b5e7203e678faff37eadbdfef02e822db3b7a52a1dd9d3dc514a ---
-origin: crate:notify-9.0.0/LICENSE-CC0
+origin: crate:notify-9.0.1/LICENSE-CC0
 
 Creative Commons CC0 1.0 Universal
 
@@ -32234,8 +32254,6 @@ according to those terms.
 
 --- TEXT efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e ---
 origin: crate:zed-xim-0.3.0/LICENSE
-origin: crate:zed-xim-0.4.0-zed/LICENSE
-origin: https://raw.githubusercontent.com/Riey/xim-rs/7300de35a111de2df1a694bf70454532a8419685/LICENSE
 origin: https://raw.githubusercontent.com/Riey/xim-rs/79288e8e39c58620da46eb2be632b304e81b05bb/LICENSE
 
 MIT License
@@ -33205,7 +33223,6 @@ SOFTWARE.
 
 
 --- TEXT fa121baa984ec1f1ea4472dbb4d57a7b4e5f6513100cbc9df2aaa1c54c0e4175 ---
-origin: crate:xim-ctext-0.3.0/README.md
 origin: crate:zed-xim-ctext-0.3.0/README.md
 
 # ctext

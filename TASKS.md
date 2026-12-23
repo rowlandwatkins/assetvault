@@ -93,6 +93,8 @@
 
 ## Later / Ideas
 
+- [ ] Review major dependency migrations separately: `base64` 0.23, `dirs` 7, `kamadak-exif` 0.6, `png` 0.18, `rand` 0.10, `reqwest` 0.13, and `windows-sys` 0.101. Check API/behavior changes and avoid forcibly unifying transitive duplicate major versions. See [the dependency review](docs/dependency-updates-2026-12-23.md).
+
 - [ ] Implement the highest-priority findings from the [2026-12-23 design review](docs/design-review-2026-12-23.md): responsive panel collapse and compact badges at narrow widths, clearer Activity new/total counts, less dense metadata, better scroll/focus affordances, and long-name handling. Complete native-panel and Windows/Linux reviews before broader visual changes.
 
 - [ ] **Harden `src/video.rs` libmpv FFI** — fuzz/ASAN the `render_frame` size/pointer math against malformed video dimensions (16 unsafe blocks, riskiest surface). See [review](docs/review-2026-12-21.md).
@@ -127,6 +129,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Apply 47 compatible Rust dependency updates** (2026-12-23) — updated `gpui-kit` 1.0.0→1.1.0, `rustix` 1.1.6→1.1.7, `tokio` 1.54.2→1.55.0, `zip` 9.10.0→9.10.1, and compatible transitive packages. Full suite passed **343 tests with 4 ignored**, clippy passed, and Cargo audit reported no vulnerabilities with six unmaintained warnings. Regenerated dependency inventory (**827 versions**) and notices (**496 unique texts, zero unresolved**). Major/version-line updates remain deferred; see [the dependency review](docs/dependency-updates-2026-12-23.md).
 
 - [x] **Publish AssetVault v0.5.4** (2026-12-23) — pushed commit `5aa36a2330fda556bd140814345f676374135d1cc2f7dbef0ce56e9af7e97085` to `master` and annotated tag `v0.5.4`. Candidate Windows/macOS CI passed. After the release workflow’s directory-upload failure, fixed regular-file publishing and added the macOS source archive, regenerated and verified the signed manifest, and published release ID **494780273** with **22 byte-verified assets** at <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4>. Both source archives passed recipient tests and **580/580 macOS checksums**. Documented evidence limitations and native updater follow-ups remain.
 
