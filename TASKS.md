@@ -127,6 +127,8 @@
 
 ## Done (recent)
 
+- [x] **Clarify cross-platform positioning in the main README** (2026-12-23) — the opening now explicitly describes AssetVault as a **cross-platform application** for **macOS, Windows, and Linux**, replacing the macOS-only wording. Relative-link and diff checks passed. **No push.**
+
 - [x] **Record maintainer keep-all disposition and authorize candidate validation** (2026-12-23) — maintainer elected to keep SigLIP/WebLI, WD/Danbooru, tag CSV, playback, and other current components; authorized technical candidate validation and conditional v0.5.4 preparation. Recorded in `source-pins.json` with `release_approval: null`. This is not independent legal clearance or approval to tag/push; documented evidence limitations and final artifact gates remain. **No push.**
 
 - [x] **Record maintainer-only review/contact decision** (2026-12-23) — the maintainer confirmed they are the sole developer/reviewer/contact and no external reviewer or written response **from the maintainer** is required. Marked the former maintainer-review request as an unused historical draft and removed that step from active gates. Third-party rights/evidence questions remain independent. This is a process decision only, not legal clearance or release approval; substantive distribution and final-artifact checks remain maintainer-owned. **No push.**

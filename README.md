@@ -1,7 +1,8 @@
 # AssetVault
 
-A native macOS digital asset manager built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit)
-(GPUI). It browses image folders and encrypted `.pvlib` vaults, renders 3D
+AssetVault is a **cross-platform application** for **macOS, Windows, and Linux**,
+built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit) (GPUI).
+It browses image folders and encrypted `.pvlib` vaults, renders 3D
 models (STL/OBJ/3MF), checks for AI indicators and GPS location data, and
 shows metadata with an offline mini-map.
 
