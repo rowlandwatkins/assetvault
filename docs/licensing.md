@@ -29,6 +29,8 @@ available. Third-party source and notice obligations remain separate.
 
 Engineering evidence is not legal clearance. Qualified WebLI/Danbooru
 model/dataset review and qualified distribution review remain open. See the
-[current distribution review](distribution-review-2026-12-23.md) and
-[model evidence review](siglip-onnx/review-2026-12-23.md). AppImage remains
-discontinued.
+[current distribution review](distribution-review-2026-12-23.md),
+[model evidence review](siglip-onnx/review-2026-12-23.md), and
+[Google/WebLI qualified-review packet](siglip-onnx/webli-qualified-review-packet-2026-12-23.md).
+No external WebLI reviewer, jurisdiction, or approval decision is recorded.
+AppImage remains discontinued.

@@ -23,7 +23,8 @@ SCRIPTS = [
     'verify-macos-playback.py', 'package-notices.py', 'playback-bundle.py',
     'package-macos-source.py', 'package-rust-notices.py', 'package-native-notices.py',
     'dependency-inventory.py', 'build-land-data.py', 'test-build-land-data.py',
-    'test-guide-provenance.py', 'export-siglip-onnx.py', 'validate-siglip-export.py',
+    'test-guide-provenance.py', 'test-webli-review.py',
+    'export-siglip-onnx.py', 'validate-siglip-export.py',
     'setup-siglip-exporter.sh', 'fetch-tag-models.sh', 'make-tag-labels.py',
     'siglip-export-requirements.txt', 'siglip-export-requirements.in',
     'update-manifest.py', 'test-update-manifest.py', 'test-update-migration.py',
@@ -42,6 +43,20 @@ DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'playback-win
         'siglip-onnx/README.md', 'siglip-onnx/review-2026-12-22.md',
         'siglip-onnx/review-2026-12-23.md', 'siglip-onnx/wd-README.md',
         'siglip-onnx/big-vision-source-notices.txt',
+        'siglip-onnx/webli-qualified-review-packet-2026-12-23.md',
+        'siglip-onnx/webli-review-sources/manifest.json',
+        'siglip-onnx/webli-review-sources/us-17-usc-107.html',
+        'siglip-onnx/webli-review-sources/us-copyright-office-fair-use.html',
+        'siglip-onnx/webli-review-sources/eu-2019-790-article-3.html',
+        'siglip-onnx/webli-review-sources/eu-2019-790-article-4.html',
+        'siglip-onnx/webli-review-sources/uk-cdpa-29a.html',
+        'siglip-onnx/webli-review-sources/japan-copyright-act.xml',
+        'siglip-onnx/webli-review-sources/japan-copyright-act-html.zip',
+        'siglip-onnx/webli-review-sources/japan-copyright-act.html',
+        'siglip-onnx/webli-review-sources/japan-law-metadata.json',
+        'siglip-onnx/webli-review-sources/pali-webli-paper.html',
+        'siglip-onnx/webli-review-sources/siglip2-paper.html',
+        'siglip-onnx/webli-review-sources/siglip2-abs.html',
         'siglip-onnx/source-pins.json', 'siglip-onnx/jaxcv-repo.json',
         'siglip-onnx/jaxcv-tree.json', 'siglip-onnx/danbooru-terms-commit.json',
         'siglip-onnx/danbooru-license-commit.json',
@@ -99,6 +114,7 @@ Notice regeneration (after cargo fetch --locked and with the recorded caches):
   python3 scripts/package-native-notices.py
   python3 scripts/package-notices.py <staging-directory>
   python3 scripts/test-guide-provenance.py
+  python3 scripts/test-webli-review.py
   python3 scripts/test-build-land-data.py
   python3 scripts/fetch-tag-models.sh --with-builder
 The native script accepts --mac-cache, --windows-sources and --toolchain-cache

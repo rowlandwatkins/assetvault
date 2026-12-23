@@ -2,9 +2,9 @@
   "review_date": "2026-12-22",
   "current_review_date": "2026-12-23",
   "current_distribution_review": "docs/distribution-review-2026-12-23.md",
-  "current_distribution_review_sha256": "d9e8abfdf2315af2d018c6b3dbf2849db59f805e66f04a0a7633542126c1da32",
+  "current_distribution_review_sha256": "79e2d8dc9383b0cb75a30a855854844e9dfcf22abfde6872851057a1cbbf095b",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
-  "current_model_review_sha256": "3290c955a16873692f71d802b62ac6fb12d670453a1e68c9745679bb254ba1cb",
+  "current_model_review_sha256": "7f0857633f070ff8c72fd9a17279e07ead349de8afd38a51b88bb2ff7b0118c1",
   "status": "HOLD — engineering review; qualified legal/distribution sign-off not given",
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
@@ -37,9 +37,25 @@
   },
   "webli_paper": {
     "arxiv": "2209.06794v4",
+    "paper_title": "PaLI: A Jointly-Scaled Multilingual Language-Image Model",
+    "paper_role": "Earlier PaLI paper containing WebLI dataset details and WebLI Datasheet appendices; not the SigLIP 2 paper",
+    "html_file": "webli-paper.html",
+    "review_copy": "webli-review-sources/pali-webli-paper.html",
     "html_sha256": "d598d2c29a234e63b89a430c25ccd3a12b2ea74ea0ea79846226c8b955fc635d",
     "paper_license": "CC BY 4.0",
-    "dataset_distribution": "The datasheet says the dataset will not be distributed to third parties; AssetVault distributes no WebLI dataset files."
+    "dataset_distribution": "The datasheet says the dataset will not be distributed to third parties; AssetVault distributes no WebLI dataset files.",
+    "exact_siglip2_dataset_release": null
+  },
+  "siglip2_paper": {
+    "arxiv": "2502.14786v1",
+    "paper_title": "SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features",
+    "html_file": "webli-review-sources/siglip2-paper.html",
+    "html_sha256": "59d3a85238e3a46dc4e65f7e5f8dfef68e1f4d31d1edb2fbdfb2b6a00cb7f737",
+    "abstract_file": "webli-review-sources/siglip2-abs.html",
+    "abstract_sha256": "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8",
+    "paper_license": "CC BY 4.0",
+    "training_data_statement": "Section 2.1 describes WebLI as 10 billion images and 12 billion alt-texts across 109 languages, with a 90% English/10% non-English mixture and filtering.",
+    "exact_dataset_release": null
   },
   "big_vision_license": {
     "commit": "95ccb1594a0eeb8b428a2682830837757b61569a",
@@ -51,6 +67,16 @@
     "evidence_file": "big-vision-source-notices.txt",
     "evidence_sha256": "6aa67d3ebf95a8b9f76dfbca01eae3712caa860c0554c8904dac2dd66a53d276",
     "copyright_headers": ["Copyright 2024 Big Vision Authors", "Copyright 2022 Big Vision Authors"]
+  },
+  "webli_review": {
+    "packet": "docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md",
+    "packet_sha256": "1db4bc6adbdc834bed9b285b569dea0760bf9455c433f4f715760917cc739e8b",
+    "source_manifest": "docs/siglip-onnx/webli-review-sources/manifest.json",
+    "source_manifest_sha256": "2e6130318afdf3c1c69122065e964d1b0f0dff95a94be47974647a4093629d04",
+    "qualified_reviewer": null,
+    "target_jurisdictions": [],
+    "decision": null,
+    "status": "HOLD — external qualified review required; no legal clearance"
   },
   "danbooru_terms": {
     "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",

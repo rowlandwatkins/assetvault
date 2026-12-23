@@ -2,8 +2,8 @@
 
 ## Status: HOLD — engineering review, not legal clearance
 
-This review covers the current working tree based on commit `2d8d9d5` plus the
-review corrections documented here. It is an engineering inventory, not legal
+This review covers the current MIT working tree and the subsequent
+distribution/WebLI review corrections documented here. It is an engineering inventory, not legal
 advice or qualified distribution sign-off. AssetVault's own code is MIT; that
 does not relicense bundled components or resolve their distribution terms.
 
@@ -71,7 +71,10 @@ missing dataset specification, and tag-compilation questions. In particular:
 - Google's Apache-2.0 card is model-level evidence, not proof of every WebLI
   image's rights or a signed assignment.
 - The WebLI datasheet's no-distribution answer is not an express derivative-
-  model licence; the paper's CC BY label is not a dataset licence.
+  model licence; the earlier PaLI paper's CC BY label is not a dataset licence.
+  The separately pinned SigLIP 2 paper describes WebLI training but does not
+  identify the exact dataset snapshot or grant rights in derivative weights.
+  See `siglip-onnx/webli-qualified-review-packet-2026-12-23.md`.
 - Danbooru's terms record an **uploader-to-Danbooru** grant, not a documented
   direct sublicense to AssetVault or its recipients.
 - `datasets/aibooru.json` is absent from the reviewed training branches and the
@@ -121,10 +124,11 @@ README edit or a model-card label.
   passed MIT licence, model-hash, modification/attribution notice and normalized
   source-offer link checks. The builder-only text model was absent as intended.
 - Both deterministic source archive pairs matched byte-for-byte. Extracted
-  archives passed all 7 guide-provenance and 10 candidate-packaging tests, and
-  both regenerated every native notice and inventory byte-identically.
-- All **558 macOS `SHA256SUMS` entries** passed. No `provenance/upstream/*`
-  paths remain, and the new review/raw-card/source-notice files are present.
+  archives passed all **4 WebLI**, 7 guide-provenance and 10 candidate-packaging
+  tests, and both regenerated every native notice and inventory byte-identically.
+- All **574 macOS `SHA256SUMS` entries** passed. No `provenance/upstream/*`
+  paths remain, and the new review/raw-card/source-notice/primary-source files
+  are present.
 - Full Rust suite: **343 passed, 0 failed, 4 ignored**. Clippy with warnings
   denied passed. Candidate packaging (10), update manifest (5), migration (4)
   and Windows toolchain (6) checks passed. `git diff --check` passed.

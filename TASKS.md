@@ -4,7 +4,7 @@
 
 ## In Progress
 
-- [ ] **Complete the MIT release preparation** — AssetVault's own code is MIT and third-party licences are preserved. Canonical SigLIP export, guide/media provenance, deterministic playback sources, clean-recipient rebuilds and native artifact validation are complete. Remaining: qualified WebLI/Danbooru dataset and derived-model review and qualified distribution review. **No tag.** See [licensing](docs/licensing.md), [playback-windows.md](docs/playback-windows.md), and the [model evidence review](docs/siglip-onnx/review-2026-12-23.md).
+- [ ] **Complete the MIT release preparation** — AssetVault's own code is MIT and third-party licences are preserved. Canonical SigLIP export, guide/media provenance, deterministic playback sources, clean-recipient rebuilds and native artifact validation are complete. Remaining: qualified WebLI/Danbooru dataset and derived-model review, exact WebLI snapshot/filtering-release confirmation, and qualified distribution review. **No tag.** See [licensing](docs/licensing.md), [playback-windows.md](docs/playback-windows.md), the [model evidence review](docs/siglip-onnx/review-2026-12-23.md), and the [Google/WebLI review packet](docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md).
 
 
 - [ ] **Cut the next release tag for Linux packaging** — `Cargo.toml` remains at 0.5.3. The maintainer accepted the manual native updater/hardware and macOS update-chain/Finder/Trash gates on 2026-12-22. The [distribution engineering review](docs/distribution-review-2026-12-23.md) remains **HOLD** for source delivery and qualified WebLI/Danbooru derived-model review; synthetic guide/vocabulary/map work and the canonical SigLIP export are complete. **AppImage is discontinued and removed** from packaging and release CI; existing installations receive a manual migration guard. The selected strategy is **MIT with self-contained macOS/Windows playback and reproducible source packages**; licence metadata and optional source information are maintained locally. Complete those gates before bumping to v0.5.4. AUR is intentionally skipped.
@@ -126,6 +126,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Complete the Google/WebLI engineering follow-up** (2026-12-23) — added a qualified-review packet with grantor/Apache/jurisdiction questions and an explicitly pending external-approval record; retained 12 hash-pinned primary sources; distinguished the earlier PaLI/WebLI paper from the SigLIP 2 paper; and corrected recipient vocabulary wording. Both source archive pairs passed 4 WebLI, 7 guide and 10 candidate tests, all **574 macOS checksums**, and native notice regeneration. Full Rust suite passed **343 tests with 4 ignored**. **HOLD remains: no external reviewer, target jurisdiction, approval decision, or exact WebLI snapshot confirmation is recorded. No push.**
 
 - [x] **Complete the current distribution/model engineering review** (2026-12-23) — added raw WD and Big Vision source evidence, explicit per-file modification/attribution notices, corrected recipient links, and repaired both deterministic source packagers. Extracted archives passed all guide/candidate tests, all **558 macOS checksums**, and byte-identical native notice regeneration. Full Rust suite passed **343 tests with 4 ignored** and clippy passed. **HOLD remains for qualified distribution/legal sign-off, WD chain-of-title and tag-compilation review, and final native application artifacts. No push.**
 

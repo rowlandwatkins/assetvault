@@ -13,7 +13,8 @@ version of Google's canonical SigLIP 2 vision tower, converted from the pinned
 Safetensors checkpoint to ONNX FP16. `text_model_int8.onnx` is a builder-only
 modified version of the canonical text tower, converted and quantized to ONNX
 INT8. `tokenizer.json` is copied unchanged. `labels.bin` is derived from the
-original co-authored `labels.txt`, not from a canonical Google label file. The
+original AssetVault `labels.txt` (maintainer authorship attestation, not
+independent verification), not from a canonical Google label file. The
 canonical Safetensors checkpoint is not included in the application package;
 the reproduction script retrieves it and verifies its hash.
 
@@ -35,8 +36,9 @@ In application packages, see `../SOURCE-OFFER.md` and
 `../THIRD_PARTY_NOTICES.txt` relative to this `tags/` directory. The corresponding
 source archives contain `docs/siglip-onnx/review-2026-12-22.md`,
 `docs/siglip-onnx/review-2026-12-23.md`, `wd-README.md`,
-`big-vision-source-notices.txt`, export manifests, validation reports, and
-`source-pins.json`. References to `docs/...` refer to those archives, not to
+`big-vision-source-notices.txt`, `webli-qualified-review-packet-2026-12-23.md`,
+`webli-review-sources/manifest.json` and its raw primary sources, export
+manifests, validation reports, and `source-pins.json`. References to `docs/...` refer to those archives, not to
 files inside the application bundle.
 
 Committed here:
@@ -116,7 +118,9 @@ to a separate conversion.
 1. The onnx-community conversion dependency has been removed and replaced by a
    reproducible canonical export. WebLI and Danbooru source terms and their
    limitations are packaged in `docs/siglip-onnx/`; qualified dataset and
-   derived-model review is still required and is not legal clearance.
+   derived-model review is still required and is not legal clearance. See
+   `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`; no external
+   reviewer, target jurisdiction, or approval decision is recorded.
 2. Qualified review of WD/Danbooru model and tag distribution, including the
    underlying dataset material and Danbooru's uploader-warranty limitation.
 

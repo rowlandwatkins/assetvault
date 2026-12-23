@@ -181,6 +181,7 @@ class GuideProvenanceTests(unittest.TestCase):
             ROOT / 'scripts/package-macos-source.py',
             ROOT / 'scripts/export-siglip-onnx.py',
             ROOT / 'scripts/validate-siglip-export.py',
+            ROOT / 'scripts/test-webli-review.py',
             ROOT / 'scripts/update-manifest.py',
             ROOT / 'scripts/test-update-manifest.py',
         ]

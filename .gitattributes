@@ -1,2 +1,4 @@
 # Preserve raw upstream Markdown evidence byte-for-byte, including hard-break spaces.
 docs/siglip-onnx/wd-README.md whitespace=-trailing-space
+# Preserve raw primary-source legal evidence byte-for-byte as well.
+docs/siglip-onnx/webli-review-sources/* -text whitespace=-trailing-space

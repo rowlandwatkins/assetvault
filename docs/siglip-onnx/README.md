@@ -82,20 +82,34 @@ exported models. The exporter fails if canonical or output hashes differ.
 ## WebLI evidence and limits
 
 - Google's model card declares **Apache-2.0** for the canonical model weights.
-- The PaLI paper is marked **CC BY 4.0**. That label applies to the paper, not
-  automatically to every image or to the WebLI dataset.
+- The retained arXiv HTML is the earlier **PaLI** paper (2209.06794v4), with
+  WebLI dataset details and datasheet appendices; it is not the SigLIP 2 paper.
+  Its **CC BY 4.0** label applies to the paper, not automatically to every image
+  or to the WebLI dataset.
 - The WebLI datasheet's Distribution answer says the dataset will **not** be
   distributed to third parties. AssetVault does not distribute WebLI or its
   images; it distributes model weights and a locally reproduced ONNX format.
 - The datasheet also describes web-collected images and texts, filtering, and
   the absence of an ethical review process. Those facts do not prove that every
   underlying image is public domain or independently licensed.
+- The separately retained **SigLIP 2** paper (2502.14786v1) states in §2.1 that
+  WebLI contains 10 billion images and 12 billion alt-texts across 109 languages,
+  with a 90% English/10% non-English mixture and filtering. This describes the
+  training recipe but does not pin the exact dataset snapshot or grant rights in
+  images or derivative weights. See `webli-review-sources/siglip2-paper.html`
+  and `webli-review-sources/siglip2-abs.html`.
 
 Accordingly, the opaque converter question is closed, but no claim is made
 that WebLI's underlying images have been independently cleared. The canonical
 model licence, datasheet, paper, and this distinction are preserved for
 qualified review in `canonical-README.md`, `webli-paper.html`,
-`google-model-api.json`, and `big-vision-LICENSE`.
+`webli-review-sources/siglip2-paper.html`, `google-model-api.json`, and
+`big-vision-LICENSE`. The detailed grantor,
+Apache-notice and jurisdiction questions are in
+[`webli-qualified-review-packet-2026-12-23.md`](webli-qualified-review-packet-2026-12-23.md),
+with raw primary sources indexed by
+[`webli-review-sources/manifest.json`](webli-review-sources/manifest.json).
+No external reviewer, target jurisdiction, or approval decision is recorded.
 
 ## Danbooru evidence and limits
 

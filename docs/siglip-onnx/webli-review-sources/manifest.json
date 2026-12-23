@@ -1,0 +1,114 @@
+{
+  "review_date": "2026-12-23",
+  "status": "Primary-source evidence for qualified review; no legal conclusion or clearance",
+  "sources": [
+    {
+      "file": "us-17-usc-107.html",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec107.htm",
+      "retrieved": "2026-12-23",
+      "bytes": 35757,
+      "sha256": "5e8ab99889bfbdbec8afc745765f401dd5cbaa5637d0119243c41a5d7a1fe3f3",
+      "role": "Official GPO 2024 text of 17 U.S.C. §107",
+      "notes": "Fresh retrieval matched the earlier review hash. The four fair-use factors are fact-specific; this file is not a fair-use determination."
+    },
+    {
+      "file": "us-copyright-office-fair-use.html",
+      "url": "https://www.copyright.gov/fair-use/",
+      "retrieved": "2026-12-23",
+      "bytes": 34357,
+      "sha256": "98c5d79ac8b77b4b8c5daaf73be10608d860c4953d095fdec580a88c0a97c9f3",
+      "role": "U.S. Copyright Office Fair Use Index",
+      "notes": "Fresh retrieval matched the earlier review hash. The Index is guidance and a case database, not a clearance of model training or distribution."
+    },
+    {
+      "file": "eu-2019-790-article-3.html",
+      "url": "https://www.legislation.gov.uk/eudr/2019/790/article/3",
+      "retrieved": "2026-12-23",
+      "bytes": 33152,
+      "sha256": "65f9de5d133b8a741aec69f163ad29f928a5c996b0f29cc7c0b1ec944e97fd4f",
+      "role": "Directive (EU) 2019/790 Article 3, UK-hosted EU text",
+      "notes": "Fresh retrieval matched the earlier review hash. This is the legislation.gov.uk UK-hosted version, not a claimed fresh EUR-Lex retrieval; the page itself directs readers to EUR-Lex for the EU version."
+    },
+    {
+      "file": "eu-2019-790-article-4.html",
+      "url": "https://www.legislation.gov.uk/eudr/2019/790/article/4",
+      "retrieved": "2026-12-23",
+      "bytes": 32884,
+      "sha256": "62cecd9370001fe8e6a2065a2adfb0b46a2f29af5a7926ea105fb9c4d6c438ba",
+      "role": "Directive (EU) 2019/790 Article 4, UK-hosted EU text",
+      "notes": "Fresh retrieval matched the earlier review hash. Article 4's reservation and lawful-access conditions require separate qualified analysis."
+    },
+    {
+      "file": "uk-cdpa-29a.html",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/29A",
+      "retrieved": "2026-12-23",
+      "bytes": 41610,
+      "sha256": "7ca26f9a6af2ee286d471193433c5b0c038cc49cf32bb092cc65e620c97ae79d",
+      "role": "Official UK legislation text, CDPA 1988 §29A",
+      "notes": "Fresh retrieval matched the earlier review hash. The text includes non-commercial-research, acknowledgement, transfer and subsequent-use conditions."
+    },
+    {
+      "file": "japan-copyright-act.xml",
+      "url": "https://elaws.e-gov.go.jp/api/1/lawdata/345AC0000000048",
+      "retrieved": "2026-12-23",
+      "bytes": 945280,
+      "sha256": "175e7c3bda1de44a747713629b9ef613258ef2fca202438e70ad611b4a014169",
+      "role": "Current e-Gov XML response for Japan Copyright Act, LawId 345AC0000000048",
+      "notes": "Fresh retrieval redirected to laws.e-gov.go.jp and returned XML. Article Num=30_4 and the Japanese information-analysis and unreasonable-prejudice language were checked. The English discussion in the packet is an unofficial issue-spotting gloss."
+    },
+    {
+      "file": "japan-copyright-act-html.zip",
+      "url": "https://elaws.e-gov.go.jp/api/1/lawdata/345AC0000000048",
+      "retrieved": "2026-12-23",
+      "bytes": 99260,
+      "sha256": "83077ab2cd7ab51cd2d9c4f1d76bd8515c82d6d639dc6b1784cff640e311339c",
+      "role": "Earlier e-Gov HTML-ZIP response retained for comparison",
+      "notes": "The current endpoint returned XML on recheck, so this earlier ZIP is pinned separately rather than represented as the fresh response. Its inner HTML is retained as japan-copyright-act.html."
+    },
+    {
+      "file": "japan-copyright-act.html",
+      "url": "https://elaws.e-gov.go.jp/api/1/lawdata/345AC0000000048",
+      "retrieved": "2026-12-23",
+      "bytes": 1082656,
+      "sha256": "67b129940c2477a794ff024ae8f8322ed8726798061c5964369c18fb2222293a",
+      "role": "Inner HTML extracted from japan-copyright-act-html.zip",
+      "notes": "Original ZIP member: 345AC0000000048_20260624_508AC0000000048.html. This is evidence of the earlier HTML response, not a second independent legal source."
+    },
+    {
+      "file": "japan-law-metadata.json",
+      "url": "https://laws.e-gov.go.jp/internal-api/SelectLawData.json",
+      "retrieved": "2026-12-23",
+      "bytes": 1187,
+      "sha256": "b97f6f4a70e27537e2f33333d8a7aeb06e18f20c21f583685adcd7880769860e",
+      "role": "Prior e-Gov internal-api metadata response",
+      "notes": "Exact request parameters were not retained. The response records EnforcementDate 2026-06-24 and FilePath data/Act/345AC0000000048/638417_1/; it is metadata only and does not replace the statutory XML/HTML."
+    },
+    {
+      "file": "pali-webli-paper.html",
+      "url": "https://arxiv.org/html/2209.06794v4",
+      "retrieved": "2026-12-23",
+      "bytes": 410811,
+      "sha256": "d598d2c29a234e63b89a430c25ccd3a12b2ea74ea0ea79846226c8b955fc635d",
+      "role": "PaLI paper with WebLI dataset details and WebLI Datasheet appendices",
+      "notes": "Fresh retrieval matched docs/siglip-onnx/webli-paper.html byte-for-byte. This is the earlier PaLI paper, not the SigLIP 2 paper; its CC BY 4.0 label applies to the paper, not automatically to WebLI images or derivative weights."
+    },
+    {
+      "file": "siglip2-paper.html",
+      "url": "https://arxiv.org/html/2502.14786v1",
+      "retrieved": "2026-12-23",
+      "bytes": 558617,
+      "sha256": "59d3a85238e3a46dc4e65f7e5f8dfef68e1f4d31d1edb2fbdfb2b6a00cb7f737",
+      "role": "SigLIP 2 paper, arXiv 2502.14786v1",
+      "notes": "Section 2.1 states WebLI contains 10 billion images and 12 billion alt-texts covering 109 languages, with a 90% English/10% non-English training mixture and filtering. This describes training but does not pin a dataset snapshot or grant rights in images or derivative weights."
+    },
+    {
+      "file": "siglip2-abs.html",
+      "url": "https://arxiv.org/abs/2502.14786v1",
+      "retrieved": "2026-12-23",
+      "bytes": 43508,
+      "sha256": "2b41db74cdcff3b7d77bbcee01af128c16f500125d28181f28945fcf4e448df8",
+      "role": "SigLIP 2 arXiv abstract/version and licence metadata",
+      "notes": "Pins the v1 abstract, submission date and CC BY 4.0 metadata separately from the full HTML paper."
+    }
+  ]
+}

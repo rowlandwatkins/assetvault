@@ -23,7 +23,8 @@ version of Google's canonical vision tower, converted from the pinned
 Safetensors checkpoint to ONNX FP16. `text_model_int8.onnx` is a builder-only
 modified version of the canonical text tower, converted and quantized to ONNX
 INT8. `tokenizer.json` is copied unchanged. `labels.bin` is derived from the
-original co-authored vocabulary, not from a canonical Google label file. The
+original AssetVault vocabulary (maintainer authorship attestation, not
+independent verification), not from a canonical Google label file. The
 canonical Safetensors checkpoint is not included in the application package.
 See `tags/README.md` and `SOURCE-OFFER.md` for exact files, hashes, source
 archives, and reproduction evidence.
@@ -35,8 +36,10 @@ accompanying attribution and change notices; no embedded licence notice is
 claimed.
 
 The WebLI datasheet says the dataset itself is not distributed to third parties;
-AssetVault distributes model weights, not WebLI images. The paper's CC BY 4.0
-label applies to the paper, not automatically to the dataset or its images.
+AssetVault distributes model weights, not WebLI images. The earlier PaLI
+paper's CC BY 4.0 label applies to that paper, not automatically to the WebLI
+dataset or its images. The separately retained SigLIP 2 paper describes WebLI
+training but does not pin the exact dataset snapshot or grant derivative rights.
 
 SmilingWolf WD ViT Tagger v3 is marked Apache-2.0 at commit
 7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f. The raw card is retained as
@@ -64,6 +67,10 @@ labels.bin SHA-256:
 DISTRIBUTION STATUS: the onnx-community converter is removed, but qualified
 WebLI/Danbooru dataset and derived-model review remains open.
 See assets/tags/README.md, docs/siglip-onnx/README.md, and docs/licensing.md.
+The Google/WebLI grantor, Apache and jurisdiction packet is
+`docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`; its raw primary
+sources are indexed by `docs/siglip-onnx/webli-review-sources/manifest.json`.
+No external reviewer, target jurisdiction, or approval decision is recorded.
 The Apache-2.0 text below is reproduced for the models whose model cards
 declare that licence; it is not a licence grant from dataset contributors.
 
