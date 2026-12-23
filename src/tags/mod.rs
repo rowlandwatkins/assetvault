@@ -4,7 +4,7 @@
 //! Runtime dynamic library (CPU with native EP fallback).
 //!
 use super::*;
-use crate::activity::{MlKind, MlState};
+use crate::activity::{MlKind, MlState, StageUnit};
 use crate::faces;
 use crate::tags::labels::Vocabulary;
 use image::RgbImage;
@@ -239,7 +239,10 @@ impl PhotosApp {
             MlKind::Tags,
             format!("Tags · {item_label}"),
             "Computing SigLIP + Danbooru tags…",
+            Some(2),
+            StageUnit::Operations,
         );
+        self.activity.ml_work_start(ml_job, 2);
         self.tags.ml_jobs.insert(key.clone(), ml_job);
         self.tags.loading.insert(key.clone());
         cx.notify();
@@ -275,6 +278,9 @@ impl PhotosApp {
                         },
                     };
                     if let Some(job) = ml_job {
+                        let processed = usize::from(photo_tags.semantic.is_ok())
+                            + usize::from(photo_tags.danbooru.is_ok());
+                        app.ml_progress(job, Some(2), processed as u64, (2 - processed) as u64, 0);
                         let (state, detail) = match (&photo_tags.semantic, &photo_tags.danbooru) {
                             (Ok(_), Ok(_)) => {
                                 (MlState::Completed, "SigLIP + Danbooru tags ready".into())

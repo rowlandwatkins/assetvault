@@ -2,7 +2,7 @@
 //! vaults. Folder data lives in the local SQLite index; vault data lives only
 //! in encrypted `.pvlib` embeddings loaded into memory while unlocked.
 use super::*;
-use crate::activity::{MlKind, MlState};
+use crate::activity::{MlKind, MlState, StageUnit};
 use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
 use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
 use crate::faces::{face_crop_rgba, models_dir, scan};
@@ -88,6 +88,9 @@ pub(crate) struct PeopleState {
     pub(crate) scan_owner: Option<gpui_kit::EntityId>,
     pub(crate) scan_done: usize,
     pub(crate) scan_total: usize,
+    pub(crate) scan_processed: usize,
+    pub(crate) scan_skipped: usize,
+    pub(crate) scan_failed: usize,
     pub(crate) scan_faces: usize,
     pub(crate) scan_new_faces: usize,
     pub(crate) scan_known_faces: usize,
@@ -118,6 +121,9 @@ impl PeopleState {
             scan_owner: None,
             scan_done: 0,
             scan_total: 0,
+            scan_processed: 0,
+            scan_skipped: 0,
+            scan_failed: 0,
             scan_faces: 0,
             scan_new_faces: 0,
             scan_known_faces: 0,
@@ -484,12 +490,17 @@ impl PhotosApp {
             MlKind::Faces,
             format!("Faces · {folder_label}"),
             format!("0/{} photos", paths.len()),
+            Some(paths.len() as u64),
+            StageUnit::Files,
         );
         self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
         let generation = self.people.scan_generation;
         self.people.scanning = true;
         self.people.scan_done = 0;
         self.people.scan_total = paths.len();
+        self.people.scan_processed = 0;
+        self.people.scan_skipped = 0;
+        self.people.scan_failed = 0;
         self.people.scan_faces = 0;
         self.people.scan_new_faces = 0;
         self.people.scan_known_faces = 0;
@@ -524,9 +535,20 @@ impl PhotosApp {
                         match res {
                             Ok(report) => {
                                 app.people.scan_done += len;
+                                app.people.scan_processed += report.analyzed;
+                                app.people.scan_skipped += report.skipped;
+                                app.people.scan_failed += report.errors;
                                 app.people.scan_faces += report.faces;
                                 app.people.scan_new_faces += report.new_faces;
                                 app.people.scan_known_faces += report.known_faces;
+                                app.ml_work_start(ml_job, len as u64);
+                                app.ml_progress(
+                                    ml_job,
+                                    Some(app.people.scan_total as u64),
+                                    app.people.scan_processed as u64,
+                                    app.people.scan_failed as u64,
+                                    app.people.scan_skipped as u64,
+                                );
                                 app.ml_update(
                                     ml_job,
                                     format!(
@@ -563,9 +585,18 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.people.scan_generation == generation {
                     app.people.scanning = false;
+                    let state = if app.people.scan_failed > 0 {
+                        if app.people.scan_processed > 0 {
+                            MlState::Partial
+                        } else {
+                            MlState::Failed
+                        }
+                    } else {
+                        MlState::Completed
+                    };
                     app.ml_finish(
                         ml_job,
-                        MlState::Completed,
+                        state,
                         format!(
                             "{} photos · {} faces ({} new, {} known)",
                             app.people.scan_done,
@@ -628,6 +659,8 @@ impl PhotosApp {
             MlKind::Faces,
             "Faces · Encrypted vault",
             format!("0/{} photos", todo.len()),
+            Some(todo.len() as u64),
+            StageUnit::Files,
         );
         self.people.scan_owner = Some(owner);
         self.people.scan_generation = self.people.scan_generation.wrapping_add(1);
@@ -635,6 +668,9 @@ impl PhotosApp {
         self.people.scanning = true;
         self.people.scan_done = 0;
         self.people.scan_total = todo.len();
+        self.people.scan_processed = 0;
+        self.people.scan_skipped = 0;
+        self.people.scan_failed = 0;
         self.people.scan_faces = 0;
         self.people.scan_new_faces = 0;
         self.people.scan_known_faces = 0;
@@ -647,6 +683,7 @@ impl PhotosApp {
             let mut progress = scan_progress::Progress::default();
             for items in todo.chunks(VAULT_SCAN_CHUNK) {
                 let chunk = items.to_vec();
+                let work = items.len() as u64;
                 let models = models.clone();
                 let chunk_reader = reader.clone();
                 let res: Result<VaultScanReport, String> = cx
@@ -673,9 +710,20 @@ impl PhotosApp {
                             Err(error) => progress.error = Some(error),
                         }
                         app.people.scan_done = progress.saved;
+                        app.people.scan_processed = progress.saved;
+                        app.people.scan_skipped = 0;
+                        app.people.scan_failed = progress.skipped + usize::from(progress.error.is_some());
                         app.people.scan_faces = progress.faces;
                         app.people.scan_new_faces = progress.new_faces;
                         app.people.scan_known_faces = progress.known_faces;
+                        app.ml_work_start(ml_job, work);
+                        app.ml_progress(
+                            ml_job,
+                            Some(todo.len() as u64),
+                            progress.saved as u64,
+                            app.people.scan_failed as u64,
+                            0,
+                        );
                         app.ml_update(ml_job, progress.summary(todo.len()));
                         cx.notify();
                         progress.error.is_none()

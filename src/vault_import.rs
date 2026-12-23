@@ -276,11 +276,26 @@ impl PhotosApp {
                                 refreshed = counts.added;
                                 last_refresh = std::time::Instant::now();
                             }
+                            app.ml_work_start(job, 1);
+                            app.ml_progress(
+                                job,
+                                Some(total as u64),
+                                counts.added as u64,
+                                (counts.unreadable + counts.oversized + usize::from(counts.write_error)) as u64,
+                                counts.duplicates as u64,
+                            );
                             app.ml_update(job, counts.detail(total));
                             cx.notify();
                             return Some(next);
                         }
                         session.import = None;
+                        app.ml_progress(
+                            job,
+                            Some(total as u64),
+                            counts.added as u64,
+                            (counts.unreadable + counts.oversized + usize::from(counts.write_error)) as u64,
+                            counts.duplicates as u64,
+                        );
                         let state = counts.state(stopping);
                         app.ml_finish(job, state, counts.detail(total));
                         if counts.added > refreshed {

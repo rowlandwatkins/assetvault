@@ -477,6 +477,8 @@ struct PhotosApp {
     folder_overview: overview::Overview,
     process_total: usize,
     process_generation: u64,
+    media_metadata_run: Option<u64>,
+    thumbnail_run: Option<u64>,
     /// Cached thumbnail file paths for files that have a thumbnail.
     thumb_ready: HashMap<PathBuf, PathBuf>,
     /// HEIC/AVIF files whose viewer preview is currently being generated.
@@ -610,12 +612,12 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Downloads refuse to overwrite media or sidecars; tracking is per destination, and tag downloads number same-day CSV reports rather than overwriting earlier ones. Activity reports sidecar conflicts separately. Activity in the status bar or toolbar shows progress, speed, Cancel and Retry; Local tasks lists vault imports, face scans and tag computations with running/completed/partial/failed status. On macOS the Dock tile shows a count badge while transfers are active or queued. Queue history and 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Downloads refuse to overwrite media or sidecars; tracking is per destination, and tag downloads number same-day CSV reports rather than overwriting earlier ones. Activity reports sidecar conflicts separately. Activity in the status bar or toolbar has Tasks and Downloads tabs with stage summaries, progress bars and guarded ETAs, plus Cancel and Retry controls. On macOS the Dock tile shows a count badge while transfers are active or queued. Queue history and 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
-        title: "Activity: Local tasks",
-        body: "Activity's Local tasks section lists vault photo imports, folder/vault face scans and semantic/Danbooru tag computations. Running rows show progress (for example 12/80 photos); face scans report total, new and known clustering assignments, and running vault imports include Cancel; committed photos stay in the vault. Finished rows show Completed, Partial, Failed or Cancelled summaries. Clear history removes finished tasks but keeps running ones. Tag jobs are session-only and clear when the selection or vault changes; face scans remain indexed as described in People.",
+        title: "Activity: Tasks and Downloads",
+        body: "Activity's Tasks tab summarizes media metadata, thumbnails, machine learning and vault imports; Downloads summarizes transfers, hashing and archives. Pending means queued, active and retryable unfinished work; Processed counts successful completions only, with failed, cancelled and skipped work reported separately. Rows include progress bars in files, bytes or model operations, and an ETA appears only when recent throughput samples support it. Current jobs retain Cancel and Retry, finished jobs are collapsible, and Clear history applies only to the current tab. Face scans report total, new and known clustering assignments; these are assignments, not accuracy scores. Tag jobs are session-only and clear when the selection or vault changes; face scan results remain indexed as described in People.",
         image: include_bytes!("../assets/guide/25-activity-local-tasks.jpg"),
     },
     GuideSection {
@@ -1102,6 +1104,35 @@ impl SortKey {
     }
 }
 
+#[derive(Clone)]
+struct MediaWorkItem {
+    file: media::scan::MediaFile,
+    needs_ai: bool,
+    needs_thumbnail: bool,
+    needs_location: bool,
+    needs_hdr: bool,
+}
+
+impl MediaWorkItem {
+    fn new(file: media::scan::MediaFile) -> Self {
+        let needs_ai = media::cache::load_ai_flag(&file.path).is_none();
+        let needs_thumbnail = media::cache::thumb_path(&file.path).is_none();
+        let needs_location = media::cache::load_location(&file.path).is_none();
+        let needs_hdr = file.is_heic();
+        Self {
+            file,
+            needs_ai,
+            needs_thumbnail,
+            needs_location,
+            needs_hdr,
+        }
+    }
+
+    fn needs_metadata(&self) -> bool {
+        self.needs_ai || self.needs_location || self.needs_hdr
+    }
+}
+
 type ProcessedMedia = (
     PathBuf,
     bool,
@@ -1112,9 +1143,31 @@ type ProcessedMedia = (
 
 /// Process one chunk of media files on a background worker: AI flag, thumbnail,
 /// location, and HDR detection. Only HEIC/HEIF files are opened for HDR parsing.
-fn process_chunk(files: Vec<media::scan::MediaFile>) -> Vec<ProcessedMedia> {
+fn process_chunk(
+    files: Vec<MediaWorkItem>,
+    metadata_run: Option<Arc<activity::StageRunGuard>>,
+    thumbnail_run: Option<Arc<activity::StageRunGuard>>,
+) -> Vec<ProcessedMedia> {
     let mut out = Vec::with_capacity(files.len());
-    for file in files {
+    for item in files {
+        let MediaWorkItem {
+            file,
+            needs_ai,
+            needs_thumbnail,
+            needs_location,
+            needs_hdr,
+        } = item;
+        let needs_metadata = needs_ai || needs_location || needs_hdr;
+        if needs_metadata
+            && let Some(run) = &metadata_run
+        {
+            run.start(1);
+        }
+        if needs_thumbnail
+            && let Some(run) = &thumbnail_run
+        {
+            run.start(1);
+        }
         let is_heic = file.is_heic();
         let path = file.path;
         let is_ai = match media::cache::load_ai_flag(&path) {
@@ -1135,6 +1188,15 @@ fn process_chunk(files: Vec<media::scan::MediaFile>) -> Vec<ProcessedMedia> {
                 None => None,
             },
         };
+        if needs_thumbnail
+            && let Some(run) = &thumbnail_run
+        {
+            if thumb.is_some() {
+                run.complete(1);
+            } else {
+                run.fail(1, Some(format!("No thumbnail available for {}", path.display())));
+            }
+        }
         let location = match media::cache::load_location(&path) {
             Some(loc) => loc,
             None => {
@@ -1148,6 +1210,11 @@ fn process_chunk(files: Vec<media::scan::MediaFile>) -> Vec<ProcessedMedia> {
         } else {
             None
         };
+        if needs_metadata
+            && let Some(run) = &metadata_run
+        {
+            run.complete(1);
+        }
         out.push((path, is_ai, thumb, location, hdr));
     }
     out
@@ -1560,6 +1627,8 @@ impl PhotosApp {
             folder_overview: overview::Overview::default(),
             process_total: 0,
             process_generation: 0,
+            media_metadata_run: None,
+            thumbnail_run: None,
             thumb_ready: HashMap::new(),
             preview_pending: HashSet::new(),
             model_view: None,
@@ -3054,14 +3123,57 @@ impl PhotosApp {
         let generation = self.process_generation;
         let files = self.all_files.clone();
         let total = files.len();
+        if let Some(run) = self.media_metadata_run.take() {
+            self.activity.stages.cancel(run);
+        }
+        if let Some(run) = self.thumbnail_run.take() {
+            self.activity.stages.cancel(run);
+        }
         self.processing = total > 0;
         self.progress_visible = false;
         self.process_done = 0;
         self.process_total = total;
         cx.notify();
         if total == 0 {
+            self.sync_dock_badge();
             return;
         }
+        let work: Vec<MediaWorkItem> = files
+            .iter()
+            .cloned()
+            .map(MediaWorkItem::new)
+            .collect();
+        let metadata_total = work.iter().filter(|item| item.needs_metadata()).count();
+        let thumbnail_total = work.iter().filter(|item| item.needs_thumbnail).count();
+        let metadata_run = if metadata_total > 0 {
+            let id = self.activity.stages.begin(
+                activity::TaskStage::MediaMetadata,
+                Some(metadata_total as u64),
+                activity::StageUnit::Files,
+            );
+            self.media_metadata_run = Some(id);
+            Some(Arc::new(activity::StageRunGuard::new(
+                &self.activity.stages,
+                id,
+            )))
+        } else {
+            None
+        };
+        let thumbnail_run = if thumbnail_total > 0 {
+            let id = self.activity.stages.begin(
+                activity::TaskStage::Thumbnails,
+                Some(thumbnail_total as u64),
+                activity::StageUnit::Files,
+            );
+            self.thumbnail_run = Some(id);
+            Some(Arc::new(activity::StageRunGuard::new(
+                &self.activity.stages,
+                id,
+            )))
+        } else {
+            None
+        };
+        self.sync_dock_badge();
         // Delay only the indicator, never the workers. Cached folders often finish first.
         let delay = cx.background_executor().timer(Duration::from_millis(400));
         cx.spawn(async move |this, cx| {
@@ -3076,7 +3188,7 @@ impl PhotosApp {
         })
         .detach();
         cx.spawn(async move |this, cx| {
-            let chunks: Vec<Vec<media::scan::MediaFile>> = files
+            let chunks: Vec<Vec<MediaWorkItem>> = work
                 .chunks(PROCESS_BATCH)
                 .map(|c| c.to_vec())
                 .collect();
@@ -3088,9 +3200,11 @@ impl PhotosApp {
                 let mut tasks = Vec::new();
                 for chunk in &chunks[idx..end] {
                     let chunk = chunk.clone();
+                    let metadata = metadata_run.clone();
+                    let thumbnail = thumbnail_run.clone();
                     tasks.push(
                         cx.background_executor()
-                            .spawn(async move { process_chunk(chunk) }),
+                            .spawn(async move { process_chunk(chunk, metadata, thumbnail) }),
                     );
                 }
                 let mut results = Vec::new();
@@ -3128,6 +3242,9 @@ impl PhotosApp {
             this.update(cx, |app, cx| {
                 if app.process_generation == generation {
                     app.processing = false;
+                    app.media_metadata_run = None;
+                    app.thumbnail_run = None;
+                    app.sync_dock_badge();
                     cx.notify();
                 }
             })

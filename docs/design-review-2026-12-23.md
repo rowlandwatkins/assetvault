@@ -37,6 +37,16 @@ The local changes address the findings as follows:
 - GPUI checks covered opt-in/out, exact 760 px resizing, narrow layout, Sources hide/show, light/dark appearance, AI Browser/People/Gallery switching, relaunch persistence, and Restore Default Layout. The restored off-state PNG was byte-identical to the original off-state (SHA-256 `01aba813585023385a36ffe4491b340487fa60641492e5882728cd2f5f3dae76`).
 - Offscreen/driver captures verify layout and interaction but **do not prove desktop refraction**. Real-window visual acceptance by the maintainer is still required. Older-system fallback, Reduce Transparency, Increase Contrast, popover/content refraction, and multi-window behavior were not hardware-tested. This is not a release-ready effect or legal clearance.
 
+### Activity tasks and downloads redesign
+
+**Status: implemented and validated locally; maintainer review, native transfer testing, push and release remain pending.**
+
+- Activity now has **Tasks** and **Downloads** tabs. Tasks covers media metadata, thumbnails, ML and vault imports; Downloads covers transfers, hashing and archives. Each tab has its own summary, ETA, scroll position, finished-job toggle and Clear history action.
+- A concurrent run registry tracks total, started, processed, failed, skipped and cancelled work. Pending means queued, active and retryable unfinished work; Processed means successful completions only. Updates are idempotent: finished or cancelled runs cannot be overwritten by stale workers or guard cleanup.
+- Rows include progress bars in files, bytes or model operations, with no fabricated percentage for indeterminate work. ETA uses recent throughput samples and the latest-finishing required active stage. The default drawer height is 360 px; saved height preferences remain respected.
+- **364 tests passed with 4 ignored**, including concurrent aggregation, byte progress, per-tab clearing, cancellation, active-run retention and stale-worker regressions. Linux and strict macOS clippy passed, and Windows GNU compile passed.
+- GPUI validation used a fresh 200-file synthetic library and a four-portrait ML scan. It verified live counters, an **about 1 min left** ETA, completed states, finished-job expansion, per-tab clearing, narrow/dark layouts, and cache-aware follow-up work limited to 10 HEIC metadata jobs. No public download was used; transfer-byte behavior is covered by direct registry tests rather than a live native transfer.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

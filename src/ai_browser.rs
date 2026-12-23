@@ -806,6 +806,11 @@ impl PhotosApp {
         self.ai_browser.current_status = "Starting…".to_string();
         self.ai_browser.finished_status = None;
         self.ai_browser.log.clear();
+        self.activity.begin_transfer_stage(
+            activity::TaskStage::Downloads,
+            None,
+            activity::StageUnit::Files,
+        );
         cx.notify();
 
         let (tx, rx) = mpsc::channel::<Event>();
@@ -912,6 +917,8 @@ impl PhotosApp {
                     self.ai_browser.downloaded = downloaded;
                     self.ai_browser.skipped = skipped;
                     self.ai_browser.api_items = api_items;
+                    self.activity
+                        .update_transfer_progress(downloaded, 0, skipped);
                 }
                 Event::Status { status } => {
                     self.ai_browser.current_status = status;
@@ -926,6 +933,8 @@ impl PhotosApp {
                     self.ai_browser.downloaded = downloaded;
                     self.ai_browser.skipped = skipped;
                     self.ai_browser.api_items = api_items;
+                    self.activity
+                        .update_transfer_progress(downloaded, 0, skipped);
                     self.ai_browser.finished_status = Some(if success {
                         "Completed".to_string()
                     } else {

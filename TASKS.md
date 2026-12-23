@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review the Activity Tasks/Downloads redesign locally** — two tabs with independent stage summaries, ETAs, scroll positions, finished toggles and Clear history. Structured concurrent telemetry tracks pending, successful, failed, skipped and cancelled work with idempotent stale-worker handling, natural-unit bars and guarded ETAs. **364 tests passed with 4 ignored**, Linux/Mac clippy and Windows GNU compile passed; GPUI checks covered a 200-file live run, an about-1-minute ETA, ML details, narrow/dark layouts and per-tab clearing. **No push or CI. Native transfer testing and maintainer review remain.** See [the Activity redesign](docs/design-review-2026-12-23.md#activity-tasks-and-downloads-redesign).
+
 - [ ] **Review the optional Liquid Glass navigation prototype locally** — disabled by default and limited to the normal Image Browser activity rail/Sources panel on macOS 26+. Includes per-window retained native host, paint-only transparency changes, clipping/coordinate handling, opaque accessibility/workspace fallbacks, and no Auto Layout constraint generation. **355 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile, Mac build/codesign, persistence/workspace/reset GPUI checks, and byte-identical off-state restoration passed. **No push or CI. Offscreen captures do not prove refraction; real-window visual acceptance and older-system/accessibility testing remain.** See [the prototype notes](docs/design-review-2026-12-23.md#optional-liquid-glass-navigation-prototype).
 
 - [ ] **Review the locally applied version-line dependency updates** — applied `base64` 0.23.1, `dirs` 7.0.0, `kamadak-exif` 0.6.2, `png` 0.18.1, `rand` 0.10.5, `reqwest` 0.13.5, and `windows-sys` 0.101.0 with the required trait/feature migrations. **352 tests passed with 4 ignored**, clippy, Windows GNU compile, Mac build/codesign, real HTTPS, GPUI smoke, and all seven Python suites passed. Notices regenerated at **829 versions / 495 texts / zero unresolved**. **Local only: no push or CI. Native runtime and pinned source-archive regeneration remain before release.** See [the dependency review](docs/dependency-updates-2026-12-23.md#applied-version-line-changes--local-candidate).
@@ -482,7 +484,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **355 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **364 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell
