@@ -1,0 +1,47 @@
+{
+  "review_date": "2026-12-22",
+  "google_model": {
+    "repo": "google/siglip2-base-patch16-256",
+    "commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
+    "card_license": "Apache-2.0",
+    "safetensors_sha256": "6125cacc01fa93bdc98a0c5101cefcd69b2ed1f8ab4f38d86f4ad5984f5dc863",
+    "tokenizer_sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"
+  },
+  "assetvault_export": {
+    "vision_sha256": "bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3",
+    "text_sha256": "5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d",
+    "reviewed_labels_sha256": "e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a",
+    "reports": ["validation.json", "validation-macos.json"]
+  },
+  "wd_model": {
+    "repo": "SmilingWolf/wd-vit-tagger-v3",
+    "commit": "7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f",
+    "card_license": "Apache-2.0",
+    "model_sha256": "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6",
+    "selected_tags_sha256": "298633d94d0031d2081c0893f29c82eab7f0df00b08483ba8f29d1e979441217"
+  },
+  "webli_paper": {
+    "arxiv": "2209.06794v4",
+    "html_sha256": "d598d2c29a234e63b89a430c25ccd3a12b2ea74ea0ea79846226c8b955fc635d",
+    "paper_license": "CC BY 4.0",
+    "dataset_distribution": "The datasheet says the dataset will not be distributed to third parties; AssetVault distributes no WebLI dataset files."
+  },
+  "big_vision_license": {
+    "commit": "95ccb1594a0eeb8b428a2682830837757b61569a",
+    "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+  },
+  "danbooru_terms": {
+    "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",
+    "sha256": "ff154a21a4c9a81ae2ba3a5be2f3d9d5c13caae64b41ba4d43c18cf59c2affe9"
+  },
+  "danbooru_software_license": {
+    "commit": "f4e5cc12b9ce676439cc8928aa89ec10c875aab0",
+    "sha256": "49319677b583767c7ce4beae7fe1ce5479b6805ab55a7fda656afe113fe55073"
+  },
+  "jaxcv": {
+    "commit": "9e9c9ff956133614257826c1f04a755aa994ac17",
+    "readme_present": false,
+    "licence_file_present": false,
+    "training_code_distributed": false
+  }
+}
