@@ -2,10 +2,22 @@
   "review_date": "2026-12-22",
   "current_review_date": "2026-12-23",
   "current_distribution_review": "docs/distribution-review-2026-12-23.md",
-  "current_distribution_review_sha256": "2fbaf3c6c158a0df134494b1c3b948e72e5cd30424e0ee9e74d143b882c55b52",
+  "current_distribution_review_sha256": "d94ce36867d6059fbaeca1004c6d2c2368090ce73902d456060ebbc872b747b1",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
-  "current_model_review_sha256": "7863e13a2bbc1b422b83651df807e278dcea3b0be962d1d5eb58e1115848e70b",
-  "status": "HOLD — maintainer-led engineering/distribution review; no legal clearance or release approval",
+  "current_model_review_sha256": "39ca0f0f0992cc7835d08c063308bc1f5f49f87f242b25cabb00003e2d1d8397",
+  "status": "HOLD — maintainer keep-all disposition recorded; candidate validation and final release decision remain open; no legal clearance",
+  "maintainer_disposition": {
+    "decision_date": "2026-12-23",
+    "components": {
+      "google_webli": "keep",
+      "wd_danbooru": "keep",
+      "tag_csv": "keep",
+      "playback_and_other_third_party": "keep"
+    },
+    "action": "keep_all_and_proceed_with_candidate_validation",
+    "release_approval": null,
+    "note": "Maintainer elected to keep all current components and proceed with technical validation and conditional v0.5.4 preparation. This is not independent legal clearance; documented evidence limitations remain."
+  },
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
     "commit": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab",
@@ -94,7 +106,7 @@
   },
   "webli_review": {
     "packet": "docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md",
-    "packet_sha256": "3eb1031eafdd8ad9e0a3a290749443c04bfffae9f4b16ccae842ba9ee7d5c3ed",
+    "packet_sha256": "4da5986a2cc9a60957d1cd790bcf1c414cec5483a2ba7d3efe68f970377ce423",
     "source_manifest": "docs/siglip-onnx/webli-review-sources/manifest.json",
     "source_manifest_sha256": "f1e6f60379ff3261557beb70126ea46af9faac0bd3fddc91d794122b07ae7e29",
     "evidence_extract": {
@@ -122,7 +134,7 @@
     "external_review_required": false,
     "target_jurisdictions": [],
     "decision": null,
-    "status": "HOLD — maintainer-led review; no external reviewer/response from the maintainer is required; third-party evidence and final-artifact gates remain independent; no legal clearance"
+    "status": "HOLD — maintainer elected to keep all components; candidate validation and final release decision remain open; no legal clearance"
   },
   "danbooru_terms": {
     "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",

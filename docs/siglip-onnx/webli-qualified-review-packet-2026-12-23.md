@@ -2,6 +2,11 @@
 
 **Status: HOLD — engineering packet complete; maintainer-led review, with no legal clearance or release approval.**
 
+**Maintainer disposition — 2026-12-23:** keep all current components and
+proceed with candidate validation and conditional v0.5.4 preparation. This is
+not independent legal clearance or final release approval; documented evidence
+limitations remain.
+
 This packet supports review of Google's authority to license the exact SigLIP
 weights, Apache-2.0 notice compliance, and jurisdiction-specific training-data
 questions. It is not legal advice, a legal opinion, or a determination that

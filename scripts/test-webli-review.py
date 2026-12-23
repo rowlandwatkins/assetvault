@@ -108,7 +108,8 @@ class WebliReviewTests(unittest.TestCase):
         text = PACKET.read_text(encoding='utf-8')
         flat = ' '.join(text.split())
         for required in (
-            'Status: HOLD', 'No target jurisdiction', 'Not recorded',
+            'Status: HOLD', 'Maintainer disposition', 'keep all current components',
+            'No target jurisdiction', 'Not recorded',
             'No legal clearance or release approval is granted',
             'sole developer/reviewer/contact', 'unused historical draft',
             'Section 2', 'Section 3', 'Section 4',
@@ -161,6 +162,10 @@ class WebliReviewTests(unittest.TestCase):
 
     def test_model_notice_and_approval_pins(self):
         pins = load(EVIDENCE / 'source-pins.json')
+        disposition = pins['maintainer_disposition']
+        self.assertEqual(disposition['action'], 'keep_all_and_proceed_with_candidate_validation')
+        self.assertEqual(set(disposition['components'].values()), {'keep'})
+        self.assertIsNone(disposition['release_approval'])
         review = pins['webli_review']
         self.assertEqual(review['packet_sha256'], sha256(PACKET))
         self.assertEqual(review['source_manifest_sha256'], sha256(SOURCES / 'manifest.json'))

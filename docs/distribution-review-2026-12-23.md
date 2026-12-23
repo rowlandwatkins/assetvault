@@ -13,6 +13,14 @@ reviewer or written response **from the maintainer** is required. Third-party
 rights/evidence questions, substantive maintainer distribution decisions and
 final-artifact gates remain independent and open.
 
+## Maintainer disposition — 2026-12-23
+
+The maintainer elected **keep all current components** and proceed with
+candidate validation and conditional v0.5.4 preparation. This is a maintainer
+disposition, not independent legal clearance, a waiver of documented evidence
+limitations, or approval to tag/push. Final artifact validation and the final
+release decision remain open.
+
 ## 1. Actual package evidence
 
 A current Linux release binary was built offline and packaged with
