@@ -598,18 +598,20 @@ impl PhotosApp {
                     .on_click(cx.listener(|app, _, _, cx| app.toggle_video_mute(cx))),
             );
 
-        Some(
-            v_flex()
-                .size_full()
-                .bg(cx.theme().background)
-                .on_drag_move::<crate::panels::Panel>(cx.listener(
-                    |app, event, window, cx| app.drag_panel(event, window, cx),
-                ))
-                .child(header)
-                .child(stage)
-                .child(controls)
-                .into_any_element(),
-        )
+        // Use the shared chrome so the video header cannot cover macOS traffic lights.
+        let page = v_flex()
+            .size_full()
+            .bg(cx.theme().background)
+            .on_drag_move::<crate::panels::Panel>(cx.listener(
+                |app, event, window, cx| app.drag_panel(event, window, cx),
+            ));
+        #[cfg(target_os = "macos")]
+        let page = page.child(self.app_title_bar(window, cx));
+        Some(self.render_shell(
+            page.child(header).child(stage).child(controls),
+            window,
+            cx,
+        ))
     }
 
     pub(crate) fn render_model_detail(

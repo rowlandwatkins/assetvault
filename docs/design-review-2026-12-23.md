@@ -94,6 +94,15 @@ The local changes address the findings as follows:
 - Activity no longer renders **Tasks · Status** or **Downloads · Status** beneath the tabs. With no ETA, the summary row is absent; with an ETA, it reads only **About … left**. Per-row state labels and the table's Status column remain informative and unchanged.
 - GPUI captures verified both empty Activity tabs and the corrected vault row/hover/close flow. The new regression test checks no-ETA omission and ETA wording without the redundant `Status` prefix.
 
+### AI Browser video title-bar clearance
+
+**Status: implemented and validated locally; real-window native-button acceptance, maintainer review, push and release remain pending.**
+
+- The video detail returned a bare full-window page, bypassing the shared title bar and shell used by model details. Its Back button began at **`(8, 9.5)`**, inside the macOS traffic-light region.
+- Video playback now uses the same `app_title_bar` and `render_shell` chrome as model details. The shared 51 px macOS title region remains above the player header and picture, with the activity rail retained.
+- The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
+- The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).
