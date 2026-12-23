@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review the locally applied version-line dependency updates** — applied `base64` 0.23.1, `dirs` 7.0.0, `kamadak-exif` 0.6.2, `png` 0.18.1, `rand` 0.10.5, `reqwest` 0.13.5, and `windows-sys` 0.101.0 with the required trait/feature migrations. **352 tests passed with 4 ignored**, clippy, Windows GNU compile, Mac build/codesign, real HTTPS, GPUI smoke, and all seven Python suites passed. Notices regenerated at **829 versions / 495 texts / zero unresolved**. **Local only: no push or CI. Native runtime and pinned source-archive regeneration remain before release.** See [the dependency review](docs/dependency-updates-2026-12-23.md#applied-version-line-changes--local-candidate).
+
 - [ ] **Review the locally implemented 2026-12-23 design-review fixes** — responsive panels/columns, compact badges, collapsible metadata and scroll affordances, clear Activity assignment counts/session labeling, long-name handling, People copy, and map help are implemented. **352 tests passed with 4 ignored**, clippy and seven Python suites passed; fresh GPUI captures and a real synthetic scan verified the changes. **Local only: maintainer review remains. Do not push to master or CI until the maintainer says development is complete.** See [the implementation follow-up](docs/design-review-2026-12-23.md#local-implementation-follow-up--2026-12-23).
 
 - [ ] **Complete the MIT release preparation** — AssetVault's own code is MIT and third-party licences are preserved. Canonical SigLIP export, guide/media provenance, deterministic playback sources, clean-recipient rebuilds and native artifact validation are complete. The maintainer elected **keep all current components** on 2026-12-23 and authorized candidate validation and conditional v0.5.4 preparation. v0.5.4 is published; remaining work is native updater and distribution follow-up. This is not independent legal clearance; documented evidence limitations remain. The maintainer is the sole reviewer/contact; no external reviewer or written response **from the maintainer** is required. **v0.5.4 tag and master push completed.** See [licensing](docs/licensing.md), [playback-windows.md](docs/playback-windows.md), the [model evidence review](docs/siglip-onnx/review-2026-12-23.md), the [Google/WebLI review packet](docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md), and the [unused historical request draft](docs/siglip-onnx/webli-external-review-request-2026-12-23.md).
@@ -95,9 +97,7 @@
 
 ## Later / Ideas
 
-- [ ] Review major dependency migrations separately: `base64` 0.23, `dirs` 7, `kamadak-exif` 0.6, `png` 0.18, `rand` 0.10, `reqwest` 0.13, and `windows-sys` 0.101. Check API/behavior changes and avoid forcibly unifying transitive duplicate major versions. See [the dependency review](docs/dependency-updates-2026-12-23.md).
-
-- [ ] Implement the highest-priority findings from the [2026-12-23 design review](docs/design-review-2026-12-23.md): responsive panel collapse and compact badges at narrow widths, clearer Activity new/total counts, less dense metadata, better scroll/focus affordances, and long-name handling. Complete native-panel and Windows/Linux reviews before broader visual changes.
+- [ ] Complete the remaining [2026-12-23 design review](docs/design-review-2026-12-23.md) follow-up: native-panel and Windows/Linux rendering reviews, remaining dark-mode surfaces, populated native-picker Library flows, and real-target updater scenarios. The responsive/layout, Activity, metadata, long-name, People, and map fixes are implemented locally and await maintainer review.
 
 - [ ] **Harden `src/video.rs` libmpv FFI** — fuzz/ASAN the `render_frame` size/pointer math against malformed video dimensions (16 unsafe blocks, riskiest surface). See [review](docs/review-2026-12-21.md).
 - [ ] **Split `src/main.rs` (6,100 lines)** — extract app-state/workspace wiring to improve reviewability.
@@ -480,7 +480,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **313 passed on Linux, 308 on macOS; 0 failed, 3 ignored** on each platform. Includes vault, media, gallery, AI discovery, independent filters, queue and synthetic file transfer tests. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **352 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

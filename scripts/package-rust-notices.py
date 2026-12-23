@@ -284,7 +284,10 @@ def main():
             lines.append(f"{item['name']} {item['version']}: {item['reason']}")
         lines.append('')
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text('\n'.join(lines))
+    # Keep generated notices byte-stable across Git's CRLF normalization.
+    # Evidence hashes above still refer to the original upstream bytes.
+    output = '\n'.join(lines).replace('\r\n', '\n').encode('utf-8')
+    args.output.write_bytes(output)
     report = {
         'schema': 1,
         'status': 'complete' if complete else 'incomplete-release-hold',

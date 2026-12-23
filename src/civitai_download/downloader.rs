@@ -8,7 +8,7 @@ use crate::civitai_download::util;
 use anyhow::{Context, Result};
 use futures::future::join_all;
 use futures::Future;
-use rand::Rng;
+use rand::RngExt;
 use reqwest::{header, Client};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
