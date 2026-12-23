@@ -56,6 +56,15 @@ The local changes address the findings as follows:
 - The spring honors the existing Reduce Motion policy. Rapid reversal and independent Dates, Metadata, and Storage state were verified with consecutive GPUI frames, including partial clipping/fading and final restored layouts.
 - **365 tests passed with 4 ignored**, including chevron angle coverage. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign. Reduce Motion was not toggled at the OS level during this review.
 
+### Properties icon tab bar
+
+**Status: implemented and validated locally; maintainer review, push and release remain pending.**
+
+- Replaced the File/EXIF/Tags text tabs with a **216 px centered segmented capsule** using Info, FileText, and Tags icons. The existing selection model and sliding indicator are preserved.
+- Icon-only tabs have accessible names (`File`, `EXIF`, `Tags`) and native descriptive tooltips (`File summary`, `EXIF metadata`, `Model tags`). Medium sizing fits the existing 48 px tab slot without clipping.
+- **366 tests passed with 4 ignored**, including tab icon/name/tooltip specifications and chevron coverage. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign.
+- GPUI checks verified all three selections, EXIF content, completed SigLIP and Danbooru tag results, both tooltips, accessible tab names and bounds, and light/dark contrast.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

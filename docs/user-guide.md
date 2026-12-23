@@ -48,7 +48,7 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
   middle elision, and keyboard selection shows the full-name pill.
 - **Metadata pane** (right, default open on wide windows) — with no selection it shows a
   folder/vault overview; selecting an item shows **File**, **EXIF** and **Tags**
-  tabs, plus a location mini-map when the selected item has GPS data. Toggle with
+  as icons in a centered segmented capsule, with accessible names and descriptive tooltips, plus a location mini-map when the selected item has GPS data. Toggle with
   the **properties collapse icon** at the far right of the Mac title bar
   (or top toolbar), **View → Toggle Metadata Panel** (⌥⌘I), or the divider
   handle. Opening and closing animates smoothly while the grid resizes with it.

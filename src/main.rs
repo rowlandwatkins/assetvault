@@ -637,7 +637,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags tabs. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -4628,6 +4628,7 @@ impl PhotosApp {
             .children((!vault_mode && tab_height > 0.).then(|| {
                 let tabs = TabBar::new("meta-tabs")
                     .segmented()
+                    .w(px(216.))
                     .selected_index(self.meta_tab)
                     .on_click(cx.listener(move |app, ix: &usize, _, cx| {
                         if inspecting_item {
@@ -4635,9 +4636,9 @@ impl PhotosApp {
                             cx.notify();
                         }
                     }))
-                    .child(Tab::new().flex_1().label("File"))
-                    .child(Tab::new().flex_1().label("EXIF"))
-                    .child(Tab::new().flex_1().label("Tags"));
+                    .child(inspector::meta_tab(0))
+                    .child(inspector::meta_tab(1))
+                    .child(inspector::meta_tab(2));
                 div()
                     .relative()
                     .flex_shrink_0()
@@ -4645,6 +4646,8 @@ impl PhotosApp {
                     .overflow_hidden()
                     .child(
                         div().absolute().bottom_0().w_full().p_2()
+                            .flex()
+                            .justify_center()
                             .border_b_1().border_color(cx.theme().border)
                             .child(tabs),
                     )

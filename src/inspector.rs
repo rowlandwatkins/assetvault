@@ -1,6 +1,32 @@
 //! Shared File tab. Never substitute thumbnail or downsampled preview dimensions.
 use super::{MetaEntry, ai_indicator, format_size, format_time, media};
 
+pub(crate) fn meta_tab_spec(
+    index: usize,
+) -> (gpui_kit::assets::IconName, &'static str, &'static str) {
+    match index {
+        0 => (gpui_kit::assets::IconName::Info, "File", "File summary"),
+        1 => (
+            gpui_kit::assets::IconName::FileText,
+            "EXIF",
+            "EXIF metadata",
+        ),
+        _ => (gpui_kit::assets::IconName::Tags, "Tags", "Model tags"),
+    }
+}
+
+pub(crate) fn meta_tab(index: usize) -> gpui_kit::component::tab::Tab {
+    use super::*;
+    let (icon, label, tooltip) = meta_tab_spec(index);
+    Tab::new()
+        .flex_1()
+        .icon(Icon::new(icon))
+        .aria_label(label)
+        .tooltip(move |window, cx| {
+            gpui_kit::component::tooltip::Tooltip::new(tooltip).build(window, cx)
+        })
+}
+
 pub(crate) struct MetaSection {
     pub title: String,
     pub index: usize,
@@ -88,6 +114,21 @@ impl super::PhotosApp {
 
 #[cfg(test)]
 mod section_tests {
+    #[test]
+    fn meta_tabs_have_icons_accessible_names_and_tooltips() {
+        let file = super::meta_tab_spec(0);
+        assert!(matches!(file.0, gpui_kit::assets::IconName::Info));
+        assert_eq!(file.1, "File");
+        assert_eq!(file.2, "File summary");
+        let exif = super::meta_tab_spec(1);
+        assert!(matches!(exif.0, gpui_kit::assets::IconName::FileText));
+        assert_eq!(exif.1, "EXIF");
+        let tags = super::meta_tab_spec(2);
+        assert!(matches!(tags.0, gpui_kit::assets::IconName::Tags));
+        assert_eq!(tags.1, "Tags");
+        assert_eq!(tags.2, "Model tags");
+    }
+
     #[test]
     fn chevron_rotation_spans_right_to_down() {
         assert_eq!(super::chevron_angle(0.), 0.);
