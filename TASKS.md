@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review the properties metadata layout refinements locally** — quieter uppercase muted headings with thin dividers, right-aligned labels, and full grapheme wrapping for UUIDs, hashes and multiline values instead of fixed truncation. Double-click copying is unchanged. **367 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. A synthetic PNG verified wrapping in File/EXIF, collapsed and dark views; the clipboard hash matched the complete 283-character value. **No push or CI; maintainer review remains.** See [the layout refinements](docs/design-review-2026-12-23.md#properties-metadata-layout-refinements).
+
 - [ ] **Review the properties icon tab bar locally** — File/EXIF/Tags now use a 216 px centered segmented capsule with Info, FileText and Tags icons, preserving selection and the sliding indicator. Icon-only tabs have accessible names and native descriptive tooltips. **366 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. GPUI checks verified all selections, EXIF content, completed SigLIP and Danbooru tag results, tooltips, accessible names/bounds and light/dark contrast. **No push or CI; maintainer review remains.** See [the icon tab bar](docs/design-review-2026-12-23.md#properties-icon-tab-bar).
 
 - [ ] **Review the animated properties sections locally** — metadata headings now group their rows and share a spring for chevron rotation, measured height and opacity. Titles stay stable, rows remain mounted during reveal, fully collapsed content becomes invisible only at the endpoint, and headings expose `aria-expanded`. **365 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. Consecutive GPUI frames verified partial reveal, rapid reversal and independent section state. **No push or CI. OS-level Reduce Motion testing and maintainer review remain.** See [the section animation](docs/design-review-2026-12-23.md#properties-section-animation).
@@ -488,7 +490,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **366 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **367 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

@@ -36,6 +36,10 @@ pub(crate) struct MetaSection {
 
 const SECTION_CHEVRON: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="M4.5 3 7.5 6 4.5 9" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 
+fn section_title(title: &str) -> String {
+    title.to_uppercase()
+}
+
 fn chevron_angle(progress: f32) -> f32 {
     progress.clamp(0., 1.) * std::f32::consts::FRAC_PI_2
 }
@@ -68,8 +72,8 @@ impl super::PhotosApp {
             .cursor_pointer()
             .hover(|style| style.bg(cx.theme().secondary))
             .text_xs()
-            .font_weight(gpui_kit::FontWeight::BOLD)
-            .text_color(cx.theme().secondary_foreground)
+            .font_weight(gpui_kit::FontWeight::MEDIUM)
+            .text_color(cx.theme().muted_foreground)
             .aria_expanded(!collapsed)
             .on_click(cx.listener(move |app, _, _, cx| {
                 if app.collapsed_meta_sections.contains(&toggle) {
@@ -94,11 +98,14 @@ impl super::PhotosApp {
                             .h(px(12.))
                             .text_color(cx.theme().muted_foreground),
                     )
-                    .child(div().flex_1().min_w_0().child(section.title.clone())),
+                    .child(div().flex_1().min_w_0().child(section_title(&section.title))),
             );
         let content = v_flex().w_full().gap_2().children(section.rows);
         v_flex()
             .w_full()
+            .border_b_1()
+            .border_color(cx.theme().border)
+            .pb_2()
             .child(heading)
             .child(
                 gpui_kit::component::collapsible::Collapsible::new()
@@ -114,6 +121,12 @@ impl super::PhotosApp {
 
 #[cfg(test)]
 mod section_tests {
+    #[test]
+    fn section_titles_are_uppercase_without_changing_punctuation() {
+        assert_eq!(super::section_title("Camera & Lens"), "CAMERA & LENS");
+        assert_eq!(super::section_title("Search model tags"), "SEARCH MODEL TAGS");
+    }
+
     #[test]
     fn meta_tabs_have_icons_accessible_names_and_tooltips() {
         let file = super::meta_tab_spec(0);

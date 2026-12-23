@@ -65,6 +65,15 @@ The local changes address the findings as follows:
 - **366 tests passed with 4 ignored**, including tab icon/name/tooltip specifications and chevron coverage. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - GPUI checks verified all three selections, EXIF content, completed SigLIP and Danbooru tag results, both tooltips, accessible tab names and bounds, and light/dark contrast.
 
+### Properties metadata layout refinements
+
+**Status: implemented and validated locally; maintainer review, push and release remain pending.**
+
+- Section headings are now quieter uppercase muted text with thin dividers after each section. Metadata labels are right-aligned, while values remain left-aligned for scanability.
+- Long values use the text system’s normal and emergency grapheme wrapping instead of fixed 120-character truncation. UUIDs, unbroken hashes, and multiline text remain visible, and double-click still copies the complete value.
+- **367 tests passed with 4 ignored**. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign.
+- A synthetic PNG verified wrapped UUID, SHA-256-length hash, and multiline text in File and EXIF views, collapsed sections, and dark mode. The clipboard SHA-256 matched the complete 283-character test value: `2c557dfa9bace4aa2a0df304b0b0bf50eba63c5e56d2a07ae8f9c43dbdf3a260`.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

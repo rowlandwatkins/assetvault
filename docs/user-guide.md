@@ -348,8 +348,9 @@ Selecting an item fills the right pane:
   appear under Metadata when available. **Not yet available** means no scan result is cached. **None detected** does not rule out AI generation.
 - **EXIF** — decoded metadata grouped into sections (**Image**, **Camera &
   Lens**, **Exposure**, **Dates & Times**, **GPS**), with humanised tag names
-  (e.g. *Exposure Time*). Long values are truncated on screen; double-click any
-  row to copy the **full** value to the clipboard (a toast confirms).
+  (e.g. *Exposure Time*). Labels are right-aligned and long values wrap across
+  lines instead of being truncated; double-click any row to copy the **full**
+  value to the clipboard (a toast confirms).
 
 The panel stays empty ("No file selected") until an item is selected. While the
 viewer is open, stepping through images updates the selection and metadata.

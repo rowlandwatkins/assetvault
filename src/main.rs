@@ -637,7 +637,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Double-click any row to copy its value; long values are truncated on screen but copied in full.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Labels are right-aligned and long values wrap across lines instead of being truncated; double-click any row to copy its full value.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -4551,13 +4551,6 @@ impl PhotosApp {
                         continue;
                     }
                     let copy_val = value.clone();
-                    let display_val = if value.chars().count() > 120 {
-                        let mut truncated: String = value.chars().take(120).collect();
-                        truncated.push('…');
-                        truncated
-                    } else {
-                        value
-                    };
                     meta_rows.push(
                         h_flex()
                             .id(("meta-row", ix))
@@ -4573,6 +4566,7 @@ impl PhotosApp {
                                     .w(px(104.))
                                     .flex_shrink_0()
                                     .text_xs()
+                                    .text_right()
                                     .text_color(cx.theme().muted_foreground)
                                     .child(label),
                             )
@@ -4581,8 +4575,9 @@ impl PhotosApp {
                                     .flex_1()
                                     .min_w_0()
                                     .text_xs()
+                                    .whitespace_normal()
                                     .text_color(cx.theme().foreground)
-                                    .child(display_val),
+                                    .child(value),
                             )
                             .on_click(cx.listener(move |app, event: &gpui_kit::ClickEvent, window, app_cx| {
                                 if event.click_count() >= 2 {
