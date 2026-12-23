@@ -47,7 +47,7 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
   its own model-card size slider. Captions can wrap to two lines, long names use
   middle elision, and keyboard selection shows the full-name pill.
 - **Metadata pane** (right, default open on wide windows) — with no selection it shows a
-  folder/vault overview; selecting an item shows **File**, **EXIF** and **Tags**
+  folder/vault overview; selecting an item shows **File**, **EXIF**, **Tags** and **People**
   as icons in a centered segmented capsule, with accessible names and descriptive tooltips, plus a location mini-map when the selected item has GPS data. Toggle with
   the **properties collapse icon** at the far right of the Mac title bar
   (or top toolbar), **View → Toggle Metadata Panel** (⌥⌘I), or the divider
@@ -59,11 +59,11 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 
 ## Folder and vault overview
 
-With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF / Tags** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
+With nothing selected, the inspector normally shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF / Tags / People** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to return to the overview; the People tab remains available with its selection empty state and **Open People** action, while the other tabs slide away. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
 
 Select a metadata section heading or its chevron to collapse or expand that section for the current app session. The arrow rotates while the section’s height and opacity animate smoothly; Reduce Motion is respected, and headings expose their expanded state to accessibility clients. Metadata, Settings and Activity have independent scrollbars; Settings also keeps its Done/action footer visible.
 
-Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten.
+Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten. Long folder and vault names ellipsize within Sources so the row action buttons remain inside the panel and available on hover.
 
 ## Resize and restore the layout
 
@@ -120,6 +120,8 @@ Date/Size descending (newest/largest first).
 ## People — local face recognition
 
 Click the **People** icon in the activity rail (between AI Browser and Settings) to open the native People workspace for the current folder or unlocked vault. It runs entirely on this computer: YuNet detects faces with five landmarks and SFace creates 128-dimensional embeddings via ONNX Runtime on the CPU. Nothing is uploaded.
+
+The properties capsule's **People** tab complements that workspace rather than replacing it. For the selected folder photo or unlocked vault item, it shows real detected-face thumbnails, detection scores, named/unknown totals and assignment state. **Scan faces** starts the same local scan, **Open People** opens the full workspace, the person button applies the existing photo filter, and **Edit person** reuses the rename/merge dialog. An unassigned folder face offers **Add to Person** to create and name a cluster. Empty states distinguish no selection, no indexed faces and an active scan. Folder crops load asynchronously; encrypted vault crops are decoded only from the unlocked session's in-memory records, and cached thumbnails are invalidated after scans, edits and vault close.
 
 Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF and AVIF; HEIC/HEIF/AVIF use macOS ImageIO on Mac). Later scans skip unchanged folder files and saved vault results. In a vault, progress counts photos and faces only after the encrypted result is saved. A photo with no faces still counts as scanned. Unreadable photos are skipped; a save failure stops the scan. If **Activity → Local tasks** shows **Partial** or **Failed**, resolve the problem and choose **Scan faces** again. Saved results are kept, and unsaved photos are retried. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts.
 
@@ -274,7 +276,7 @@ The queue and last 30 finished jobs are in memory for this session only. **Clear
 
 Activity has **Tasks** and **Downloads** tabs. **Tasks** summarizes media metadata, thumbnails, machine learning and vault imports, with local job details. **Downloads** summarizes downloads, hashing and archives, with the transfer queue, cancellation, retry and history. Each tab has its own stage summary, ETA, scroll position, finished-job toggle and Clear history action.
 
-**Pending** means work left to do: queued, active and retryable unfinished work. **Processed** counts successful completions only; failed, cancelled and skipped work is reported separately in row details and job history. Rows include progress bars in their natural units—files, bytes or model operations—and indeterminate work never receives a fabricated percentage. An ETA appears only when recent throughput samples support it, using the latest-finishing required active stage. Stages appear only when real producers report work.
+**Pending** means work left to do: queued, active and retryable unfinished work. **Processed** counts successful completions only; failed, cancelled and skipped work is reported separately in row details and job history. Rows include progress bars in their natural units—files, bytes or model operations—and indeterminate work never receives a fabricated percentage. An ETA appears only when recent throughput samples support it, using the latest-finishing required active stage. Stages appear only when real producers report work. When no estimate is available, no redundant tab/status summary is shown; an available estimate appears simply as **About … left**.
 
 For face scans, **new** means the face joined an identity created for that photo and **known** means it joined an identity already present before that photo; these are clustering assignments, not recognition-accuracy scores. Running imports can be cancelled from Activity. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
 

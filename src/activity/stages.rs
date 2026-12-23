@@ -13,13 +13,6 @@ pub enum ActivityTab {
 
 impl ActivityTab {
     pub const ALL: [Self; 2] = [Self::Tasks, Self::Downloads];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Tasks => "Tasks",
-            Self::Downloads => "Downloads",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

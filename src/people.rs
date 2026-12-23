@@ -2,6 +2,7 @@
 //! vaults. Folder data lives in the local SQLite index; vault data lives only
 //! in encrypted `.pvlib` embeddings loaded into memory while unlocked.
 use super::*;
+use gpui_kit::SharedString;
 use crate::activity::{MlKind, MlState, StageUnit};
 use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
 use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
@@ -139,6 +140,54 @@ impl PeopleState {
             overlay_cache: None,
             vault_overlay_cache: None,
         }
+    }
+}
+
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
+pub(crate) enum PropertyFaceKey {
+    Folder(i64),
+    Vault(ItemId, usize),
+}
+
+#[derive(Clone)]
+pub(crate) struct PropertyFace {
+    key: PropertyFaceKey,
+    person: Option<PersonKey>,
+    name: Option<String>,
+    score: f32,
+    image: Option<Arc<gpui_kit::RenderImage>>,
+    folder: Option<(PathBuf, i64)>,
+}
+
+fn property_text(text: impl Into<String>, cx: &Context<PhotosApp>) -> gpui_kit::AnyElement {
+    div()
+        .w_full()
+        .py(px(2.))
+        .text_sm()
+        .text_color(cx.theme().secondary_foreground)
+        .child(text.into())
+        .into_any_element()
+}
+
+fn property_button(
+    label: impl Into<SharedString>,
+    id: impl Into<gpui_kit::ElementId>,
+    primary: bool,
+    tooltip: impl Into<SharedString>,
+    disabled: bool,
+    on_click: impl Fn(&mut PhotosApp, &mut Window, &mut Context<PhotosApp>) + 'static,
+    cx: &Context<PhotosApp>,
+) -> gpui_kit::AnyElement {
+    let button = Button::new(id)
+        .small()
+        .label(label)
+        .tooltip(tooltip)
+        .disabled(disabled)
+        .on_click(cx.listener(move |app, _, window, cx| on_click(app, window, cx)));
+    if primary {
+        button.primary().into_any_element()
+    } else {
+        button.outline().into_any_element()
     }
 }
 
@@ -605,6 +654,9 @@ impl PhotosApp {
                             app.people.scan_known_faces
                         ),
                     );
+                    app.property_face_generation = app.property_face_generation.wrapping_add(1);
+                    app.property_face_crops
+                        .retain(|key, _| !matches!(key, PropertyFaceKey::Folder(_)));
                     app.people.loaded_folder = None;
                     app.people.overlay_cache = None;
                     app.refresh_people(cx);
@@ -745,6 +797,9 @@ impl PhotosApp {
                         }
                         app.people.scan_error = progress.error;
                         app.people.vault_overlay_cache = None;
+                        app.property_face_generation = app.property_face_generation.wrapping_add(1);
+                        app.property_face_crops
+                            .retain(|key, _| !matches!(key, PropertyFaceKey::Vault(..)));
                         app.refresh_people(cx);
                     }
                 } else {
@@ -778,6 +833,9 @@ impl PhotosApp {
                     Ok(removed) => {
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
+                        self.property_face_generation = self.property_face_generation.wrapping_add(1);
+                        self.property_face_crops
+                            .retain(|key, _| !matches!(key, PropertyFaceKey::Folder(_)));
                         self.people.loaded_folder = None;
                         self.people.overlay_cache = None;
                         self.people.scan_notes = Some(if all {
@@ -881,7 +939,15 @@ impl PhotosApp {
             .and_then(|vi| self.vaults.get_mut(vi)?.session.as_mut())
             .filter(|session| session.vault_faces_loaded)
             .ok_or("The vault face index is no longer available.")?;
-        session.vault_faces.commit_edit(&mut session.library, &session.reader, edit)
+        let result = session
+            .vault_faces
+            .commit_edit(&mut session.library, &session.reader, edit);
+        if result.is_ok() {
+            self.property_face_generation = self.property_face_generation.wrapping_add(1);
+            self.property_face_crops
+                .retain(|key, _| !matches!(key, PropertyFaceKey::Vault(..)));
+        }
+        result
     }
 
     pub(super) fn save_people_rename(&mut self, cx: &mut Context<Self>) {
@@ -1572,5 +1638,387 @@ impl PhotosApp {
             .children(status)
             .child(body);
         self.render_shell(main, window, cx)
+    }
+}
+
+impl PhotosApp {
+    fn schedule_property_crop(
+        &mut self,
+        key: PropertyFaceKey,
+        path: PathBuf,
+        bbox: [f32; 4],
+        cx: &mut Context<Self>,
+    ) {
+        if self.property_face_crops.contains_key(&key)
+            || !self.property_face_pending.insert(key.clone())
+        {
+            return;
+        }
+        let generation = self.property_face_generation;
+        cx.spawn(async move |this, cx| {
+            let crop = cx
+                .background_executor()
+                .spawn(async move { face_crop_rgba(&path, bbox, 96) })
+                .await;
+            this.update(cx, |app, cx| {
+                app.property_face_pending.remove(&key);
+                if generation != app.property_face_generation {
+                    cx.notify();
+                    return;
+                }
+                if let Some(crop) = crop {
+                    let (width, height) = (crop.width(), crop.height());
+                    if let Some(image) = render_image_from_rgba(width, height, crop.into_raw()) {
+                        app.property_face_crops.insert(key, image);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn property_faces(
+        &mut self,
+        meta_file: Option<&media::scan::MediaFile>,
+        vault_sel: Option<&(String, VaultItem, Vec<String>)>,
+        cx: &mut Context<Self>,
+    ) -> Vec<PropertyFace> {
+        if let Some((_, item, _)) = vault_sel {
+            if !self.load_current_vault_faces() {
+                return Vec::new();
+            }
+            let records = self
+                .current_vault
+                .and_then(|vi| self.vaults.get(vi))
+                .and_then(|slot| slot.session.as_ref())
+                .map(|session| session.vault_faces.records_for_item(&item.id).to_vec())
+                .unwrap_or_default();
+            return records
+                .into_iter()
+                .enumerate()
+                .map(|(index, record)| {
+                    let key = PropertyFaceKey::Vault(item.id, index);
+                    let image = if let Some(image) = self.property_face_crops.get(&key) {
+                        Some(image.clone())
+                    } else if record.crop_jpeg.is_empty() {
+                        None
+                    } else {
+                        decode_image(&record.crop_jpeg)
+                    };
+                    if let Some(image) = &image {
+                        self.property_face_crops.insert(key.clone(), image.clone());
+                    }
+                    PropertyFace {
+                        image,
+                        key,
+                        person: Some(PersonKey::Vault(record.person_id)),
+                        name: record.label,
+                        score: record.score,
+                        folder: None,
+                    }
+                })
+                .collect();
+        }
+        let Some(file) = meta_file else {
+            return Vec::new();
+        };
+        let key = path_key(&file.path);
+        let faces = match FaceIndex::open_default()
+            .and_then(|index| index.named_faces_for_path(&key))
+        {
+            Ok(faces) => faces,
+            Err(error) => {
+                self.people.error = Some(error);
+                return Vec::new();
+            }
+        };
+        let mut output = Vec::new();
+        for face in faces {
+            let Some(id) = face.id else {
+                continue;
+            };
+            let key = PropertyFaceKey::Folder(id);
+            self.schedule_property_crop(key.clone(), file.path.clone(), face.bbox, cx);
+            output.push(PropertyFace {
+                image: self.property_face_crops.get(&key).cloned(),
+                key,
+                person: face.person_id.map(|id| PersonKey::Folder(id as i64)),
+                name: face.name,
+                score: face.score,
+                folder: Some((file.path.clone(), id)),
+            });
+        }
+        output
+    }
+
+    fn render_property_face(
+        &self,
+        face: &PropertyFace,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        let thumbnail = div()
+            .w(px(48.))
+            .h(px(48.))
+            .flex_shrink_0()
+            .rounded(px(8.))
+            .overflow_hidden()
+            .bg(cx.theme().secondary)
+            .children(face.image.clone().map(|image| {
+                img(image)
+                    .size_full()
+                    .object_fit(gpui_kit::ObjectFit::Cover)
+                    .into_any_element()
+            }))
+            .children(face.image.is_none().then(|| {
+                div()
+                    .size_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        Icon::new(IconName::User)
+                            .with_size(px(24.))
+                            .text_color(cx.theme().muted_foreground),
+                    )
+                    .into_any_element()
+            }));
+        let display_name = face.name.clone().unwrap_or_else(|| {
+            if face.person.is_some() {
+                "Unnamed person".into()
+            } else {
+                "Unknown person".into()
+            }
+        });
+        let details = v_flex()
+            .flex_1()
+            .min_w_0()
+            .gap_1()
+            .child(
+                div()
+                    .text_sm()
+                    .font_weight(gpui_kit::FontWeight::MEDIUM)
+                    .truncate()
+                    .child(display_name),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child(format!("Detection score {:.2}", face.score)),
+            )
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child(if face.person.is_some() {
+                        "Assigned person"
+                    } else {
+                        "Not assigned"
+                    }),
+            );
+        let action = if let Some(person) = face.person {
+            property_button(
+                "Edit person",
+                format!("property-edit-{:?}", face.key),
+                false,
+                "Name or merge this person",
+                false,
+                move |app, window, cx| app.begin_people_rename(person, window, cx),
+                cx,
+            )
+        } else if let Some((path, id)) = face.folder.clone() {
+            property_button(
+                "Add to Person",
+                format!("property-add-{:?}", face.key),
+                true,
+                "Create a person for this face, then name it",
+                false,
+                move |app, window, cx| app.add_property_face_to_person(path.clone(), id, window, cx),
+                cx,
+            )
+        } else {
+            div().into_any_element()
+        };
+        h_flex()
+            .w_full()
+            .items_center()
+            .gap_2()
+            .py(px(4.))
+            .child(thumbnail)
+            .child(details)
+            .child(action)
+            .into_any_element()
+    }
+
+    pub(super) fn render_property_people(
+        &mut self,
+        meta_file: Option<&media::scan::MediaFile>,
+        vault_sel: Option<&(String, VaultItem, Vec<String>)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui_kit::AnyElement> {
+        let has_selection = meta_file.is_some() || vault_sel.is_some();
+        if !has_selection {
+            return vec![self.render_meta_section(
+                inspector::MetaSection {
+                    title: "People".into(),
+                    index: 9_000,
+                    first: true,
+                    rows: vec![
+                        property_text("Select an image to see detected faces.", cx),
+                        property_button(
+                            "Open People",
+                            "property-open-people-empty",
+                            false,
+                            "Open the full People workspace",
+                            false,
+                            |app, window, cx| app.select_people(window, cx),
+                            cx,
+                        ),
+                    ],
+                },
+                window,
+                cx,
+            )];
+        }
+
+        let faces = self.property_faces(meta_file, vault_sel, cx);
+        let mut people_rows = Vec::new();
+        let mut face_rows = Vec::new();
+        if faces.is_empty() {
+            let scanning = self.people.scanning;
+            people_rows.push(property_text(
+                if scanning {
+                    "Scanning for faces…"
+                } else {
+                    "No faces to show"
+                },
+                cx,
+            ));
+            people_rows.push(property_button(
+                if scanning { "Scanning…" } else { "Scan faces" },
+                "property-scan-faces",
+                true,
+                "Detect faces in the current folder or unlocked vault",
+                scanning,
+                |app, _, cx| app.start_people_scan(cx),
+                cx,
+            ));
+            people_rows.push(property_button(
+                "Open People",
+                "property-open-people",
+                false,
+                "Open the full People workspace",
+                false,
+                |app, window, cx| app.select_people(window, cx),
+                cx,
+            ));
+            face_rows.push(property_text(
+                if scanning {
+                    "Detection runs locally on this computer. Results will appear here."
+                } else {
+                    "No faces are indexed for this image. Use Scan faces to detect or refresh results."
+                },
+                cx,
+            ));
+        } else {
+            let named = faces.iter().filter(|face| face.name.is_some()).count();
+            let unknown = faces.len() - named;
+            people_rows.push(property_text(
+                format!(
+                    "{} face{} · {} named · {} unknown",
+                    faces.len(),
+                    if faces.len() == 1 { "" } else { "s" },
+                    named,
+                    unknown
+                ),
+                cx,
+            ));
+            people_rows.push(property_button(
+                "Open People",
+                "property-open-people",
+                false,
+                "Open the full People workspace",
+                false,
+                |app, window, cx| app.select_people(window, cx),
+                cx,
+            ));
+            if let Some(face) = faces.iter().find(|face| face.person.is_some()) {
+                let person = face.person.expect("checked person");
+                let label = face
+                    .name
+                    .clone()
+                    .unwrap_or_else(|| "Unknown person".into());
+                people_rows.push(property_button(
+                    format!("{label} →"),
+                    "property-person-filter",
+                    false,
+                    "Show photos of this person",
+                    false,
+                    move |app, _, cx| app.open_person_filter(person, label.clone(), cx),
+                    cx,
+                ));
+            }
+            face_rows.extend(faces.iter().map(|face| self.render_property_face(face, cx)));
+        }
+
+        vec![
+            self.render_meta_section(
+                inspector::MetaSection {
+                    title: "People".into(),
+                    index: 9_000,
+                    first: true,
+                    rows: people_rows,
+                },
+                window,
+                cx,
+            ),
+            self.render_meta_section(
+                inspector::MetaSection {
+                    title: "Faces".into(),
+                    index: 9_001,
+                    first: false,
+                    rows: face_rows,
+                },
+                window,
+                cx,
+            ),
+        ]
+    }
+
+    fn add_property_face_to_person(
+        &mut self,
+        path: PathBuf,
+        face_id: i64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let key = path_key(&path);
+        if let Err(error) = FaceIndex::open_default()
+            .and_then(|mut index| index.move_face_to_person(&key, face_id, None))
+        {
+            self.people.error = Some(error);
+            cx.notify();
+            return;
+        }
+        self.people.loaded_folder = None;
+        self.refresh_people(cx);
+        let person_id = FaceIndex::open_default()
+            .ok()
+            .and_then(|index| index.faces_for_path(&key).ok())
+            .and_then(|faces| {
+                faces
+                    .into_iter()
+                    .find(|face| face.id == face_id)
+                    .and_then(|face| face.person_id)
+            });
+        if let Some(person_id) = person_id {
+            self.begin_people_rename(PersonKey::Folder(person_id), window, cx);
+        } else {
+            self.people.error = Some("Could not create a person for this face.".into());
+            cx.notify();
+        }
     }
 }

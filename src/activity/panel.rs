@@ -118,27 +118,27 @@ pub(super) fn tabs_and_summary(
         .max();
     let status_width = if compact { 64. } else { 80. };
     let value_width = if compact { 92. } else { 120. };
-    let mut content = v_flex()
-        .w_full()
-        .child(
-            TabBar::new("activity-workspace")
-                .segmented()
-                .selected_index(selected)
-                .on_click(cx.listener(|app, index: &usize, _, cx| {
-                    app.activity.active_tab = ActivityTab::ALL[*index];
-                    cx.notify();
-                }))
-                .child(Tab::new().label("Tasks"))
-                .child(Tab::new().label("Downloads")),
-        )
-        .child(
+    let mut content = v_flex().w_full().child(
+        TabBar::new("activity-workspace")
+            .segmented()
+            .selected_index(selected)
+            .on_click(cx.listener(|app, index: &usize, _, cx| {
+                app.activity.active_tab = ActivityTab::ALL[*index];
+                cx.notify();
+            }))
+            .child(Tab::new().label("Tasks"))
+            .child(Tab::new().label("Downloads")),
+    );
+    if let Some(summary) = eta_text(eta) {
+        content = content.child(
             div()
                 .px_3()
                 .py_1()
                 .text_sm()
                 .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                .child(format!("{} · {}", tab.label(), eta_text(eta))),
+                .child(summary),
         );
+    }
     let rows: Vec<StageProgress> = snapshot
         .rows
         .iter()
@@ -170,16 +170,13 @@ pub(super) fn tabs_and_summary(
     content.into_any_element()
 }
 
-fn eta_text(eta: Option<std::time::Duration>) -> String {
-    let Some(eta) = eta else {
-        return "Status".into();
-    };
-    let minutes = (eta.as_secs_f64() / 60.).ceil() as u64;
-    if minutes >= 60 {
-        format!("Status — about {}h {:02}m left", minutes / 60, minutes % 60)
+fn eta_text(eta: Option<std::time::Duration>) -> Option<String> {
+    let minutes = (eta?.as_secs_f64() / 60.).ceil() as u64;
+    Some(if minutes >= 60 {
+        format!("About {}h {:02}m left", minutes / 60, minutes % 60)
     } else {
-        format!("Status — about {} min left", minutes.max(1))
-    }
+        format!("About {} min left", minutes.max(1))
+    })
 }
 
 fn commas(value: u64) -> String {
@@ -312,5 +309,21 @@ fn progress_bar(
             )
             .into_any_element(),
         None => track.into_any_element(),
+    }
+}
+
+#[cfg(test)]
+mod panel_tests {
+    #[test]
+    fn activity_summary_is_hidden_without_an_eta_and_omits_redundant_status() {
+        assert_eq!(super::eta_text(None), None);
+        assert_eq!(
+            super::eta_text(Some(std::time::Duration::from_secs(30))).as_deref(),
+            Some("About 1 min left")
+        );
+        assert_eq!(
+            super::eta_text(Some(std::time::Duration::from_secs(7_200))).as_deref(),
+            Some("About 2h 00m left")
+        );
     }
 }

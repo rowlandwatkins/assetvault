@@ -538,6 +538,10 @@ struct PhotosApp {
     video_player: Option<video::VideoPlayer>,
     /// Local People / face clustering workspace.
     people: people::PeopleState,
+    /// Vault entries are purged on edit/close; folder entries are purged on scans.
+    property_face_crops: HashMap<people::PropertyFaceKey, Arc<gpui_kit::RenderImage>>,
+    property_face_pending: HashSet<people::PropertyFaceKey>,
+    property_face_generation: u64,
     /// In-memory semantic tag cache (model labels, never written to disk).
     tags: tags::TagState,
     /// Update manifest / download state.
@@ -562,7 +566,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -622,7 +626,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "People — local face recognition",
-        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Vault scans count saved photos, including those with no faces. If Activity shows Partial or Failed, use Scan faces again to retry unsaved photos. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click a person's name (including Unnamed person) to edit it inline, drag a person card onto another card to merge them, right-click a card to remove a false face capture (or all faces in the person), or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
+        body: "Click the People icon in the activity rail to detect, group and name faces in the current folder or unlocked vault. Vault scans count saved photos, including those with no faces. If Activity shows Partial or Failed, use Scan faces again to retry unsaved photos. Face detection and embeddings run locally on this computer (YuNet + SFace via ONNX Runtime on the CPU); nothing is uploaded. Choose Scan faces to index supported images; folder scans skip unchanged files and vault scans skip already-scanned items. Click a person card to filter the grid to that person's photos (clear with the Person chip beside search); click a person's name (including Unnamed person) to edit it inline, drag a person card onto another card to merge them, right-click a card to remove a false face capture (or all faces in the person), or click … to rename or merge clusters. Detected faces show native boxes in the Gallery, with name labels for named people. The properties People tab shows the selected photo's detected faces and thumbnails and reuses these scan, filter and naming actions. Folder data lives in the local faces.sqlite index; vault face bundles, cover crops and names stay encrypted inside .pvlib and only in memory while unlocked.",
         image: include_bytes!("../assets/guide/20-people.jpg"),
     },
     GuideSection {
@@ -1671,6 +1675,9 @@ impl PhotosApp {
             video_player: None,
             video_slider,
             people,
+            property_face_crops: HashMap::new(),
+            property_face_pending: HashSet::new(),
+            property_face_generation: 0,
             tags: Default::default(),
             update: Default::default(),
             face_edit: None,
@@ -4035,6 +4042,8 @@ impl PhotosApp {
                     }))
                     .child(
                         Label::new(name)
+                            .flex_1()
+                            .min_w_0()
                             .text_sm()
                             .text_ellipsis()
                             .font_weight(if is_current {
@@ -4043,9 +4052,9 @@ impl PhotosApp {
                                 gpui_kit::FontWeight::NORMAL
                             }),
                     )
-                    .child(div().flex_1())
                     .child(
                         div()
+                            .flex_shrink_0()
                             .opacity(0.0)
                             .group_hover("folder-row", |style| style.opacity(1.0))
                             .child(
@@ -4124,6 +4133,8 @@ impl PhotosApp {
                         ))
                         .child(
                             Label::new(vault.name.clone())
+                                .flex_1()
+                                .min_w_0()
                                 .text_sm()
                                 .text_ellipsis()
                                 .font_weight(if is_current {
@@ -4132,9 +4143,9 @@ impl PhotosApp {
                                     gpui_kit::FontWeight::NORMAL
                                 }),
                         )
-                        .child(div().flex_1())
                         .child(
                             div()
+                                .flex_shrink_0()
                                 .opacity(0.0)
                                 .group_hover("vault-row", |style| style.opacity(1.0))
                                 .child(
@@ -4300,6 +4311,16 @@ impl PhotosApp {
             None
         };
         let inspecting_item = meta_file.is_some() || vault_sel.is_some();
+        let property_people_rows = if self.meta_tab == 3 && !vault_mode {
+            Some(self.render_property_people(
+                meta_file.as_ref(),
+                vault_sel.as_ref(),
+                window,
+                cx,
+            ))
+        } else {
+            None
+        };
         let mut ai_media_tags: Option<ai_browser::MediaTags> = None;
         if let Some(result) = &ai_selected {
             self.request_ai_media_tags(result, cx);
@@ -4414,6 +4435,10 @@ impl PhotosApp {
         }
         }
 
+        if property_people_rows.is_some() {
+            entries.clear();
+            message = None;
+        }
         let copy_metadata = if inspecting_item || ai_selected.is_some() {
             self.copy_all_metadata(&entries, cx)
         } else { None };
@@ -4601,15 +4626,19 @@ impl PhotosApp {
         for section in sections {
             meta_rows.push(self.render_meta_section(section, window, cx));
         }
+        if let Some(rows) = property_people_rows {
+            meta_rows = rows;
+        }
 
         let map_w = inspector_width as u32 - 24;
         let map_h = (((window_h.as_f32() - 76.0) * 0.5) - 104.0).clamp(140.0, 420.0) as u32;
         // A single retained transition reverses smoothly on rapid selection changes.
         // Anchor the strip to the bottom of a clipped slot so the overview moves
         // up with it. Remove the controls entirely when the slot closes.
+        let show_tabs = inspecting_item || self.meta_tab == 3;
         let tab_height = gpui_kit::base::transition(
             "inspector-tab-height",
-            if inspecting_item { 48.0_f32 } else { 0.0 },
+            if show_tabs { 48.0_f32 } else { 0.0 },
             gpui_kit::base::Transition::new(Duration::from_millis(150)),
             window,
             cx,
@@ -4621,19 +4650,21 @@ impl PhotosApp {
             .border_l_1()
             .border_color(cx.theme().border)
             .children((!vault_mode && tab_height > 0.).then(|| {
+                let tabs_width = (inspector_width - 16.).clamp(216., 288.);
                 let tabs = TabBar::new("meta-tabs")
                     .segmented()
-                    .w(px(216.))
+                    .w(px(tabs_width))
                     .selected_index(self.meta_tab)
                     .on_click(cx.listener(move |app, ix: &usize, _, cx| {
-                        if inspecting_item {
+                        if inspecting_item || app.meta_tab == 3 {
                             app.meta_tab = *ix;
                             cx.notify();
                         }
                     }))
                     .child(inspector::meta_tab(0))
                     .child(inspector::meta_tab(1))
-                    .child(inspector::meta_tab(2));
+                    .child(inspector::meta_tab(2))
+                    .child(inspector::meta_tab(3));
                 div()
                     .relative()
                     .flex_shrink_0()

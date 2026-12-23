@@ -74,6 +74,26 @@ The local changes address the findings as follows:
 - **367 tests passed with 4 ignored**. Linux and strict macOS clippy passed, Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - A synthetic PNG verified wrapped UUID, SHA-256-length hash, and multiline text in File and EXIF views, collapsed sections, and dark mode. The clipboard SHA-256 matched the complete 283-character test value: `2c557dfa9bace4aa2a0df304b0b0bf50eba63c5e56d2a07ae8f9c43dbdf3a260`.
 
+### Properties People/Faces tab
+
+**Status: implemented and validated locally; maintainer review, native cross-platform review, push and release remain pending.**
+
+- The properties capsule now has a fourth **People** icon with accessible name `People` and tooltip `People and faces`. Its width responds to the inspector (216–288 px), preserving the existing File/EXIF/Tags selection model and sliding indicator.
+- The tab shows real detected-face thumbnails, detection scores, named/unknown totals and assignment state. It provides useful no-selection, empty and scanning states plus **Scan faces**, **Open People**, person filtering, **Edit person**, and **Add to Person** for an unassigned folder face. These actions reuse the existing People workspace, scan, filter and rename/merge flows.
+- Folder crops load asynchronously. Encrypted vault crops decode from the unlocked session's in-memory records; app-wide caches are invalidated after scans, face edits and vault close, with a generation guard against stale asynchronous folder crops.
+- **368 tests passed with 4 ignored**, including the People tab icon/name/tooltip assertions and Activity summary regression. Strict Linux/macOS clippy, Windows GNU compile, and the Mac debug build with strict codesign passed.
+- GPUI verification covered empty and populated folders, no selection, rename, unassigned-face creation (saved as `Test Person` in the disposable SQLite index), and narrow light/dark layouts. At 760 px all four tab bounds remained visible and People was selected.
+- A real encrypted-vault scan produced a decrypted portrait thumbnail with score **0.91** and a group photo with **seven distinct face thumbnails**. Renaming to `Vault Person` persisted across unlock/relaunch. No personal images or public downloads were used.
+- Native Windows/Linux rendering and destructive People remove/merge operations were not exercised in this pass.
+
+### Vault row and Activity compactness fixes
+
+**Status: implemented and validated locally; maintainer review, push and release remain pending.**
+
+- Long folder and vault names now consume only the available flex width and ellipsize instead of pushing row actions outside Sources. The close button has a fixed, non-shrinking slot. The previous long `people-vault-demo` fixture moved **Close vault** from clipped `x=255`, `visible=false` to **`x=204`, `visible=true`** on hover; the actual close action then removed the session successfully.
+- Activity no longer renders **Tasks · Status** or **Downloads · Status** beneath the tabs. With no ETA, the summary row is absent; with an ETA, it reads only **About … left**. Per-row state labels and the table's Status column remain informative and unchanged.
+- GPUI captures verified both empty Activity tabs and the corrected vault row/hover/close flow. The new regression test checks no-ETA omission and ETA wording without the redundant `Status` prefix.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

@@ -11,7 +11,8 @@ pub(crate) fn meta_tab_spec(
             "EXIF",
             "EXIF metadata",
         ),
-        _ => (gpui_kit::assets::IconName::Tags, "Tags", "Model tags"),
+        2 => (gpui_kit::assets::IconName::Tags, "Tags", "Model tags"),
+        _ => (gpui_kit::assets::IconName::User, "People", "People and faces"),
     }
 }
 
@@ -129,6 +130,10 @@ mod section_tests {
 
     #[test]
     fn meta_tabs_have_icons_accessible_names_and_tooltips() {
+        let people = super::meta_tab_spec(3);
+        assert!(matches!(people.0, gpui_kit::assets::IconName::User));
+        assert_eq!(people.1, "People");
+        assert_eq!(people.2, "People and faces");
         let file = super::meta_tab_spec(0);
         assert!(matches!(file.0, gpui_kit::assets::IconName::Info));
         assert_eq!(file.1, "File");

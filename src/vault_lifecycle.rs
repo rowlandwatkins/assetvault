@@ -21,6 +21,9 @@ impl PhotosApp {
         };
         let active = self.current_vault == Some(index);
         let loaded = self.people.loaded_vault.as_ref() == Some(&slot.path);
+        self.property_face_generation = self.property_face_generation.wrapping_add(1);
+        self.property_face_crops
+            .retain(|key, _| !matches!(key, people::PropertyFaceKey::Vault(..)));
         if let Some(session) = &slot.session {
             if self.people.scan_owner == Some(session.search.entity_id()) {
                 self.people.scan_generation = self.people.scan_generation.wrapping_add(1);

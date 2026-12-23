@@ -4,6 +4,10 @@
 
 ## In Progress
 
+- [ ] **Review the properties People/Faces tab locally** — a fourth People icon shows real folder/vault detected-face thumbnails, scores, assignment summaries and empty/scanning states, with existing Scan faces, Open People, filter, Edit person and Add to Person flows. Folder crops are asynchronous; encrypted vault crops use unlocked in-memory records with scan/edit/close invalidation and stale-async protection. **368 tests passed with 4 ignored**, strict clippy, Windows GNU compile and Mac build/codesign passed. GPUI verified folder and encrypted-vault flows, persistent naming, seven distinct vault faces, and narrow light/dark tab layouts. **No push or CI; native Windows/Linux rendering, destructive People operations and maintainer review remain.** See [the People tab notes](docs/design-review-2026-12-23.md#properties-peoplefaces-tab).
+
+- [ ] **Review the vault-row and Activity compactness fixes locally** — long folder/vault names ellipsize without pushing close actions outside Sources; the verified vault close action now remains visible and works. Activity omits redundant Tasks/Downloads Status summaries when no ETA exists and shows only **About … left** when one does. **368 tests passed with 4 ignored**, strict clippy, Windows GNU compile, Mac build/codesign and GPUI row/hover/close plus both Activity tabs passed. **No push or CI; maintainer review remains.** See [the compactness notes](docs/design-review-2026-12-23.md#vault-row-and-activity-compactness-fixes).
+
 - [ ] **Review the properties metadata layout refinements locally** — quieter uppercase muted headings with thin dividers, right-aligned labels, and full grapheme wrapping for UUIDs, hashes and multiline values instead of fixed truncation. Double-click copying is unchanged. **367 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. A synthetic PNG verified wrapping in File/EXIF, collapsed and dark views; the clipboard hash matched the complete 283-character value. **No push or CI; maintainer review remains.** See [the layout refinements](docs/design-review-2026-12-23.md#properties-metadata-layout-refinements).
 
 - [ ] **Review the properties icon tab bar locally** — File/EXIF/Tags now use a 216 px centered segmented capsule with Info, FileText and Tags icons, preserving selection and the sliding indicator. Icon-only tabs have accessible names and native descriptive tooltips. **366 tests passed with 4 ignored**, Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. GPUI checks verified all selections, EXIF content, completed SigLIP and Danbooru tag results, tooltips, accessible names/bounds and light/dark contrast. **No push or CI; maintainer review remains.** See [the icon tab bar](docs/design-review-2026-12-23.md#properties-icon-tab-bar).
@@ -490,7 +494,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **367 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **368 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell
