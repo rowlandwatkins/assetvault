@@ -1,0 +1,2 @@
+# Preserve raw upstream Markdown evidence byte-for-byte, including hard-break spaces.
+docs/siglip-onnx/wd-README.md whitespace=-trailing-space

@@ -116,8 +116,8 @@ qualified review in `canonical-README.md`, `webli-paper.html`,
   images; `danbooru_tags.csv` contains tag names, categories, and counts.
   That statement does not separately resolve compilation or database rights.
 
-The model card, API metadata, Danbooru terms, and Danbooru's separate software
-licence are retained in `wd-model-api.json`, `danbooru-terms.erb`, and
+The raw model card, API metadata, Danbooru terms, and Danbooru's separate software
+licence are retained in `wd-README.md`, `wd-model-api.json`, `danbooru-terms.erb`, and
 `danbooru-LICENSE`. These sources are evidence for qualified review, not a
 legal conclusion that all training images or derived weights are cleared.
 
@@ -126,4 +126,7 @@ legal conclusion that all training images or derived weights are cleared.
 The **onnx-community conversion dependency is removed** and the reproduction
 path is tested. WebLI and Danbooru evidence is now explicit and packaged, but
 **qualified distribution review is still required**. This document is not
-legal advice or legal clearance.
+legal advice or legal clearance. See the current
+[model evidence review](review-2026-12-23.md) and
+[distribution review](../distribution-review-2026-12-23.md) for current findings
+and open external approvals.

@@ -1,0 +1,53 @@
+Big Vision source-form attribution evidence — 2026-12-23
+=========================================================
+
+Repository: https://github.com/google-research/big_vision
+Licence: Apache-2.0
+Pinned licence commit: 95ccb1594a0eeb8b428a2682830837757b61569a
+Pinned LICENSE SHA-256: 43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1
+
+The pinned tree contains 50 entries, including LICENSE and README.md, and no
+NOTICE file. The current main tree inventory also has no NOTICE file in its
+path listing. Therefore there is no separate NOTICE text to reproduce from
+these inventories. Source-file copyright headers still must be retained.
+
+Exact source headers retrieved on 2026-12-23
+--------------------------------------------
+
+1. main: big_vision/trainers/proj/image_text/siglip.py
+   SHA-256: eefe0448d9e7643ce620cc68a5ad43f41866cf296254c0eff0b2b5b4c915abdd
+   Header: # Copyright 2024 Big Vision Authors.
+
+2. main: big_vision/models/vit.py
+   SHA-256: d4fc67ba20bbbacfdc9e33a357e0e8b472ba7ac66949604ce48a59d510380ca9
+   Header: # Copyright 2024 Big Vision Authors.
+
+3. main: big_vision/models/proj/image_text/two_towers.py
+   SHA-256: c09e10c8b01939707a887f1736bc3bfc667aaa603132f9b559277555382f9bdc
+   Header: # Copyright 2024 Big Vision Authors.
+
+4. main: big_vision/configs/proj/image_text/siglip_lit_coco.py
+   SHA-256: 9c24d0dd1d74625fd2c0f4eda27cd494cdc4e69bae2815ae67e066ea95b008d6
+   Header: # Copyright 2024 Big Vision Authors.
+
+5. main: big_vision/models/proj/image_text/naflex_vit.py
+   SHA-256: 1b36c54db348cfcb9c9f0072461952e96d053b7adf42b9247ba2b391a0a31ad9
+   Header: # Copyright 2024 Big Vision Authors.
+
+6. main: big_vision/pp/proj/image_text/ops_naflex.py
+   SHA-256: 4d10d58af2f9694912388256370ae48456f2181a1a4b0e7546fcd86863620db8
+   Header: # Copyright 2024 Big Vision Authors.
+
+7. pinned 95ccb1594a0eeb8b428a2682830837757b61569a: big_vision/models/vit.py
+   SHA-256: b1c5b1ad9b1b4d5250b4ae85bc95de59a8b1796c88db30c25d1cf27eecd127a8
+   Header: # Copyright 2022 Big Vision Authors.
+
+8. main: big_vision/configs/proj/image_text/README_siglip2.md
+   SHA-256: 3c1862c16c6c75a97278fe9556482618db1d0419997eaefd4006ec9149994eef
+   Purpose: SigLIP 2 project description, authors, and checkpoint links.
+
+Each cited source file begins with the Apache-2.0 boilerplate and the stated
+copyright line. The exact lines "Copyright 2024 Big Vision Authors" and
+"Copyright 2022 Big Vision Authors" are included in AssetVault's recipient
+notices. This file records their origins; it does not assert that every model
+weight or training image is covered by the source-code licence.

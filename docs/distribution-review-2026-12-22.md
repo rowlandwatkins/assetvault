@@ -1,5 +1,7 @@
 # AssetVault distribution and licence review — 2026-12-22
 
+> **Historical review:** see [the 2026-12-23 distribution review](distribution-review-2026-12-23.md) for current artifact and notice evidence and [the model evidence review](siglip-onnx/review-2026-12-23.md). This older document is retained for history; its notice-coverage statement is stale.
+
 ## Status: HOLD — engineering review, not legal clearance
 
 Do not tag or publish v0.5.4 on the basis of this document. Do not publish the inspected AppImage. This review identifies evidence and engineering gaps; it does not provide legal advice, resolve codec patent questions, or replace qualified licence review.
@@ -30,7 +32,7 @@ A later same-day audit reviewed and hash-pinned all 26 guide JPEGs. It replaced 
 
 The byte-for-byte AssetVault vocabulary was replaced with an original 140-label AssetVault list. Two embedding builds were byte-identical and real semantic inference passed. Natural Earth `src/media/land.txt` now regenerates byte-for-byte from pinned commit `ca96624a56bd078437bca8184e78163e5039ad19` using `scripts/build-land-data.py`; its input, terms and test are retained. Package notices now include guide/MakeHuman, Natural Earth and explicit model-provenance status.
 
-These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Seven offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The onnx-community converter has since been replaced by a reproducible canonical export; WebLI/Danbooru evidence is packaged in `docs/siglip-onnx/`, but qualified dataset and derived-model review remains open. The semantic-tag implementation is the maintainer's original work, confirmed on 2026-12-22. **The release remains on HOLD.**
+These steps resolve the affected **guide images, copied vocabulary and map-data reproduction**, not every model/source right. Seven offline guide-provenance tests and one Natural Earth regeneration test pass; earlier PNGs for captures 01–14 and 25–26 were not retained, so their current JPEGs are explicitly hash-pinned rather than claimed as newly reproduced captures. The onnx-community converter has since been replaced by a reproducible canonical export; WebLI/Danbooru evidence is packaged in `docs/siglip-onnx/`, but qualified dataset and derived-model review remains open. 
 
 ## Executive findings
 
@@ -133,9 +135,6 @@ Merely linking dynamically, listing project names, linking to an upstream home p
 - ONNX Runtime 1.32.0 archive pins and shipped notices matched. This does not clear other components.
 - SigLIP 2 ONNX towers are now exported directly from Google's canonical Apache-2.0 checkpoint with repeated cross-platform hash matches; the onnx-community converter is no longer used. WD identifies Danbooru training images. WebLI and Danbooru terms, limitations, export hashes and numerical validation are packaged in `docs/siglip-onnx/`; qualified dataset and derived-model review is still required.
 - All ten affected AI Browser/People guide captures were replaced with original synthetic/programmatic media and fictional metadata. Generators, licence evidence and capture hashes are in `assets/guide/provenance/`.
-- `src/civitai_download/` originates from Rowland Watkins' separate MIT-licensed `civitaidownloader`.
-- The semantic-tag implementation (`src/tags/mod.rs`, `src/tags/labels.rs`, `scripts/make-tag-labels.py`) is the maintainer's original work, confirmed on 2026-12-22.
-- Natural Earth attribution and exact pinned input/generator are now included in `assets/notices/NATURAL_EARTH.txt` and `docs/natural-earth/`; regeneration is byte-identical.
 - No release-path embedded font loading was found in the inspected application/GPUI Kit code. GPUI's IBM Plex/Lilex `include_bytes!` occurrences are under `#[cfg(test)]`. Recheck final binaries if font embedding changes; this is not a blanket clearance for every dependency asset.
 
 ## Linux system-libmpv packages

@@ -6,6 +6,39 @@ with **WD ViT Tagger v3** (SmilingWolf). This is especially useful for Civitai
 JPGs that have no EXIF metadata. Model and source provenance is not fully
 cleared; see **Distribution status** below and `docs/licensing.md`.
 
+## Recipient notice and source access
+
+**Modification notice — 2026-12-22.** `vision_model_fp16.onnx` is a modified
+version of Google's canonical SigLIP 2 vision tower, converted from the pinned
+Safetensors checkpoint to ONNX FP16. `text_model_int8.onnx` is a builder-only
+modified version of the canonical text tower, converted and quantized to ONNX
+INT8. `tokenizer.json` is copied unchanged. `labels.bin` is derived from the
+original co-authored `labels.txt`, not from a canonical Google label file. The
+canonical Safetensors checkpoint is not included in the application package;
+the reproduction script retrieves it and verifies its hash.
+
+The application distributes `vision_model_fp16.onnx` and the unchanged pinned
+WD model. The text tower and tokenizer are builder/reproduction inputs.
+Inspection on 2026-12-23 found only `format: pt` in the canonical Safetensors
+metadata and no copyright/licence metadata in the ONNX files (apart from the
+text tower's quantization marker). This README and `THIRD_PARTY_NOTICES.txt`
+therefore provide the accompanying notices; no embedded licence notice is
+claimed.
+
+Source-form attribution includes **Copyright 2024 Big Vision Authors** and,
+for the earlier pinned ViT source, **Copyright 2022 Big Vision Authors**. Exact
+files and hashes are recorded in `docs/siglip-onnx/big-vision-source-notices.txt`
+(SHA-256 6aa67d3ebf95a8b9f76dfbca01eae3712caa860c0554c8904dac2dd66a53d276).
+No separate NOTICE file was found in the reviewed inventories.
+
+In application packages, see `../SOURCE-OFFER.md` and
+`../THIRD_PARTY_NOTICES.txt` relative to this `tags/` directory. The corresponding
+source archives contain `docs/siglip-onnx/review-2026-12-22.md`,
+`docs/siglip-onnx/review-2026-12-23.md`, `wd-README.md`,
+`big-vision-source-notices.txt`, export manifests, validation reports, and
+`source-pins.json`. References to `docs/...` refer to those archives, not to
+files inside the application bundle.
+
 Committed here:
 
 - `labels.txt` — original AssetVault semantic vocabulary (140 labels), authored
@@ -86,8 +119,6 @@ to a separate conversion.
    derived-model review is still required and is not legal clearance.
 2. Qualified review of WD/Danbooru model and tag distribution, including the
    underlying dataset material and Danbooru's uploader-warranty limitation.
-3. The semantic-tag implementation is the maintainer's original work;
-   authorship of it and its source project was confirmed on 2026-12-22.
 
 Do not tag or publish a new release on the assumption that an Apache-2.0 model
 label resolves all of these questions.

@@ -1,6 +1,6 @@
 # AssetVault v0.5.3 distribution review
 
-> **Current status:** see the [2026-12-22 distribution review](distribution-review-2026-12-22.md). It records maintainer acceptance of the manual gates, exact current artifact inventories and a **HOLD/no-publish AppImage** result. This older document is retained as historical evidence; its scope and dependency counts are stale.
+> **Current status:** see the [2026-12-23 distribution review](distribution-review-2026-12-23.md) and [model evidence review](siglip-onnx/review-2026-12-23.md). This older document is retained as historical evidence; its scope, notice coverage and dependency counts are stale.
 
 **Hold public binary distribution pending review.** This is an engineering inventory, not legal clearance. The repository's [MIT licence](../LICENSE) covers AssetVault's own code. It does not relicense the bundled components. Do not change the project licence or advertise the complete binaries as MIT-only on the basis of this inventory.
 

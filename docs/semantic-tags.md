@@ -29,5 +29,3 @@ Face clusters/embeddings ARE persisted encrypted inside `.pvlib` using existing 
 ## Model and distribution status
 
 Model cards and exact commits are recorded in `assets/tags/README.md` and packaged in `assets/notices/TAG_MODELS.txt`. SigLIP ONNX files are exported directly from Google's canonical Apache-2.0 checkpoint with `scripts/export-siglip-onnx.py`; repeated Linux and Apple Silicon exports are byte-identical and `labels.bin` is unchanged. The Google base and WD model cards declare Apache-2.0, but WebLI and Danbooru source terms have separate limitations. Exact dataset evidence and the distinction between model weights and underlying images are in `docs/siglip-onnx/README.md`; qualified review is still required.
-
-The semantic-tag implementation is the maintainer's original work, confirmed on 2026-12-22. See `docs/licensing.md` and `assets/guide/provenance/README.md`.

@@ -1,20 +1,48 @@
 Semantic tag models — attribution and provenance status
 =======================================================
 
-Google SigLIP 2 base patch16-256 is marked Apache-2.0 at upstream commit
-3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab; its model card identifies WebLI.
+Google SigLIP 2 base patch16-256 is marked Apache-2.0 at commit
+3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab. The raw card is retained as
+`docs/siglip-onnx/canonical-README.md` (SHA-256
+3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad).
+Source-form attribution includes **Copyright 2024 Big Vision Authors** and,
+for the earlier pinned ViT source, **Copyright 2022 Big Vision Authors**.
+Exact files and hashes are recorded in
+`docs/siglip-onnx/big-vision-source-notices.txt` (SHA-256
+6aa67d3ebf95a8b9f76dfbca01eae3712caa860c0554c8904dac2dd66a53d276).
+No separate NOTICE file was found in the reviewed inventories. The card
+identifies WebLI.
 AssetVault now exports the ONNX towers directly from that canonical checkpoint
 with scripts/export-siglip-onnx.py; no onnx-community conversion is downloaded.
 Repeated Linux and Apple Silicon exports are byte-identical:
   vision_model_fp16.onnx  bab6ac4d32c1da472082108f60ff75300286d29b881b3d881293da69bfdbaca3
   text_model_int8.onnx    5e04f74aee07774d7898366174d8bc90b49e99e9d4970fa0046ce1828a78e16d
-The WebLI datasheet says the dataset itself is not distributed to third parties.
+
+MODIFICATION NOTICE — 2026-12-22: `vision_model_fp16.onnx` is a modified
+version of Google's canonical vision tower, converted from the pinned
+Safetensors checkpoint to ONNX FP16. `text_model_int8.onnx` is a builder-only
+modified version of the canonical text tower, converted and quantized to ONNX
+INT8. `tokenizer.json` is copied unchanged. `labels.bin` is derived from the
+original co-authored vocabulary, not from a canonical Google label file. The
+canonical Safetensors checkpoint is not included in the application package.
+See `tags/README.md` and `SOURCE-OFFER.md` for exact files, hashes, source
+archives, and reproduction evidence.
+
+Inspection on 2026-12-23 found no copyright or licence metadata in the
+canonical Safetensors file or the ONNX files (apart from the text tower's
+quantization marker). This file and `tags/README.md` therefore provide the
+accompanying attribution and change notices; no embedded licence notice is
+claimed.
+
+The WebLI datasheet says the dataset itself is not distributed to third parties;
 AssetVault distributes model weights, not WebLI images. The paper's CC BY 4.0
 label applies to the paper, not automatically to the dataset or its images.
 
 SmilingWolf WD ViT Tagger v3 is marked Apache-2.0 at commit
-7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f; its card identifies Danbooru
-training images. By submitting content, the uploader grants Danbooru a
+7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f. The raw card is retained as
+`docs/siglip-onnx/wd-README.md` (SHA-256
+edad0e80dcbebef5ae595387ff33d410c86589ae99e115670f6abea8888bc613); its card
+identifies Danbooru training images. By submitting content, the uploader grants Danbooru a
 worldwide, royalty-free, perpetual, irrevocable, non-exclusive, transferable,
 and sublicensable licence to use, copy, modify, adapt, distribute, create
 derivative works from, allow downloads of, and display user content. The
@@ -34,8 +62,7 @@ labels.bin SHA-256:
   e3d472f0e086002effc45280dec762795134f416893dcab5c1017b2c3f1a7d7a
 
 DISTRIBUTION STATUS: the onnx-community converter is removed, but qualified
-WebLI/Danbooru dataset and derived-model review remains open. The semantic-tag
-implementation is the maintainer's original work, confirmed on 2026-12-22.
+WebLI/Danbooru dataset and derived-model review remains open.
 See assets/tags/README.md, docs/siglip-onnx/README.md, and docs/licensing.md.
 The Apache-2.0 text below is reproduced for the models whose model cards
 declare that licence; it is not a licence grant from dataset contributors.

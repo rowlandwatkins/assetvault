@@ -24,15 +24,17 @@ SCRIPTS = [
     'package-candidate.py', 'test-package-candidate.py', 'playback-review.py',
 ]
 DOCS = [
-    'playback-macos.json', 'playback-windows.md', 'windows-toolchain.json',
+    'playback-macos.json', 'playback-build.md', 'playback-review.md', 'playback-windows.md',
+    'macos-playback-source-lock.json', 'macos-sequoia-playback-source-lock.json', 'windows-toolchain.json',
     'windows-toolchain.md', 'windows-playback-build.json', 'windows-playback-lock.json',
     'licensing.md', 'dependency-inventory.json', 'rust-notice-inventory.json', 'native-notice-inventory.json',
     'macos-notice-inventory.json', 'windows-notice-inventory.json',
-    'distribution-review-2026-12-22.md', 'semantic-tags.md',
+    'distribution-review-2026-12-22.md', 'distribution-review-2026-12-23.md', 'semantic-tags.md',
     'natural-earth/provenance.json', 'natural-earth/ne_110m_land.geojson',
-    'natural-earth/terms-of-use.html', 'provenance/upstream/upstream-commit.txt',
-    'provenance/upstream/comparison.md', 'provenance/upstream/api-license-response.json',
+    'natural-earth/terms-of-use.html',
     'siglip-onnx/README.md', 'siglip-onnx/review-2026-12-22.md',
+    'siglip-onnx/review-2026-12-23.md', 'siglip-onnx/wd-README.md',
+    'siglip-onnx/big-vision-source-notices.txt',
     'siglip-onnx/source-pins.json', 'siglip-onnx/jaxcv-repo.json',
     'siglip-onnx/jaxcv-tree.json', 'siglip-onnx/danbooru-terms-commit.json',
     'siglip-onnx/danbooru-license-commit.json',
@@ -168,6 +170,7 @@ def main():
         for name in DOCS:
             copy(ROOT / 'docs' / name, root / 'docs' / name)
         copy(ROOT / 'LICENSE', root / 'LICENSE')
+        copy(ROOT / '.gitattributes', root / '.gitattributes')
         copy(ROOT / 'SOURCE-OFFER.md', root / 'SOURCE-OFFER.md')
         for directory in ('notices', 'faces/licenses', 'tags/licenses'):
             shutil.copytree(ROOT / 'assets' / directory, root / 'assets' / directory)

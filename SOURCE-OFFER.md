@@ -20,7 +20,9 @@ and WD raw cards, exact checkpoint commit/hash pins and output hashes, conversio
 validation scripts, `docs/siglip-onnx/export-manifest.json`,
 `docs/siglip-onnx/validation.json`, `docs/siglip-onnx/validation-macos.json`,
 `docs/siglip-onnx/reproducibility.json`, `docs/siglip-onnx/source-pins.json`,
-and `docs/siglip-onnx/review-2026-12-22.md`.
+`docs/siglip-onnx/review-2026-12-22.md`, `docs/distribution-review-2026-12-23.md`,
+`docs/siglip-onnx/review-2026-12-23.md`, `docs/siglip-onnx/wd-README.md`, and
+`docs/siglip-onnx/big-vision-source-notices.txt`.
 
 These archives are provided for convenience and reproducibility. MIT does not
 impose GPL corresponding-source obligations; third-party components may have

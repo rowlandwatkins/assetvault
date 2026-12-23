@@ -129,6 +129,40 @@ class GuideProvenanceTests(unittest.TestCase):
         self.assertEqual(pins['assetvault_export']['vision_sha256'], manifest['files']['vision_model_fp16.onnx']['sha256'])
         self.assertEqual(pins['assetvault_export']['text_sha256'], manifest['files']['text_model_int8.onnx']['sha256'])
         self.assertEqual(pins['wd_model']['selected_tags_sha256'], sha256(ROOT / 'assets/tags/danbooru_tags.csv'))
+        self.assertEqual(pins['google_model']['card_sha256'], sha256(ROOT / 'docs/siglip-onnx/canonical-README.md'))
+        source_notices = ROOT / 'docs/siglip-onnx/big-vision-source-notices.txt'
+        self.assertEqual(pins['big_vision_source']['evidence_sha256'], sha256(source_notices))
+        self.assertFalse(pins['big_vision_source']['notice_file_present'])
+        source_notice_text = source_notices.read_text(encoding='utf-8')
+        self.assertIn('Copyright 2024 Big Vision Authors', source_notice_text)
+        self.assertIn('Copyright 2022 Big Vision Authors', source_notice_text)
+        wd_card = ROOT / 'docs/siglip-onnx/wd-README.md'
+        self.assertEqual(pins['wd_model']['card_sha256'], sha256(wd_card))
+        self.assertIn('license: apache-2.0', wd_card.read_text(encoding='utf-8'))
+        self.assertIn('docs/siglip-onnx/wd-README.md whitespace=-trailing-space',
+                      (ROOT / '.gitattributes').read_text(encoding='utf-8'))
+        self.assertIsNone(pins['wd_model']['training_dataset_release'])
+        self.assertFalse(pins['wd_model']['public_downstream_confirmation_found'])
+        terms_path = ROOT / 'docs/siglip-onnx/danbooru-terms.erb'
+        terms = terms_path.read_text(encoding='utf-8')
+        self.assertEqual(pins['danbooru_terms']['sha256'], sha256(terms_path))
+        self.assertEqual(pins['danbooru_terms']['current_master_sha256'], pins['danbooru_terms']['sha256'])
+        self.assertTrue(pins['danbooru_terms']['current_master_identical'])
+        self.assertIn('By submitting Content to the Site, you grant', terms)
+        self.assertIn('transferable, and sublicensable', terms)
+        self.assertEqual(pins['current_distribution_review_sha256'], sha256(ROOT / 'docs/distribution-review-2026-12-23.md'))
+        self.assertEqual(pins['current_model_review_sha256'], sha256(ROOT / 'docs/siglip-onnx/review-2026-12-23.md'))
+        recipient_notice = (ROOT / 'assets/tags/README.md').read_text(encoding='utf-8')
+        for required in ('Modification notice — 2026-12-22', 'Copyright 2024 Big Vision Authors',
+                         'Copyright 2022 Big Vision Authors', '../SOURCE-OFFER.md',
+                         '../THIRD_PARTY_NOTICES.txt', 'docs/siglip-onnx/review-2026-12-23.md'):
+            self.assertIn(required, recipient_notice)
+        self.assertNotIn('](../../docs/', recipient_notice)
+        aggregated_notice = (ROOT / 'assets/notices/TAG_MODELS.txt').read_text(encoding='utf-8')
+        self.assertIn('MODIFICATION NOTICE — 2026-12-22', aggregated_notice)
+        self.assertIn('Copyright 2024 Big Vision Authors', aggregated_notice)
+        self.assertIn('Copyright 2022 Big Vision Authors', aggregated_notice)
+        self.assertIn('uploader grants Danbooru', aggregated_notice)
         self.assertTrue((ROOT / 'docs/siglip-onnx/review-2026-12-22.md').is_file())
         self.assertFalse(pins['jaxcv']['training_code_distributed'])
         vision = ROOT / 'assets/tags/vision_model_fp16.onnx'
