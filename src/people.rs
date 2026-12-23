@@ -89,6 +89,8 @@ pub(crate) struct PeopleState {
     pub(crate) scan_done: usize,
     pub(crate) scan_total: usize,
     pub(crate) scan_faces: usize,
+    pub(crate) scan_new_faces: usize,
+    pub(crate) scan_known_faces: usize,
     pub(crate) scan_error: Option<String>,
     pub(crate) scan_notes: Option<String>,
     pub(crate) error: Option<String>,
@@ -117,6 +119,8 @@ impl PeopleState {
             scan_done: 0,
             scan_total: 0,
             scan_faces: 0,
+            scan_new_faces: 0,
+            scan_known_faces: 0,
             scan_error: None,
             scan_notes: None,
             error: None,
@@ -487,6 +491,8 @@ impl PhotosApp {
         self.people.scan_done = 0;
         self.people.scan_total = paths.len();
         self.people.scan_faces = 0;
+        self.people.scan_new_faces = 0;
+        self.people.scan_known_faces = 0;
         self.people.scan_error = None;
         self.people.scan_notes = None;
         self.people.error = None;
@@ -519,13 +525,17 @@ impl PhotosApp {
                             Ok(report) => {
                                 app.people.scan_done += len;
                                 app.people.scan_faces += report.faces;
+                                app.people.scan_new_faces += report.new_faces;
+                                app.people.scan_known_faces += report.known_faces;
                                 app.ml_update(
                                     ml_job,
                                     format!(
-                                        "{}/{} photos · {} face(s)",
+                                        "{}/{} photos · {} faces ({} new, {} known)",
                                         app.people.scan_done,
                                         app.people.scan_total,
-                                        app.people.scan_faces
+                                        app.people.scan_faces,
+                                        app.people.scan_new_faces,
+                                        app.people.scan_known_faces
                                     ),
                                 );
                                 if report.errors > 0 {
@@ -557,8 +567,11 @@ impl PhotosApp {
                         ml_job,
                         MlState::Completed,
                         format!(
-                            "{} photos · {} face(s)",
-                            app.people.scan_done, app.people.scan_faces
+                            "{} photos · {} faces ({} new, {} known)",
+                            app.people.scan_done,
+                            app.people.scan_faces,
+                            app.people.scan_new_faces,
+                            app.people.scan_known_faces
                         ),
                     );
                     app.people.loaded_folder = None;
@@ -623,6 +636,8 @@ impl PhotosApp {
         self.people.scan_done = 0;
         self.people.scan_total = todo.len();
         self.people.scan_faces = 0;
+        self.people.scan_new_faces = 0;
+        self.people.scan_known_faces = 0;
         self.people.scan_error = None;
         self.people.scan_notes = None;
         self.people.error = None;
@@ -659,6 +674,8 @@ impl PhotosApp {
                         }
                         app.people.scan_done = progress.saved;
                         app.people.scan_faces = progress.faces;
+                        app.people.scan_new_faces = progress.new_faces;
+                        app.people.scan_known_faces = progress.known_faces;
                         app.ml_update(ml_job, progress.summary(todo.len()));
                         cx.notify();
                         progress.error.is_none()
@@ -1093,6 +1110,8 @@ impl PhotosApp {
         let scan_done = self.people.scan_done;
         let scan_total = self.people.scan_total;
         let scan_faces = self.people.scan_faces;
+        let scan_new_faces = self.people.scan_new_faces;
+        let scan_known_faces = self.people.scan_known_faces;
         let scan_error = self.people.scan_error.clone();
         let mut error = self.people.error.clone();
         let summaries = self.people.summaries.clone();
@@ -1160,7 +1179,7 @@ impl PhotosApp {
                     .text_xs()
                     .text_color(cx.theme().secondary_foreground)
                     .child(format!(
-                        "{where_text} · {scan_done}/{scan_total} photos · {scan_faces} face(s) · {pct}%"
+                        "{where_text} · {scan_done}/{scan_total} photos · {scan_faces} faces · {scan_new_faces} new · {scan_known_faces} known · {pct}%"
                     ))
                     .into_any_element(),
             )
@@ -1378,14 +1397,13 @@ impl PhotosApp {
                                             .min_w_0()
                                             .text_sm()
                                             .font_weight(gpui_kit::FontWeight::MEDIUM)
-                                            .text_ellipsis()
-                                            .whitespace_nowrap()
+                                            .whitespace_normal()
                                             .text_color(if unnamed {
                                                 cx.theme().muted_foreground
                                             } else {
                                                 cx.theme().foreground
                                             })
-                                            .child(label.clone()),
+                                            .child(crate::middle_ellipsis(&label, 24)),
                                     )
                                     .child(svg_icon(
                                         ICON_PENCIL,
@@ -1394,15 +1412,22 @@ impl PhotosApp {
                                     )),
                             )
                             .child(
-                                div()
+                                v_flex()
                                     .px(px(4.))
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(if unnamed {
-                                        format!("{subtitle} · click the name to edit")
-                                    } else {
-                                        subtitle.clone()
-                                    }),
+                                    .gap_0()
+                                    .child(
+                                        div()
+                                            .text_xs()
+                                            .text_color(cx.theme().muted_foreground)
+                                            .child(subtitle.clone()),
+                                    )
+                                    .children(unnamed.then(|| {
+                                        div()
+                                            .text_xs()
+                                            .text_color(cx.theme().blue)
+                                            .child("New identity · click the name to edit")
+                                            .into_any_element()
+                                    })),
                             )
                             .into_any_element()
                     })

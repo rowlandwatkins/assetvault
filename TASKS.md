@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review the locally implemented 2026-12-23 design-review fixes** — responsive panels/columns, compact badges, collapsible metadata and scroll affordances, clear Activity assignment counts/session labeling, long-name handling, People copy, and map help are implemented. **352 tests passed with 4 ignored**, clippy and seven Python suites passed; fresh GPUI captures and a real synthetic scan verified the changes. **Local only: maintainer review remains. Do not push to master or CI until the maintainer says development is complete.** See [the implementation follow-up](docs/design-review-2026-12-23.md#local-implementation-follow-up--2026-12-23).
+
 - [ ] **Complete the MIT release preparation** — AssetVault's own code is MIT and third-party licences are preserved. Canonical SigLIP export, guide/media provenance, deterministic playback sources, clean-recipient rebuilds and native artifact validation are complete. The maintainer elected **keep all current components** on 2026-12-23 and authorized candidate validation and conditional v0.5.4 preparation. v0.5.4 is published; remaining work is native updater and distribution follow-up. This is not independent legal clearance; documented evidence limitations remain. The maintainer is the sole reviewer/contact; no external reviewer or written response **from the maintainer** is required. **v0.5.4 tag and master push completed.** See [licensing](docs/licensing.md), [playback-windows.md](docs/playback-windows.md), the [model evidence review](docs/siglip-onnx/review-2026-12-23.md), the [Google/WebLI review packet](docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md), and the [unused historical request draft](docs/siglip-onnx/webli-external-review-request-2026-12-23.md).
 
 

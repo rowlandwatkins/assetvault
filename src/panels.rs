@@ -10,6 +10,25 @@ const MIN_SOURCES: f32 = 140.;
 const MIN_INSPECTOR: f32 = 260.;
 const GRID_PADDING: f32 = 24.;
 const MIN_GRID: f32 = 120.;
+/// Below this viewport width the inspector yields space to the media grid.
+/// The inspector button still opens it manually as a sources/inspector swap.
+const AUTO_INSPECTOR_MAX_WIDTH: f32 = 1000.;
+
+/// Keep media cards near a comfortable 140 px before adding another column.
+/// The offline Model Library deliberately does not use this helper.
+pub fn responsive_grid_columns(grid_width: f32) -> usize {
+    const TARGET_CELL: f32 = 140.;
+    const GAP: f32 = 8.;
+    if grid_width < 3. * TARGET_CELL + 2. * GAP {
+        2
+    } else if grid_width < 4. * TARGET_CELL + 3. * GAP {
+        3
+    } else if grid_width < 5. * TARGET_CELL + 4. * GAP {
+        4
+    } else {
+        5
+    }
+}
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(default)]
@@ -19,6 +38,9 @@ pub struct PanelPreferences {
     pub hide_activity: bool,
     pub collapsed: bool,
     pub show_inspector: bool,
+    /// Session-only manual inspector opening at a narrow viewport.
+    #[serde(skip)]
+    pub inspector_overlay: bool,
 }
 
 impl Default for PanelPreferences {
@@ -29,6 +51,7 @@ impl Default for PanelPreferences {
             hide_activity: false,
             collapsed: false,
             show_inspector: true,
+            inspector_overlay: false,
         }
     }
 }
@@ -43,8 +66,8 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// Fixed column count for the Image Browser: card width fills the
-    /// available grid width continuously as panels/window change.
+    /// Card width fills the available grid width continuously as panels,
+    /// responsive column count, and window width change.
     pub fn fixed_grid_metrics(&self, cols: usize, gap: f32) -> (f32, f32) {
         let cols = cols.max(1) as f32;
         let cell = ((self.grid_width - (cols - 1.) * gap) / cols).max(1.);
@@ -74,8 +97,10 @@ impl PanelPreferences {
     pub fn layout_with_rail(self, viewport: f32, rail_width: f32) -> Layout {
         let width = viewport - rail_width;
         let budget = width - GRID_PADDING - MIN_GRID;
-        let inspector =
-            self.show_inspector && (self.collapsed || budget >= MIN_SOURCES + MIN_INSPECTOR);
+        let inspector = self.show_inspector
+            && (self.inspector_overlay
+                || (viewport >= AUTO_INSPECTOR_MAX_WIDTH
+                    && budget >= MIN_SOURCES + MIN_INSPECTOR));
         let reserve = if inspector { MIN_INSPECTOR } else { 0. };
         let source_width = self.sources.min((budget - reserve).max(MIN_SOURCES));
         let occupied = if self.collapsed { 0. } else { source_width };
@@ -102,6 +127,38 @@ impl PanelPreferences {
         }
         self.normalize();
     }
+}
+
+/// Toggle the inspector while remembering whether sources were hidden only
+/// to make room for a temporary narrow-window inspector.
+pub fn toggle_inspector_preferences(
+    prefs: &mut PanelPreferences,
+    viewport: f32,
+    auto_opened: &mut bool,
+) {
+    if prefs.layout(viewport).inspector {
+        prefs.show_inspector = false;
+        prefs.inspector_overlay = false;
+        if *auto_opened {
+            prefs.collapsed = false;
+            *auto_opened = false;
+        }
+    } else {
+        prefs.show_inspector = true;
+        if !prefs.layout(viewport).inspector {
+            // Only restore Sources later if this toggle hid them temporarily.
+            *auto_opened = !prefs.collapsed;
+            prefs.collapsed = true;
+            prefs.inspector_overlay = true;
+        }
+    }
+}
+
+/// An explicit sources choice cancels any temporary inspector swap.
+pub fn toggle_sources_preferences(prefs: &mut PanelPreferences, auto_opened: &mut bool) {
+    prefs.collapsed = !prefs.collapsed;
+    prefs.inspector_overlay = false;
+    *auto_opened = false;
 }
 
 pub const STRIP_PADDING: f32 = 20.;
@@ -161,6 +218,7 @@ impl Render for Panel {
 
 impl PhotosApp {
     pub(super) fn restore_layout(&mut self, cx: &mut Context<Self>) {
+        self.inspector_auto_opened = false;
         self.display.restore_layout();
         self.display.save();
         self.reveal_selection = true;
@@ -324,10 +382,20 @@ mod tests {
 
     #[test]
     fn limits_protect_the_grid_and_opposite_panel() {
-        let mut prefs = PanelPreferences::default();
-        prefs.drag(Side::Sources, 800., 900.);
-        assert_eq!(prefs.layout(800.).grid_width, MIN_GRID);
-        assert_eq!(prefs.layout(800.).inspector_width, META_PANEL_WIDTH);
+        let mut prefs = PanelPreferences {
+            sources: 420.,
+            inspector: 600.,
+            ..Default::default()
+        };
+        let automatic = prefs.layout(800.);
+        assert!(!automatic.inspector);
+        assert!(automatic.grid_width >= MIN_GRID);
+        prefs.collapsed = true;
+        prefs.inspector_overlay = true;
+        assert_eq!(
+            prefs.layout(800.).grid_width,
+            800. - RAIL_WIDTH - GRID_PADDING - 600.
+        );
         prefs.drag(Side::Sources, 800., -100.);
         prefs.drag(Side::Inspector, 800., 900.);
         assert_eq!(
@@ -353,16 +421,79 @@ mod tests {
     }
 
     #[test]
-    fn narrow_windows_trade_sources_for_inspector() {
+    fn narrow_windows_hide_inspector_unless_manually_opened() {
         let mut prefs = PanelPreferences::default();
         assert!(!prefs.layout(MIN_WINDOW_WIDTH).inspector);
+        assert!(!prefs.layout(760.).inspector);
+        assert!(prefs.layout(1200.).inspector);
         prefs.collapsed = true;
+        assert!(!prefs.layout(MIN_WINDOW_WIDTH).inspector);
+        assert!(!prefs.layout(760.).inspector);
+        prefs.inspector_overlay = true;
         assert!(prefs.layout(MIN_WINDOW_WIDTH).inspector);
+        assert!(prefs.layout(760.).inspector);
         assert!(prefs.layout(MIN_WINDOW_WIDTH).grid_width >= MIN_GRID);
         prefs.show_inspector = false;
         assert_eq!(
             prefs.layout(MIN_WINDOW_WIDTH).grid_width,
             MIN_WINDOW_WIDTH - RAIL_WIDTH - GRID_PADDING
         );
+    }
+
+    #[test]
+    fn temporary_narrow_inspector_restores_sources_when_closed() {
+        let mut prefs = PanelPreferences::default();
+        let mut auto_opened = false;
+        assert!(!prefs.layout(760.).inspector);
+        toggle_inspector_preferences(&mut prefs, 760., &mut auto_opened);
+        assert!(auto_opened && prefs.collapsed && prefs.show_inspector);
+        assert!(prefs.inspector_overlay && prefs.layout(760.).inspector);
+        toggle_inspector_preferences(&mut prefs, 760., &mut auto_opened);
+        assert!(!auto_opened && !prefs.collapsed && !prefs.show_inspector);
+        assert!(!prefs.inspector_overlay);
+        assert!(!prefs.layout(760.).inspector);
+    }
+
+    #[test]
+    fn explicit_sources_choice_is_not_undone_by_inspector_close() {
+        let mut prefs = PanelPreferences {
+            collapsed: true,
+            ..Default::default()
+        };
+        let mut auto_opened = false;
+        assert!(!prefs.layout(760.).inspector);
+        toggle_inspector_preferences(&mut prefs, 760., &mut auto_opened);
+        assert!(prefs.layout(760.).inspector && !auto_opened);
+        toggle_inspector_preferences(&mut prefs, 760., &mut auto_opened);
+        assert!(prefs.collapsed && !prefs.show_inspector && !auto_opened);
+        assert!(!prefs.inspector_overlay);
+
+        let mut prefs = PanelPreferences::default();
+        toggle_inspector_preferences(&mut prefs, 760., &mut auto_opened);
+        assert!(auto_opened);
+        toggle_sources_preferences(&mut prefs, &mut auto_opened);
+        assert!(!auto_opened && !prefs.collapsed && !prefs.inspector_overlay);
+        assert!(!prefs.layout(760.).inspector);
+    }
+
+    #[test]
+    fn temporary_inspector_overlay_is_not_persisted() {
+        let prefs = PanelPreferences {
+            inspector_overlay: true,
+            ..Default::default()
+        };
+        let encoded = serde_json::to_vec(&prefs).unwrap();
+        let decoded: PanelPreferences = serde_json::from_slice(&encoded).unwrap();
+        assert!(!decoded.inspector_overlay);
+    }
+
+    #[test]
+    fn responsive_columns_follow_available_grid_width() {
+        assert_eq!(responsive_grid_columns(435.), 2);
+        assert_eq!(responsive_grid_columns(436.), 3);
+        assert_eq!(responsive_grid_columns(583.), 3);
+        assert_eq!(responsive_grid_columns(584.), 4);
+        assert_eq!(responsive_grid_columns(731.), 4);
+        assert_eq!(responsive_grid_columns(732.), 5);
     }
 }

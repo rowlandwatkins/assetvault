@@ -192,6 +192,14 @@ impl Face {
     }
 }
 
+/// Face assignment counts produced while clustering one scanned photo.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FaceAssignment {
+    pub faces: usize,
+    pub new_faces: usize,
+    pub known_faces: usize,
+}
+
 /// Loaded YuNet + SFace sessions running on the CPU execution provider.
 pub struct FaceEngine {
     environment: Environment,

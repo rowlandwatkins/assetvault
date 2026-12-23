@@ -13,6 +13,10 @@ pub struct ScanReport {
     pub skipped: usize,
     /// Total faces detected in analysed files.
     pub faces: usize,
+    /// Faces assigned to identities created for the current photo.
+    pub new_faces: usize,
+    /// Faces assigned to identities present before the current photo.
+    pub known_faces: usize,
     /// Number of files that failed to decode or analyse.
     pub errors: usize,
 }
@@ -74,8 +78,10 @@ pub fn scan_chunk(
         let rgb = decoded.to_rgb8();
         match engine.analyze(&rgb) {
             Ok(faces) => {
-                index.store_file_faces(&key, mtime, size, &faces)?;
-                report.faces += faces.len();
+                let assignment = index.store_file_faces_report(&key, mtime, size, &faces)?;
+                report.faces += assignment.faces;
+                report.new_faces += assignment.new_faces;
+                report.known_faces += assignment.known_faces;
                 report.analyzed += 1;
             }
             Err(_) => {

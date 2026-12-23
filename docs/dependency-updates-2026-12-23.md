@@ -43,4 +43,4 @@ All other direct dependencies queried were current on latest stable. Duplicate t
 
 Current and updated audits report no vulnerabilities and six unmaintained warnings: `paste`, `chrono`, `ttf-parser`, `zbus_names`, `zvariant`, and `zvariant_derive`. Unmaintained status is not itself a security vulnerability.
 
-Next validation: native macOS and Windows CI plus fresh GPUI smoke captures, with particular attention to `gpui-kit` 1.1.0 behavior.
+Follow-up validation completed on commit `53d36f5da3bd6eac476b25a8bbcf8b2116c69a79866f3512d5e3a9ed1be40619`: native macOS run **51394056247** and Windows run **51394056347** both succeeded, and fresh GPUI smoke captures covered the main window, narrow layout and AI Browser. Subsequent design-work captures also exercise `gpui-kit` 1.1.0 locally; no further push is authorized until development is complete.

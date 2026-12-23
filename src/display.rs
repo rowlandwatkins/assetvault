@@ -105,17 +105,19 @@ impl DisplayOptions {
         }
     }
 
-    pub fn caption<'a>(&self, name: &'a str) -> &'a str {
+    pub fn caption(&self, name: &str) -> String {
         if !self.filenames {
-            ""
-        } else if self.extensions {
+            return String::new();
+        }
+        let caption = if self.extensions {
             name
         } else {
             Path::new(name)
                 .file_stem()
                 .and_then(|s| s.to_str())
                 .unwrap_or(name)
-        }
+        };
+        super::middle_ellipsis(caption, 32)
     }
 }
 
@@ -227,5 +229,15 @@ mod tests {
         assert_eq!(options.caption(".hidden"), ".hidden");
         options.filenames = false;
         assert_eq!(options.caption("one.two.jpg"), "");
+    }
+
+    #[test]
+    fn long_captions_keep_the_middle_and_extension() {
+        let options = DisplayOptions::default();
+        let caption = options.caption("abcdefghijklmnopqrstuvwxyz0123456789-long-name.jpg");
+        assert_eq!(caption.chars().count(), 32);
+        assert!(caption.starts_with("abcdefghijklmnop"));
+        assert!(caption.ends_with("long-name.jpg"));
+        assert!(caption.contains('…'));
     }
 }

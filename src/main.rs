@@ -266,7 +266,7 @@ const META_PANEL_WIDTH: f32 = 300.0;
 const SIDEBAR_ANIM_MS: u64 = 180;
 const META_ANIM_MS: u64 = 180;
 /// Height of the filename strip below the image.
-const LABEL_H: f32 = 22.0;
+const LABEL_H: f32 = 34.0;
 const GAP: f32 = 8.0;
 const CARD_RADIUS: f32 = 7.0;
 
@@ -401,6 +401,10 @@ fn main() {
 struct PhotosApp {
     focus_handle: FocusHandle,
     scroll_handle: VirtualListScrollHandle,
+    meta_scroll_handle: VirtualListScrollHandle,
+    settings_scroll_handle: VirtualListScrollHandle,
+    collapsed_meta_sections: HashSet<String>,
+    inspector_auto_opened: bool,
     folders: Vec<PathBuf>,
     current_folder: Option<usize>,
     files: Rc<Vec<media::scan::MediaFile>>,
@@ -543,12 +547,12 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows five columns of thumbnails, the right pane shows the overview or metadata (File / EXIF / Tags) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "Image Browser and AI Browser Models/Images/Videos grids are fixed at five columns; cards scale smoothly with the window and side panels. GIF and 3D badges appear by default. HEIF images also show HDR or SDR after background analysis; unreadable or unsupported files show no HDR badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images also show HDR or SDR after background analysis; unreadable or unsupported files show no HDR badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
@@ -558,7 +562,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: discovery",
-        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. All records filters by local weights, preview only or metadata only. Local means at least one listed SafeTensor is present, not checksum verified. The footer counts distinct files across the scanned library. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed in a fixed five-column grid; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
+        body: "Use File → Model Library (⇧⌘L) to open saved records offline. Choose a folder, search locally, and click a card to inspect it. Use the numbered arrow to cycle snapshots. All records filters by local weights, preview only or metadata only. Local means at least one listed SafeTensor is present, not checksum verified. The footer counts distinct files across the scanned library. Discover contacts Civitai. Its Models, Images and Videos tabs browse each feed in a responsive grid; the search field adapts to the tab (model, tag or creator on Models; uploader username on Images and Videos). Choose the site (civitai.red or civitai.com), a sort order, and use Refresh to reload. Paging loads automatically near the end of the grid; Retry page appears if it stalls. The count shows loaded items, not the whole catalogue. Only Discover sends search text to Civitai; HTTP 451 means the service is unavailable in your region.",
         image: include_bytes!("../assets/guide/15-ai-models.jpg"),
     },
     GuideSection {
@@ -598,7 +602,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Activity: Local tasks",
-        body: "Activity's Local tasks section lists vault photo imports, folder/vault face scans and semantic/Danbooru tag computations. Running rows show progress (for example 12/80 photos), and running vault imports include Cancel; committed photos stay in the vault. Finished rows show Completed, Partial, Failed or Cancelled summaries. Clear history removes finished tasks but keeps running ones. Tag jobs are session-only and clear when the selection or vault changes; face scans remain indexed as described in People.",
+        body: "Activity's Local tasks section lists vault photo imports, folder/vault face scans and semantic/Danbooru tag computations. Running rows show progress (for example 12/80 photos); face scans report total, new and known clustering assignments, and running vault imports include Cancel; committed photos stay in the vault. Finished rows show Completed, Partial, Failed or Cancelled summaries. Clear history removes finished tasks but keeps running ones. Tag jobs are session-only and clear when the selection or vault changes; face scans remain indexed as described in People.",
         image: include_bytes!("../assets/guide/25-activity-local-tasks.jpg"),
     },
     GuideSection {
@@ -946,6 +950,22 @@ fn format_time(t: std::time::SystemTime) -> String {
     format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02} UTC", year, mo, d, h, m, s)
 }
 
+/// Shorten a caption without discarding its ending (often the extension).
+pub(crate) fn middle_ellipsis(value: &str, max_chars: usize) -> String {
+    let count = value.chars().count();
+    if count <= max_chars {
+        return value.to_owned();
+    }
+    if max_chars < 3 {
+        return value.chars().take(max_chars).collect();
+    }
+    let left = (max_chars - 1).div_ceil(2);
+    let right = (max_chars - 1) / 2;
+    let start: String = value.chars().take(left).collect();
+    let end: String = value.chars().skip(count - right).collect();
+    format!("{start}…{end}")
+}
+
 /// Map a file extension to a short type badge (label, colour).
 fn ext_badge(ext: &str, show_formats: bool) -> Option<(&'static str, gpui_kit::Rgba)> {
     // Palette chosen so white badge text meets WCAG AA (≥ 4.5:1) contrast.
@@ -980,6 +1000,18 @@ fn hdr_badge_style(
     }
 }
 
+fn compact_card(cell: f32) -> bool {
+    cell < 100.
+}
+
+fn show_format_badge(cell: f32, is_gif: bool, is_3d: bool) -> bool {
+    !compact_card(cell) || is_gif || is_3d
+}
+
+fn show_hdr_badge(cell: f32) -> bool {
+    !compact_card(cell)
+}
+
 fn ai_indicator(flag: Option<bool>) -> &'static str {
     match flag {
         Some(true) => "Detected",
@@ -1006,6 +1038,25 @@ fn hdr_badge_defaults() {
     assert_eq!(hdr_badge_style(Some(false), true).unwrap().0, "SDR");
     assert!(hdr_badge_style(None, true).is_none());
     assert!(hdr_badge_style(Some(true), false).is_none());
+}
+
+#[test]
+fn compact_cards_keep_only_meaningful_format_badges() {
+    assert!(!show_format_badge(80., false, false));
+    assert!(show_format_badge(80., true, false));
+    assert!(show_format_badge(80., false, true));
+    assert!(show_format_badge(120., false, false));
+    assert!(!show_hdr_badge(80.));
+    assert!(show_hdr_badge(120.));
+}
+
+#[test]
+fn middle_ellipsis_preserves_both_ends() {
+    assert_eq!(middle_ellipsis("short.jpg", 32), "short.jpg");
+    assert_eq!(middle_ellipsis("abcdefghij", 6), "abc…ij");
+    assert_eq!(middle_ellipsis("abcdefghij", 5), "ab…ij");
+    assert_eq!(middle_ellipsis("abcdefghij", 3), "a…j");
+    assert_eq!(middle_ellipsis("abcdef", 0), "");
 }
 
 /// Grid ordering key.
@@ -1137,8 +1188,11 @@ fn hover_name_pill(name: String) -> gpui_kit::AnyElement {
                 .py(px(3.))
                 .rounded(px(4.))
                 .bg(gpui_kit::rgba(0x000000d0))
+                .max_w(px(720.))
                 .text_color(gpui_kit::hsla(0., 0., 1., 1.))
                 .text_xs()
+                .whitespace_normal()
+                .text_center()
                 .child(name),
         )
         .into_any_element()
@@ -1447,6 +1501,10 @@ impl PhotosApp {
         let mut app = Self {
             focus_handle: cx.focus_handle(),
             scroll_handle: VirtualListScrollHandle::new(),
+            meta_scroll_handle: VirtualListScrollHandle::new(),
+            settings_scroll_handle: VirtualListScrollHandle::new(),
+            collapsed_meta_sections: HashSet::new(),
+            inspector_auto_opened: false,
             current_folder: (!folders.is_empty()).then_some(0),
             folders,
             files: Rc::new(Vec::new()),
@@ -2122,6 +2180,9 @@ impl PhotosApp {
 
     /// Select a grid cell (shows its metadata in the right panel).
     fn select(&mut self, index: usize, cx: &mut Context<Self>) {
+        if let Some(file) = self.files.get(index) {
+            self.hovered_name = Some(file.name().to_owned());
+        }
         if self.selected != Some(index) {
             self.selected = Some(index);
             self.meta_cache = None;
@@ -3201,6 +3262,13 @@ impl PhotosApp {
             } as usize;
             if self.selected_vault_item != Some(next) {
                 self.selected_vault_item = Some(next);
+                let selected_name = self.vaults.get(vi)
+                    .and_then(|slot| slot.session.as_ref())
+                    .and_then(|session| session.items.get(next))
+                    .map(|item| item.name.clone());
+                if let Some(name) = selected_name {
+                    self.hovered_name = Some(name);
+                }
                 let row = next / self.grid_cols.max(1);
                 self.scroll_handle
                     .scroll_to_item(row, gpui_kit::ScrollStrategy::Nearest);
@@ -3464,23 +3532,23 @@ impl PhotosApp {
         } else {
             (layout.inspector_width, 1.)
         };
-        let models = vault_mode && self.ai_browser.models_visible();
+        let model_cards = vault_mode && self.ai_browser.models_visible();
         let label_h = self.label_height();
-        // Image Browser and AI Browser (Models, Images, Videos) both use a
-        // fixed five-column grid; cards resize smoothly with the width.
+        // Shared folder, vault and Discover grids respond to available space.
+        // The offline Model Library has a separate renderer and size slider.
         let (cell, desired_cols, grid_inset) = {
-            let (cell, inset) = grid_layout.fixed_grid_metrics(5, GAP);
-            (cell, 5usize, inset)
+            let cols = panels::responsive_grid_columns(grid_layout.grid_width);
+            let (cell, inset) = grid_layout.fixed_grid_metrics(cols, GAP);
+            (cell, cols, inset)
         };
-        let card_h = if models { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
+        let card_h = if model_cards { (cell * 4. / 3.).round() + 76. } else {cell + label_h};
         let row_h = px(card_h + GAP);
         let total_items = self.files.len();
         let window_w = px(layout.width);
         let window_h = window.viewport_size().height;
         let dark = cx.theme().mode.is_dark();
 
-        // Fixed 5 columns; cards resize smoothly with the available width
-        // instead of changing column count.
+        // Cards resize smoothly while the responsive column count changes.
         self.set_grid_layout(desired_cols, cell);
         let grid_cols = self.grid_cols;
         if std::mem::take(&mut self.reveal_selection) {
@@ -4001,7 +4069,7 @@ impl PhotosApp {
                     ),
             );
 
-        // Width follows the shared progress so the five-column grid scales
+        // Width follows the shared progress so the responsive grid scales
         // continuously with the source panel instead of snapping.
         let panel_anim = div()
             .relative()
@@ -4105,7 +4173,7 @@ impl PhotosApp {
         } else if vault_mode {
             entries.push(MetaEntry::Heading("Civitai".into()));
             entries.push(MetaEntry::Row("Loaded".into(), self.ai_browser.results.len().to_string()));
-            entries.push(MetaEntry::Heading(if models {"Select a model to inspect its versions and files."} else {"Select a result to see its details."}.into()));
+            entries.push(MetaEntry::Heading(if model_cards {"Select a model to inspect its versions and files."} else {"Select a result to see its details."}.into()));
         } else {
         match (self.meta_tab, &meta_file, vault_sel) {
             (_, _, Some((vault_path, item, lines))) => match self.meta_tab {
@@ -4224,6 +4292,8 @@ impl PhotosApp {
             );
         }
         let mut row_ix = 0usize;
+        let mut heading_ix = 0usize;
+        let mut meta_section: Option<String> = None;
         for entry in entries {
             match entry {
                 MetaEntry::Message(msg) => {
@@ -4238,19 +4308,49 @@ impl PhotosApp {
                     );
                 }
                 MetaEntry::Heading(title) => {
+                    let ix = heading_ix;
+                    let first = heading_ix == 0;
+                    heading_ix += 1;
+                    let collapsed = self.collapsed_meta_sections.contains(&title);
+                    meta_section = Some(title.clone());
+                    let toggle = title.clone();
                     meta_rows.push(
                         div()
+                            .id(("meta-heading", ix))
                             .w_full()
-                            .pt(px(if row_ix == 0 { 0. } else { 8. }))
+                            .pt(px(if first { 0. } else { 8. }))
                             .pb(px(2.))
+                            .rounded(px(4.))
+                            .cursor_pointer()
+                            .hover(|style| style.bg(cx.theme().secondary))
                             .text_xs()
                             .font_weight(gpui_kit::FontWeight::BOLD)
                             .text_color(cx.theme().secondary_foreground)
-                            .child(title)
+                            .on_click(cx.listener(move |app, _, _, cx| {
+                                if app.collapsed_meta_sections.contains(&toggle) {
+                                    app.collapsed_meta_sections.remove(&toggle);
+                                } else {
+                                    app.collapsed_meta_sections.insert(toggle.clone());
+                                }
+                                cx.notify();
+                            }))
+                            .child(
+                                h_flex()
+                                    .w_full()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(div().w(px(12.)).child(if collapsed { "▸" } else { "▾" }))
+                                    .child(div().flex_1().min_w_0().child(title)),
+                            )
                             .into_any_element(),
                     );
                 }
                 MetaEntry::Row(label, value) => {
+                    if meta_section.as_ref().is_some_and(|section| {
+                        self.collapsed_meta_sections.contains(section)
+                    }) {
+                        continue;
+                    }
                     let ix = row_ix;
                     row_ix += 1;
                     if label == "Creator"
@@ -4433,6 +4533,8 @@ impl PhotosApp {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
+                    .track_scroll(&self.meta_scroll_handle)
+                    .scrollbar(&self.meta_scroll_handle, ScrollbarAxis::Vertical)
                     .p_3()
                     .child(v_flex().gap_2()
                         .children(copy_metadata)
@@ -4619,15 +4721,23 @@ impl PhotosApp {
                                         let name = file.name().to_string();
                                         let hover_name = name.clone();
                                         let ext = file.extension().unwrap_or_default();
-                                        let badge = if file.is_gif() {
-                                            ext_badge("gif", app.display.formats)
+                                        let badge = if show_format_badge(cell, file.is_gif(), file.is_3d()) {
+                                            if file.is_gif() {
+                                                ext_badge("gif", app.display.formats)
+                                            } else {
+                                                ext_badge(&ext, app.display.formats)
+                                            }
                                         } else {
-                                            ext_badge(&ext, app.display.formats)
+                                            None
                                         };
-                                        let hdr_badge = hdr_badge_style(
-                                            app.hdr_cache.get(file.path.as_path()).copied().flatten(),
-                                            app.display.formats,
-                                        );
+                                        let hdr_badge = if show_hdr_badge(cell) {
+                                            hdr_badge_style(
+                                                app.hdr_cache.get(file.path.as_path()).copied().flatten(),
+                                                app.display.formats,
+                                            )
+                                        } else {
+                                            None
+                                        };
                                         // Read the AI flag from the cache only — the
                                         // background processing pipeline fills it
                                         // (never run detection inside render).
@@ -4790,9 +4900,9 @@ impl PhotosApp {
                                                     div()
                                                         .w_full()
                                                         .overflow_hidden()
-                                                        .text_ellipsis()
+                                                        .whitespace_normal()
                                                         .text_center()
-                                                        .child(app.display.caption(&name).to_owned()),
+                                                        .child(app.display.caption(&name)),
                                                 ),
                                         );
 
@@ -5064,7 +5174,7 @@ impl PhotosApp {
                                                                 (0..cols).filter_map(|col| {
                                                                     let index = start + col;
                                                                     let result = results_rc.get(index)?;
-                                                                    if models {
+                                                                    if model_cards {
                                                                         return Some(app.model_card(result,index,cell,card_h,cx));
                                                                     }
                                                                     let label = result.label.clone();
@@ -5272,10 +5382,20 @@ impl PhotosApp {
                                                                     let name = item.name.clone();
                                                                     let is_3d_item =
                                                                         media::scan::is_supported_3d(Path::new(&item.name));
-                                                                    let hdr_badge = hdr_badge_style(
-                                                                        app.vault_hdr_cached(vault_index, &item.id),
-                                                                        app.display.formats,
-                                                                    );
+                                                                    let is_gif_item = item.name.to_ascii_lowercase().ends_with(".gif");
+                                                                    let badge = if show_format_badge(cell, is_gif_item, is_3d_item) {
+                                                                        ext_badge(&item.name.rsplit('.').next().unwrap_or("").to_ascii_lowercase(), app.display.formats)
+                                                                    } else {
+                                                                        None
+                                                                    };
+                                                                    let hdr_badge = if show_hdr_badge(cell) {
+                                                                        hdr_badge_style(
+                                                                            app.vault_hdr_cached(vault_index, &item.id),
+                                                                            app.display.formats,
+                                                                        )
+                                                                    } else {
+                                                                        None
+                                                                    };
                                                                     let hover_name = name.clone();
                                                                     let is_selected =
                                                                         app.selected_vault_item == Some(index);
@@ -5350,14 +5470,12 @@ impl PhotosApp {
                                                                                     div()
                                                                                         .w_full()
                                                                                         .overflow_hidden()
-                                                                                        .text_ellipsis()
+                                                                                        .whitespace_normal()
                                                                                         .text_center()
-                                                                                        .child(app.display.caption(&name).to_owned()),
+                                                                                        .child(app.display.caption(&name)),
                                                                                 ),
                                                                         );
-                                                                    if let Some((text, color)) =
-                                                                        ext_badge(&item.name.rsplit('.').next().unwrap_or("").to_ascii_lowercase(), app.display.formats)
-                                                                    {
+                                                                    if let Some((text, color)) = badge {
                                                                         card = card.child(
                                                                             div()
                                                                                 .absolute()
@@ -6190,10 +6308,21 @@ impl PhotosApp {
                                     })),
                             )
                             .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(gpui_kit::hsla(0., 0., 1., 0.78))
-                                    .child("Offline map · Natural Earth · drag to pan · scroll to zoom · arrows pan"),
+                                v_flex()
+                                    .items_end()
+                                    .gap_0()
+                                    .child(
+                                        div()
+                                            .text_xs()
+                                            .text_color(gpui_kit::hsla(0., 0., 1., 0.78))
+                                            .child("Offline map · Natural Earth"),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_xs()
+                                            .text_color(gpui_kit::hsla(0., 0., 1., 0.78))
+                                            .child("Drag to pan · scroll to zoom · arrows pan"),
+                                    ),
                             ),
                     ),
             )

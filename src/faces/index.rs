@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::Face;
+use super::{Face, FaceAssignment};
 use super::sface::{EMBEDDING_DIM, cosine, l2_normalize};
 
 /// Cosine similarity needed to attach a new face to an existing cluster.
@@ -187,6 +187,17 @@ impl FaceIndex {
         size: i64,
         faces: &[Face],
     ) -> Result<usize, String> {
+        Ok(self.store_file_faces_report(path_key, mtime, size, faces)?.faces)
+    }
+
+    /// Stores faces and reports which joined identities that already existed.
+    pub fn store_file_faces_report(
+        &mut self,
+        path_key: &str,
+        mtime: i64,
+        size: i64,
+        faces: &[Face],
+    ) -> Result<FaceAssignment, String> {
         let tx = self
             .conn
             .transaction()
@@ -221,6 +232,12 @@ impl FaceIndex {
                 })
                 .map_err(map_err("query people"))?;
             rows.filter_map(Result::ok).collect()
+        };
+
+        let existing_people: HashSet<i64> = people.iter().map(|(id, _, _)| *id).collect();
+        let mut assignment = FaceAssignment {
+            faces: faces.len(),
+            ..FaceAssignment::default()
         };
 
         for (face_index, face) in faces.iter().enumerate() {
@@ -276,6 +293,12 @@ impl FaceIndex {
                 }
             };
 
+            if existing_people.contains(&person_id) {
+                assignment.known_faces += 1;
+            } else {
+                assignment.new_faces += 1;
+            }
+
             let bbox = face.bbox;
             tx.execute(
                 "INSERT INTO faces (path, face_index, x, y, w, h, score, embedding, person_id)
@@ -307,7 +330,7 @@ impl FaceIndex {
         )
         .map_err(map_err("record scanned image"))?;
         tx.commit().map_err(map_err("commit face index"))?;
-        Ok(faces.len())
+        Ok(assignment)
     }
 
     pub fn rename_person(&self, id: i64, name: Option<&str>) -> Result<(), String> {
@@ -900,6 +923,43 @@ mod tests {
         assert_eq!(people.len(), 1);
         assert_eq!(people[0].face_count, 3);
         assert_eq!(people[0].name.as_deref(), Some("Ada"));
+    }
+
+    #[test]
+    fn scan_assignment_distinguishes_new_and_known_faces() {
+        let (mut index, _dir) = test_index();
+        let first = index
+            .store_file_faces_report(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        assert_eq!(
+            first,
+            FaceAssignment {
+                faces: 1,
+                new_faces: 1,
+                known_faces: 0,
+            }
+        );
+        let second = index
+            .store_file_faces_report(
+                "/photos/b.jpg",
+                1,
+                10,
+                &[face([0.98, 0.2, 0.0, 0.0], 10.0)],
+            )
+            .unwrap();
+        assert_eq!(
+            second,
+            FaceAssignment {
+                faces: 1,
+                new_faces: 0,
+                known_faces: 1,
+            }
+        );
     }
 
     #[test]

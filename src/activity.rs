@@ -131,9 +131,9 @@ struct Finished {
     state: Outcome,
     message: String,
 }
-#[derive(Default)]
 pub struct Activity {
     open: bool,
+    list_scroll: VirtualListScrollHandle,
     sequence: usize,
     queued: VecDeque<Job>,
     current: Option<(Job, Instant)>,
@@ -142,6 +142,23 @@ pub struct Activity {
     ml_sequence: usize,
     pub(crate) ml_jobs: VecDeque<MlJob>,
 }
+
+impl Default for Activity {
+    fn default() -> Self {
+        Self {
+            open: false,
+            list_scroll: VirtualListScrollHandle::new(),
+            sequence: 0,
+            queued: VecDeque::new(),
+            current: None,
+            history: VecDeque::new(),
+            file_progress: None,
+            ml_sequence: 0,
+            ml_jobs: VecDeque::new(),
+        }
+    }
+}
+
 impl Activity {
     // Check identity belongs to one opened record, not a reusable filename.
     pub(crate) fn check_state(&self, check: &Arc<Check>) -> (String, CheckAction) {
@@ -676,9 +693,9 @@ impl PhotosApp {
                     .font_weight(gpui_kit::FontWeight::BOLD)
                     .text_color(cx.theme().secondary_foreground)
                     .child(if running > 0 {
-                        format!("Local tasks · {running} running")
+                        format!("Local tasks · this session · {running} running")
                     } else {
-                        "Local tasks".into()
+                        "Local tasks · this session".into()
                     }),
             );
             for job in &a.ml_jobs {
@@ -723,7 +740,7 @@ impl PhotosApp {
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
                     .child(
-                        "No activity. Start a download, verify a local file, scan faces or compute tags.",
+                        "No activity yet. Downloads and local-task history last for this session only. Start a download, verify a file, scan faces or compute tags.",
                     ),
             );
         }
@@ -752,6 +769,8 @@ impl PhotosApp {
                                 .min_h_0()
                                 .px_3()
                                 .overflow_y_scroll()
+                                .track_scroll(&a.list_scroll)
+                                .scrollbar(&a.list_scroll, ScrollbarAxis::Vertical)
                                 .child(rows),
                         )
                         .children(a.open.then(|| {

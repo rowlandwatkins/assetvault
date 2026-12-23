@@ -6,6 +6,26 @@ AssetVault has a **coherent, credible desktop-tool aesthetic**: a quiet neutral 
 
 This is a visual and interaction review, not a security audit, a full accessibility certification, or a usability study with participants. Recommendations below are not implemented by this document.
 
+## Local implementation follow-up — 2026-12-23
+
+**Status: implemented and validated in the local development tree; maintainer review, push and release remain pending.** The captures below are the original **before** review, not after-fix evidence.
+
+The local changes address the findings as follows:
+
+- **Responsive layout:** the inspector yields below roughly 1000 px. A manual narrow inspector uses a session-only overlay flag, temporarily hides Sources, and restores them when closed without overriding an explicit Sources choice. Shared folder, vault and Discover grids use **2–5 columns**, targeting roughly 140 px cards; the offline Model Library retains its separate size slider. Very small cards suppress routine format/HDR labels while preserving GIF, 3D, AI and location cues.
+- **Metadata and scrolling:** section headings collapse/expand, and metadata, Settings and Activity have independent scrollbars. Settings retains its action footer and shows a scroll hint.
+- **Activity:** folder and vault scans report total faces plus **new/known clustering assignments**. “New” means an identity created for the current photo; “known” means an identity present before that photo. These are assignment counts, not accuracy scores. Local-task history is explicitly labeled **this session**.
+- **Names and copy:** captions wrap to two lines and use middle elision; keyboard selection exposes the full-name pill. People counts and the edit hint are separate, long People names use middle elision, and map attribution/gesture help is split into two readable lines.
+- **AI Browser correction:** Discover Models, Images and Videos now use the same responsive column logic. Hiding AI Browser Sources no longer forces the inspector open at narrow width.
+
+### Validation and chosen alternatives
+
+- **352 Rust tests passed, 0 failed, 4 ignored**; clippy passed with warnings denied. The relevant Python suites passed: **1 Natural Earth + 7 guide + 10 candidate + 5 manifest + 4 migration + 5 WebLI + 6 toolchain**.
+- Fresh macOS GPUI captures verified 4 columns at 1200 px with both panels, 3 at 760 px automatically, 2 with the manual inspector, Sources restoration, 4-column narrow Discover, collapsible metadata, Settings scrolling, and map help.
+- A real local scan of four synthetic portraits completed with **4 photos, 4 faces (2 new, 2 known)** and two People cards with two photos each. No personal images or public downloads were used.
+- Sources remains manually controlled at narrow width rather than adding a second automatic overlay; the validated 760 px layout remains readable with Sources visible. Collapsible sections/scrollbars are used instead of sticky headers/scroll shadows, routine-badge suppression instead of icon-only badges, and two-line map help instead of a new popover.
+- Native Open/Save/About panels, Windows/Linux rendering, every dark-mode surface, populated native-picker Library flows, destructive People operations, and real-target updater scenarios remain separate review work. No WCAG conformance or cross-platform visual certification is claimed.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).

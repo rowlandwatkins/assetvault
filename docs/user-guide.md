@@ -36,16 +36,17 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
   or **View → Toggle Sidebar** (⌥⌘S). Hiding/showing sources animates the panel
   and resizes the grid continuously.
 - **Search and sort** share the main toolbar by default. They apply only to the current folder or unlocked vault.
-- **Grid** — virtualized thumbnails fixed at **five columns per row**, with card
-  width scaling smoothly to fill the available space as the window, sources
-  pane or properties pane changes size. Folders and vaults share the grid.
+- **Grid** — virtualized thumbnails in a **responsive two-to-five-column grid**.
+  Column count targets comfortable cards of roughly 140 px or more as the window,
+  sources pane or properties pane changes size. Folders and vaults share the grid.
   Single-click selects an item (blue ring + bold filename, metadata updates);
   double-click opens it. Hovering a card shows its full name in a pill at the
   bottom of the grid and expands the pin badge. Arrow keys move the selection
   and **Enter** / **Space** opens the selected item. The AI Browser Models,
-  Images and Videos grids also use five columns; the offline Model Library keeps
-  its own model-card size slider.
-- **Metadata pane** (right, default open) — with no selection it shows a
+  Images and Videos grids are also responsive; the offline Model Library keeps
+  its own model-card size slider. Captions can wrap to two lines, long names use
+  middle elision, and keyboard selection shows the full-name pill.
+- **Metadata pane** (right, default open on wide windows) — with no selection it shows a
   folder/vault overview; selecting an item shows **File**, **EXIF** and **Tags**
   tabs, plus a location mini-map when the selected item has GPS data. Toggle with
   the **properties collapse icon** at the far right of the Mac title bar
@@ -60,11 +61,13 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 
 With nothing selected, the inspector shows the entire folder or unlocked vault without tabs, even during a search. It lists item count, total file size (not encrypted storage overhead), formats by frequency, geotagged items and AI indicators. Metadata counts are partial while scanning. Select a thumbnail to slide the **File / EXIF / Tags** tabs into view. Switching items keeps the tabs in place. Press **Esc** in the grid to slide them away and return to the overview. The next selection restores the last tab you used. Esc in the viewer closes the viewer first.
 
+Select a metadata section heading to collapse or expand that section for the current app session. Metadata, Settings and Activity have independent scrollbars; Settings also keeps its Done/action footer visible.
+
 Folder thumbnails may regenerate once to honour EXIF orientation. Original files are not changed. Older thumbnails embedded in vaults are not rewritten.
 
 ## Resize and restore the layout
 
-Drag the right edge of Sources or the left edge of the inspector, above or below the toggle arrow. Double-click a divider to restore just that width (160 px for Sources, 300 px for the inspector). The browser remembers widths and explicit visibility choices across restarts. A narrow window may temporarily reduce the widths or hide the inspector to protect the grid. Source and inspector visibility transitions are animated and reversible; the five-column grid scales continuously with either panel.
+Drag the right edge of Sources or the left edge of the inspector, above or below the toggle arrow. Double-click a divider to restore just that width (160 px for Sources, 300 px for the inspector). The browser remembers widths and explicit visibility choices across restarts. Below roughly 1000 px the inspector yields automatically to protect the grid. Opening it manually at that width temporarily hides Sources; closing it restores Sources. An explicit Sources choice is not undone. Source and inspector transitions are animated and reversible while the responsive grid changes column count and card width.
 
 **View → Restore Default Layout** or **Settings → Layout → Restore Default Layout** reopens both side panels at their default widths and returns search and sort to the main toolbar. It leaves display preferences and badges alone. **Restore Defaults** resets all Image Browser preferences, including the layout.
 
@@ -72,9 +75,9 @@ Drag the right edge of Sources or the left edge of the inspector, above or below
 
 Open **AssetVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.
 
-**Restore Defaults** turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them. The Image Browser grid is always five columns, so there is no Image Browser thumbnail-size slider; use the slider in the offline Model Library to change its model cards.
+**Restore Defaults** turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them. Image Browser columns respond automatically to available space, so there is no Image Browser thumbnail-size slider; use the slider in the offline Model Library to change its model cards.
 
-For quick changes click the **Display Options** sliders icon. Toggle filenames, file extensions, extra format badges, AI indicators and location indicators independently. GIF and 3D badges remain visible. **Fit thumbnails without cropping** shows the entire thumbnail inside its square. Hover still reveals the full filename; hiding badges does not turn off metadata processing.
+For quick changes click the **Display Options** sliders icon. Toggle filenames, file extensions, extra format badges, AI indicators and location indicators independently. GIF and 3D badges remain visible. On very small cards, routine format and HDR/SDR labels yield to the image while GIF, 3D, AI and location cues are prioritized. **Fit thumbnails without cropping** shows the entire thumbnail inside its square. Hover or keyboard selection reveals the full filename; hiding badges does not turn off metadata processing.
 
 The app remembers these display settings and the Model Library card size across launches in `assetvault/display.json` under the system configuration directory. The file contains only display settings, not names, paths or vault content.
 
@@ -138,7 +141,7 @@ Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, 
 
 ![AI Browser — Models](../assets/guide/15-ai-models.jpg)
 
-Select **AI Browser → Discover** to contact Civitai. To browse offline without starting Discover, use **File → Model Library** (⇧⌘L). The Models, Images and Videos tabs in Discover browse each feed in a fixed five-column grid whose cards resize smoothly with the window. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
+Select **AI Browser → Discover** to contact Civitai. To browse offline without starting Discover, use **File → Model Library** (⇧⌘L). The Models, Images and Videos tabs in Discover browse each feed in a responsive grid whose column count and cards adapt to the window. The dropdown inside the search box chooses **civitai.red** (default) or **civitai.com**. The app remembers your choice. Switching sites sends the current search to the new site and starts a fresh results list. Unlike folder and vault search, this sends the text you enter to the provider. Choose the search field before typing:
 
 - **Models:** model text, tag or creator username.
 - **Images / Videos:** uploader username (letters, digits and underscores). This is not a prompt search. Choose base models in **Filters**, not in the search box.
@@ -180,7 +183,7 @@ The footer’s **Library** total covers listed SafeTensors across the scan, even
 Choose **File → Model Library** (⇧⌘L on macOS, Ctrl+Shift+L on Linux) to enter Library directly, or switch from **Discover** to **Library** in AI Browser. Click **Choose folder…** and select a folder containing saved `.assetvault.json` records. Subfolders are included. Hidden entries and symbolic links are skipped. Weights alone do not create cards. The status bar counts matching versions and records, and warns about unreadable records or scan limits.
 
 - **One card per model version.** If several records describe the same version, the newest matching preview appears first. Use the numbered arrow at the bottom of the card to cycle through the other snapshots, including metadata-only records. Click the card to open the displayed record. Esc returns to the grid.
-- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The Model Library’s size slider (160–340 px) controls its model-card size; Discover’s Models, Images and Videos grids remain fixed at five columns.
+- **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The Model Library’s size slider (160–340 px) controls its model-card size; Discover’s Models, Images and Videos grids adapt their column count to available space.
 - **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by AssetVault.
 
 Library does not send queries or paths to the provider. Switching modes does not cancel transfers you already started or recall requests already sent. Discover retains its own separate search and filters.
@@ -267,7 +270,7 @@ The integrated folder downloader uses **civitai.com** independently of the catal
 
 The queue and last 30 finished jobs are in memory for this session only. **Clear history** clears the panel’s finished transfers and local tasks, not downloaded files, the transfer log or the downloader’s tracking database. On macOS the Dock tile shows a count badge while transfers are active or queued, and clears when the queue is idle.
 
-The Activity panel also includes a **Local tasks** section listing vault imports, face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 face(s)`), completed or **Partial** summaries, failures and cancellations. Running imports can be cancelled from Activity; `Clear history` keeps running tasks and clears finished ones. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
+The Activity panel also includes a **Local tasks · this session** section listing vault imports, face scans (folders and unlocked vaults) and semantic/Danbooru tag computations, with running progress (for example `12/80 photos · 20 faces (3 new, 17 known)`), completed or **Partial** summaries, failures and cancellations. For face scans, **new** means the face joined an identity created for that photo and **known** means it joined an identity already present before that photo; these are clustering assignments, not recognition-accuracy scores. Running imports can be cancelled from Activity; `Clear history` keeps running tasks and clears finished ones. History lasts for this app session only. Tag jobs are derived/session-only and are discarded when the selection or vault changes; face scan results remain indexed as described in the People section.
 
 ![Activity — Local tasks](../assets/guide/25-activity-local-tasks.jpg)
 
@@ -287,7 +290,7 @@ After a confirmed update, **Show previous installation** in Updates reveals the 
 
 ## Grid
 
-The Image Browser grid (folders and unlocked vaults) and the AI Browser **Models**, **Images** and **Videos** result grids always show **five columns per row**. Card width scales smoothly to fill the available grid width as the window grows, the activity bar collapses, or the sources/properties panes are hidden or shown, instead of jumping between column counts. Card transitions are reversible mid-animation and respect the system Reduce Motion setting. The offline Model Library keeps its model-card size slider.
+The Image Browser grid (folders and unlocked vaults) and the AI Browser **Models**, **Images** and **Videos** result grids use **two to five columns per row**. The layout targets cards of roughly 140 px or more before adding a column, then scales card width smoothly as the window, activity bar, or sources/properties panes change. Panel transitions are reversible mid-animation and respect the system Reduce Motion setting. The offline Model Library keeps its model-card size slider.
 
 ## Gallery
 

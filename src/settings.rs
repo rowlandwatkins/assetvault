@@ -133,7 +133,14 @@ impl PhotosApp {
                             app.change_ai_preferences(app.display.ai_site, value, cx)
                         }))
                 });
-            v_flex().id("ai-settings-body").min_h_0().overflow_y_scroll().gap_3().py_2()
+            v_flex()
+                .id("ai-settings-body")
+                .min_h_0()
+                .overflow_y_scroll()
+                .track_scroll(&self.settings_scroll_handle)
+                .scrollbar(&self.settings_scroll_handle, ScrollbarAxis::Vertical)
+                .gap_3()
+                .py_2()
                 .child(heading("Catalogue site"))
                 .child(sites)
                 .child(note("Switching sites repeats the current search there when browsing resumes."))
@@ -147,6 +154,8 @@ impl PhotosApp {
                 .id("browser-settings-body")
                 .min_h_0()
                 .overflow_y_scroll()
+                .track_scroll(&self.settings_scroll_handle)
+                .scrollbar(&self.settings_scroll_handle, ScrollbarAxis::Vertical)
                 .gap_3()
                 .py_2()
                 .child(
@@ -251,7 +260,7 @@ impl PhotosApp {
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child("Changes are saved automatically."),
+                    .child("Changes are saved automatically. Scroll for more options ↓."),
             )
             .child(body)
             .child(
@@ -281,6 +290,7 @@ impl PhotosApp {
                                     model_detail_size: app.display.model_detail_size,
                                     ..DisplayOptions::default()
                                 };
+                                app.inspector_auto_opened = false;
                                 app.rebuild_row_sizes();
                                 app.reveal_selection = true;
                                 app.set_card_size(DEFAULT_SIZE, window, cx);

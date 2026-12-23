@@ -6,6 +6,8 @@ use crate::faces::vault::VaultFaceRecord;
 pub(super) struct Progress {
     pub saved: usize,
     pub faces: usize,
+    pub new_faces: usize,
+    pub known_faces: usize,
     pub skipped: usize,
     pub error: Option<String>,
 }
@@ -19,10 +21,12 @@ impl Progress {
     ) {
         self.skipped += report.errors;
         for item in report.items {
-            match index.commit_scan(item.id, &item.faces, |records| persist(item.id, records)) {
-                Ok(n) => {
+            match index.commit_scan_report(item.id, &item.faces, |records| persist(item.id, records)) {
+                Ok(assignment) => {
                     self.saved += 1;
-                    self.faces += n;
+                    self.faces += assignment.faces;
+                    self.new_faces += assignment.new_faces;
+                    self.known_faces += assignment.known_faces;
                 }
                 Err(error) => {
                     self.error = Some(error);
@@ -43,7 +47,10 @@ impl Progress {
     }
 
     pub fn summary(&self, total: usize) -> String {
-        let mut text = format!("{}/{total} saved · {} face(s)", self.saved, self.faces);
+        let mut text = format!(
+            "{}/{total} saved · {} faces ({} new, {} known)",
+            self.saved, self.faces, self.new_faces, self.known_faces
+        );
         if self.skipped > 0 {
             text.push_str(&format!(" · {} could not be analysed", self.skipped));
         }

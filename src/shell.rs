@@ -2,6 +2,7 @@
 use std::time::Duration;
 
 use super::{OpenSettings, PhotosApp, ToggleActivityBar, ToggleMetadata, ToggleSidebar, UserGuide};
+use crate::panels;
 use gpui_kit::component::animation::ease_in_out_cubic;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{
@@ -201,17 +202,20 @@ impl PhotosApp {
             return;
         }
         let width = window.viewport_size().width.as_f32();
-        let panels = &mut self.display.panels;
-        panels.show_inspector = !panels.layout(width).inspector;
-        if panels.show_inspector && !panels.layout(width).inspector {
-            panels.collapsed = true;
-        }
+        panels::toggle_inspector_preferences(
+            &mut self.display.panels,
+            width,
+            &mut self.inspector_auto_opened,
+        );
         self.display.save();
         cx.notify();
     }
 
     pub(super) fn toggle_sources(&mut self, cx: &mut Context<Self>) {
-        self.display.panels.collapsed = !self.display.panels.collapsed;
+        panels::toggle_sources_preferences(
+            &mut self.display.panels,
+            &mut self.inspector_auto_opened,
+        );
         self.display.save();
         cx.notify();
     }

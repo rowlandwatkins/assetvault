@@ -14,7 +14,7 @@ use std::sync::Arc;
 use image::RgbImage;
 
 use crate::faces::index::NamedFace;
-use crate::faces::{Face, FaceEngine, encode_jpeg, face_crop_rgb, sface};
+use crate::faces::{Face, FaceAssignment, FaceEngine, encode_jpeg, face_crop_rgb, sface};
 use crate::vault::catalogue::{Embedding, Entry};
 use crate::vault::format::REVISION_LEN;
 use crate::vault::{EmbeddingWrite, ItemId, Library, LibraryReader};
@@ -400,11 +400,26 @@ impl VaultFaceIndex {
         faces: &[VaultScannedFace],
         persist: impl FnOnce(&[VaultFaceRecord]) -> Result<(), String>,
     ) -> Result<usize, String> {
+        Ok(self.commit_scan_report(item_id, faces, persist)?.faces)
+    }
+
+    /// Commits a scan and reports new versus pre-existing identity assignments.
+    pub(crate) fn commit_scan_report(
+        &mut self,
+        item_id: ItemId,
+        faces: &[VaultScannedFace],
+        persist: impl FnOnce(&[VaultFaceRecord]) -> Result<(), String>,
+    ) -> Result<FaceAssignment, String> {
         if self.scanned.contains(&item_id) || self.faces.contains_key(&item_id) {
             return Err("Photo has already been scanned".into());
         }
         let mut changes = HashMap::<u64, VaultPerson>::new();
         let mut records = Vec::with_capacity(faces.len());
+        let existing_people: HashSet<u64> = self.people.keys().copied().collect();
+        let mut assignment = FaceAssignment {
+            faces: faces.len(),
+            ..FaceAssignment::default()
+        };
         for scanned in faces {
             let mut embedding = scanned.face.embedding.clone();
             if embedding.len() != sface::EMBEDDING_DIM || !embedding.iter().all(|v| v.is_finite()) {
@@ -456,6 +471,12 @@ impl VaultFaceIndex {
                 }
             };
 
+            if existing_people.contains(&person_id) {
+                assignment.known_faces += 1;
+            } else {
+                assignment.new_faces += 1;
+            }
+
             records.push(VaultFaceRecord {
                 bbox: scanned.face.bbox,
                 score: scanned.face.score,
@@ -466,13 +487,12 @@ impl VaultFaceIndex {
             });
         }
         persist(&records)?;
-        let count = records.len();
         self.people.extend(changes);
         if !records.is_empty() {
             self.faces.insert(item_id, Arc::new(records));
         }
         self.scanned.insert(item_id);
-        Ok(count)
+        Ok(assignment)
     }
 
     #[cfg(test)]
@@ -913,6 +933,37 @@ mod tests {
         assert_eq!(index.people.len(), 2);
         assert_ne!(index.people[&person].centroid, before);
         assert!(index.commit_scan(id, &faces, |_| panic!()).is_err());
+    }
+
+    #[test]
+    fn scan_assignment_distinguishes_new_and_known_vault_faces() {
+        let mut index = VaultFaceIndex::default();
+        let first = index
+            .commit_scan_report([1; 16], &[scanned(0, 0., 1.)], |_| Ok(()))
+            .unwrap();
+        assert_eq!(
+            first,
+            FaceAssignment {
+                faces: 1,
+                new_faces: 1,
+                known_faces: 0,
+            }
+        );
+        let second = index
+            .commit_scan_report(
+                [2; 16],
+                &[scanned(0, 10., 1.), scanned(0, 20., -1.)],
+                |_| Ok(()),
+            )
+            .unwrap();
+        assert_eq!(
+            second,
+            FaceAssignment {
+                faces: 2,
+                new_faces: 1,
+                known_faces: 1,
+            }
+        );
     }
 
     #[test]
