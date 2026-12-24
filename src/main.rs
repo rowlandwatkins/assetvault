@@ -74,6 +74,9 @@ gpui_kit::actions!(
         NewFolder,
         About,
         CommandPalette,
+        ShowImages,
+        ShowAiBrowser,
+        ShowPeople,
         OpenSettings,
         CheckForUpdates,
         HideApp,
@@ -330,7 +333,17 @@ fn main() {
             #[cfg(target_os = "macos")]
             KeyBinding::new("alt-cmd-s", ToggleSidebar, None),
             #[cfg(target_os = "macos")]
-            KeyBinding::new("cmd-1", ToggleSidebar, Some("!Gallery")),
+            KeyBinding::new("cmd-1", ShowImages, Some("!Gallery")),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-2", ShowAiBrowser, Some("!Gallery")),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-3", ShowPeople, Some("!Gallery")),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-4", OpenSettings, Some("!Gallery")),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-5", UserGuide, Some("!Gallery")),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-6", ToggleAppearance, Some("!Gallery")),
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("ctrl-1", ToggleSidebar, Some("!Gallery")),
             #[cfg(target_os = "macos")]
@@ -582,7 +595,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -6427,7 +6440,26 @@ impl Render for PhotosApp {
             // actions dispatch to this view's action handlers.
             .track_focus(&self.focus_handle)
             .key_context(if self.gallery_open() { "Gallery" } else { "Browser" })
-            .on_action(cx.listener(|app, _: &OpenSettings, window, cx| app.show_settings(window, cx)))
+            .on_action(cx.listener(|app, _: &OpenSettings, window, cx| {
+                if app.prepare_workspace_navigation(window, cx) {
+                    app.show_settings(window, cx);
+                }
+            }))
+            .on_action(cx.listener(|app, _: &ShowImages, window, cx| {
+                if app.prepare_workspace_navigation(window, cx) {
+                    app.switch_to_images(cx);
+                }
+            }))
+            .on_action(cx.listener(|app, _: &ShowAiBrowser, window, cx| {
+                if app.prepare_workspace_navigation(window, cx) {
+                    app.select_ai_browser(cx);
+                }
+            }))
+            .on_action(cx.listener(|app, _: &ShowPeople, window, cx| {
+                if app.prepare_workspace_navigation(window, cx) {
+                    app.select_people(window, cx);
+                }
+            }))
             .on_action(cx.listener(|app, _: &CommandPalette, window, cx| {
                 app.show_command_palette(window, cx)
             }))
@@ -6508,7 +6540,11 @@ impl Render for PhotosApp {
                 app.about_open = true;
                 cx.notify();
             }))
-            .on_action(cx.listener(|app, _: &UserGuide, window, cx| app.show_guide(window, cx)))
+            .on_action(cx.listener(|app, _: &UserGuide, window, cx| {
+                if app.prepare_workspace_navigation(window, cx) {
+                    app.show_guide(window, cx);
+                }
+            }))
             .on_action(cx.listener(|app, _: &ToggleActivityBar, _, cx| app.toggle_activity_bar(cx)))
             .on_action(cx.listener(|app, _: &ToggleSidebar, _, cx| app.toggle_sources(cx)))
             .on_action(cx.listener(|app, _: &RestoreLayout, _, cx| app.restore_layout(cx)))

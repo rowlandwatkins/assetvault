@@ -26,7 +26,7 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 
 ![AssetVault main window](../assets/guide/01-overview.jpg)
 
-- **Activity rail** (far left) — activity names are shown by default beside blue icons. macOS supplies runtime SF Symbols, vectorized into scalable SVG paths for HiDPI with padded viewBoxes to protect the icon edges; unavailable symbols and other platforms use the existing Lucide SVG icons, with no symbol artwork bundled. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux) to hide the whole rail; this is remembered across launches and animates smoothly. **Settings → Layout → Hide activity names** switches between the labeled rail and the compact icon-only rail, and is also remembered. Restore Default Layout shows names again. Click the highlighted Image Browser row or icon to show or hide the source list (⌘1 / Ctrl+1), or switch from another workspace back to Image Browser. The **AI Browser** and **People** rows open those workspaces. **Settings**, **User Guide** and the light/dark **appearance** action stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser row or icon to bring it back. The labeled rail gives the grid less room, so compact mode provides more columns and toolbar space. **Automatically hide names on narrow windows** is enabled by default below 1000 px; disable it to keep labels at any width, or use **Hide activity names** to force compact mode everywhere.
+- **Activity rail** (far left) — activity names are shown by default beside blue icons. macOS supplies runtime SF Symbols, vectorized into scalable SVG paths for HiDPI with padded viewBoxes to protect the icon edges; unavailable symbols and other platforms use the existing Lucide SVG icons, with no symbol artwork bundled. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux) to hide the whole rail; this is remembered across launches and animates smoothly. **Settings → Layout → Hide activity names** switches between the labeled rail and the compact icon-only rail, and is also remembered. Restore Default Layout shows names again. The **AI Browser** and **People** rows open those workspaces. On macOS, **⌘1–⌘6** follow Activity-rail order: **1 Image Browser, 2 AI Browser, 3 People, 4 Settings, 5 User Guide, 6 light/dark appearance**. ⌘1 also toggles Sources when Image Browser is already active, matching the icon; **⌥⌘S** remains the direct Sources shortcut. These navigation shortcuts stay out of Gallery so its number-key zoom controls are preserved. Click the highlighted Image Browser row or icon to show or hide the source list (⌘1 / Ctrl+1), or switch from another workspace back to Image Browser. **Settings**, **User Guide** and the light/dark **appearance** action stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser row or icon to bring it back. The labeled rail gives the grid less room, so compact mode provides more columns and toolbar space. **Automatically hide names on narrow windows** is enabled by default below 1000 px; disable it to keep labels at any width, or use **Hide activity names** to force compact mode everywhere.
 - **Title bar** — on macOS the 51-point top bar carries the activity-bar toggle at the left, the app title, and the properties-pane toggle at the far right. Their 22-point glyphs retain 36×36-point hit targets. Double-clicking either toggle does not zoom the window; double-clicking empty title/text space does. Windows and Linux use their system title bar and place the activity toggle in the toolbar.
 - **Toolbar** — **Open** (⌘O) opens a folder, a `.pvlib` vault or a model record; **+ New**
   creates a new vault (⌘N) or folder (⇧⌘N).
@@ -470,7 +470,8 @@ palette in dark mode). The choice applies for the current session.
 | Image Browser card context menu | Shift+F10 or right-click an image card |
 | Focus search | ⌘F |
 | Toggle activity bar | ⌥⌘A |
-| Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |
+| Activity-rail navigation | ⌘1 Image Browser · ⌘2 AI Browser · ⌘3 People · ⌘4 Settings · ⌘5 User Guide · ⌘6 appearance |
+| Toggle Image Browser sources (grid) | ⌥⌘S, or ⌘1 when Image Browser is already active |
 | Toggle Metadata Panel | ⌥⌘I |
 | Offline Model Library | ⇧⌘L |
 | Settings (Image Browser / AI Browser) | ⌘, |
@@ -482,7 +483,7 @@ palette in dark mode). The choice applies for the current session.
 | Filmstrip / inspector / immersive view | T / I / F |
 | Native Mac full screen | ⌃⌘F |
 | Zoom image | Scroll, + / − |
-| Fit / actual pixels | 0 / 1 (also ⌘0 / ⌘1) |
+| Fit / actual pixels | 0 / 1 (also ⌘0 / ⌘1 in Gallery) |
 | Return to grid | Esc / Space |
 | Hide AssetVault / Hide Others | ⌘H / ⌥⌘H |
 | Minimize / Zoom | ⌘M / Window menu |

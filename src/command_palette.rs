@@ -300,6 +300,21 @@ impl PhotosApp {
         cx.notify();
     }
 
+    pub(super) fn prepare_workspace_navigation(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.vault_prompt.is_some() {
+            return false;
+        }
+        self.settings_open = false;
+        self.guide_open = false;
+        self.about_open = false;
+        self.close_command_overlays(window, cx);
+        true
+    }
+
     pub(super) fn show_command_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.vault_prompt.is_some() {
             return;
