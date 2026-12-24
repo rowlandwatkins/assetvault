@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use super::{Face, FaceAssignment};
 use super::sface::{EMBEDDING_DIM, cosine, l2_normalize};
@@ -649,89 +649,117 @@ impl FaceIndex {
         if let Some(id) = old_person {
             recompute_person(&tx, id)?;
         }
-
-        let mut embedding = face.embedding.clone();
-        if embedding.len() != EMBEDDING_DIM {
-            return Err(format!(
-                "face embedding has {} values, expected {EMBEDDING_DIM}",
-                embedding.len()
-            ));
-        }
-        l2_normalize(&mut embedding);
-        let mut people: Vec<(i64, Vec<f32>, i64)> = {
-            let mut stmt = tx
-                .prepare("SELECT id, centroid, face_count FROM people")
-                .map_err(map_err("prepare replace people"))?;
-            let rows = stmt
-                .query_map([], |row| {
-                    Ok((
-                        row.get::<_, i64>(0)?,
-                        embedding_from_bytes(&row.get::<_, Vec<u8>>(1)?),
-                        row.get::<_, i64>(2)?,
-                    ))
-                })
-                .map_err(map_err("query replace people"))?;
-            rows.filter_map(Result::ok).collect()
-        };
-        let mut best: Option<(usize, f32)> = None;
-        for (idx, (_, centroid, _)) in people.iter().enumerate() {
-            if centroid.len() != embedding.len() {
-                continue;
-            }
-            let score = cosine(centroid, &embedding);
-            if score >= CLUSTER_COSINE_THRESHOLD
-                && best.is_none_or(|(_, best_score)| score > best_score)
-            {
-                best = Some((idx, score));
-            }
-        }
-        let person_id = match best {
-            Some((idx, _)) => {
-                let (id, old_centroid, old_count) = &mut people[idx];
-                let count = (*old_count).max(0) as f32;
-                let mut sum = vec![0.0f32; embedding.len()];
-                for (s, (c, e)) in sum.iter_mut().zip(old_centroid.iter().zip(&embedding)) {
-                    *s = c * count + e;
-                }
-                l2_normalize(&mut sum);
-                *old_centroid = sum;
-                *old_count += 1;
-                tx.execute(
-                    "UPDATE people SET centroid = ?1, face_count = ?2 WHERE id = ?3",
-                    params![embedding_to_bytes(old_centroid), *old_count, *id],
-                )
-                .map_err(map_err("update corrected person centroid"))?;
-                *id
-            }
-            None => {
-                tx.execute(
-                    "INSERT INTO people (name, centroid, face_count, created_at) VALUES (?1, ?2, 1, ?3)",
-                    params![old_name, embedding_to_bytes(&embedding), unix_now()],
-                )
-                .map_err(map_err("insert corrected person"))?;
-                tx.last_insert_rowid()
-            }
-        };
-        let bbox = face.bbox;
-        tx.execute(
-            "INSERT INTO faces (path, face_index, x, y, w, h, score, embedding, person_id)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-            params![
-                path_key,
-                face_index,
-                bbox[0],
-                bbox[1],
-                bbox[2],
-                bbox[3],
-                face.score,
-                embedding_to_bytes(&embedding),
-                person_id
-            ],
-        )
-        .map_err(map_err("insert corrected face"))?;
+        Self::insert_clustered_face(&tx, path_key, face_index, face, old_name)?;
         tx.commit().map_err(map_err("commit corrected face"))?;
         Ok(())
     }
+
+    /// Adds a manually corrected face without replacing any existing capture.
+    pub fn add_face(&mut self, path_key: &str, face: &Face) -> Result<i64, String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin add face transaction"))?;
+        let face_index = tx
+            .query_row(
+                "SELECT COALESCE(MAX(face_index) + 1, 0) FROM faces WHERE path = ?1",
+                params![path_key],
+                |row| row.get::<_, i64>(0),
+            )
+            .map_err(map_err("allocate face index"))?;
+        let id = Self::insert_clustered_face(&tx, path_key, face_index, face, None)?;
+        tx.commit().map_err(map_err("commit added face"))?;
+        Ok(id)
+    }
+
+    fn insert_clustered_face(
+    tx: &Transaction,
+    path_key: &str,
+    face_index: i64,
+    face: &Face,
+    old_name: Option<String>,
+) -> Result<i64, String> {
+    let mut embedding = face.embedding.clone();
+    if embedding.len() != EMBEDDING_DIM {
+        return Err(format!(
+            "face embedding has {} values, expected {EMBEDDING_DIM}",
+            embedding.len()
+        ));
+    }
+    l2_normalize(&mut embedding);
+    let mut people: Vec<(i64, Vec<f32>, i64)> = {
+        let mut stmt = tx
+            .prepare("SELECT id, centroid, face_count FROM people")
+            .map_err(map_err("prepare replace people"))?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    embedding_from_bytes(&row.get::<_, Vec<u8>>(1)?),
+                    row.get::<_, i64>(2)?,
+                ))
+            })
+            .map_err(map_err("query replace people"))?;
+        rows.filter_map(Result::ok).collect()
+    };
+    let mut best: Option<(usize, f32)> = None;
+    for (idx, (_, centroid, _)) in people.iter().enumerate() {
+        if centroid.len() != embedding.len() {
+            continue;
+        }
+        let score = cosine(centroid, &embedding);
+        if score >= CLUSTER_COSINE_THRESHOLD
+            && best.is_none_or(|(_, best_score)| score > best_score)
+        {
+            best = Some((idx, score));
+        }
+    }
+    let person_id = match best {
+        Some((idx, _)) => {
+            let (id, old_centroid, old_count) = &mut people[idx];
+            let count = (*old_count).max(0) as f32;
+            let mut sum = vec![0.0f32; embedding.len()];
+            for (s, (c, e)) in sum.iter_mut().zip(old_centroid.iter().zip(&embedding)) {
+                *s = c * count + e;
+            }
+            l2_normalize(&mut sum);
+            *old_centroid = sum;
+            *old_count += 1;
+            tx.execute(
+                "UPDATE people SET centroid = ?1, face_count = ?2 WHERE id = ?3",
+                params![embedding_to_bytes(old_centroid), *old_count, *id],
+            )
+            .map_err(map_err("update corrected person centroid"))?;
+            *id
+        }
+        None => {
+            tx.execute(
+                "INSERT INTO people (name, centroid, face_count, created_at) VALUES (?1, ?2, 1, ?3)",
+                params![old_name, embedding_to_bytes(&embedding), unix_now()],
+            )
+            .map_err(map_err("insert corrected person"))?;
+            tx.last_insert_rowid()
+        }
+    };
+    let bbox = face.bbox;
+    tx.execute(
+        "INSERT INTO faces (path, face_index, x, y, w, h, score, embedding, person_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![
+            path_key,
+            face_index,
+            bbox[0],
+            bbox[1],
+            bbox[2],
+            bbox[3],
+            face.score,
+            embedding_to_bytes(&embedding),
+            person_id
+        ],
+    )
+    .map_err(map_err("insert corrected face"))?;
+    Ok(tx.last_insert_rowid())
+}
 
     pub fn remove_path(&mut self, path_key: &str) -> Result<(), String> {
         let tx = self
@@ -923,6 +951,28 @@ mod tests {
         assert_eq!(people.len(), 1);
         assert_eq!(people[0].face_count, 3);
         assert_eq!(people[0].name.as_deref(), Some("Ada"));
+    }
+
+    #[test]
+    fn adding_a_missing_face_persists_and_uses_the_existing_cluster() {
+        let (mut index, dir) = test_index();
+        index
+            .store_file_faces("/photos/a.jpg", 1, 10, &[face([1.0, 0.0, 0.0, 0.0], 0.0)])
+            .unwrap();
+        let added = index
+            .add_face("/photos/a.jpg", &face([0.98, 0.2, 0.0, 0.0], 10.0))
+            .unwrap();
+        assert!(added > 0);
+        let faces = index.faces_for_path("/photos/a.jpg").unwrap();
+        assert_eq!(faces.len(), 2);
+        assert_eq!(faces[1].id, added);
+        assert_eq!(faces[0].person_id, faces[1].person_id);
+        let people = index.people().unwrap();
+        assert_eq!(people.len(), 1);
+        assert_eq!(people[0].face_count, 2);
+        drop(index);
+        let reopened = FaceIndex::open(&dir.path().join("faces.sqlite")).unwrap();
+        assert_eq!(reopened.faces_for_path("/photos/a.jpg").unwrap().len(), 2);
     }
 
     #[test]

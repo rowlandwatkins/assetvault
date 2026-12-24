@@ -654,6 +654,78 @@ impl VaultFaceIndex {
         Ok(vec![item_id])
     }
 
+    /// Adds a manually corrected face without replacing an existing capture.
+    pub fn add_face(
+        &mut self,
+        item_id: ItemId,
+        face: &Face,
+        crop_jpeg: Vec<u8>,
+    ) -> Result<Vec<ItemId>, String> {
+        let mut embedding = face.embedding.clone();
+        if embedding.len() != sface::EMBEDDING_DIM || !embedding.iter().all(|v| v.is_finite()) {
+            return Err("Invalid corrected face embedding.".into());
+        }
+        normalise(&mut embedding);
+        let mut best: Option<(u64, f32)> = None;
+        for person in self.people.values() {
+            if person.centroid.len() != embedding.len() {
+                continue;
+            }
+            let score = sface::cosine(&person.centroid, &embedding);
+            if score >= VAULT_CLUSTER_COSINE_THRESHOLD
+                && best.is_none_or(|(_, best_score)| score > best_score)
+            {
+                best = Some((person.id, score));
+            }
+        }
+        let (person_id, label) = match best {
+            Some((id, _)) => {
+                if let Some(person) = self.people.get_mut(&id) {
+                    let count = person.face_count.max(1) as f32;
+                    let mut sum = vec![0.0f32; embedding.len()];
+                    for (s, (c, e)) in sum
+                        .iter_mut()
+                        .zip(person.centroid.iter().zip(&embedding))
+                    {
+                        *s = c * count + e;
+                    }
+                    normalise(&mut sum);
+                    person.centroid = sum;
+                    person.face_count += 1;
+                    (id, person.name.clone())
+                } else {
+                    (id, None)
+                }
+            }
+            None => {
+                let mut id = rand::random::<u64>();
+                while id == 0 || self.people.contains_key(&id) {
+                    id = rand::random::<u64>();
+                }
+                self.people.insert(
+                    id,
+                    VaultPerson {
+                        id,
+                        name: None,
+                        centroid: embedding.clone(),
+                        face_count: 1,
+                    },
+                );
+                (id, None)
+            }
+        };
+        let record = VaultFaceRecord {
+            bbox: face.bbox,
+            score: face.score,
+            person_id,
+            label,
+            embedding,
+            crop_jpeg,
+        };
+        Arc::make_mut(self.faces.entry(item_id).or_default()).push(record);
+        Ok(vec![item_id])
+    }
+
     /// Moves one sticky face record to an existing person (or a new unnamed
     /// person when `target_person` is None), re-clustering in memory.
     pub fn move_face_to_person(
@@ -1041,6 +1113,23 @@ mod tests {
         let other = records[0].person_id;
         assert_eq!(index.remove_person(other), vec![item_b]);
         assert!(index.people.is_empty());
+    }
+
+    #[test]
+    fn adding_a_missing_face_appends_and_reuses_the_cluster() {
+        let mut index = VaultFaceIndex::default();
+        let item = [1; 16];
+        let first = scanned(0, 0., 1.);
+        index.add_face(item, &first.face, first.crop_jpeg).unwrap();
+        let second = scanned(0, 10., 1.);
+        index
+            .add_face(item, &second.face, second.crop_jpeg)
+            .unwrap();
+        let records = index.faces.get(&item).unwrap();
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0].person_id, records[1].person_id);
+        assert_eq!(index.people.len(), 1);
+        assert_eq!(index.people.values().next().unwrap().face_count, 2);
     }
 
     #[test]

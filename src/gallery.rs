@@ -87,6 +87,15 @@ pub(super) struct FaceEdit {
     error: Option<String>,
 }
 
+impl FaceEdit {
+    fn is_new(&self) -> bool {
+        match &self.source {
+            FaceEditSource::Folder { face_id, .. } => *face_id < 0,
+            FaceEditSource::Vault { index, .. } => *index == usize::MAX,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct FaceReassignPrompt {
     source: FaceEditSource,
@@ -264,6 +273,25 @@ impl PhotosApp {
         });
         self.show_controls(cx);
         cx.notify();
+    }
+
+    pub(super) fn begin_missing_face_edit(
+        &mut self,
+        source: FaceEditSource,
+        cx: &mut Context<Self>,
+    ) {
+        self.begin_face_edit(
+            source,
+            crate::faces::index::NamedFace {
+                id: None,
+                index: 0,
+                person_id: None,
+                bbox: [0.0; 4],
+                score: 1.0,
+                name: None,
+            },
+            cx,
+        );
     }
 
     pub(super) fn cancel_face_edit(&mut self, cx: &mut Context<Self>) {
@@ -616,12 +644,18 @@ impl PhotosApp {
     }
 
     pub(super) fn confirm_face_edit(&mut self, cx: &mut Context<Self>) {
-        let Some(edit) = self.face_edit.as_ref() else {
+        let Some(edit) = self.face_edit.as_mut() else {
             return;
         };
         if edit.saving.is_some() {
             return;
         }
+        if edit.image_size == (0, 0) {
+            edit.error = Some("Preparing preview… try again when the image appears.".into());
+            cx.notify();
+            return;
+        }
+        let adding = edit.is_new();
         let source = edit.source.clone();
         let bbox = edit.bbox;
         let image_size = edit.image_size;
@@ -722,18 +756,30 @@ impl PhotosApp {
                     Ok((face, crop)) => match &source {
                         FaceEditSource::Folder { path, face_id } => {
                             crate::faces::index::FaceIndex::open_default().and_then(|mut index| {
-                                index.replace_face(
-                                    &crate::faces::index::path_key(path),
-                                    *face_id,
-                                    &face,
-                                )
+                                if *face_id < 0 {
+                                    index
+                                        .add_face(&crate::faces::index::path_key(path), &face)
+                                        .map(|_| ())
+                                } else {
+                                    index.replace_face(
+                                        &crate::faces::index::path_key(path),
+                                        *face_id,
+                                        &face,
+                                    )
+                                }
                             })
                         }
                         FaceEditSource::Vault { item, index } => {
                             if app.active_vault().zip(reader.as_ref()).is_some_and(|(session, owner)| {
                                 Arc::ptr_eq(&session.reader, owner)
                             }) {
-                                app.edit_vault_faces(|faces| faces.replace_face(*item, *index, &face, crop))
+                                app.edit_vault_faces(|faces| {
+                                    if *index == usize::MAX {
+                                        faces.add_face(*item, &face, crop)
+                                    } else {
+                                        faces.replace_face(*item, *index, &face, crop)
+                                    }
+                                })
                             } else {
                                 Err("The active vault changed during the update.".into())
                             }
@@ -750,7 +796,11 @@ impl PhotosApp {
                         app.people.loaded_vault = None;
                         app.refresh_people(cx);
                         window.push_notification(
-                            Notification::success("Face position updated"),
+                            Notification::success(if adding {
+                                "Face added"
+                            } else {
+                                "Face position updated"
+                            }),
                             cx,
                         );
                     }
@@ -1403,6 +1453,7 @@ impl PhotosApp {
             .child(content);
         if let Some(edit) = &self.face_edit {
             let saving = edit.saving.is_some();
+            let ready = edit.image_size != (0, 0);
             let error = edit.error.clone();
             let mut bar = v_flex()
                 .absolute()
@@ -1445,8 +1496,14 @@ impl PhotosApp {
                         Button::new("face-edit-confirm")
                             .primary()
                             .small()
-                            .label(if saving { "Saving…" } else { "Confirm position" })
-                            .disabled(saving)
+                            .label(if saving {
+                                "Saving…"
+                            } else if edit.is_new() {
+                                "Add face"
+                            } else {
+                                "Confirm position"
+                            })
+                            .disabled(saving || !ready)
                             .on_click(cx.listener(|app, _, _, cx| {
                                 cx.stop_propagation();
                                 app.confirm_face_edit(cx);
@@ -1587,6 +1644,10 @@ impl PhotosApp {
         if let (Some(edit), Some(source)) = (self.face_edit.as_mut(), source)
             && source.matches_edit(edit)
         {
+            if edit.is_new() && edit.image_size == (0, 0) {
+                edit.bbox = [nw * 0.3, nh * 0.25, nw * 0.4, nh * 0.5];
+                edit.original = edit.bbox;
+            }
             edit.scale = (sx, sy);
             edit.image_size = (nw as u32, nh as u32);
         }
@@ -1763,11 +1824,15 @@ impl PhotosApp {
             }
             .into_any_element()
         };
-        let label = edit
-            .name
-            .as_deref()
-            .filter(|name| !name.trim().is_empty())
-            .unwrap_or("Face position");
+        let label = if edit.is_new() {
+            "Add missing person"
+        } else {
+            edit
+                .name
+                .as_deref()
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or("Face position")
+        };
         let label_top = if top >= 35.0 { -33.0 } else { 2.0 };
         div()
             .id("face-edit-box")

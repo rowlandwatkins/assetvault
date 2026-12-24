@@ -2011,6 +2011,20 @@ impl PhotosApp {
             face_rows.extend(faces.iter().map(|face| self.render_property_face(face, cx)));
         }
 
+        let missing_file = meta_file.cloned();
+        let missing_item = vault_sel.map(|(_, item, _)| item.clone());
+        people_rows.push(property_button(
+            "Add missing person…",
+            "property-add-missing-person",
+            false,
+            "Draw a new face box, then detect and name the person",
+            self.people.scanning,
+            move |app, window, cx| {
+                app.add_missing_person(missing_file.clone(), missing_item.clone(), window, cx);
+            },
+            cx,
+        ));
+
         vec![
             self.render_meta_section(
                 inspector::MetaSection {
@@ -2033,6 +2047,43 @@ impl PhotosApp {
                 cx,
             ),
         ]
+    }
+
+    pub(super) fn add_missing_person(
+        &mut self,
+        file: Option<media::scan::MediaFile>,
+        item: Option<VaultItem>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(item) = item {
+            let Some(vault_index) = self.current_vault else {
+                return;
+            };
+            let Some(item_index) = self.selected_vault_item else {
+                return;
+            };
+            self.show_vault_image(vault_index, item_index, window, cx);
+            self.begin_missing_face_edit(
+                gallery::FaceEditSource::Vault {
+                    item: item.id,
+                    index: usize::MAX,
+                },
+                cx,
+            );
+        } else if let Some(file) = file {
+            let Some(index) = self.meta_index() else {
+                return;
+            };
+            self.open_viewer(index, window, cx);
+            self.begin_missing_face_edit(
+                gallery::FaceEditSource::Folder {
+                    path: file.path,
+                    face_id: -1,
+                },
+                cx,
+            );
+        }
     }
 
     fn add_property_face_to_person(

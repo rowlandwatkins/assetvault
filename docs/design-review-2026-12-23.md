@@ -103,6 +103,16 @@ The local changes address the findings as follows:
 - The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
 
+### Manual missing-person workflow
+
+**Status: implemented and validated locally; editable image text/keywords, native Windows GUI/Linux and real-window acceptance remain pending.**
+
+- **Add missing person…** is available for empty and populated selections. It opens the selected folder image or decrypted vault preview and presents a draggable/resizable new face box with **Add face** and Cancel actions.
+- Confirmation is disabled until the preview and image dimensions are ready, preventing empty rectangles from reaching the recognizer. The vault action uses the normal `show_vault_image` decryption path rather than merely resetting the gallery.
+- Confirmed faces reuse the existing local detector/embedder and corrected-face clustering. Folder insertion shares the replacement helper and persists in SQLite; vault insertion appends to the encrypted face bundle and preserves existing cluster names.
+- **374 Linux tests and 364 macOS tests passed**, including persistent folder insertion and vault append/cluster reuse. Strict Linux/macOS Clippy, Windows GNU compile and Mac build/strict codesign passed.
+- GPUI created and named `Manual Person` in SQLite and added a second face to the encrypted `Vault Person` cluster. Both the folder record and the vault’s two-face count survived relaunch. Early preview and populated-state issues were fixed before acceptance.
+
 ### Inspector actions and adaptive labels
 
 **Status: implemented and validated locally; manual missing-person and editable-text schema work, native Windows GUI/Linux and real-window acceptance remain pending.**
