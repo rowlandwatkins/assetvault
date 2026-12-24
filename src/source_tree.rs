@@ -32,20 +32,24 @@ fn tree_indent(depth: usize) -> f32 {
     8. + depth as f32 * 16.
 }
 
+fn fixed_section(id: &'static str, label: &'static str, children: Vec<TreeItem>) -> TreeItem {
+    TreeItem::new(id, label)
+        .expanded(true)
+        .disabled(true)
+        .children(children)
+}
+
 impl PhotosApp {
     fn source_tree_items(&self) -> Vec<TreeItem> {
-        let collapsed = |title: &str| {
-            self.inspector_preferences
-                .collapsed_sections
-                .contains(title)
-        };
-        let library = TreeItem::new("LIBRARY", "LIBRARY")
-            .expanded(!collapsed("LIBRARY"))
-            .children([
+        let library = fixed_section(
+            "LIBRARY",
+            "LIBRARY",
+            vec![
                 TreeItem::new(filter_tree_id(SourceFilter::All), "All Items"),
                 TreeItem::new(filter_tree_id(SourceFilter::Favorites), "Favorites"),
                 TreeItem::new(filter_tree_id(SourceFilter::Hidden), "Hidden"),
-            ]);
+            ],
+        );
 
         let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
         let mut source_children = Vec::new();
@@ -79,9 +83,7 @@ impl PhotosApp {
             );
             source_children.push(TreeItem::new("sources-open", "Open…"));
         }
-        let sources = TreeItem::new("SOURCES", "SOURCES")
-            .expanded(!collapsed("SOURCES"))
-            .children(source_children);
+        let sources = fixed_section("SOURCES", "SOURCES", source_children);
 
         vec![
             library,
@@ -104,26 +106,6 @@ impl PhotosApp {
                 state.set_selected_index(selected, cx);
             });
         });
-    }
-
-    pub(super) fn set_source_section_expanded(
-        &mut self,
-        id: &gpui_kit::SharedString,
-        expanded: bool,
-        cx: &mut Context<Self>,
-    ) {
-        let title = id.to_string();
-        if expanded {
-            self.inspector_preferences
-                .collapsed_sections
-                .remove(&title);
-        } else {
-            self.inspector_preferences
-                .collapsed_sections
-                .insert(title);
-        }
-        self.inspector_preferences.save();
-        cx.notify();
     }
 
     pub(super) fn render_source_tree_row(
@@ -149,17 +131,7 @@ impl PhotosApp {
                 .text_xs()
                 .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                 .text_color(cx.theme().muted_foreground);
-            if entry.is_folder() {
-                Icon::new(if entry.is_expanded() {
-                    IconName::ChevronDown
-                } else {
-                    IconName::ChevronRight
-                })
-                .with_size(px(12.))
-                .into_any_element()
-            } else {
-                div().w(px(12.)).into_any_element()
-            }
+            div().into_any_element()
         } else {
             row = row.text_sm();
             let icon = if id.starts_with("filter:All") {
@@ -184,19 +156,28 @@ impl PhotosApp {
             };
             Icon::new(icon).with_size(px(14.)).into_any_element()
         };
-        row = row.child(
-            h_flex()
-                .w_full()
-                .items_center()
-                .gap_2()
-                .child(leading)
-                .child(
-                    Label::new(entry.item().label.clone())
-                        .flex_1()
-                        .min_w_0()
-                        .text_ellipsis(),
-                ),
-        );
+        if depth == 0 {
+            row = row.child(
+                Label::new(entry.item().label.clone())
+                    .flex_1()
+                    .min_w_0()
+                    .text_ellipsis(),
+            );
+        } else {
+            row = row.child(
+                h_flex()
+                    .w_full()
+                    .items_center()
+                    .gap_2()
+                    .child(leading)
+                    .child(
+                        Label::new(entry.item().label.clone())
+                            .flex_1()
+                            .min_w_0()
+                            .text_ellipsis(),
+                    ),
+            );
+        }
 
         if id.starts_with("filter:") {
             let filter = match id.as_str() {
@@ -267,6 +248,18 @@ mod tests {
         assert_eq!(tree_indent(0), 8.);
         assert_eq!(tree_indent(1), 24.);
         assert_eq!(tree_indent(2), 40.);
+    }
+
+    #[test]
+    fn fixed_sections_are_expanded_without_a_toggle() {
+        let section = fixed_section(
+            "LIBRARY",
+            "LIBRARY",
+            vec![TreeItem::new("child", "Child")],
+        );
+        assert!(section.is_expanded());
+        assert!(section.is_disabled());
+        assert!(section.is_folder());
     }
 
     #[test]

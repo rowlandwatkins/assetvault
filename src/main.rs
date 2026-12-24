@@ -44,7 +44,6 @@ use gpui_kit::component::{
     scroll::{ScrollbarAxis, ScrollableElement as _},
     status_bar::StatusBar,
     tab::{Tab, TabBar},
-    tree::TreeEvent,
     notification::Notification, WindowExt as _,
     v_virtual_list, VirtualListScrollHandle,
 };
@@ -600,7 +599,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with left-justified Library and Sources headers and depth-indented children. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows and ←/→ to collapse or expand sections. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1662,14 +1661,6 @@ impl PhotosApp {
         })
         .detach();
         let source_tree = cx.new(|cx| gpui_kit::component::tree::TreeState::new(cx));
-        cx.subscribe(&source_tree, |this: &mut Self, _, event: &TreeEvent, cx| {
-            let (id, expanded) = match event {
-                TreeEvent::Expanded(id) => (id, true),
-                TreeEvent::Collapsed(id) => (id, false),
-            };
-            this.set_source_section_expanded(id, expanded, cx);
-        })
-        .detach();
         let mut app = Self {
             focus_handle: cx.focus_handle(),
             scroll_handle: VirtualListScrollHandle::new(),
