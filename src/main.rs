@@ -470,6 +470,7 @@ struct PhotosApp {
     /// Grid ordering key and direction.
     sort_key: SortKey,
     sort_asc: bool,
+    source_filter: SourceFilter,
     /// Cache of AI-generated detection results by path (lazy, computed on
     /// first sight of a grid cell).
     ai_cache: HashMap<PathBuf, bool>,
@@ -595,7 +596,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane groups Library (All Items, Favorites, Hidden) and Sources (folders and vaults) into persistent collapsible sections, with Add Folder at the bottom. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1132,6 +1133,13 @@ fn middle_ellipsis_preserves_both_ends() {
     assert_eq!(middle_ellipsis("abcdef", 0), "");
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SourceFilter {
+    All,
+    Favorites,
+    Hidden,
+}
+
 /// Grid ordering key.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SortKey {
@@ -1366,6 +1374,7 @@ fn vault_items(library: &vault::Library) -> Vec<VaultItem> {
             size: entry.blob_len,
             mtime: entry.original_mtime,
             added_at: entry.added_at,
+            starred: entry.starred,
             hidden: entry.concepts.iter().any(|concept| concept == command_palette::HIDDEN_CONCEPT),
         })
         .collect()
@@ -1415,6 +1424,7 @@ struct VaultItem {
     size: u64,
     mtime: u64,
     added_at: u64,
+    starred: bool,
     hidden: bool,
 }
 
@@ -1682,6 +1692,7 @@ impl PhotosApp {
             all_files: Vec::new(),
             sort_key: SortKey::Name,
             sort_asc: true,
+            source_filter: SourceFilter::All,
             ai_cache: HashMap::new(),
             hdr_cache: HashMap::new(),
             location_cache: HashMap::new(),
@@ -2604,6 +2615,7 @@ impl PhotosApp {
                             let overview = overview::Overview::from_items(items.iter().map(|i| (i.name.as_str(), i.size)));
                             let mut view = VaultView::new(items);
                             view.set_show_hidden(app.display.show_hidden);
+                            view.set_source_filter(app.source_filter);
                             let session = VaultSession {
                                 import: None,
                                 overview,
@@ -3546,7 +3558,20 @@ impl PhotosApp {
             let q = self.search_query.clone();
             view.retain(|f| f.name().to_lowercase().contains(&q));
         }
-        if !self.display.show_hidden {
+        match self.source_filter {
+            SourceFilter::All => {}
+            SourceFilter::Favorites => view.retain(|file| {
+                self.inspector_preferences
+                    .favorite_paths
+                    .contains(&inspector_preferences::path_key(&file.path))
+            }),
+            SourceFilter::Hidden => view.retain(|file| {
+                self.inspector_preferences
+                    .hidden_paths
+                    .contains(&inspector_preferences::path_key(&file.path))
+            }),
+        }
+        if self.source_filter != SourceFilter::Hidden && !self.display.show_hidden {
             view.retain(|file| {
                 !self
                     .inspector_preferences
@@ -4231,55 +4256,147 @@ impl PhotosApp {
             }
         }
 
+        let section_header = |title: &'static str| {
+            let collapsed = self
+                .inspector_preferences
+                .collapsed_sections
+                .contains(title);
+            Button::new(format!("source-section-{title}"))
+                .ghost()
+                .xsmall()
+                .w_full()
+                .icon(
+                    Icon::new(if collapsed {
+                        IconName::ChevronRight
+                    } else {
+                        IconName::ChevronDown
+                    })
+                    .with_size(px(12.)),
+                )
+                .label(title)
+                .tooltip(if collapsed { "Expand section" } else { "Collapse section" })
+                .aria_expanded(!collapsed)
+                .on_click(cx.listener(move |app, _, _, cx| {
+                    app.toggle_source_section(title, cx)
+                }))
+                .into_any_element()
+        };
+        let filter_row = |filter: SourceFilter, label: &'static str, icon: gpui_kit::assets::IconName| {
+            let selected = self.source_filter == filter;
+            Button::new(format!("source-filter-{label}"))
+                .ghost()
+                .xsmall()
+                .w_full()
+                .icon(Icon::new(icon).with_size(px(14.)))
+                .label(label)
+                .bg(if selected {
+                    cx.theme().secondary
+                } else {
+                    cx.theme().transparent
+                })
+                .font_weight(if selected {
+                    gpui_kit::FontWeight::BOLD
+                } else {
+                    gpui_kit::FontWeight::NORMAL
+                })
+                .aria_selected(selected)
+                .on_click(cx.listener(move |app, _, window, cx| {
+                    app.select_source_filter(filter, window, cx)
+                }))
+                .into_any_element()
+        };
+        let library_collapsed = self
+            .inspector_preferences
+            .collapsed_sections
+            .contains("LIBRARY");
+        let sources_collapsed = self
+            .inspector_preferences
+            .collapsed_sections
+            .contains("SOURCES");
         let left_panel = v_flex()
             .w(px(layout.source_width))
             .flex_shrink_0()
             .h_full()
-            .child(
-                div()
-                    .p_2()
-                    .border_b_1()
-                    .border_color(cx.theme().border)
-                    .child(
-                        Label::new(if vault_mode { "Vaults" } else { "Folders" })
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .font_weight(gpui_kit::FontWeight::SEMIBOLD),
-                    ),
-            )
-            .child(
-                div()
+            .child(section_header("LIBRARY"))
+            .children((!library_collapsed).then(|| {
+                v_flex()
+                    .w_full()
+                    .px_2()
+                    .py_1()
+                    .gap_1()
+                    .child(filter_row(SourceFilter::All, "All Items", gpui_kit::assets::IconName::Images))
+                    .child(filter_row(SourceFilter::Favorites, "Favorites", gpui_kit::assets::IconName::Heart))
+                    .child(filter_row(SourceFilter::Hidden, "Hidden", gpui_kit::assets::IconName::EyeOff))
+                    .into_any_element()
+            }))
+            .child(section_header("SOURCES"))
+            .children((!sources_collapsed).then(|| {
+                v_flex()
                     .flex_1()
                     .min_h_0()
-                    .overflow_hidden()
                     .child(
-                        if (vault_mode && self.vaults.is_empty())
-                            || (!vault_mode && self.folders.is_empty() && self.vaults.is_empty())
-                        {
-                            v_flex()
-                                .p_2()
-                                .gap_2()
-                                .child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(cx.theme().muted_foreground)
-                                        .child(if vault_mode {
-                                            "No vaults yet."
-                                        } else {
-                                            "No folders or vaults yet."
-                                        }),
-                                )
-                                .child(
-                                    Button::new("sidebar-open")
-                                        .outline()
-                                        .xsmall()
-                                        .label("Open…")
-                                        .on_click(cx.listener(|app, _, _, cx| app.open(cx))),
-                                )
-                                .into_any_element()
-                        } else {
-                            v_flex().w_full().px_2().py_1().gap_1().children(folder_items).into_any_element()
-                        },
+                        div()
+                            .p_2()
+                            .border_b_1()
+                            .border_color(cx.theme().border)
+                            .child(
+                                Label::new(if vault_mode { "Vaults" } else { "Folders" })
+                                    .text_xs()
+                                    .text_color(cx.theme().muted_foreground)
+                                    .font_weight(gpui_kit::FontWeight::SEMIBOLD),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_h_0()
+                            .overflow_hidden()
+                            .child(
+                                if (vault_mode && self.vaults.is_empty())
+                                    || (!vault_mode && self.folders.is_empty() && self.vaults.is_empty())
+                                {
+                                    v_flex()
+                                        .p_2()
+                                        .gap_2()
+                                        .child(
+                                            div()
+                                                .text_xs()
+                                                .text_color(cx.theme().muted_foreground)
+                                                .child(if vault_mode {
+                                                    "No vaults yet."
+                                                } else {
+                                                    "No folders or vaults yet."
+                                                }),
+                                        )
+                                        .child(
+                                            Button::new("sidebar-open")
+                                                .outline()
+                                                .xsmall()
+                                                .label("Open…")
+                                                .on_click(cx.listener(|app, _, _, cx| app.open(cx))),
+                                        )
+                                        .into_any_element()
+                                } else {
+                                    v_flex().w_full().px_2().py_1().gap_1().children(folder_items).into_any_element()
+                                },
+                            ),
+                    )
+                    .into_any_element()
+            }))
+            .children(sources_collapsed.then(|| div().flex_1().into_any_element()))
+            .child(
+                div()
+                    .border_t_1()
+                    .border_color(cx.theme().border)
+                    .p_2()
+                    .child(
+                        Button::new("sidebar-add-folder")
+                            .ghost()
+                            .xsmall()
+                            .w_full()
+                            .icon(Icon::new(IconName::Plus).with_size(px(14.)))
+                            .label("Add Folder")
+                            .on_click(cx.listener(|app, _, _, cx| app.add_folder(cx))),
                     ),
             );
 

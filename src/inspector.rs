@@ -240,6 +240,7 @@ impl super::PhotosApp {
         cx: &mut super::Context<Self>,
     ) {
         let starred = !self.is_favorite(file.as_ref(), item.as_ref());
+        let vault_item_id = item.as_ref().map(|item| item.id);
         if let Some(item) = item {
             let result = self
                 .current_vault
@@ -269,6 +270,11 @@ impl super::PhotosApp {
             self.inspector_preferences.save();
         } else {
             return;
+        }
+        if let Some(id) = vault_item_id {
+            self.change_vault_view(super::vault_search::Change::Favorite(id, starred), cx);
+        } else if self.source_filter == super::SourceFilter::Favorites {
+            self.apply_filter();
         }
         cx.notify();
     }

@@ -300,6 +300,57 @@ impl PhotosApp {
         cx.notify();
     }
 
+    pub(super) fn select_source_filter(
+        &mut self,
+        filter: SourceFilter,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.source_filter = filter;
+        self.search_query.clear();
+        self.search_input
+            .update(cx, |state, cx| state.set_value("", window, cx));
+        self.people.filter = None;
+        self.selected = None;
+        self.selected_vault_item = None;
+        self.meta_cache = None;
+        self.meta_created = None;
+        self.hovered_name = None;
+        if let Some(index) = self.current_vault {
+            if let Some(session) = self
+                .vaults
+                .get_mut(index)
+                .and_then(|slot| slot.session.as_mut())
+            {
+                session.items.reset_person();
+                session
+                    .search
+                    .update(cx, |state, cx| state.set_value("", window, cx));
+            }
+            self.change_vault_view(VaultChange::SourceFilter(filter), cx);
+        } else {
+            self.apply_filter();
+        }
+        self.scroll_handle
+            .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+        cx.notify();
+    }
+
+    pub(super) fn toggle_source_section(&mut self, title: &'static str, cx: &mut Context<Self>) {
+        let title = title.to_string();
+        if !self
+            .inspector_preferences
+            .collapsed_sections
+            .remove(&title)
+        {
+            self.inspector_preferences
+                .collapsed_sections
+                .insert(title);
+        }
+        self.inspector_preferences.save();
+        cx.notify();
+    }
+
     pub(super) fn prepare_workspace_navigation(
         &mut self,
         window: &mut Window,
@@ -417,7 +468,7 @@ impl PhotosApp {
         self.load_current_folder(cx);
     }
 
-    fn add_folder(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn add_folder(&mut self, cx: &mut Context<Self>) {
         if self.gallery_open() {
             self.close_viewer(cx);
         }

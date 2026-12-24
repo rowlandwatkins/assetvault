@@ -30,11 +30,7 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 - **Title bar** — on macOS the 51-point top bar carries the activity-bar toggle at the left, the app title, and the properties-pane toggle at the far right. Their 22-point glyphs retain 36×36-point hit targets. Double-clicking either toggle does not zoom the window; double-clicking empty title/text space does. Windows and Linux use their system title bar and place the activity toggle in the toolbar.
 - **Toolbar** — **Open** (⌘O) opens a folder, a `.pvlib` vault or a model record; **+ New**
   creates a new vault (⌘N) or folder (⇧⌘N).
-- **Left pane** — *Folders* and *Vaults* lists. Click a folder or unlocked vault
-  to show it in the grid; click a locked vault to unlock it. Close a row with
-  × (vault files are left on disk). Toggle the pane with the Image Browser icon
-  or **View → Toggle Sidebar** (⌥⌘S). Hiding/showing sources animates the panel
-  and resizes the grid continuously.
+- **Left pane** — a collapsible **Library** group with **All Items**, **Favorites**, and **Hidden** smart filters, plus a collapsible **Sources** group with *Folders* and *Vaults* lists. Section choices are remembered across launches. All Items clears search and People restrictions; Favorites uses the existing folder favorites and encrypted vault stars; Hidden shows only hidden items, even when Show hidden images is off. That setting separately controls whether hidden items appear in All Items or Favorites. A bottom **+ Add Folder** action picks an existing directory. Click a folder or unlocked vault to show it in the grid; click a locked vault to unlock it. Close a row with × (vault files are left on disk). Toggle the pane with the Image Browser icon or **View → Toggle Sidebar** (⌥⌘S). Hiding/showing sources animates the panel and resizes the grid continuously.
 - **Search and sort** share the main toolbar by default. They apply only to the current folder or unlocked vault.
 - **Grid** — virtualized thumbnails in a **responsive two-to-five-column grid**.
   Column count targets comfortable cards of roughly 140 px or more as the window,
@@ -417,7 +413,7 @@ Right-click an Image Browser folder or vault image card (or press **Shift+F10**)
 
 The command palette filters commands live as you type, including case-insensitive and fuzzy label matches. Use **↑/↓** to change the selection, **Enter** to run it, and **Esc** to close it. **Add Folder…** adds an existing directory to Sources; **Open Vault…** accepts an AssetVault `.pvlib` file. **Manage folders** lists current Sources with **Open** and **Remove** actions. Remove only detaches the folder from Sources—it never deletes files from disk.
 
-**Hide** removes an image from the current grid without deleting the original. Enable **Settings → Show hidden images** to display hidden cards and choose **Unhide** to restore one. Folder hides are remembered as canonical paths in `inspector.json`; vault hides are stored as encrypted concepts inside the `.pvlib`, with no plaintext filenames or hidden markers written to preferences.
+**Hide** removes an image from the current grid without deleting the original. Enable **Settings → Show hidden images** to display hidden cards and choose **Unhide** to restore one. The **Library → Hidden** row is a dedicated smart filter that shows only hidden items even when that setting is off. Folder hides are remembered as canonical paths in `inspector.json`; vault hides are stored as encrypted concepts inside the `.pvlib`, with no plaintext filenames or hidden markers written to preferences.
 
 ## Vaults
 

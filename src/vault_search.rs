@@ -1,8 +1,8 @@
 //! Session-only vault browsing. No filesystem, image decoder or vault reader is
 //! needed to sort or filter. A view offset is never a catalogue offset.
 use super::{
-    Context, Entity, InputEvent, InputState, Path, PhotosApp, Rc, SortKey, VaultItem, VaultSession,
-    Window, vault,
+    Context, Entity, InputEvent, InputState, Path, PhotosApp, Rc, SortKey, SourceFilter, VaultItem,
+    VaultSession, Window, vault,
 };
 use gpui_kit::AppContext;
 use std::collections::HashSet;
@@ -15,6 +15,7 @@ pub(super) struct VaultView {
     query: String,
     person: Option<HashSet<vault::ItemId>>,
     show_hidden: bool,
+    source_filter: SourceFilter,
     pub key: SortKey,
     pub asc: bool,
 }
@@ -28,6 +29,7 @@ impl VaultView {
             query: String::new(),
             person: None,
             show_hidden: false,
+            source_filter: SourceFilter::All,
             key: SortKey::Name,
             asc: true,
         };
@@ -64,6 +66,10 @@ impl VaultView {
         self.show_hidden = show;
         self.filter();
     }
+    pub fn set_source_filter(&mut self, filter: SourceFilter) {
+        self.source_filter = filter;
+        self.filter();
+    }
     fn sort(&mut self) {
         let mut order: Vec<_> = (0..self.all.len()).collect();
         order.sort_unstable_by(|&i, &j| {
@@ -95,7 +101,13 @@ impl VaultView {
                 .copied()
                 .filter(|&i| {
                     let item = &self.all[i];
-                    (self.show_hidden || !item.hidden)
+                    (match self.source_filter {
+                        SourceFilter::All => self.show_hidden || !item.hidden,
+                        SourceFilter::Favorites => {
+                            item.starred && (self.show_hidden || !item.hidden)
+                        }
+                        SourceFilter::Hidden => item.hidden,
+                    })
                         && (self.query.is_empty() || item.folded.contains(&self.query))
                         && self
                             .person
@@ -149,6 +161,19 @@ impl VaultView {
                 }
                 self.filter();
             }
+            Change::Favorite(id, starred) => {
+                if let Some(item) = Rc::make_mut(&mut self.all)
+                    .iter_mut()
+                    .find(|item| item.id == id)
+                {
+                    item.starred = starred;
+                }
+                self.filter();
+            }
+            Change::SourceFilter(filter) => {
+                self.source_filter = filter;
+                self.filter();
+            }
         }
         *selection = id.and_then(|id| self.position(id));
     }
@@ -161,6 +186,8 @@ pub(super) enum Change {
     Person(Option<HashSet<vault::ItemId>>),
     ShowHidden(bool),
     Hidden(vault::ItemId, bool),
+    Favorite(vault::ItemId, bool),
+    SourceFilter(SourceFilter),
 }
 
 impl PhotosApp {
@@ -183,7 +210,7 @@ impl PhotosApp {
         }
     }
     pub(super) fn change_vault_view(&mut self, change: Change, cx: &mut Context<Self>) {
-        if self.gallery_open() {
+        if self.gallery_open() && !matches!(&change, Change::Favorite(..)) {
             return;
         }
         let Some(session) = self
@@ -230,6 +257,7 @@ mod tests {
             size,
             mtime,
             added_at: mtime,
+            starred: false,
             hidden: false,
         }
     }
@@ -341,5 +369,29 @@ mod tests {
         assert_eq!(ids(&view), [2, 1, 3]);
         view.change(Change::Hidden([1; 16], true), &mut None);
         assert_eq!(ids(&view), [2, 3]);
+    }
+
+    #[test]
+    fn smart_filters_combine_favorites_hidden_and_search() {
+        let mut items = data();
+        items[0].hidden = true;
+        items[0].starred = true;
+        items[1].starred = true;
+        let mut view = VaultView::new(items);
+        assert_eq!(ids(&view), [2, 3]);
+        view.set_source_filter(SourceFilter::Favorites);
+        assert_eq!(ids(&view), [2]);
+        view.set_show_hidden(true);
+        assert_eq!(ids(&view), [2, 1]);
+        view.set_source_filter(SourceFilter::Hidden);
+        assert_eq!(ids(&view), [1]);
+        view.change(Change::Query("beach".into()), &mut None);
+        assert!(ids(&view).is_empty());
+        view.change(Change::Query(String::new()), &mut None);
+        view.set_source_filter(SourceFilter::All);
+        assert_eq!(ids(&view), [2, 1, 3]);
+        view.change(Change::Favorite([2; 16], false), &mut None);
+        view.set_source_filter(SourceFilter::Favorites);
+        assert_eq!(ids(&view), [1]);
     }
 }
