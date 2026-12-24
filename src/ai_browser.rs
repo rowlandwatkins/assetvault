@@ -294,10 +294,12 @@ impl PhotosApp {
         } else {
             self.toggle_sources(cx);
         }
+        self.rebuild_source_tree(cx);
     }
 
     pub(super) fn select_ai_browser(&mut self, cx: &mut Context<Self>) {
         self.active_section = Section::AiBrowser;
+        self.rebuild_source_tree(cx);
         self.ai_browser.show_downloads = false;
         self.hovered_name = None;
         if self.ai_browser.library.active {

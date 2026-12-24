@@ -307,6 +307,7 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) {
         self.source_filter = filter;
+        self.source_selection = source_tree::filter_tree_id(filter);
         self.search_query.clear();
         self.search_input
             .update(cx, |state, cx| state.set_value("", window, cx));
@@ -333,21 +334,7 @@ impl PhotosApp {
         }
         self.scroll_handle
             .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
-        cx.notify();
-    }
-
-    pub(super) fn toggle_source_section(&mut self, title: &'static str, cx: &mut Context<Self>) {
-        let title = title.to_string();
-        if !self
-            .inspector_preferences
-            .collapsed_sections
-            .remove(&title)
-        {
-            self.inspector_preferences
-                .collapsed_sections
-                .insert(title);
-        }
-        self.inspector_preferences.save();
+        self.rebuild_source_tree(cx);
         cx.notify();
     }
 
@@ -461,11 +448,14 @@ impl PhotosApp {
         };
         self.current_folder = Some(index);
         self.current_vault = None;
+        self.source_filter = SourceFilter::All;
+        self.source_selection = source_tree::folder_tree_id(index, &self.folders[index]);
         self.selected_vault_item = None;
         self.selected = None;
         self.meta_cache = None;
         self.meta_created = None;
         self.load_current_folder(cx);
+        self.rebuild_source_tree(cx);
     }
 
     pub(super) fn add_folder(&mut self, cx: &mut Context<Self>) {

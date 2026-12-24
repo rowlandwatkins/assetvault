@@ -17,6 +17,7 @@ mod people;
 mod panels;
 mod settings;
 mod shell;
+mod source_tree;
 mod tags;
 mod update;
 mod vault;
@@ -43,6 +44,7 @@ use gpui_kit::component::{
     scroll::{ScrollbarAxis, ScrollableElement as _},
     status_bar::StatusBar,
     tab::{Tab, TabBar},
+    tree::TreeEvent,
     notification::Notification, WindowExt as _,
     v_virtual_list, VirtualListScrollHandle,
 };
@@ -471,6 +473,8 @@ struct PhotosApp {
     sort_key: SortKey,
     sort_asc: bool,
     source_filter: SourceFilter,
+    source_tree: Entity<gpui_kit::component::tree::TreeState>,
+    source_selection: String,
     /// Cache of AI-generated detection results by path (lazy, computed on
     /// first sight of a grid cell).
     ai_cache: HashMap<PathBuf, bool>,
@@ -596,7 +600,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane groups Library (All Items, Favorites, Hidden) and Sources (folders and vaults) into persistent collapsible sections, with Add Folder at the bottom. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with left-justified Library and Sources headers and depth-indented children. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows and ←/→ to collapse or expand sections. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1657,6 +1661,15 @@ impl PhotosApp {
             }
         })
         .detach();
+        let source_tree = cx.new(|cx| gpui_kit::component::tree::TreeState::new(cx));
+        cx.subscribe(&source_tree, |this: &mut Self, _, event: &TreeEvent, cx| {
+            let (id, expanded) = match event {
+                TreeEvent::Expanded(id) => (id, true),
+                TreeEvent::Collapsed(id) => (id, false),
+            };
+            this.set_source_section_expanded(id, expanded, cx);
+        })
+        .detach();
         let mut app = Self {
             focus_handle: cx.focus_handle(),
             scroll_handle: VirtualListScrollHandle::new(),
@@ -1693,6 +1706,8 @@ impl PhotosApp {
             sort_key: SortKey::Name,
             sort_asc: true,
             source_filter: SourceFilter::All,
+            source_tree,
+            source_selection: source_tree::filter_tree_id(SourceFilter::All),
             ai_cache: HashMap::new(),
             hdr_cache: HashMap::new(),
             location_cache: HashMap::new(),
@@ -1768,6 +1783,7 @@ impl PhotosApp {
         if app.current_folder.is_some() {
             app.load_current_folder(cx);
         }
+        app.rebuild_source_tree(cx);
         app.sync_dock_badge();
         app
     }
@@ -2688,8 +2704,12 @@ impl PhotosApp {
     /// asks for its password instead.
     fn select_vault(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(slot) = self.vaults.get(index) else { return };
-        if slot.session.is_none() {
-            let path = slot.path.clone();
+        let path = slot.path.clone();
+        let session_is_none = slot.session.is_none();
+        self.source_filter = SourceFilter::All;
+        self.source_selection = source_tree::vault_tree_id(index, &path);
+        self.rebuild_source_tree(cx);
+        if session_is_none {
             self.vault_prompt = Some(VaultPrompt {
                 request: None,
                 path,
@@ -2701,6 +2721,7 @@ impl PhotosApp {
             return;
         }
         self.current_vault = Some(index);
+        self.change_vault_view(VaultChange::SourceFilter(SourceFilter::All), cx);
         if let Some(session) = &mut self.vaults[index].session {
             session.items.reset_person();
         }
@@ -3642,11 +3663,20 @@ impl PhotosApp {
         if was_current {
             self.load_current_folder(cx);
         }
+        self.source_filter = SourceFilter::All;
+        self.source_selection = self
+            .current_folder
+            .map(|index| source_tree::folder_tree_id(index, &self.folders[index]))
+            .unwrap_or_else(|| source_tree::filter_tree_id(SourceFilter::All));
+        self.rebuild_source_tree(cx);
         cx.notify();
     }
 
     fn select_folder(&mut self, index: usize, cx: &mut Context<Self>) {
-        if self.current_folder != Some(index) || self.current_vault.is_some() {
+        if self.current_folder != Some(index)
+            || self.current_vault.is_some()
+            || self.source_filter != SourceFilter::All
+        {
             self.vault_focus_pending = self.current_vault.is_some();
             self.current_vault = None;
             self.selected_vault_item = None;
@@ -3654,8 +3684,11 @@ impl PhotosApp {
             self.meta_cache = None;
             self.meta_created = None;
             self.current_folder = Some(index);
+            self.source_filter = SourceFilter::All;
+            self.source_selection = source_tree::folder_tree_id(index, &self.folders[index]);
             self.load_current_folder(cx);
             self.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
+            self.rebuild_source_tree(cx);
             cx.notify();
         }
     }
@@ -4091,299 +4124,28 @@ impl PhotosApp {
         #[cfg(not(target_os = "macos"))]
         let top_bar = top_bar
             .children((!vault_mode).then(|| self.metadata_toggle(layout.inspector, cx)));
-        // ── Left panel: Folder list ──
-        let mut folder_items: Vec<gpui_kit::AnyElement> = if vault_mode {
-            Vec::new()
-        } else {
-            self.folders
-            .iter()
-            .enumerate()
-            .map(|(i, folder)| {
-                let name = folder
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or(folder.to_string_lossy().as_ref())
-                    .to_string();
-                let is_current = self.current_folder == Some(i);
-
-                h_flex()
-                    .id(("folder", i))
-                    .group("folder-row")
-                    .relative()
-                    .w_full()
-                    .items_center()
-                    .gap_1()
-                    .px_2()
-                    .py(px(6.))
-                    .rounded(px(6.))
-                    .cursor_pointer()
-                    .child(Icon::new(IconName::FolderOpen).with_size(px(14.)))
-                    .bg(if is_current { cx.theme().secondary } else { cx.theme().transparent })
-                    .children(is_current.then(|| {
-                        div()
-                            .absolute()
-                            .left_0()
-                            .top(px(3.))
-                            .bottom(px(3.))
-                            .w(px(2.))
-                            .rounded(px(1.))
-                            .bg(cx.theme().blue)
-                            .into_any_element()
-                    }))
-                    .child(
-                        Label::new(name)
-                            .flex_1()
-                            .min_w_0()
-                            .text_sm()
-                            .text_ellipsis()
-                            .font_weight(if is_current {
-                                gpui_kit::FontWeight::BOLD
-                            } else {
-                                gpui_kit::FontWeight::NORMAL
-                            }),
-                    )
-                    .child(
-                        div()
-                            .flex_shrink_0()
-                            .opacity(0.0)
-                            .group_hover("folder-row", |style| style.opacity(1.0))
-                            .child(
-                                Button::new(("folder-close", i))
-                                    .ghost()
-                                    .xsmall()
-                                    .icon(Icon::new(IconName::Close))
-                                    .tooltip("Remove folder")
-                                    .on_click(cx.listener(move |app, _, _, cx| {
-                                        cx.stop_propagation();
-                                        app.remove_folder(i, cx);
-                                    })),
-                            ),
-                    )
-                    .on_click(cx.listener(move |app, _, _, cx| app.select_folder(i, cx)))
-                    .into_any_element()
-            })
-            .collect()
-        };
-
-        // Vaults section: unlocked encrypted libraries.
-        if !self.vaults.is_empty() {
-            if !vault_mode {
-                folder_items.push(
-                    div()
-                        .w_full()
-                        .px_2()
-                        .pt_3()
-                        .pb_1()
-                        .child(
-                            Label::new("Vaults")
-                                .text_xs()
-                                .text_color(cx.theme().muted_foreground)
-                                .font_weight(gpui_kit::FontWeight::SEMIBOLD),
-                        )
-                        .into_any_element(),
-                );
-            }
-            for (i, vault) in self.vaults.iter().enumerate() {
-                let is_current = self.current_vault == Some(i);
-                folder_items.push(
-                    h_flex()
-                        .id(("vault", i))
-                        .group("vault-row")
-                        .relative()
-                        .w_full()
-                        .items_center()
-                        .gap_1()
-                        .px_2()
-                        .py(px(6.))
-                        .rounded(px(6.))
-                        .cursor_pointer()
-                        .bg(if is_current {
-                            cx.theme().secondary
-                        } else {
-                            cx.theme().transparent
-                        })
-                        .children(is_current.then(|| {
-                            div()
-                                .absolute()
-                                .left_0()
-                                .top(px(3.))
-                                .bottom(px(3.))
-                                .w(px(2.))
-                                .rounded(px(1.))
-                                .bg(cx.theme().blue)
-                                .into_any_element()
-                        }))
-                        .child(lock_icon(
-                            vault.session.is_some(),
-                            if vault.session.is_some() {
-                                cx.theme().muted_foreground
-                            } else {
-                                cx.theme().secondary_foreground
-                            },
-                        ))
-                        .child(
-                            Label::new(vault.name.clone())
-                                .flex_1()
-                                .min_w_0()
-                                .text_sm()
-                                .text_ellipsis()
-                                .font_weight(if is_current {
-                                    gpui_kit::FontWeight::BOLD
-                                } else {
-                                    gpui_kit::FontWeight::NORMAL
-                                }),
-                        )
-                        .child(
-                            div()
-                                .flex_shrink_0()
-                                .opacity(0.0)
-                                .group_hover("vault-row", |style| style.opacity(1.0))
-                                .child(
-                                    Button::new(("vault-close", i))
-                                        .ghost()
-                                        .xsmall()
-                                        .icon(Icon::new(IconName::Close))
-                                        .tooltip("Close vault")
-                                        .on_click(cx.listener(move |app, _, window, cx| {
-                                            cx.stop_propagation();
-                                            app.close_vault(i, window, cx);
-                                        })),
-                                ),
-                        )
-                        .on_click(cx.listener(move |app, _, _, cx| app.select_vault(i, cx)))
-                        .into_any_element(),
-                );
-            }
-        }
-
-        let section_header = |title: &'static str| {
-            let collapsed = self
-                .inspector_preferences
-                .collapsed_sections
-                .contains(title);
-            Button::new(format!("source-section-{title}"))
-                .ghost()
-                .xsmall()
-                .w_full()
-                .icon(
-                    Icon::new(if collapsed {
-                        IconName::ChevronRight
-                    } else {
-                        IconName::ChevronDown
-                    })
-                    .with_size(px(12.)),
-                )
-                .label(title)
-                .tooltip(if collapsed { "Expand section" } else { "Collapse section" })
-                .aria_expanded(!collapsed)
-                .on_click(cx.listener(move |app, _, _, cx| {
-                    app.toggle_source_section(title, cx)
-                }))
-                .into_any_element()
-        };
-        let filter_row = |filter: SourceFilter, label: &'static str, icon: gpui_kit::assets::IconName| {
-            let selected = self.source_filter == filter;
-            Button::new(format!("source-filter-{label}"))
-                .ghost()
-                .xsmall()
-                .w_full()
-                .icon(Icon::new(icon).with_size(px(14.)))
-                .label(label)
-                .bg(if selected {
-                    cx.theme().secondary
-                } else {
-                    cx.theme().transparent
-                })
-                .font_weight(if selected {
-                    gpui_kit::FontWeight::BOLD
-                } else {
-                    gpui_kit::FontWeight::NORMAL
-                })
-                .aria_selected(selected)
-                .on_click(cx.listener(move |app, _, window, cx| {
-                    app.select_source_filter(filter, window, cx)
-                }))
-                .into_any_element()
-        };
-        let library_collapsed = self
-            .inspector_preferences
-            .collapsed_sections
-            .contains("LIBRARY");
-        let sources_collapsed = self
-            .inspector_preferences
-            .collapsed_sections
-            .contains("SOURCES");
+        // ── Left panel: GPUI-kit Tree navigation ──
+        let tree_app = cx.entity().downgrade();
         let left_panel = v_flex()
             .w(px(layout.source_width))
             .flex_shrink_0()
             .h_full()
-            .child(section_header("LIBRARY"))
-            .children((!library_collapsed).then(|| {
-                v_flex()
-                    .w_full()
-                    .px_2()
-                    .py_1()
-                    .gap_1()
-                    .child(filter_row(SourceFilter::All, "All Items", gpui_kit::assets::IconName::Images))
-                    .child(filter_row(SourceFilter::Favorites, "Favorites", gpui_kit::assets::IconName::Heart))
-                    .child(filter_row(SourceFilter::Hidden, "Hidden", gpui_kit::assets::IconName::EyeOff))
-                    .into_any_element()
-            }))
-            .child(section_header("SOURCES"))
-            .children((!sources_collapsed).then(|| {
-                v_flex()
+            .child(
+                div()
                     .flex_1()
                     .min_h_0()
-                    .child(
-                        div()
-                            .p_2()
-                            .border_b_1()
-                            .border_color(cx.theme().border)
-                            .child(
-                                Label::new(if vault_mode { "Vaults" } else { "Folders" })
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .font_weight(gpui_kit::FontWeight::SEMIBOLD),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_h_0()
-                            .overflow_hidden()
-                            .child(
-                                if (vault_mode && self.vaults.is_empty())
-                                    || (!vault_mode && self.folders.is_empty() && self.vaults.is_empty())
-                                {
-                                    v_flex()
-                                        .p_2()
-                                        .gap_2()
-                                        .child(
-                                            div()
-                                                .text_xs()
-                                                .text_color(cx.theme().muted_foreground)
-                                                .child(if vault_mode {
-                                                    "No vaults yet."
-                                                } else {
-                                                    "No folders or vaults yet."
-                                                }),
-                                        )
-                                        .child(
-                                            Button::new("sidebar-open")
-                                                .outline()
-                                                .xsmall()
-                                                .label("Open…")
-                                                .on_click(cx.listener(|app, _, _, cx| app.open(cx))),
-                                        )
-                                        .into_any_element()
-                                } else {
-                                    v_flex().w_full().px_2().py_1().gap_1().children(folder_items).into_any_element()
-                                },
-                            ),
-                    )
-                    .into_any_element()
-            }))
-            .children(sources_collapsed.then(|| div().flex_1().into_any_element()))
+                    .child(gpui_kit::component::tree::tree(
+                        &self.source_tree,
+                        move |ix, entry, selected, window, cx| {
+                            match tree_app.update(cx, |app, cx| {
+                                app.render_source_tree_row(ix, entry, selected, window, cx)
+                            }) {
+                                Ok(row) => row,
+                                Err(_) => gpui_kit::component::list::ListItem::new(ix),
+                            }
+                        },
+                    )),
+            )
             .child(
                 div()
                     .border_t_1()

@@ -246,6 +246,7 @@ impl PhotosApp {
         }
         self.stop_video();
         self.active_section = ai_browser::Section::People;
+        self.rebuild_source_tree(cx);
         self.hovered_name = None;
         self.people.loaded_folder = None;
         self.people.loaded_vault = None;

@@ -77,6 +77,9 @@ impl PhotosApp {
             .and_then(|(i, item)| after_removal(i, index).map(|i| (i, item)));
         self.vaults.remove(index);
         save_vault_paths(&self.vaults);
+        self.source_filter = SourceFilter::All;
+        self.source_selection = source_tree::filter_tree_id(SourceFilter::All);
+        self.rebuild_source_tree(cx);
         cx.notify();
     }
 }
