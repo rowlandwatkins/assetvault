@@ -73,6 +73,12 @@ for development releases lives outside the repository at
 **v0.5.5** is the current release: it adds grouped and animated Library/Sources navigation, numbered Activity shortcuts, card-only commands and encrypted hidden-image controls, editable captions/keywords, manual missing-person and People inspectors, Activity/properties refinements, dependency updates, and a fully refreshed guide. It retains the v0.5.3 recovery safeguards and the v0.5.4 model pins and v2 updater routes, so compatible v0.5.4 installations can use a core update when their installed model hashes match. Native acceptance and documented distribution/legal evidence limitations remain explicit in the [release notes](update-release-note.md).
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.5
 
+| Platform | Core archive (v0.5.5) | Full archive (v0.5.5) |
+|---|---:|---:|
+| macOS arm64 | 66.8 MB | 590.1 MB |
+| Windows x86-64 | 42.8 MB | 565.5 MB |
+| Linux x86-64 | 45.7 MB | 568.4 MB |
+
 **v0.5.4** was the previous release: it retained the v0.5.3 recovery safeguards and added the reproducible canonical SigLIP export, deterministic playback/source packages, refreshed guide/media provenance and notices, and AppImage removal:
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4
 
