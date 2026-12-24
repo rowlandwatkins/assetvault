@@ -40,12 +40,27 @@
     "cycles_samples": 32
   },
   "application_capture": {
+    "capture_date": "2026-12-24",
     "platform": "macOS arm64",
-    "source_head": "f2f051b3f3829e5aeaf0222649f8f6597b61d733b6b46fa417170df78acd1f29",
-    "ai_search_debug_mock_diff_sha256": "68087dd449ec9a6fa34246d5297edb555d56ab3b81d89bd50019cb0cbfe87f3b",
-    "debug_app_binary_sha256": "724c2b1e4e1ad4648829ee047fe82901f0ca5eb92233978f4022f8a8a29a3141",
-    "driver": "GPUI_KIT_DRIVER=stdin; offscreen 2400x1600 PNG at scale 2.0",
+    "source_head": "a38b8533b03267c905cfb4a68944607bac19de57fa979ef272586498ec9a9b4c",
+    "source_main_rs_sha256": "49d3259f81452c6dad78aa833025e4d44a81a76b5ef38c53bd20e8b38ff7b954",
+    "restored_exact_source_binary_sha256": "edc8ce0bfcf59d4108be3dc7fc70578ca7cdba982ddffc410384091c3b7c871b",
+    "refreshed_guide_binary_sha256": "4f52b37c063f3545b1b7321b23574260bc56b9e0fc8bea0a5292dba7beb8f9cc",
+    "binary_hash_scope": "Hashes of the exact-source binary restored after the About capture and the subsequent refreshed-guide build; the preceding exact-source binary was not hashed before the temporary About build. Both builds passed strict codesign.",
+    "driver": "GPUI_KIT_DRIVER=stdin; offscreen 2400x1602 PNG at scale 2.0, cropped to 2400x1600 during JPEG conversion",
     "mock_root": "http://127.0.0.1:8765",
-    "release_build_behavior": "The loopback mock is compiled only with debug_assertions; release host and HTTPS allowlists are unchanged."
+    "release_build_behavior": "The loopback mock is compiled only with debug_assertions; release host and HTTPS allowlists are unchanged.",
+    "about_capture_only": {
+      "keybinding": "alt-cmd-b",
+      "diff_file": "about-capture-only.diff",
+      "diff_sha256": "f8d681c30250542262f8958dd79d538d7acde495af55b787a6985bf0c60f5843",
+      "temporary_main_rs_sha256": "523ee1b0798e8a83ade3c54dfa7daf9ae394f644b69692602663b81ab408a171",
+      "temporary_binary_sha256": "8a1fec57fcf7ae619f87174ceaa4cadd9ad0201b7a21e04ccc5f126799a6da9c",
+      "restored_main_rs_sha256": "49d3259f81452c6dad78aa833025e4d44a81a76b5ef38c53bd20e8b38ff7b954",
+      "restored_binary_sha256": "edc8ce0bfcf59d4108be3dc7fc70578ca7cdba982ddffc410384091c3b7c871b",
+      "restored_strict_codesign_passed": true,
+      "note": "The two-line temporary binding only made the native-menu About action reachable through the offscreen driver. It is not retained in the project."
+    },
+    "guide_image_limitation": "Frame 13 shows the in-app Guide with thumbnails from the preceding guide-image iteration; no self-referential fixed point is claimed."
   }
 }

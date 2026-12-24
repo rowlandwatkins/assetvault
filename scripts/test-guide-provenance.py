@@ -44,12 +44,15 @@ class GuideProvenanceTests(unittest.TestCase):
             self.assertEqual(list(INVENTORY.jpeg_size(data)), record['dimensions'], path)
             self.assertEqual(record['dimensions'], [900, 600], path)
 
-    def test_new_capture_hashes_match_the_inventory(self):
+    def test_capture_hashes_match_the_complete_inventory(self):
         inventory = {record['file']: record['sha256'] for record in load('guide-inventory.json')['files']}
         captures = load('capture-manifest.json')['captures']
-        self.assertEqual(len(captures), 10)
+        self.assertEqual(len(captures), 26)
+        self.assertEqual({record['file'] for record in captures}, set(inventory))
         for record in captures:
             self.assertEqual(inventory[record['file']], record['jpeg_sha256'], record['file'])
+            self.assertIn(record['capture_dimensions'], ([2400, 1600], [2400, 1602]))
+            self.assertRegex(record['capture_png_sha256'], r'^[0-9a-f]{64}$')
 
     def test_mock_catalogue_is_fictional_loopback_and_complete(self):
         catalogue = load('mock-catalogue.json')

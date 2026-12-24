@@ -1,8 +1,10 @@
-AssetVault synthetic guide capture commands (2026-12-22)
-=========================================================
-Coordinates are logical 1200x800 GPUI driver coordinates. Verify framing after
-any UI change. Use a debug build only; never point the mock variable at a
-non-loopback host. Do not start the media downloader.
+AssetVault synthetic guide capture commands
+============================================
+The first sections are the historical 2026-12-22 sequences. The appendix records
+the targeted 2026-12-24 refresh captures. Coordinates are logical 1200x800 GPUI
+driver coordinates. Verify framing after any UI change. Use a debug build only;
+never point the mock variable at a non-loopback host. Do not start the media
+downloader or click Check for Updates.
 
 Loopback fixture
 ----------------
@@ -105,7 +107,57 @@ printf '%s\n' 'wait 4000' 'click label:People' 'wait 3500' \
       XDG_DATA_HOME="$SCRATCH/Library/Application Support" \
       GPUI_KIT_DRIVER=stdin "$APP"
 
-Final conversion
-----------------
+Historical final conversion (2026-12-22)
+----------------------------------------
 Copy the ten final PNGs to the names in build-capture-manifest.py, then run:
 python3 build-capture-manifest.py --png-dir /tmp --repo /path/to/assetvault
+
+2026-12-24 refresh appendix
+---------------------------
+The current build script maps all 26 PNG names. The exact source PNG hashes are
+pinned in capture-manifest.json. Individual driver logs were not retained for
+every frame in the interrupted refresh; the targeted sequences below are the
+ones explicitly rerun and verified after that interruption.
+
+APP=$HOME/development/assetvault/target/AssetVault.app/Contents/MacOS/assetvault
+SCRATCH=/tmp/av-guide-refresh
+COMMON_ENV=(HOME="$SCRATCH" XDG_CONFIG_HOME="$SCRATCH/.config"
+  XDG_CACHE_HOME="$SCRATCH/Library/Caches"
+  XDG_DATA_HOME="$SCRATCH/Library/Application Support" GPUI_KIT_DRIVER=stdin)
+
+New menu, with the previous search cleared (no menu item clicked):
+printf '%s\n' 'wait 4000' 'key cmd-f' 'wait 300' 'key cmd-a' 'key backspace' \
+  'wait 600' 'key escape' 'wait 300' 'click label:New' 'wait 600' \
+  'find label:"New Vault…"' \
+  "screenshot $SCRATCH/shots/08-new-menu.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+Settings -> Image Browser -> Updates (scroll only; never click Check for Updates):
+printf '%s\n' 'wait 4000' 'click label:Settings' 'wait 1000' \
+  'scroll 600 420 0 -5000 pixel' 'wait 1000' \
+  'find label:"Check for Updates"' 'move 600 30' 'wait 300' \
+  "screenshot $SCRATCH/shots/26-settings-updates.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+
+About required the recorded temporary alt-cmd-b capture-only diff because the
+native Mac menu is outside offscreen driver input. Apply about-capture-only.diff,
+run ./build-app.sh, then:
+printf '%s\n' 'wait 4000' 'key alt-cmd-b' 'wait 1200' 'move 600 30' \
+  'wait 300' "screenshot $SCRATCH/shots/12-about.png" 'quit' \
+  | env "${COMMON_ENV[@]}" "$APP"
+Immediately restore the original src/main.rs, rerun ./build-app.sh, and verify:
+codesign --verify --deep --strict target/AssetVault.app
+The non-interactive about-card ID is not exposed by the driver's find command;
+verify the visible dialog in the PNG instead. Never retain the temporary binding.
+
+The selected People and Activity frames were the later validated attempts:
+cp /tmp/av-guide-people/shots/20-people-final.png "$SCRATCH/shots/20-people.png"
+cp /tmp/av-guide-activity/shots/21-people-overlay.png "$SCRATCH/shots/21-people-overlay.png"
+cp /tmp/av-guide-activity/shots/25-activity-local-tasks.png "$SCRATCH/shots/25-activity-local-tasks.png"
+The earlier empty Activity attempt was rejected. People uses only the approved
+four synthetic images documented in people-guide-manifest.json.
+
+Final conversion and inventory:
+python3 build-capture-manifest.py --png-dir "$SCRATCH/shots" --repo /path/to/assetvault
+python3 build-guide-inventory.py
+python3 /path/to/assetvault/scripts/test-guide-provenance.py

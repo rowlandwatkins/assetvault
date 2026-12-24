@@ -2,24 +2,31 @@
 
 ## Scope and status
 
-All 26 guide JPEGs were reviewed on 2026-12-22 and are hash-pinned in
-`guide-inventory.json`. The ten captures `15-ai-models.jpg` through
-`24-ai-user-viewer.jpg` were replaced with:
+All 26 guide JPEGs were refreshed from macOS GPUI captures on 2026-12-24 and
+are hash-pinned in `guide-inventory.json`. Every source PNG hash and the JPEG
+conversion are recorded in `capture-manifest.json`. The captures use:
 
 - original synthetic people rendered locally with MPFB2/MakeHuman;
 - original deterministic space artwork drawn with NumPy and Pillow;
+- the recovered original PIL-drawn Examples and synthetic vaults;
 - fictional model names, creators, prompts, tags, IDs, and download forms; and
 - a debug-only, explicit loopback Civitai fixture.
 
-The other 16 captures use the recovered original PIL-drawn Examples and a
-synthetic vault. Their original PNGs were not retained, so the inventory
-honestly labels them as earlier GPUI captures and pins the current JPEG bytes;
-`examples-manifest.json` records exact regeneration of all 20 source files.
-No old Civitai capture was used as an input. No real Civitai artwork,
-username, metadata, or face photograph is intentionally included. Loopback
-URLs visible in image details are intentional evidence that the capture used
-the fictional fixture. This package is provenance evidence, **not legal
-clearance**.
+The driver produced 2400×1602 PNGs. Conversion removes the two extra bottom
+pixels, resizes the top-left 2400×1600 image to 900×600 with Lanczos, and writes
+quality-90 optimized JPEGs. No old Civitai capture was used as an input. No real
+Civitai artwork, username, metadata, or face photograph is intentionally
+included. Loopback URLs visible in image details are intentional evidence that
+the capture used the fictional fixture.
+
+The About action is only in the native Mac menu, which the offscreen driver
+cannot click. Its capture therefore used a two-line temporary `⌥⌘B` binding;
+`about-capture-only.diff` and `source-inputs.json` record the exact diff and
+binary hashes. The binding was removed, the original `src/main.rs` hash was
+restored, and the exact-source app was rebuilt with strict codesign passing.
+Frame 13 shows the in-app Guide with thumbnails from the preceding image
+iteration; no self-referential fixed point is claimed. This package is
+provenance evidence, **not legal clearance**.
 
 ## Contents
 
@@ -41,9 +48,10 @@ clearance**.
 | `generate-mock-catalogue.py` | Fixture generator and optional Pillow-dependent server |
 | `serve-mock-catalogue.py` | Dependency-free server for the pre-generated JSON and media |
 | `build-people-guide.py` | Reproduces the four People images and manifest byte-for-byte |
-| `capture-commands.txt` | Scratch-HOME setup and exact GPUI driver sequences |
-| `build-capture-manifest.py` | Reproduces the 900×600 JPEG conversion and hashes |
-| `capture-manifest.json` | PNG/JPEG dimensions, byte counts, and SHA-256 hashes |
+| `capture-commands.txt` | Scratch-HOME setup and GPUI driver sequences, including the 2026-12-24 targeted recaptures |
+| `build-capture-manifest.py` | Reproduces all 26 900×600 JPEG conversions and hashes |
+| `capture-manifest.json` | All 26 PNG/JPEG dimensions, byte counts, and SHA-256 hashes |
+| `about-capture-only.diff` | Removed two-line About keybinding used only for the offscreen capture |
 | `source-inputs.json` | Exact application, tool, release-asset, and licence-input pins |
 | `license-evidence/` | MPFB/MakeHuman terms, official Aileron CC0 evidence and font files, and Pillow's licence |
 | `face-validation.txt` | Real YuNet/SFace test output for all eight final portraits |
@@ -143,9 +151,11 @@ The exact scripts retain their original `/tmp/av-mpfb` and
    `XDG_DATA_HOME`. Follow `capture-commands.txt`; never use a real home
    directory or start the downloader.
 7. Run `build-people-guide.py`, `build-capture-manifest.py`, and
-   `build-guide-inventory.py` to verify the derivative, JPEG, and full-guide
-   outputs. The capture manifest records the exact debug application binary
-   and mock-support diff hashes.
+   `build-guide-inventory.py` to verify the derivative, all 26 JPEGs, and the
+   full-guide outputs. The capture manifest records every source PNG hash;
+   `source-inputs.json` records the application and temporary About-capture
+   evidence. Async rendering means a repeated driver session is not promised
+   to produce byte-identical PNGs.
 
 Natural Earth is separate from these guide images. Its pinned GeoJSON,
 terms evidence, generator, and byte-identical regeneration test are in
@@ -153,8 +163,8 @@ terms evidence, generator, and byte-identical regeneration test are in
 
 Offline checks: `python3 scripts/test-guide-provenance.py` (7 tests) and
 `python3 scripts/test-build-land-data.py` (1 test). The former pins all 26
-JPEGs, all 34 mock images and loopback URLs, all 20 examples, and the original
-vocabulary without requiring Pillow.
+JPEGs and capture records, all 34 mock images and loopback URLs, all 20
+examples, and the original vocabulary without requiring Pillow.
 
 ## Replacement semantic vocabulary
 
@@ -186,5 +196,5 @@ right:
 - Natural Earth regeneration is now exact, but third-party contributor notices
   on its retained terms page still belong in distribution review.
 
-Accordingly, the v0.5.4 release tag remains blocked until the remaining
-model/dataset and distribution gates are signed off.
+These model/dataset and distribution evidence limitations remain independent
+review items; refreshing the guide images does not clear them.

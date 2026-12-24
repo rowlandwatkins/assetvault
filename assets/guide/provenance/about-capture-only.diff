@@ -1,0 +1,13 @@
+diff --git a/src/main.rs b/src/main.rs
+index 3e4401e..9566981 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -290,6 +290,8 @@ fn main() {
+         cx.bind_keys([
+             #[cfg(target_os = "macos")]
+             KeyBinding::new("cmd-q", Quit, None),
++            #[cfg(target_os = "macos")]
++            KeyBinding::new("alt-cmd-b", About, None),
+             #[cfg(not(target_os = "macos"))]
+             KeyBinding::new("alt-f4", Quit, None),
+             KeyBinding::new("escape", CloseViewer, None),

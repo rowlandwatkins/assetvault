@@ -1,119 +1,403 @@
 {
   "captures": [
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "01-overview.png",
+      "capture_png_sha256": "6bb929b210ce894601b28cde495fc39d078d7f2db762e9982a11b4bfe8f8267b",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/01-overview.jpg",
+      "jpeg_bytes": 82216,
+      "jpeg_sha256": "192b2b48089e451cb0c4d48d9599ff5795cb4061fa5cb9fd9734ceb755626375"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "02-sort.png",
+      "capture_png_sha256": "c1b20afd46a98d1b1982df9134cb2f63fcb98a405b7b6ea104f8b850cdbbb33d",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/02-sort.jpg",
+      "jpeg_bytes": 84742,
+      "jpeg_sha256": "1cac4a4e9527131d9fc2412bd5c033e93d6b4a931fd8b28e24eeb3888b8af504"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "03-search.png",
+      "capture_png_sha256": "11cef6eb50530d8b238f345bb18167d74a6962380502ea9b8081977a36cc538c",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/03-search.jpg",
+      "jpeg_bytes": 41389,
+      "jpeg_sha256": "7a332c8a23f3d6f0e5524786c3ff5211fdcdd0016ead3fa216f8b7a8da2dc98e"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "04-viewer.png",
+      "capture_png_sha256": "51e31f30b92078ac6ed367e0aafeb02ade10d22858ef7c9b368bc6dd22496596",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/04-viewer.jpg",
+      "jpeg_bytes": 61452,
+      "jpeg_sha256": "6a357103f621d241ab9412d2cc3e534c1ae9628601dd74ef833177b1da547954"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "05-3d-viewer.png",
+      "capture_png_sha256": "e6588e3d572a5487b294e9b5ab14c80b8795f1549f5089897708bed82110043c",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/05-3d-viewer.jpg",
+      "jpeg_bytes": 22427,
+      "jpeg_sha256": "ad1986ec5d99edcb061edbf5b7029e0f6becb366d4038a12ec5f6cb1e05ea414"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "06-exif.png",
+      "capture_png_sha256": "f58f81b52df1d5065c8a85c25e2de4a6ca58fd2ecbd3c7d3c1df981b3964a062",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/06-exif.jpg",
+      "jpeg_bytes": 47091,
+      "jpeg_sha256": "702a7a97c3d82c4181af5a19e5ffc3bee51de217d896d4c5b64b0a6c4b613714"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "07-map-overlay.png",
+      "capture_png_sha256": "02633531bc1607fe50cf05c3d4ee8cf0633847d010def17abc130e750a718deb",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/07-map-overlay.jpg",
+      "jpeg_bytes": 29401,
+      "jpeg_sha256": "69574926800cf79253490011944cb37033d3a6cfe07d54d03aa6ab77fd03a6d8"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "08-new-menu.png",
+      "capture_png_sha256": "c608d4521bade989c8c4d0fc4a380176b9463a7342781e68750227354087c088",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/08-new-menu.jpg",
+      "jpeg_bytes": 83226,
+      "jpeg_sha256": "8f4d2aa3496580e4b36287366496adf3c02cb43a40355d4dbd19630cbe88c5cd"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "09-vault-unlock.png",
+      "capture_png_sha256": "fc779467636f0e4f27674a399a9010e1f6427232ef2fb2f73616e9357f484899",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/09-vault-unlock.jpg",
+      "jpeg_bytes": 28887,
+      "jpeg_sha256": "ea1a06523caa2aca6171ca353e96c0be273827360b41ef762ea5ba56c80d04a0"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "10-vault-grid.png",
+      "capture_png_sha256": "6e72b5672acd1d8749e5b52c644325d2377e09523de7ac2b50da302ccbf13242",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/10-vault-grid.jpg",
+      "jpeg_bytes": 61696,
+      "jpeg_sha256": "41dd9786e3ed0bed20405a41e1fb8992d72fc7130ed4e4d9de1c67105e07ca2d"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "11-vault-viewer.png",
+      "capture_png_sha256": "1a7c9dfe5a7751a0203ebc35f3ebcef70fbfe9a19988c5c0df20b751efd2b72a",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/11-vault-viewer.jpg",
+      "jpeg_bytes": 54105,
+      "jpeg_sha256": "19a261c5ac4db00661605762cf5ed80cf687537ce489cd836a61da84345a055c"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "12-about.png",
+      "capture_png_sha256": "be66e3d60ca315964de679e0571c683808c72b4292320f688dce2ca059592790",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/12-about.jpg",
+      "jpeg_bytes": 43926,
+      "jpeg_sha256": "b50b600055c5192dfdbaaee0b9a9eba2273ff88a114f601ac60251a615a428c4"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "13-user-guide.png",
+      "capture_png_sha256": "b1257a307803ffcc212091a12296e301525a59eab906c530ba7b627b99e6ef4f",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/13-user-guide.jpg",
+      "jpeg_bytes": 115989,
+      "jpeg_sha256": "c836bb87e03e42da9d1a1ba102f425900f38f3808e2b4badba3d0c693e3fced4"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "14-dark-mode.png",
+      "capture_png_sha256": "d6c1cfef450443c222bda6eba993184dc682926fcbdba061b82e3b9e4bb4aabb",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/14-dark-mode.jpg",
+      "jpeg_bytes": 73345,
+      "jpeg_sha256": "8e91e40ce0ee488fc02cb963f9317fb0b4b5283afab9ddf8642d4f34c87c5001"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "15-ai-models.png",
-      "capture_png_sha256": "0734727cc25a1a81d87dd08be167104ec4fd441f07249975e1985704522c0959",
+      "capture_png_sha256": "2208f6a7fb2ad13b32f51f46f1a2f21534112711790d1ccb9e1547ee87d87c2d",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/15-ai-models.jpg",
-      "jpeg_bytes": 93081,
-      "jpeg_sha256": "33a8aae740241755d1003cc2e79d3da112c6a0614540fcbcb3d05140070a81a6"
+      "jpeg_bytes": 80931,
+      "jpeg_sha256": "c6d44a2a171b58f593b9e75b84087976f4f1f4a129274cb177806129934ae13e"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "16-ai-filters.png",
-      "capture_png_sha256": "53f9684220a311dd272e6e1dcba7c06aeaed1c935a274f4d31b8971f5e8894b7",
+      "capture_png_sha256": "4280004bf0aae9cb1ea21111607157292bd23d831caaabb864f8d148709d4acb",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/16-ai-filters.jpg",
-      "jpeg_bytes": 58178,
-      "jpeg_sha256": "76acd08c04223330cd0bfeb379fd115aed40188681d5c3838e895b123d9fb701"
+      "jpeg_bytes": 54035,
+      "jpeg_sha256": "2904a43ebc6ded924a98dadcfe7e14e188a916354090020038a487ee408211b5"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "17-ai-details.png",
-      "capture_png_sha256": "e4128c18349d8cdf4a1646cd1b28419bf38751e97667cf1fcf291b3e52b7096c",
+      "capture_png_sha256": "12eab3cc74d56059bda8e2e8a2e007333ddc70359a87ab9cdec53fa42d51e849",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/17-ai-details.jpg",
-      "jpeg_bytes": 57640,
-      "jpeg_sha256": "38b718d202db3b714d6af4fd20a77c3aaa6a879e9750a2ad46a4bc69201e3b16"
+      "jpeg_bytes": 61461,
+      "jpeg_sha256": "884835f1411f61073d978a3f78a8547e96473189172beafeeab9325724affd22"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "18-ai-settings.png",
-      "capture_png_sha256": "0e2c4aad5bb1584f53d5eff34cb2d4551414e107fdd1b2aaa4a78656f255d315",
+      "capture_png_sha256": "179e2bfc693133385a7b78875d14667318d7e364320a8f13ad05acb4ca912694",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/18-ai-settings.jpg",
-      "jpeg_bytes": 57950,
-      "jpeg_sha256": "0dae8723b684749a40d03f1f65f4e7826b2ff40e08c150f7377ded8854ee2a0b"
+      "jpeg_bytes": 64868,
+      "jpeg_sha256": "c7837aa23a7c1dfa6c64bec804ba45f14bb8570f57e8f1556a0b1f047086a002"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "19-ai-downloads.png",
-      "capture_png_sha256": "58589240e6d3691759bc9193fe9ed8ffff99c67af49ad1e63485467b6b1b895e",
+      "capture_png_sha256": "db1b56ed14b0615c83b167ddb62ed2e73906e63c3168ccfe724cfc6f3731bd49",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/19-ai-downloads.jpg",
-      "jpeg_bytes": 50292,
-      "jpeg_sha256": "c450baeb3b52e63a1614d72b0e31a4a8151896bef1e96bc2be350a22a758ba09"
+      "jpeg_bytes": 54470,
+      "jpeg_sha256": "e410e66ffd7652764f8e1424502748043e3d9a7391631ecfc6b41e6463864d05"
     },
     {
-      "capture_png": "20-people-final.png",
-      "capture_png_sha256": "1606d1dd5d68cc93f8da0b2ed7d8f3b49d0712ba1e332a3034bc5cf97bbe9120",
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "20-people.png",
+      "capture_png_sha256": "90652e09ddd334ed1052fd52e5ebef204c703bcaabbfc0abc8ec546b75992f64",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/20-people.jpg",
-      "jpeg_bytes": 32526,
-      "jpeg_sha256": "45685c52ca5e6b87658ea65f7a00a8018371f17240935c12f22c64f1869addce"
+      "jpeg_bytes": 38059,
+      "jpeg_sha256": "8704db0c89ffe5521b0f584b92a8dbe90cadb79c448374c3967ee85e26534730"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "21-people-overlay.png",
-      "capture_png_sha256": "f74845680fa2c75b8d04947754fa17d95d6bffc1fa605c762ece3307b56f6abb",
+      "capture_png_sha256": "be777dfa534f0300d3b33fe7e3af6720cb58732901f349c3e7296a29aaf1f713",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/21-people-overlay.jpg",
-      "jpeg_bytes": 33341,
-      "jpeg_sha256": "2f4974ed5c6caf5b9ba822c01b49f49485b6679d4bdaf2480ab6875a6d0ee684"
+      "jpeg_bytes": 33482,
+      "jpeg_sha256": "6b74db18312b2ec09e732f38da5418cab89917f1a1a9738f2f668651100c2a17"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "22-ai-image-tags.png",
-      "capture_png_sha256": "3a98eb13008274b8ae200fe14c9024e0945c576421c71b0ae68a54da165d81d8",
+      "capture_png_sha256": "76b92b6ff18d2ca5d35cf3f0c566d3cb9124d87413c0aec57b8553cdc3eea5ad",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/22-ai-image-tags.jpg",
-      "jpeg_bytes": 97773,
-      "jpeg_sha256": "6db60a4f69a19025ed084a6a6ce165461f45b7ccdfb1c007a83e66c4e43d5736"
+      "jpeg_bytes": 89703,
+      "jpeg_sha256": "0c46cf42b5f880f8cd33bb1a20cb1609c961958dcebd459816717fd118161629"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "23-ai-tag-viewer.png",
-      "capture_png_sha256": "6cdcea0368967d790092e490c60d46f7c1388da6a87a77d7016edde62205aa33",
+      "capture_png_sha256": "cadcfd334f3cd02fe81b23777d0cdf7d38b0ae6489b3d24302a9d4e760741775",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/23-ai-tag-viewer.jpg",
-      "jpeg_bytes": 80105,
-      "jpeg_sha256": "2272cbb0eed585f64ae1e662c8f86e31fca8a43409710532203e0ca38cdf4d88"
+      "jpeg_bytes": 74906,
+      "jpeg_sha256": "266ba0243815b7fcfeed6f60cf117432697bf6350f0100805a56616bee79ec20"
     },
     {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
       "capture_png": "24-ai-user-viewer.png",
-      "capture_png_sha256": "318a413cf65987708e6c60b9ed470f292b36a75f26e37c1011215c256fcbd786",
+      "capture_png_sha256": "7436d6ab36fbd9e3d3a02bffb76e3804ad35b60c048668870360ed897b6226ce",
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/24-ai-user-viewer.jpg",
-      "jpeg_bytes": 37131,
-      "jpeg_sha256": "ea48754a8539be125ead854894305d94420382574f22d81af44b58d3897174b7"
+      "jpeg_bytes": 43090,
+      "jpeg_sha256": "b6929b065316375731bfd2b3c63f7325a728e5f243da27def8bf59e3b60cb2d7"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "25-activity-local-tasks.png",
+      "capture_png_sha256": "753b793ae1bdb9914992dd0cb28805193685eb476e9e345b906457d21c2ef358",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/25-activity-local-tasks.jpg",
+      "jpeg_bytes": 70874,
+      "jpeg_sha256": "b5d24416ac10e457ad8a6895d75c530ab25389b2eb9fd3c25d2807f2815fb6e6"
+    },
+    {
+      "capture_dimensions": [
+        2400,
+        1602
+      ],
+      "capture_png": "26-settings-updates.png",
+      "capture_png_sha256": "ed0049704eca2e8fc72d58cb9ee35c3c9439f90ce3fe0cbd7ec73eeb5e5822b2",
+      "dimensions": [
+        900,
+        600
+      ],
+      "file": "assets/guide/26-settings-updates.jpg",
+      "jpeg_bytes": 79616,
+      "jpeg_sha256": "bb6d653bbca00778b64f9ddaad47b8db2462d1da86e9198d89ffdd525141ea3f"
     }
   ],
+  "conversion": "Crop to the top-left 2400x1600 pixels, then Lanczos resize to 900x600; JPEG quality 90, optimize=True.",
   "notes": [
+    "All 26 captures use scratch homes and synthetic fixtures; no real home directory or personal media is an input.",
     "AI Browser captures use only the fictional loopback catalogue and original media in this directory.",
     "People captures use only person-3 and person-7 plus their documented horizontal-mirror derivatives.",
+    "The About capture used the temporary capture-only keybinding recorded in source-inputs.json; the exact source was restored and rebuilt afterwards.",
+    "The in-app User Guide capture contains thumbnails from the preceding guide-image iteration, avoiding a false claim of a self-referential fixed point.",
     "No real Civitai artwork, usernames, metadata, or face photographs are intentionally included."
   ],
   "source_inputs": "source-inputs.json"
