@@ -53,6 +53,10 @@ impl PhotosApp {
         self.activity_toggle_sized(false, cx)
     }
 
+    fn title_bar_icon(icon: IconName) -> Icon {
+        Icon::new(icon).with_size(px(22.))
+    }
+
     fn activity_toggle_sized(&self, large: bool, cx: &Context<Self>) -> Button {
         let (label, icon) = if self.display.panels.hide_activity {
             ("Show activity bar", IconName::PanelLeftOpen)
@@ -60,13 +64,13 @@ impl PhotosApp {
             ("Hide activity bar", IconName::PanelLeftClose)
         };
         let button = if large {
-            // Title bar toggles: 36 px button / 27 px icon (1.5× the
-            // standard 24 px small toggle).
+            // Keep the 36 px hit target but match the rail's 22 px glyph.
             Button::new("toggle-activity-bar")
                 .ghost()
                 .with_size(px(36.))
                 .rounded(px(9.))
-                .icon(Icon::new(icon))
+                .child(Self::title_bar_icon(icon))
+                .size(px(36.))
         } else {
             Button::new("toggle-activity-bar")
                 .ghost()
@@ -123,7 +127,8 @@ impl PhotosApp {
                 .ghost()
                 .with_size(px(36.))
                 .rounded(px(9.))
-                .icon(Icon::new(icon))
+                .child(Self::title_bar_icon(icon))
+                .size(px(36.))
         } else {
             Button::new("toolbar-toggle-metadata")
                 .ghost()

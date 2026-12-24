@@ -103,6 +103,14 @@ The local changes address the findings as follows:
 - The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
 
+### Title-bar toggle icon sizing
+
+**Status: implemented and validated locally; maintainer review, push and release remain pending.**
+
+- Collapse/open glyphs are reduced from **27 px to 22 px**, matching the activity rail instead of giving the title-bar controls extra visual weight. The **36×36 px hit targets** and 51 px title bar are unchanged.
+- The button framework scales icons passed through `Button::icon`, so the smaller glyph is rendered as a child with an explicit 36 px button frame. This preserves the hit area and accessibility behavior.
+- GPUI verified both toggle bounds and actions. An initial child-glyph version reported a 22 px-high button; the explicit frame corrected it before acceptance. The independent title-bar change passed **368 tests with 4 ignored**, strict Clippy and Mac build/codesign.
+
 ## Capture and coverage
 
 - **53 curated screens/states** are in [`assets/design-review-2026-12-23/`](../assets/design-review-2026-12-23/), with source and output SHA-256 hashes in [`manifest.json`](../assets/design-review-2026-12-23/manifest.json).
