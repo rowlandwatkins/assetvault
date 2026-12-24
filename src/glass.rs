@@ -156,6 +156,36 @@ impl PhotosApp {
         self.glass_pending_active
     }
 
+    /// Override the presentation plugin's opaque root surface while the native
+    /// underlay is active. Root instance styles refine plugin defaults, so this
+    /// preserves every other root style and restores the original theme surface
+    /// when Glass is disabled.
+    pub(super) fn update_navigation_glass_root(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        active: bool,
+    ) {
+        if self.glass_root_active.get() == active {
+            return;
+        }
+        let Some(root) = window.root::<gpui_kit::base::Root>().flatten() else {
+            return;
+        };
+        self.glass_root_active.set(active);
+        root.update(cx, |root, cx| {
+            use gpui_kit::{Refineable as _, Styled as _};
+            let background = if active {
+                cx.theme().transparent.into()
+            } else {
+                cx.theme().tokens.background
+            };
+            root.style()
+                .refine(&gpui_kit::StyleRefinement::default().bg(background));
+            cx.notify();
+        });
+    }
+
     /// A non-interactive, full-window geometry canvas. It is inserted before
     /// the workspace so it cannot intercept pointer input.
     pub(super) fn navigation_glass_element(

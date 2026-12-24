@@ -417,6 +417,9 @@ struct PhotosApp {
     /// Window transparency applied by the paint callback.
     #[cfg(target_os = "macos")]
     glass_window_active: Rc<Cell<bool>>,
+    /// Root-surface transparency applied through the Base Root style.
+    #[cfg(target_os = "macos")]
+    glass_root_active: Cell<bool>,
     /// Desired state for the current render, before paint applies it.
     #[cfg(target_os = "macos")]
     glass_pending_active: bool,
@@ -1625,6 +1628,8 @@ impl PhotosApp {
             navigation_glass: None,
             #[cfg(target_os = "macos")]
             glass_window_active: Rc::new(Cell::new(false)),
+            #[cfg(target_os = "macos")]
+            glass_root_active: Cell::new(false),
             #[cfg(target_os = "macos")]
             glass_pending_active: false,
             #[cfg(target_os = "macos")]
@@ -6350,6 +6355,8 @@ impl Render for PhotosApp {
         let glass_width = self.navigation_glass_width(window, cx);
         #[cfg(target_os = "macos")]
         let glass_active = self.update_navigation_glass(window, cx, glass_width);
+        #[cfg(target_os = "macos")]
+        self.update_navigation_glass_root(window, cx, glass_active);
         #[cfg(target_os = "macos")]
         let glass_canvas_needed = self.display.glass_navigation || self.glass_window_active.get();
         #[cfg(not(target_os = "macos"))]
