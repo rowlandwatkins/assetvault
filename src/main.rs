@@ -8,6 +8,7 @@ mod dock;
 mod gallery;
 mod glass;
 mod inspector;
+mod inspector_preferences;
 mod media;
 mod overview;
 mod people;
@@ -407,7 +408,7 @@ struct PhotosApp {
     scroll_handle: VirtualListScrollHandle,
     meta_scroll_handle: VirtualListScrollHandle,
     settings_scroll_handle: VirtualListScrollHandle,
-    collapsed_meta_sections: HashSet<String>,
+    inspector_preferences: inspector_preferences::InspectorPreferences,
     inspector_auto_opened: bool,
     #[cfg(target_os = "macos")]
     navigation_glass: Option<Rc<glass::NavigationGlass>>,
@@ -644,7 +645,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Labels are right-aligned and long values wrap across lines instead of being truncated; double-click any row to copy its full value.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. Name includes a favourite heart, Location includes map actions, and Path/Vault includes reveal and copy actions. Storage and Other start collapsed, with choices and folder favourites saved in inspector.json; vault favourites use encrypted star records. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Labels are right-aligned and long values wrap across lines instead of being truncated; double-click any row to copy its full value.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -1590,7 +1591,7 @@ impl PhotosApp {
             scroll_handle: VirtualListScrollHandle::new(),
             meta_scroll_handle: VirtualListScrollHandle::new(),
             settings_scroll_handle: VirtualListScrollHandle::new(),
-            collapsed_meta_sections: HashSet::new(),
+            inspector_preferences: inspector_preferences::InspectorPreferences::load(),
             inspector_auto_opened: false,
             #[cfg(target_os = "macos")]
             navigation_glass: None,
@@ -3634,7 +3635,7 @@ impl PhotosApp {
         let rail_progress = self.rail_progress(window, cx);
         let layout = panel_prefs.layout_with_rail(
             window.viewport_size().width.as_f32(),
-            panel_prefs.activity_rail_width() * rail_progress,
+            panel_prefs.activity_rail_width(window.viewport_size().width.as_f32()) * rail_progress,
         );
         // Stable value transition so opening/closing the right pane is smooth
         // (and reversible mid-flight), with the grid resizing alongside it.
@@ -4293,6 +4294,8 @@ impl PhotosApp {
         // two-column table (double-click a row copies its value).
         let mut entries: Vec<MetaEntry> = Vec::new();
         let mut message: Option<String> = None;
+        let favorite_file = meta_file.clone();
+        let favorite_item = vault_sel.as_ref().map(|(_, item, _)| item.clone());
         let tag_source = if !vault_mode && self.meta_tab == 2 {
             if let Some((_, item, _)) = &vault_sel {
                 Some(tags::TagSource::Vault(item.id))
@@ -4576,6 +4579,209 @@ impl PhotosApp {
                                         .child(label),
                                 )
                                 .child(chips)
+                                .into_any_element(),
+                        );
+                        continue;
+                    }
+                    if label == "Name" && self.meta_tab == 0 && inspecting_item {
+                        let item = favorite_item.as_ref();
+                        let favorite = self.is_favorite(meta_file.as_ref(), item);
+                        let file = favorite_file.clone();
+                        let item = item.cloned();
+                        let action = if favorite {
+                            "Remove from favorites"
+                        } else {
+                            "Add to favorites"
+                        };
+                        meta_rows.push(
+                            h_flex()
+                                .id(("meta-row", ix))
+                                .w_full()
+                                .items_center()
+                                .gap_2()
+                                .py(px(6.))
+                                .child(
+                                    div()
+                                        .w(px(104.))
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_right()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child(label),
+                                )
+                                .child(
+                                    div()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .text_xs()
+                                        .whitespace_normal()
+                                        .child(value),
+                                )
+                                .child(
+                                    Button::new("favorite-item")
+                                        .small()
+                                        .ghost()
+                                        .icon(Icon::new(IconName::Heart).with_size(px(18.)))
+                                        .text_color(if favorite {
+                                            cx.theme().blue
+                                        } else {
+                                            cx.theme().muted_foreground
+                                        })
+                                        .tooltip(action)
+                                        .accessibility_label(action)
+                                        .on_click(cx.listener(move |app, _, window, cx| {
+                                            app.toggle_favorite(file.clone(), item.clone(), window, cx);
+                                        })),
+                                )
+                                .into_any_element(),
+                        );
+                        continue;
+                    }
+                    if label == "Location" && let Some(point) = selected_point {
+                        let copy_val = value.clone();
+                        let copy_action = copy_val.clone();
+                        meta_rows.push(
+                            h_flex()
+                                .id(("meta-row", ix))
+                                .w_full()
+                                .items_start()
+                                .gap_2()
+                                .py(px(6.))
+                                .child(
+                                    div()
+                                        .w(px(104.))
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_right()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child(label),
+                                )
+                                .child(
+                                    v_flex()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .gap_1()
+                                        .child(
+                                            div()
+                                                .text_xs()
+                                                .whitespace_normal()
+                                                .child(value),
+                                        )
+                                        .child(
+                                            h_flex()
+                                                .gap_1()
+                                                .child(
+                                                    Button::new(("map-overlay-action", ix))
+                                                        .xsmall()
+                                                        .ghost()
+                                                        .icon(Icon::new(IconName::Map))
+                                                        .tooltip("Open map overlay")
+                                                        .accessibility_label("Open map overlay")
+                                                        .on_click(cx.listener(move |app, _, window, cx| {
+                                                            cx.stop_propagation();
+                                                            app.open_map_overlay(point, window, cx);
+                                                        })),
+                                                )
+                                                .child(
+                                                    Button::new(("system-maps-action", ix))
+                                                        .xsmall()
+                                                        .ghost()
+                                                        .icon(Icon::new(IconName::ExternalLink))
+                                                        .tooltip("Open in system Maps")
+                                                        .accessibility_label("Open in system Maps")
+                                                        .on_click(cx.listener(move |app, _, _, cx| {
+                                                            cx.stop_propagation();
+                                                            app.open_location_in_maps(point);
+                                                        })),
+                                                )
+                                                .child(
+                                                    Button::new(("copy-location-action", ix))
+                                                        .xsmall()
+                                                        .ghost()
+                                                        .icon(Icon::new(IconName::Copy))
+                                                        .tooltip("Copy coordinates")
+                                                        .accessibility_label("Copy coordinates")
+                                                        .on_click(cx.listener(move |app, _, window, cx| {
+                                                            cx.stop_propagation();
+                                                            app.copy_metadata_text(copy_action.clone(), window, cx);
+                                                        })),
+                                                ),
+                                        ),
+                                )
+                                .on_click(cx.listener(move |app, event: &gpui_kit::ClickEvent, window, cx| {
+                                    if event.click_count() >= 2 {
+                                        app.copy_metadata_text(copy_val.clone(), window, cx);
+                                    }
+                                }))
+                                .into_any_element(),
+                        );
+                        continue;
+                    }
+                    if (label == "Path" || label == "Vault") && inspecting_item {
+                        let path = PathBuf::from(&value);
+                        let copy_val = value.clone();
+                        let copy_action = copy_val.clone();
+                        meta_rows.push(
+                            h_flex()
+                                .id(("meta-row", ix))
+                                .w_full()
+                                .items_start()
+                                .gap_2()
+                                .py(px(6.))
+                                .child(
+                                    div()
+                                        .w(px(104.))
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_right()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child(label),
+                                )
+                                .child(
+                                    v_flex()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .gap_1()
+                                        .child(
+                                            div()
+                                                .text_xs()
+                                                .whitespace_normal()
+                                                .child(value),
+                                        )
+                                        .child(
+                                            h_flex()
+                                                .gap_1()
+                                                .child(
+                                                    Button::new(("reveal-path-action", ix))
+                                                        .xsmall()
+                                                        .ghost()
+                                                        .icon(Icon::new(IconName::ExternalLink))
+                                                        .tooltip("Reveal in file manager")
+                                                        .accessibility_label("Reveal in file manager")
+                                                        .on_click(cx.listener(move |_, _, _, cx| {
+                                                            cx.stop_propagation();
+                                                            cx.reveal_path(&path);
+                                                        })),
+                                                )
+                                                .child(
+                                                    Button::new(("copy-path-action", ix))
+                                                        .xsmall()
+                                                        .ghost()
+                                                        .icon(Icon::new(IconName::Copy))
+                                                        .tooltip("Copy path")
+                                                        .accessibility_label("Copy path")
+                                                        .on_click(cx.listener(move |app, _, window, cx| {
+                                                            cx.stop_propagation();
+                                                            app.copy_metadata_text(copy_action.clone(), window, cx);
+                                                        })),
+                                                ),
+                                        ),
+                                )
+                                .on_click(cx.listener(move |app, event: &gpui_kit::ClickEvent, window, cx| {
+                                    if event.click_count() >= 2 {
+                                        app.copy_metadata_text(copy_val.clone(), window, cx);
+                                    }
+                                }))
                                 .into_any_element(),
                         );
                         continue;

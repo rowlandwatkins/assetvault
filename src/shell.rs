@@ -166,7 +166,10 @@ impl PhotosApp {
         // space; track the animated rail width so the title moves smoothly
         // while the rail's divider slides left underneath the lights.
         let rail_progress = self.rail_progress(window, cx);
-        let full_rail_width = self.display.panels.activity_rail_width();
+        let full_rail_width = self
+            .display
+            .panels
+            .activity_rail_width(window.viewport_size().width.as_f32());
         let inset = full_rail_width * (1. - rail_progress);
         let glass_active = self.navigation_glass_is_active();
         let title_bar = gpui_kit::component::TitleBar::new()
@@ -257,10 +260,11 @@ impl PhotosApp {
                 _ => None,
             };
             if let Some(artwork) = artwork {
-                let (width, height) = artwork.fit(24.);
+                let extent = 24. * symbol.optical_scale();
+                let (width, height) = artwork.fit(extent);
                 return div()
-                    .w(px(24.))
-                    .h(px(24.))
+                    .w(px(extent))
+                    .h(px(extent))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -308,7 +312,7 @@ impl PhotosApp {
             }
         }
         Icon::new(symbol.lucide())
-            .with_size(px(22.))
+            .with_size(px(22. * symbol.optical_scale()))
             .text_color(cx.theme().blue)
             .into_any_element()
     }
@@ -319,9 +323,10 @@ impl PhotosApp {
         symbol: super::activity_symbols::Symbol,
         name: &'static str,
         selected: bool,
+        viewport_width: f32,
         cx: &mut Context<Self>,
     ) -> Button {
-        let labeled = !self.display.panels.hide_activity_names;
+        let labeled = !self.display.panels.activity_names_hidden(viewport_width);
         let icon = self.activity_icon(symbol, cx);
         let mut button = Button::new(id)
             .ghost()
@@ -380,21 +385,29 @@ impl PhotosApp {
             .into_any_element()
     }
 
-    fn activity_appearance_toggle(&mut self, cx: &mut Context<Self>) -> Button {
+    fn activity_appearance_toggle(
+        &mut self,
+        viewport_width: f32,
+        cx: &mut Context<Self>,
+    ) -> Button {
         let dark = cx.theme().mode.is_dark();
         let (symbol, name, tooltip) = if dark {
             (super::activity_symbols::Symbol::Sun, "Light mode", "Switch to light mode")
         } else {
             (super::activity_symbols::Symbol::Moon, "Dark mode", "Switch to dark mode")
         };
-        self.activity_nav_button("toggle-appearance", symbol, name, false, cx)
+        self.activity_nav_button("toggle-appearance", symbol, name, false, viewport_width, cx)
             .tooltip_with_action(tooltip, &super::ToggleAppearance, None)
             .on_click(|_, window, cx| {
                 window.dispatch_action(Box::new(super::ToggleAppearance), cx)
             })
     }
 
-    fn activity_bar(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn activity_bar(
+        &mut self,
+        viewport_width: f32,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         #[cfg(target_os = "macos")]
         let glass_active = self.navigation_glass_is_active();
         #[cfg(not(target_os = "macos"))]
@@ -408,7 +421,7 @@ impl PhotosApp {
         let ai_selected = self.active_section == super::ai_browser::Section::AiBrowser;
         let people_selected = self.active_section == super::ai_browser::Section::People;
         v_flex()
-            .w(px(self.display.panels.activity_rail_width()))
+            .w(px(self.display.panels.activity_rail_width(viewport_width)))
             .h_full()
             .flex_shrink_0()
             .items_stretch()
@@ -423,6 +436,7 @@ impl PhotosApp {
                     super::activity_symbols::Symbol::Images,
                     "Image Browser",
                     images_selected,
+                    viewport_width,
                     cx,
                 )
                 .accessibility_label(hint)
@@ -437,6 +451,7 @@ impl PhotosApp {
                     super::activity_symbols::Symbol::AiBrowser,
                     "AI Browser",
                     ai_selected,
+                    viewport_width,
                     cx,
                 )
                 .tooltip("AI Browser — CivitAI downloads")
@@ -450,6 +465,7 @@ impl PhotosApp {
                     super::activity_symbols::Symbol::People,
                     "People",
                     people_selected,
+                    viewport_width,
                     cx,
                 )
                 .tooltip("People — local face recognition")
@@ -464,6 +480,7 @@ impl PhotosApp {
                     super::activity_symbols::Symbol::Settings,
                     "Settings",
                     false,
+                    viewport_width,
                     cx,
                 )
                 .tooltip_with_action("Settings", &OpenSettings, None)
@@ -477,6 +494,7 @@ impl PhotosApp {
                     super::activity_symbols::Symbol::Help,
                     "User Guide",
                     false,
+                    viewport_width,
                     cx,
                 )
                 .tooltip_with_action("User Guide", &UserGuide, None)
@@ -485,7 +503,7 @@ impl PhotosApp {
                 cx,
             ))
             .child(Self::activity_row(
-                self.activity_appearance_toggle(cx),
+                self.activity_appearance_toggle(viewport_width, cx),
                 false,
                 cx,
             ))
@@ -498,7 +516,8 @@ impl PhotosApp {
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
         let rail_progress = self.rail_progress(window, cx);
-        let full_rail_width = self.display.panels.activity_rail_width();
+        let viewport_width = window.viewport_size().width.as_f32();
+        let full_rail_width = self.display.panels.activity_rail_width(viewport_width);
         let rail_width = full_rail_width * rail_progress;
         let show_rail = !self.display.panels.hide_activity || rail_progress > 0.001;
         #[cfg(target_os = "macos")]
@@ -525,7 +544,7 @@ impl PhotosApp {
                             .left(px(rail_width - full_rail_width))
                             .w(px(full_rail_width))
                             .h_full()
-                            .child(self.activity_bar(cx)),
+                            .child(self.activity_bar(viewport_width, cx)),
                     )
             }))
             .child(

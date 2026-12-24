@@ -1,5 +1,6 @@
 //! Shared File tab. Never substitute thumbnail or downsampled preview dimensions.
 use super::{MetaEntry, ai_indicator, format_size, format_time, media};
+use gpui_kit::component::WindowExt as _;
 
 pub(crate) fn meta_tab_spec(
     index: usize,
@@ -54,7 +55,10 @@ impl super::PhotosApp {
     ) -> gpui_kit::AnyElement {
         use super::*;
         use gpui_kit::prelude::FluentBuilder as _;
-        let collapsed = self.collapsed_meta_sections.contains(&section.title);
+        let collapsed = self
+            .inspector_preferences
+            .collapsed_sections
+            .contains(&section.title);
         let motion_id = gpui_kit::ElementId::from(("meta-section", section.index));
         let progress = gpui_kit::base::spring(
             motion_id.clone(),
@@ -77,11 +81,18 @@ impl super::PhotosApp {
             .text_color(cx.theme().muted_foreground)
             .aria_expanded(!collapsed)
             .on_click(cx.listener(move |app, _, _, cx| {
-                if app.collapsed_meta_sections.contains(&toggle) {
-                    app.collapsed_meta_sections.remove(&toggle);
+                if app
+                    .inspector_preferences
+                    .collapsed_sections
+                    .contains(&toggle)
+                {
+                    app.inspector_preferences.collapsed_sections.remove(&toggle);
                 } else {
-                    app.collapsed_meta_sections.insert(toggle.clone());
+                    app.inspector_preferences
+                        .collapsed_sections
+                        .insert(toggle.clone());
                 }
+                app.inspector_preferences.save();
                 cx.notify();
             }))
             .child(
@@ -197,6 +208,69 @@ impl super::PhotosApp {
                     window.push_notification(Notification::success("Metadata copied"), cx);
                 })),
         )
+    }
+}
+
+impl super::PhotosApp {
+    pub(crate) fn is_favorite(
+        &self,
+        file: Option<&super::media::scan::MediaFile>,
+        item: Option<&super::VaultItem>,
+    ) -> bool {
+        if let Some(item) = item {
+            return self
+                .current_vault
+                .and_then(|index| self.vaults.get(index))
+                .and_then(|slot| slot.session.as_ref())
+                .and_then(|session| session.library.find(&item.id))
+                .is_some_and(|entry| entry.starred);
+        }
+        file.is_some_and(|file| {
+            self.inspector_preferences
+                .favorite_paths
+                .contains(&super::inspector_preferences::path_key(&file.path))
+        })
+    }
+
+    pub(crate) fn toggle_favorite(
+        &mut self,
+        file: Option<super::media::scan::MediaFile>,
+        item: Option<super::VaultItem>,
+        window: &mut super::Window,
+        cx: &mut super::Context<Self>,
+    ) {
+        let starred = !self.is_favorite(file.as_ref(), item.as_ref());
+        if let Some(item) = item {
+            let result = self
+                .current_vault
+                .and_then(|index| self.vaults.get_mut(index))
+                .and_then(|slot| slot.session.as_mut())
+                .ok_or_else(|| "The vault is no longer unlocked.".to_string())
+                .and_then(|session| {
+                    session
+                        .library
+                        .set_star(&item.id, starred)
+                        .map_err(|error| error.to_string())
+                });
+            if let Err(error) = result {
+                window.push_notification(
+                    super::Notification::error(format!("Could not update favourite: {error}")),
+                    cx,
+                );
+                return;
+            }
+        } else if let Some(file) = file {
+            let key = super::inspector_preferences::path_key(&file.path);
+            if starred {
+                self.inspector_preferences.favorite_paths.insert(key);
+            } else {
+                self.inspector_preferences.favorite_paths.remove(&key);
+            }
+            self.inspector_preferences.save();
+        } else {
+            return;
+        }
+        cx.notify();
     }
 }
 

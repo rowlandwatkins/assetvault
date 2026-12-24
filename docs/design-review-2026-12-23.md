@@ -103,6 +103,17 @@ The local changes address the findings as follows:
 - The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
 
+### Inspector actions and adaptive labels
+
+**Status: implemented and validated locally; manual missing-person and editable-text schema work, native Windows GUI/Linux and real-window acceptance remain pending.**
+
+- `Storage` and `Other` now start collapsed to reduce metadata density. Section choices persist in `inspector.json`, alongside folder favourites keyed by canonical path. Vault favourites instead use the existing encrypted star records; no vault item paths or names are written to plaintext preferences.
+- The File tab’s Name row has a favourite heart. Location rows offer map-overlay, system-Maps and coordinate-copy actions. Path/Vault rows offer reveal-in-file-manager and copy-path actions, while double-click copying remains unchanged.
+- Empty People states now have a strong primary message, one primary action and a quieter secondary link for no selection, no indexed faces and scanning. Populated face rows are unchanged.
+- Activity symbols use bounded per-symbol optical scales with matching slot sizes, avoiding both undersized sparkles and new clipping. Automatic narrow mode switches both rail width and label visibility below 1000 px; manual Hide activity names remains a force-compact override, and disabling automatic mode keeps labels at any width.
+- **372 Linux tests and 362 macOS tests passed**, including preference round trips, optical bounds and automatic/manual width behavior. Strict Linux/macOS Clippy, Windows GNU compile, all 38 offline checks and Mac build/strict codesign passed.
+- GPUI verified favourite and expanded-section persistence across relaunch, exact path clipboard contents, map overlay, and vault-star persistence with no plaintext `inspector.json`. Automatic mode produced compact icons and three columns at 760 px; disabling it restored full labels and two columns, also across relaunch.
+
 ### Labeled Activity rail and runtime SF Symbols
 
 **Status: implemented and validated locally; native Windows GUI/Linux and older-system fallback review, maintainer review, push and release remain pending.**

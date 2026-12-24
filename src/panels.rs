@@ -16,6 +16,7 @@ const MIN_GRID: f32 = 120.;
 /// Below this viewport width the inspector yields space to the media grid.
 /// The inspector button still opens it manually as a sources/inspector swap.
 const AUTO_INSPECTOR_MAX_WIDTH: f32 = 1000.;
+pub(crate) const AUTO_COMPACT_ACTIVITY_NAMES_MAX_WIDTH: f32 = 1000.;
 
 /// Keep media cards near a comfortable 140 px before adding another column.
 /// The offline Model Library deliberately does not use this helper.
@@ -41,6 +42,8 @@ pub struct PanelPreferences {
     pub hide_activity: bool,
     /// Keep the compact icon-only rail instead of showing activity names.
     pub hide_activity_names: bool,
+    /// Automatically use the compact rail below the narrow-window threshold.
+    pub auto_compact_activity_names: bool,
     pub collapsed: bool,
     pub show_inspector: bool,
     /// Session-only manual inspector opening at a narrow viewport.
@@ -55,6 +58,7 @@ impl Default for PanelPreferences {
             inspector: META_PANEL_WIDTH,
             hide_activity: false,
             hide_activity_names: false,
+            auto_compact_activity_names: true,
             collapsed: false,
             show_inspector: true,
             inspector_overlay: false,
@@ -91,25 +95,30 @@ impl PanelPreferences {
         self.inspector = self.inspector.round().clamp(MIN_INSPECTOR, 600.);
     }
 
+    pub fn activity_names_hidden(self, viewport: f32) -> bool {
+        self.hide_activity_names
+            || (self.auto_compact_activity_names && viewport < AUTO_COMPACT_ACTIVITY_NAMES_MAX_WIDTH)
+    }
+
     /// Selected width used by the animated shell, including while hiding.
-    pub fn activity_rail_width(self) -> f32 {
-        if self.hide_activity_names {
+    pub fn activity_rail_width(self, viewport: f32) -> f32 {
+        if self.activity_names_hidden(viewport) {
             RAIL_WIDTH
         } else {
             LABELED_RAIL_WIDTH
         }
     }
 
-    pub fn rail_width(self) -> f32 {
+    pub fn rail_width(self, viewport: f32) -> f32 {
         if self.hide_activity {
             0.
         } else {
-            self.activity_rail_width()
+            self.activity_rail_width(viewport)
         }
     }
 
     pub fn layout(self, viewport: f32) -> Layout {
-        self.layout_with_rail(viewport, self.rail_width())
+        self.layout_with_rail(viewport, self.rail_width(viewport))
     }
 
     /// Layout using an explicit (possibly animated) activity-rail width.
@@ -140,7 +149,7 @@ impl PanelPreferences {
         let spare = layout.grid_width - MIN_GRID;
         match side {
             Side::Sources => {
-                self.sources = (x - self.rail_width()).min(layout.source_width + spare)
+                self.sources = (x - self.rail_width(viewport)).min(layout.source_width + spare)
             }
             Side::Inspector => self.inspector = (viewport - x).min(layout.inspector_width + spare),
         }
@@ -312,7 +321,10 @@ impl PhotosApp {
         let p = event.event.position;
         let panel = *event.drag(cx);
         let (size, w) = if matches!(panel, Panel::ModelDetails | Panel::ModelStrip) {
-            (&mut self.display.model_detail_size, w - self.display.panels.rail_width())
+            (
+                &mut self.display.model_detail_size,
+                w - self.display.panels.rail_width(w),
+            )
         } else {
             (&mut self.display.gallery_size, w)
         };
@@ -520,17 +532,26 @@ mod tests {
     fn activity_names_control_width_and_persist() {
         let mut prefs = PanelPreferences::default();
         assert!(!prefs.hide_activity_names);
-        assert_eq!(prefs.rail_width(), LABELED_RAIL_WIDTH);
+        assert!(prefs.auto_compact_activity_names);
+        assert_eq!(prefs.rail_width(1200.), LABELED_RAIL_WIDTH);
+        assert_eq!(prefs.rail_width(760.), RAIL_WIDTH);
         prefs.hide_activity_names = true;
-        assert_eq!(prefs.rail_width(), RAIL_WIDTH);
+        assert_eq!(prefs.rail_width(1200.), RAIL_WIDTH);
         let decoded: PanelPreferences =
             serde_json::from_slice(&serde_json::to_vec(&prefs).unwrap()).unwrap();
         assert!(decoded.hide_activity_names);
+        assert!(decoded.auto_compact_activity_names);
         prefs.hide_activity = true;
-        assert_eq!(prefs.rail_width(), 0.);
-        assert_eq!(prefs.activity_rail_width(), RAIL_WIDTH);
+        assert_eq!(prefs.rail_width(1200.), 0.);
+        assert_eq!(prefs.activity_rail_width(1200.), RAIL_WIDTH);
         let existing: PanelPreferences = serde_json::from_str("{}").unwrap();
         assert!(!existing.hide_activity_names);
+        assert!(existing.auto_compact_activity_names);
+        let labeled_narrow = PanelPreferences {
+            auto_compact_activity_names: false,
+            ..Default::default()
+        };
+        assert_eq!(labeled_narrow.rail_width(760.), LABELED_RAIL_WIDTH);
     }
 
     #[test]

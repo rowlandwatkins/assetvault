@@ -169,6 +169,45 @@ fn property_text(text: impl Into<String>, cx: &Context<PhotosApp>) -> gpui_kit::
         .into_any_element()
 }
 
+fn property_heading(text: impl Into<String>, cx: &Context<PhotosApp>) -> gpui_kit::AnyElement {
+    div()
+        .w_full()
+        .pt_1()
+        .pb_1()
+        .text_base()
+        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+        .text_color(cx.theme().foreground)
+        .child(text.into())
+        .into_any_element()
+}
+
+fn property_secondary(text: impl Into<String>, cx: &Context<PhotosApp>) -> gpui_kit::AnyElement {
+    div()
+        .w_full()
+        .pb_2()
+        .text_xs()
+        .whitespace_normal()
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
+        .into_any_element()
+}
+
+fn property_link(
+    label: impl Into<SharedString>,
+    id: impl Into<gpui_kit::ElementId>,
+    tooltip: impl Into<SharedString>,
+    on_click: impl Fn(&mut PhotosApp, &mut Window, &mut Context<PhotosApp>) + 'static,
+    cx: &Context<PhotosApp>,
+) -> gpui_kit::AnyElement {
+    Button::new(id)
+        .small()
+        .ghost()
+        .label(label)
+        .tooltip(tooltip)
+        .on_click(cx.listener(move |app, _, window, cx| on_click(app, window, cx)))
+        .into_any_element()
+}
+
 fn property_button(
     label: impl Into<SharedString>,
     id: impl Into<gpui_kit::ElementId>,
@@ -1867,13 +1906,15 @@ impl PhotosApp {
                     index: 9_000,
                     first: true,
                     rows: vec![
-                        property_text("Select an image to see detected faces.", cx),
-                        property_button(
+                        property_heading("No image selected", cx),
+                        property_secondary(
+                            "Select an image to see detected faces and people.",
+                            cx,
+                        ),
+                        property_link(
                             "Open People",
                             "property-open-people-empty",
-                            false,
                             "Open the full People workspace",
-                            false,
                             |app, window, cx| app.select_people(window, cx),
                             cx,
                         ),
@@ -1889,11 +1930,19 @@ impl PhotosApp {
         let mut face_rows = Vec::new();
         if faces.is_empty() {
             let scanning = self.people.scanning;
-            people_rows.push(property_text(
+            people_rows.push(property_heading(
                 if scanning {
                     "Scanning for faces…"
                 } else {
-                    "No faces to show"
+                    "No faces found"
+                },
+                cx,
+            ));
+            people_rows.push(property_secondary(
+                if scanning {
+                    "Detection runs locally on this computer. Results will appear here."
+                } else {
+                    "No faces are indexed for this image. Start a local scan or manage existing people."
                 },
                 cx,
             ));
@@ -1906,20 +1955,18 @@ impl PhotosApp {
                 |app, _, cx| app.start_people_scan(cx),
                 cx,
             ));
-            people_rows.push(property_button(
+            people_rows.push(property_link(
                 "Open People",
                 "property-open-people",
-                false,
                 "Open the full People workspace",
-                false,
                 |app, window, cx| app.select_people(window, cx),
                 cx,
             ));
-            face_rows.push(property_text(
+            face_rows.push(property_secondary(
                 if scanning {
-                    "Detection runs locally on this computer. Results will appear here."
+                    "Progress and detected faces will appear here."
                 } else {
-                    "No faces are indexed for this image. Use Scan faces to detect or refresh results."
+                    "Detected faces and assignments will appear here after a scan."
                 },
                 cx,
             ));

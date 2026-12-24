@@ -33,6 +33,15 @@ impl PhotosApp {
         cx.notify();
     }
 
+    pub(super) fn toggle_auto_compact_activity_names(&mut self, cx: &mut Context<Self>) {
+        self.display.panels.auto_compact_activity_names =
+            !self.display.panels.auto_compact_activity_names;
+        self.display.save();
+        self.rebuild_row_sizes();
+        self.reveal_selection = true;
+        cx.notify();
+    }
+
     pub(super) fn show_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.vault_prompt.is_some() {
             return;
@@ -190,10 +199,18 @@ impl PhotosApp {
                         .on_click(cx.listener(|app, _, _, cx| app.toggle_activity_names(cx))),
                 )
                 .child(
+                    Checkbox::new("auto-compact-activity-names")
+                        .label("Automatically hide names on narrow windows")
+                        .checked(self.display.panels.auto_compact_activity_names)
+                        .on_click(cx.listener(|app, _, _, cx| {
+                            app.toggle_auto_compact_activity_names(cx);
+                        })),
+                )
+                .child(
                     div()
                         .text_xs()
                         .text_color(cx.theme().muted_foreground)
-                        .child("Activity names are shown by default. Hide them to use the compact icon-only rail."),
+                        .child("Names are shown by default. Hide them manually or automatically below 1000 px. Disable automatic mode to keep labels at any width."),
                 )
                 .children(self.navigation_glass_setting(cx))
                 .child(heading("Thumbnails"))

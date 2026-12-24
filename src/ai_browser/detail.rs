@@ -650,7 +650,11 @@ impl PhotosApp {
             }
         };
         let active = preview_at(index);
-        let width = window.viewport_size().width.as_f32() - self.display.panels.rail_width();
+        let width = window.viewport_size().width.as_f32()
+            - self
+                .display
+                .panels
+                .rail_width(window.viewport_size().width.as_f32());
         let size = self
             .display
             .model_detail_size

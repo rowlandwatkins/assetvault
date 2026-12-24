@@ -441,7 +441,11 @@ impl PhotosApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
-        let width = window.viewport_size().width.as_f32() - self.display.panels.rail_width();
+        let width = window.viewport_size().width.as_f32()
+            - self
+                .display
+                .panels
+                .rail_width(window.viewport_size().width.as_f32());
         let lib = &self.ai_browser.library;
         let root = lib.root.as_ref().map(|p| {
             p.file_name()

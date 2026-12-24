@@ -30,6 +30,15 @@ impl Symbol {
         }
     }
 
+    pub(crate) fn optical_scale(self) -> f32 {
+        match self {
+            Self::Images | Self::Help => 1.0,
+            Self::AiBrowser => 1.12,
+            Self::People | Self::Settings => 0.96,
+            Self::Sun | Self::Moon => 1.06,
+        }
+    }
+
     #[cfg(target_os = "macos")]
     fn sf_name(self) -> &'static str {
         match self {
@@ -174,6 +183,21 @@ pub(crate) mod macos {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn optical_scales_are_bounded() {
+        for symbol in [
+            super::Symbol::Images,
+            super::Symbol::AiBrowser,
+            super::Symbol::People,
+            super::Symbol::Settings,
+            super::Symbol::Help,
+            super::Symbol::Sun,
+            super::Symbol::Moon,
+        ] {
+            assert!((0.9..=1.2).contains(&symbol.optical_scale()));
+        }
+    }
+
     #[test]
     fn vectorized_symbols_are_real_svg_paths_with_preserved_aspect_ratio() {
         let mut image = image::RgbaImage::from_pixel(64, 32, image::Rgba([255, 255, 255, 255]));
