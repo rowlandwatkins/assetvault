@@ -442,10 +442,11 @@ impl PhotosApp {
         let index = match self.folders.iter().position(|folder| folder == &path) {
             Some(index) => index,
             None => {
-                self.folders.push(path);
+                self.folders.push(path.clone());
                 self.folders.len() - 1
             }
         };
+        self.cancel_source_removal(&source_tree::folder_tree_id(index, &path));
         self.current_folder = Some(index);
         self.current_vault = None;
         self.source_filter = SourceFilter::All;

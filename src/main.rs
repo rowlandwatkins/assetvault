@@ -472,8 +472,15 @@ struct PhotosApp {
     sort_key: SortKey,
     sort_asc: bool,
     source_filter: SourceFilter,
-    source_tree: Entity<gpui_kit::component::tree::TreeState>,
+    source_trees: HashMap<String, Entity<gpui_kit::component::tree::TreeState>>,
+    source_section_focus: HashMap<String, FocusHandle>,
+    source_count_transition: gpui_kit::base::TransitionState<f32>,
+    source_scroll_handle: gpui_kit::ScrollHandle,
     source_selection: String,
+    source_section_targets: HashMap<String, (bool, u64)>,
+    pending_source_removals: Vec<source_tree::PendingSourceRemoval>,
+    source_removal_generations: HashMap<String, u64>,
+    source_animation_generation: u64,
     /// Cache of AI-generated detection results by path (lazy, computed on
     /// first sight of a grid cell).
     ai_cache: HashMap<PathBuf, bool>,
@@ -599,7 +606,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Opening or adding a folder or vault returns to Image Browser and expands Sources, cancelling temporary inspector displacement; launching alone preserves a collapsed preference. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are empty collapsible placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1660,7 +1667,19 @@ impl PhotosApp {
             }
         })
         .detach();
-        let source_tree = cx.new(|cx| gpui_kit::component::tree::TreeState::new(cx));
+        let source_trees = source_tree::SOURCE_SECTIONS
+            .into_iter()
+            .map(|title| {
+                (
+                    title.to_string(),
+                    cx.new(|cx| gpui_kit::component::tree::TreeState::new(cx)),
+                )
+            })
+            .collect();
+        let source_section_focus = source_tree::SOURCE_SECTIONS
+            .into_iter()
+            .map(|title| (title.to_string(), cx.focus_handle()))
+            .collect();
         let mut app = Self {
             focus_handle: cx.focus_handle(),
             scroll_handle: VirtualListScrollHandle::new(),
@@ -1697,8 +1716,15 @@ impl PhotosApp {
             sort_key: SortKey::Name,
             sort_asc: true,
             source_filter: SourceFilter::All,
-            source_tree,
+            source_trees,
+            source_section_focus,
+            source_count_transition: Default::default(),
+            source_scroll_handle: Default::default(),
             source_selection: source_tree::filter_tree_id(SourceFilter::All),
+            source_section_targets: HashMap::new(),
+            pending_source_removals: Vec::new(),
+            source_removal_generations: HashMap::new(),
+            source_animation_generation: 0,
             ai_cache: HashMap::new(),
             hdr_cache: HashMap::new(),
             location_cache: HashMap::new(),
@@ -2478,6 +2504,7 @@ impl PhotosApp {
                 self.vaults.len() - 1
             }
         };
+        self.cancel_source_removal(&source_tree::vault_tree_id(index, &path));
         self.source_filter = SourceFilter::All;
         self.source_selection = source_tree::vault_tree_id(index, &path);
         self.reveal_sources_for_opened_item(cx);
@@ -3644,6 +3671,7 @@ impl PhotosApp {
         if index >= self.folders.len() {
             return;
         }
+        self.stage_folder_removal(index, cx);
         self.folders.remove(index);
         let was_current = self.current_folder == Some(index);
         self.current_folder = match self.current_folder {
@@ -4121,29 +4149,26 @@ impl PhotosApp {
         #[cfg(not(target_os = "macos"))]
         let top_bar = top_bar
             .children((!vault_mode).then(|| self.metadata_toggle(layout.inspector, cx)));
-        // ── Left panel: GPUI-kit Tree navigation ──
-        let tree_app = cx.entity().downgrade();
-        let left_panel = v_flex()
+        // ── Left panel: animated GPUI-kit Tree sections ──
+        let mut sections = v_flex().w_full();
+        for title in source_tree::SOURCE_SECTIONS {
+            sections = sections.child(self.render_source_section(title, window, cx));
+        }
+        let mut left_panel = v_flex()
             .w(px(layout.source_width))
             .flex_shrink_0()
             .h_full()
             .child(
                 div()
+                    .id("source-sections-scroll")
                     .flex_1()
                     .min_h_0()
-                    .child(gpui_kit::component::tree::tree(
-                        &self.source_tree,
-                        move |ix, entry, selected, window, cx| {
-                            match tree_app.update(cx, |app, cx| {
-                                app.render_source_tree_row(ix, entry, selected, window, cx)
-                            }) {
-                                Ok(row) => row,
-                                Err(_) => gpui_kit::component::list::ListItem::new(ix),
-                            }
-                        },
-                    )),
-            )
-            .child(
+                    .overflow_y_scroll()
+                    .track_scroll(&self.source_scroll_handle)
+                    .scrollbar(&self.source_scroll_handle, ScrollbarAxis::Vertical)
+                    .child(sections),
+            );
+        left_panel = left_panel.child(
                 div()
                     .border_t_1()
                     .border_color(cx.theme().border)

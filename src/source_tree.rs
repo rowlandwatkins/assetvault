@@ -2,8 +2,17 @@
 use super::*;
 use gpui_kit::component::{
     list::ListItem,
-    tree::{TreeEntry, TreeItem},
+    tree::{self, TreeEntry, TreeItem},
 };
+
+const SOURCE_TREE_ANIMATION_MS: u64 = 180;
+pub(super) const SOURCE_SECTIONS: [&str; 5] = ["LIBRARY", "SOURCES", "DATES", "PEOPLE", "PLACES"];
+
+pub(super) struct PendingSourceRemoval {
+    item: TreeItem,
+    index: usize,
+    is_vault: bool,
+}
 
 pub(super) fn filter_tree_id(filter: SourceFilter) -> String {
     let label = match filter {
@@ -32,52 +41,225 @@ fn tree_indent(depth: usize) -> f32 {
     8. + depth as f32 * 16.
 }
 
-fn fixed_section(id: &'static str, label: &'static str, children: Vec<TreeItem>) -> TreeItem {
-    TreeItem::new(id, label)
-        .expanded(true)
-        .disabled(true)
-        .children(children)
+fn disclosure_icon(expanded: bool) -> gpui_kit::assets::IconName {
+    if expanded {
+        gpui_kit::assets::IconName::ChevronDown
+    } else {
+        gpui_kit::assets::IconName::ChevronRight
+    }
+}
+
+fn source_item_factor(animated_count: f32, position: usize) -> f32 {
+    (animated_count - position as f32).clamp(0., 1.)
 }
 
 impl PhotosApp {
-    fn source_tree_items(&self) -> Vec<TreeItem> {
-        let library = fixed_section(
-            "LIBRARY",
-            "LIBRARY",
-            vec![
+    pub(super) fn source_section_items(&self, title: &str) -> Vec<TreeItem> {
+        match title {
+            "LIBRARY" => vec![
                 TreeItem::new(filter_tree_id(SourceFilter::All), "All Items"),
                 TreeItem::new(filter_tree_id(SourceFilter::Favorites), "Favorites"),
                 TreeItem::new(filter_tree_id(SourceFilter::Hidden), "Hidden"),
             ],
-        );
-
-        let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
-        let mut source_children = Vec::new();
-        if !vault_mode {
-            for (index, folder) in self.folders.iter().enumerate() {
-                let name = folder
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .unwrap_or(folder.to_string_lossy().as_ref())
-                    .to_string();
-                source_children.push(TreeItem::new(folder_tree_id(index, folder), name));
+            "SOURCES" => {
+                let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
+                let mut children = Vec::new();
+                if !vault_mode {
+                    for (index, folder) in self.folders.iter().enumerate() {
+                        let name = folder
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or(folder.to_string_lossy().as_ref())
+                            .to_string();
+                        children.push(TreeItem::new(folder_tree_id(index, folder), name));
+                    }
+                }
+                for (index, vault) in self.vaults.iter().enumerate() {
+                    children.push(TreeItem::new(
+                        vault_tree_id(index, &vault.path),
+                        vault.name.clone(),
+                    ));
+                }
+                let mut pending: Vec<_> = self.pending_source_removals.iter().collect();
+                pending.sort_by_key(|pending| (pending.is_vault, pending.index));
+                for pending in pending {
+                    let folder_count = if vault_mode { 0 } else { self.folders.len() };
+                    let position = if pending.is_vault {
+                        folder_count + pending.index
+                    } else {
+                        pending.index
+                    };
+                    children.insert(position.min(children.len()), pending.item.clone());
+                }
+                children
             }
+            _ => Vec::new(),
         }
-        for (index, vault) in self.vaults.iter().enumerate() {
-            source_children.push(TreeItem::new(
-                vault_tree_id(index, &vault.path),
-                vault.name.clone(),
-            ));
-        }
-        let sources = fixed_section("SOURCES", "SOURCES", source_children);
+    }
 
-        vec![
-            library,
-            sources,
-            TreeItem::new("DATES", "DATES").disabled(true),
-            TreeItem::new("PEOPLE", "PEOPLE").disabled(true),
-            TreeItem::new("PLACES", "PLACES").disabled(true),
-        ]
+    fn next_source_animation_generation(&mut self) -> u64 {
+        self.source_animation_generation = self.source_animation_generation.wrapping_add(1);
+        self.source_animation_generation
+    }
+
+    pub(super) fn source_section_target(&self, title: &str) -> bool {
+        self.source_section_targets
+            .get(title)
+            .map(|(target, _)| *target)
+            .unwrap_or_else(|| {
+                !self
+                    .inspector_preferences
+                    .collapsed_sections
+                    .contains(title)
+            })
+    }
+
+    fn source_section_factor(&self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> f32 {
+        let target = self.source_section_target(title);
+        gpui_kit::base::transition(
+            ("source-section-reveal", title.to_string()),
+            if target { 1. } else { 0. },
+            gpui_kit::base::Transition::new(Duration::from_millis(SOURCE_TREE_ANIMATION_MS))
+                .ease(ease_in_out_cubic),
+            window,
+            cx,
+        )
+    }
+
+    /// Toggle a section without allowing Tree's immediate expansion change.
+    /// Collapsing keeps children mounted until the height transition finishes.
+    pub(super) fn animate_source_section(
+        &mut self,
+        title: &str,
+        requested: Option<bool>,
+        cx: &mut Context<Self>,
+    ) {
+        let current = self.source_section_target(title);
+        let target = requested.unwrap_or(!current);
+        if target == current {
+            return;
+        }
+        let generation = self.next_source_animation_generation();
+        self.source_section_targets
+            .insert(title.to_string(), (target, generation));
+        self.source_selection = title.to_string();
+        if target {
+            self.inspector_preferences
+                .collapsed_sections
+                .remove(title);
+            self.inspector_preferences.save();
+            self.rebuild_source_tree(cx);
+        } else {
+            let title = title.to_string();
+            let duration = if cx.reduce_motion() {
+                Duration::ZERO
+            } else {
+                Duration::from_millis(SOURCE_TREE_ANIMATION_MS)
+            };
+            cx.spawn(async move |this, cx| {
+                cx.background_executor()
+                    .spawn(async move {
+                        std::thread::sleep(duration);
+                    })
+                    .await;
+                this.update(cx, |app, cx| {
+                    if app.source_section_targets.get(&title) == Some(&(false, generation)) {
+                        app.inspector_preferences
+                            .collapsed_sections
+                            .insert(title.clone());
+                        app.inspector_preferences.save();
+                        app.source_section_targets.remove(&title);
+                        app.rebuild_source_tree(cx);
+                    }
+                })
+                .ok();
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+
+    fn stage_source_removal(
+        &mut self,
+        item: TreeItem,
+        index: usize,
+        is_vault: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let id = item.id.to_string();
+        let generation = self.next_source_animation_generation();
+        self.source_removal_generations.insert(id.clone(), generation);
+        self.pending_source_removals
+            .retain(|pending| pending.item.id != item.id);
+        self.pending_source_removals.push(PendingSourceRemoval {
+            item,
+            index,
+            is_vault,
+        });
+        let duration = if cx.reduce_motion() {
+            Duration::ZERO
+        } else {
+            Duration::from_millis(SOURCE_TREE_ANIMATION_MS)
+        };
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .spawn(async move {
+                    std::thread::sleep(duration);
+                })
+                .await;
+            this.update(cx, |app, cx| {
+                if app.source_removal_generations.get(&id) == Some(&generation) {
+                    app.pending_source_removals
+                        .retain(|pending| pending.item.id != id);
+                    app.source_removal_generations.remove(&id);
+                    app.rebuild_source_tree(cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
+        cx.notify();
+    }
+
+    pub(super) fn stage_folder_removal(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some(folder) = self.folders.get(index) else {
+            return;
+        };
+        let name = folder
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(folder.to_string_lossy().as_ref())
+            .to_string();
+        let item = TreeItem::new(folder_tree_id(index, folder), name).disabled(true);
+        self.stage_source_removal(item, index, false, cx);
+    }
+
+    pub(super) fn stage_vault_removal(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some(slot) = self.vaults.get(index) else {
+            return;
+        };
+        let item = TreeItem::new(vault_tree_id(index, &slot.path), slot.name.clone())
+            .disabled(true);
+        self.stage_source_removal(item, index, true, cx);
+    }
+
+    pub(super) fn cancel_source_removal(&mut self, id: &str) {
+        self.source_removal_generations.remove(id);
+        self.pending_source_removals
+            .retain(|pending| pending.item.id != id);
+    }
+
+    fn source_child_position(&self, id: &str) -> Option<usize> {
+        if let Some((index, _)) = parse_indexed_id(id, "folder:") {
+            return Some(index);
+        }
+        let (index, _) = parse_indexed_id(id, "vault:")?;
+        let folder_count = if self.active_section == ai_browser::Section::AiBrowser {
+            0
+        } else {
+            self.folders.len()
+        };
+        Some(folder_count + index)
     }
 
     /// Reveal Sources after an explicit folder/vault open or add action.
@@ -93,87 +275,205 @@ impl PhotosApp {
             &mut self.display.panels,
             &mut self.inspector_auto_opened,
         );
+        self.inspector_preferences
+            .collapsed_sections
+            .remove("SOURCES");
+        self.inspector_preferences.save();
         self.display.save();
         self.rebuild_source_tree(cx);
         cx.notify();
     }
 
-    /// Rebuild after the current click dispatch, preserving selection by stable ID.
+    /// Rebuild every section after the current click dispatch, preserving selection by ID.
     pub(super) fn rebuild_source_tree(&mut self, cx: &mut Context<Self>) {
-        let items = self.source_tree_items();
         let selected = gpui_kit::SharedString::from(self.source_selection.clone());
-        let tree = self.source_tree.clone();
+        let updates: Vec<_> = self
+            .source_trees
+            .iter()
+            .map(|(title, tree)| {
+                let items = self.source_section_items(title);
+                let selected = (self.source_selection != *title).then(|| selected.clone());
+                (tree.clone(), items, selected)
+            })
+            .collect();
         cx.defer(move |cx| {
-            tree.update(cx, |state, cx| {
-                state.set_items(items, cx);
-                let selected = state.index_of(&selected);
-                state.set_selected_index(selected, cx);
-            });
+            for (tree, items, selected) in updates {
+                tree.update(cx, |state, cx| {
+                    state.set_items(items, cx);
+                    let selected = selected
+                        .as_ref()
+                        .and_then(|id| state.index_of(id));
+                    state.set_selected_index(selected, cx);
+                });
+            }
         });
+    }
+
+    fn animated_source_count(&self, window: &mut Window, cx: &mut Context<Self>) -> f32 {
+        let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
+        let target_count = (if vault_mode { 0 } else { self.folders.len() }
+            + self.vaults.len()) as f32;
+        self.source_count_transition.sample(
+            target_count,
+            gpui_kit::base::Transition::new(Duration::from_millis(SOURCE_TREE_ANIMATION_MS))
+                .ease(ease_in_out_cubic),
+            window,
+            cx,
+        ).value
+    }
+
+    pub(super) fn render_source_section(
+        &self,
+        title: &'static str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        let expanded = self.source_section_target(title);
+        let selected = self.source_selection == title;
+        let focus_handle = self
+            .source_section_focus
+            .get(title)
+            .cloned()
+            .unwrap_or_else(|| self.focus_handle.clone());
+        let header = Button::new(format!("source-section-{title}"))
+            .ghost()
+            .xsmall()
+            .w_full()
+            .group("source-tree-row")
+            .pl(px(8.))
+            .pr(px(8.))
+            .track_focus(&focus_handle)
+            .accessibility_label(title)
+            .aria_expanded(expanded)
+            .aria_selected(selected)
+            .bg(if selected {
+                cx.theme().secondary
+            } else {
+                cx.theme().transparent
+            })
+            .on_click(cx.listener(move |app, _, window, cx| {
+                focus_handle.focus(window, cx);
+                cx.stop_propagation();
+                app.animate_source_section(title, None, cx);
+            }))
+            .on_key_down(cx.listener(move |app, event: &gpui_kit::KeyDownEvent, _, cx| {
+                let target = match event.keystroke.key.as_str() {
+                    "left" => Some(false),
+                    "right" => Some(true),
+                    "enter" | " " => None,
+                    _ => return,
+                };
+                cx.stop_propagation();
+                app.animate_source_section(title, target, cx);
+            }))
+            .child(
+                h_flex()
+                    .w_full()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        Label::new(title)
+                            .text_xs()
+                            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                            .text_color(cx.theme().muted_foreground),
+                    )
+                    .child(
+                        div()
+                            .opacity(0.0)
+                            .group_hover("source-tree-row", |style| style.opacity(1.0))
+                            .child(Icon::new(disclosure_icon(expanded)).with_size(px(12.))),
+                    ),
+            );
+
+        let factor = self.source_section_factor(title, window, cx);
+        let child_count = if title == "SOURCES" {
+            self.animated_source_count(window, cx)
+        } else {
+            self.source_section_items(title).len() as f32
+        };
+        let height = child_count * 28. * factor;
+        let mut body = div()
+            .id(format!("source-section-body-{title}"))
+            .w_full()
+            .h(px(height))
+            .opacity(factor)
+            .overflow_hidden();
+        if height <= 0.001 {
+            body = body.invisible();
+        }
+        if let Some(tree) = self.source_trees.get(title) {
+            let tree = tree.clone();
+            let tree_app = cx.entity().downgrade();
+            body = body.child(tree::tree(&tree, move |ix, entry, selected, window, cx| {
+                match tree_app.update(cx, |app, cx| {
+                    app.render_source_tree_row(title, ix, entry, selected, window, cx)
+                }) {
+                    Ok(row) => row,
+                    Err(_) => ListItem::new(ix),
+                }
+            }));
+        }
+        v_flex()
+            .w_full()
+            .child(header)
+            .child(body)
+            .into_any_element()
     }
 
     pub(super) fn render_source_tree_row(
         &self,
+        title: &'static str,
         ix: usize,
         entry: &TreeEntry,
         _selected: bool,
-        _window: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> ListItem {
-        let depth = entry.depth();
+        let depth = entry.depth() + 1;
         let id = entry.item().id.clone();
+        let section_factor = self.source_section_factor(title, window, cx);
+        let animated_count = self.animated_source_count(window, cx);
+        let item_factor = self
+            .source_child_position(&id)
+            .map(|position| source_item_factor(animated_count, position))
+            .unwrap_or(1.);
+        let factor = section_factor * item_factor;
         let weak = cx.entity().downgrade();
+        let icon = if id.starts_with("filter:All") {
+            gpui_kit::assets::IconName::Images
+        } else if id.starts_with("filter:Favorites") {
+            gpui_kit::assets::IconName::Heart
+        } else if id.starts_with("filter:Hidden") {
+            gpui_kit::assets::IconName::EyeOff
+        } else if id.starts_with("folder:") {
+            gpui_kit::assets::IconName::FolderOpen
+        } else if id.starts_with("vault:") {
+            let unlocked = parse_indexed_id(&id, "vault:")
+                .and_then(|(index, _)| self.vaults.get(index))
+                .is_some_and(|slot| slot.session.is_some());
+            if unlocked {
+                gpui_kit::assets::IconName::LockKeyholeOpen
+            } else {
+                gpui_kit::assets::IconName::LockKeyhole
+            }
+        } else {
+            gpui_kit::assets::IconName::Folder
+        };
         let mut row = ListItem::new(ix)
             .group("source-tree-row")
             .pl(px(tree_indent(depth)))
             .pr(px(8.))
-            .h(px(if depth == 0 { 26. } else { 28. }))
-            .accessibility_label(entry.item().label.clone());
-
-        let leading = if depth == 0 {
-            row = row
-                .text_xs()
-                .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                .text_color(cx.theme().muted_foreground);
-            div().into_any_element()
-        } else {
-            row = row.text_sm();
-            let icon = if id.starts_with("filter:All") {
-                gpui_kit::assets::IconName::Images
-            } else if id.starts_with("filter:Favorites") {
-                gpui_kit::assets::IconName::Heart
-            } else if id.starts_with("filter:Hidden") {
-                gpui_kit::assets::IconName::EyeOff
-            } else if id.starts_with("folder:") {
-                gpui_kit::assets::IconName::FolderOpen
-            } else if id.starts_with("vault:") {
-                let unlocked = parse_indexed_id(&id, "vault:")
-                    .and_then(|(index, _)| self.vaults.get(index))
-                    .is_some_and(|slot| slot.session.is_some());
-                if unlocked {
-                    gpui_kit::assets::IconName::LockKeyholeOpen
-                } else {
-                    gpui_kit::assets::IconName::LockKeyhole
-                }
-            } else {
-                gpui_kit::assets::IconName::Folder
-            };
-            Icon::new(icon).with_size(px(14.)).into_any_element()
-        };
-        if depth == 0 {
-            row = row.child(
-                Label::new(entry.item().label.clone())
-                    .flex_1()
-                    .min_w_0()
-                    .text_ellipsis(),
-            );
-        } else {
-            row = row.child(
+            .h(px(28. * factor))
+            .opacity(factor)
+            .overflow_hidden()
+            .text_sm()
+            .accessibility_label(entry.item().label.clone())
+            .child(
                 h_flex()
                     .w_full()
                     .items_center()
                     .gap_2()
-                    .child(leading)
+                    .child(Icon::new(icon).with_size(px(14.)))
                     .child(
                         Label::new(entry.item().label.clone())
                             .flex_1()
@@ -181,7 +481,6 @@ impl PhotosApp {
                             .text_ellipsis(),
                     ),
             );
-        }
 
         if id.starts_with("filter:") {
             let filter = match id.as_str() {
@@ -253,20 +552,25 @@ mod tests {
     }
 
     #[test]
-    fn fixed_sections_are_expanded_without_a_toggle() {
-        let section = fixed_section(
-            "LIBRARY",
-            "LIBRARY",
-            vec![TreeItem::new("child", "Child")],
-        );
-        assert!(section.is_expanded());
-        assert!(section.is_disabled());
-        assert!(section.is_folder());
+    fn item_factor_grows_additions_and_shrinks_removals() {
+        assert_eq!(source_item_factor(1., 1), 0.);
+        assert_eq!(source_item_factor(1.5, 1), 0.5);
+        assert_eq!(source_item_factor(2., 1), 1.);
+        assert_eq!(source_item_factor(1., 0), 1.);
+        assert_eq!(source_item_factor(0.5, 0), 0.5);
+        assert_eq!(source_item_factor(0., 0), 0.);
+    }
 
-        let empty = fixed_section("SOURCES", "SOURCES", Vec::new());
-        assert!(empty.is_expanded());
-        assert!(empty.is_disabled());
-        assert!(!empty.is_folder());
+    #[test]
+    fn disclosure_icons_follow_expansion_state() {
+        assert_eq!(
+            disclosure_icon(true),
+            gpui_kit::assets::IconName::ChevronDown
+        );
+        assert_eq!(
+            disclosure_icon(false),
+            gpui_kit::assets::IconName::ChevronRight
+        );
     }
 
     #[test]

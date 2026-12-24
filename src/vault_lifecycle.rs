@@ -75,6 +75,7 @@ impl PhotosApp {
         self.vault_viewer = self
             .vault_viewer
             .and_then(|(i, item)| after_removal(i, index).map(|i| (i, item)));
+        self.stage_vault_removal(index, cx);
         self.vaults.remove(index);
         save_vault_paths(&self.vaults);
         self.source_filter = SourceFilter::All;
