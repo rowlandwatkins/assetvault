@@ -300,7 +300,7 @@ fn main() {
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("ctrl-,", OpenSettings, None),
             #[cfg(target_os = "macos")]
-            KeyBinding::new("cmd-shift-p", CommandPalette, None),
+            KeyBinding::new("cmd-c", CommandPalette, Some("Browser")),
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("ctrl-shift-p", CommandPalette, None),
             #[cfg(target_os = "macos")]
@@ -667,7 +667,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "New folders and vaults",
-        body: "Use + New (or the File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O) accepts folders and existing .pvlib vaults. Right-click any Image Browser card or grid background (Shift+F10) for Command…, Add Folder…, Manage folders, New Vault…, Open Vault… and Fullscreen. Command… also opens with ⌘⇧P (Ctrl+Shift+P on Linux/Windows) and filters live as you type; use ↑/↓, Enter and Esc. Manage folders opens or removes Sources without deleting files from disk.",
+        body: "Use + New (or the File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O) accepts folders and existing .pvlib vaults. Right-click an Image Browser folder/vault image card (Shift+F10) for Open, Hide/Unhide, Reveal/Copy, Command… and folder/vault actions. Command… also opens with ⌘C (Ctrl+Shift+P on Linux/Windows) and filters live as you type; use ↑/↓, Enter and Esc. Settings → Show hidden images reveals hidden cards; folder hides use inspector.json and vault hides stay encrypted. Manage folders opens or removes Sources without deleting files from disk.",
         image: include_bytes!("../assets/guide/08-new-menu.jpg"),
     },
     GuideSection {
@@ -1353,6 +1353,7 @@ fn vault_items(library: &vault::Library) -> Vec<VaultItem> {
             size: entry.blob_len,
             mtime: entry.original_mtime,
             added_at: entry.added_at,
+            hidden: entry.concepts.iter().any(|concept| concept == command_palette::HIDDEN_CONCEPT),
         })
         .collect()
 }
@@ -1401,6 +1402,7 @@ struct VaultItem {
     size: u64,
     mtime: u64,
     added_at: u64,
+    hidden: bool,
 }
 
 /// An unlocked vault and its in-session (memory-only) caches.
@@ -2586,12 +2588,15 @@ impl PhotosApp {
                     Ok(library) => match library.reader().map(Arc::new) {
                         Ok(reader) => {
                             let items = vault_items(&library);
+                            let overview = overview::Overview::from_items(items.iter().map(|i| (i.name.as_str(), i.size)));
+                            let mut view = VaultView::new(items);
+                            view.set_show_hidden(app.display.show_hidden);
                             let session = VaultSession {
                                 import: None,
-                                overview: overview::Overview::from_items(items.iter().map(|i| (i.name.as_str(), i.size))),
+                                overview,
                                 library,
                                 reader,
-                                items: VaultView::new(items),
+                                items: view,
                                 search,
                                 thumbs: HashMap::new(),
                                 ai_flags: HashMap::new(),
@@ -3473,7 +3478,7 @@ impl PhotosApp {
     }
 
     /// Open the currently selected grid item (Enter / Space).
-    fn open_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(vi) = self.current_vault {
             let Some(idx) = self.selected_vault_item else {
                 return;
@@ -3527,6 +3532,14 @@ impl PhotosApp {
         if !self.search_query.is_empty() {
             let q = self.search_query.clone();
             view.retain(|f| f.name().to_lowercase().contains(&q));
+        }
+        if !self.display.show_hidden {
+            view.retain(|file| {
+                !self
+                    .inspector_preferences
+                    .hidden_paths
+                    .contains(&inspector_preferences::path_key(&file.path))
+            });
         }
         if let Some(filter) = &self.people.filter {
             view.retain(|f| filter.paths.contains(&faces::index::path_key(&f.path)));
@@ -3776,7 +3789,7 @@ impl PhotosApp {
             session.items.count_label()
         } else if self.scanning {
             "Scanning folder…".to_string()
-        } else if self.search_query.is_empty() {
+        } else if self.search_query.is_empty() && total_items == self.all_files.len() {
             format!("{} items", total_items)
         } else {
             format!("{} of {} items", total_items, self.all_files.len())
@@ -5386,7 +5399,20 @@ impl PhotosApp {
                                                 .ok();
                                         });
 
-                                        card.into_any_element()
+                                        let target = command_palette::ImageCardTarget::Folder {
+                                            index,
+                                            path: file.path.clone(),
+                                            hidden: app.folder_image_hidden(&file.path),
+                                        };
+                                        let menu_app = cx.entity().downgrade();
+                                        card.context_menu(move |menu, _, _| {
+                                            command_palette::image_card_menu(
+                                                menu,
+                                                menu_app.clone(),
+                                                target.clone(),
+                                            )
+                                        })
+                                        .into_any_element()
                                     })
                                 }),
                             )
@@ -6058,7 +6084,22 @@ impl PhotosApp {
                                                                             })
                                                                             .ok();
                                                                     });
-                                                                    card.into_any_element()
+                                                                    let target = command_palette::ImageCardTarget::Vault {
+                                                                        vault_index,
+                                                                        item_index: index,
+                                                                        id: item.id,
+                                                                        name: item.name.clone(),
+                                                                        hidden: item.hidden,
+                                                                    };
+                                                                    let menu_app = cx.entity().downgrade();
+                                                                    card.context_menu(move |menu, _, _| {
+                                                                        command_palette::image_card_menu(
+                                                                            menu,
+                                                                            menu_app.clone(),
+                                                                            target.clone(),
+                                                                        )
+                                                                    })
+                                                                    .into_any_element()
                                                                 })
                                                             }),
                                                         )
@@ -6341,10 +6382,6 @@ impl PhotosApp {
             )
             .children(self.activity_panel(window, cx))
             .child(bottom_bar);
-        let menu_app = cx.entity().downgrade();
-        let main = main.context_menu(move |menu, _, _| {
-            command_palette::image_browser_menu(menu, menu_app.clone())
-        });
         self.render_shell(main, window, cx)
     }
 }

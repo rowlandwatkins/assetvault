@@ -24,6 +24,8 @@ pub struct DisplayOptions {
     pub gallery_strip: bool,
     pub gallery_inspector: bool,
     pub face_overlays: bool,
+    /// Show images hidden from the folder/vault grid without deleting them.
+    pub show_hidden: bool,
     /// Optional native Image Browser navigation material (macOS only).
     pub glass_navigation: bool,
     pub gallery_size: crate::panels::GallerySize,
@@ -49,6 +51,7 @@ impl Default for DisplayOptions {
             gallery_strip: true,
             gallery_inspector: false,
             face_overlays: true,
+            show_hidden: false,
             glass_navigation: false,
             gallery_size: Default::default(),
             model_detail_size: Default::default(),
@@ -144,6 +147,7 @@ mod tests {
         assert!(d.filenames && d.extensions && d.formats && d.ai && d.gps);
         assert!(!d.fit && !d.separate_search);
         assert!(d.face_overlays);
+        assert!(!d.show_hidden);
         assert!(!d.panels.hide_activity_names);
         let saved = DisplayOptions::decode(br#"{"formats":false,"size":168}"#);
         assert!(!saved.formats && !saved.separate_search);
@@ -236,6 +240,17 @@ mod tests {
         assert_eq!(options.caption(".hidden"), ".hidden");
         options.filenames = false;
         assert_eq!(options.caption("one.two.jpg"), "");
+    }
+
+    #[test]
+    fn show_hidden_is_opt_in_and_layout_reset_preserves_it() {
+        let defaults = DisplayOptions::default();
+        assert!(!defaults.show_hidden);
+        let saved = DisplayOptions::decode(br#"{"show_hidden":true}"#);
+        assert!(saved.show_hidden);
+        let mut reset = saved;
+        reset.restore_layout();
+        assert!(reset.show_hidden);
     }
 
     #[test]

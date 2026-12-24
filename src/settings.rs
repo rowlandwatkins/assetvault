@@ -216,6 +216,18 @@ impl PhotosApp {
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))
                 .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))
+                .child(
+                    Checkbox::new("show-hidden-images")
+                        .label("Show hidden images")
+                        .checked(self.display.show_hidden)
+                        .on_click(cx.listener(|app, _, _, cx| app.toggle_show_hidden(cx))),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("Hidden images stay in their folder or encrypted vault. Hiding never deletes the original."),
+                )
                 .child(checkbox(
                     "Show face boxes in the gallery (B)",
                     |p| &mut p.face_overlays,

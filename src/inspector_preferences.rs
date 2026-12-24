@@ -1,5 +1,5 @@
-//! Small, non-asset inspector preferences. Vault favourites use encrypted
-//! vault star records instead of this plaintext file.
+//! Inspector preferences and folder-only hidden paths. Vault favourites and
+//! hidden markers use encrypted vault records instead of this plaintext file.
 
 use serde::{Deserialize, Serialize};
 use std::{
@@ -13,6 +13,7 @@ use std::{
 pub(crate) struct InspectorPreferences {
     pub(crate) collapsed_sections: BTreeSet<String>,
     pub(crate) favorite_paths: BTreeSet<String>,
+    pub(crate) hidden_paths: BTreeSet<String>,
 }
 
 impl Default for InspectorPreferences {
@@ -20,6 +21,7 @@ impl Default for InspectorPreferences {
         Self {
             collapsed_sections: BTreeSet::from(["Other".into(), "Storage".into()]),
             favorite_paths: BTreeSet::new(),
+            hidden_paths: BTreeSet::new(),
         }
     }
 }
@@ -72,12 +74,14 @@ mod tests {
         assert!(defaults.collapsed_sections.contains("Storage"));
         assert!(defaults.collapsed_sections.contains("Other"));
         assert!(defaults.favorite_paths.is_empty());
+        assert!(defaults.hidden_paths.is_empty());
         assert_eq!(InspectorPreferences::decode(b"not json"), defaults);
         assert_eq!(InspectorPreferences::decode(b"{}"), defaults);
 
         let mut saved = defaults;
         saved.collapsed_sections.remove("Storage");
         saved.favorite_paths.insert("/photos/a.jpg".into());
+        saved.hidden_paths.insert("/photos/hidden.jpg".into());
         let encoded = serde_json::to_vec(&saved).unwrap();
         assert_eq!(InspectorPreferences::decode(&encoded), saved);
         let text = String::from_utf8(encoded).unwrap();

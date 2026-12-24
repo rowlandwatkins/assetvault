@@ -14,6 +14,7 @@ pub(super) struct VaultView {
     visible: Rc<Vec<usize>>,
     query: String,
     person: Option<HashSet<vault::ItemId>>,
+    show_hidden: bool,
     pub key: SortKey,
     pub asc: bool,
 }
@@ -26,6 +27,7 @@ impl VaultView {
             visible: Default::default(),
             query: String::new(),
             person: None,
+            show_hidden: false,
             key: SortKey::Name,
             asc: true,
         };
@@ -46,7 +48,7 @@ impl VaultView {
         self.visible.iter().position(|&i| self.all[i].id == id)
     }
     pub fn count_label(&self) -> String {
-        if !self.query.is_empty() || self.person.is_some() {
+        if !self.query.is_empty() || self.person.is_some() || self.len() != self.all.len() {
             format!("{} of {} items", self.len(), self.all.len())
         } else if self.len() == 1 {
             "1 item".into()
@@ -57,6 +59,10 @@ impl VaultView {
     pub fn replace(&mut self, items: Vec<VaultItem>) {
         self.all = Rc::new(items);
         self.sort();
+    }
+    pub fn set_show_hidden(&mut self, show: bool) {
+        self.show_hidden = show;
+        self.filter();
     }
     fn sort(&mut self) {
         let mut order: Vec<_> = (0..self.all.len()).collect();
@@ -83,24 +89,21 @@ impl VaultView {
         self.filter();
     }
     fn filter(&mut self) {
-        self.visible = if self.query.is_empty() && self.person.is_none() {
-            self.order.clone()
-        } else {
-            Rc::new(
-                self.order
-                    .iter()
-                    .copied()
-                    .filter(|&i| {
-                        let item = &self.all[i];
-                        (self.query.is_empty() || item.folded.contains(&self.query))
-                            && self
-                                .person
-                                .as_ref()
-                                .is_none_or(|allowed| allowed.contains(&item.id))
-                    })
-                    .collect(),
-            )
-        };
+        self.visible = Rc::new(
+            self.order
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    let item = &self.all[i];
+                    (self.show_hidden || !item.hidden)
+                        && (self.query.is_empty() || item.folded.contains(&self.query))
+                        && self
+                            .person
+                            .as_ref()
+                            .is_none_or(|allowed| allowed.contains(&item.id))
+                })
+                .collect(),
+        );
     }
     /// The global person chip is dismissed when a source is selected. Keep the
     /// session's own query and sort, but never leave an invisible restriction.
@@ -133,6 +136,19 @@ impl VaultView {
                 self.person = items;
                 self.filter();
             }
+            Change::ShowHidden(show) => {
+                self.show_hidden = show;
+                self.filter();
+            }
+            Change::Hidden(id, hidden) => {
+                if let Some(item) = Rc::make_mut(&mut self.all)
+                    .iter_mut()
+                    .find(|item| item.id == id)
+                {
+                    item.hidden = hidden;
+                }
+                self.filter();
+            }
         }
         *selection = id.and_then(|id| self.position(id));
     }
@@ -143,6 +159,8 @@ pub(super) enum Change {
     Sort(SortKey),
     Reverse,
     Person(Option<HashSet<vault::ItemId>>),
+    ShowHidden(bool),
+    Hidden(vault::ItemId, bool),
 }
 
 impl PhotosApp {
@@ -212,6 +230,7 @@ mod tests {
             size,
             mtime,
             added_at: mtime,
+            hidden: false,
         }
     }
     fn data() -> Vec<VaultItem> {
@@ -305,5 +324,22 @@ mod tests {
         drop(first);
         let reopened = VaultView::new(data());
         assert_eq!(reopened.count_label(), "3 items");
+    }
+
+    #[test]
+    fn hidden_items_are_filtered_until_shown_and_can_be_restored() {
+        let mut items = data();
+        items[0].hidden = true;
+        let mut view = VaultView::new(items);
+        assert_eq!(ids(&view), [2, 3]);
+        assert_eq!(view.count_label(), "2 of 3 items");
+        view.set_show_hidden(true);
+        assert_eq!(ids(&view), [2, 1, 3]);
+        view.change(Change::ShowHidden(false), &mut None);
+        assert_eq!(ids(&view), [2, 3]);
+        view.change(Change::Hidden([1; 16], false), &mut None);
+        assert_eq!(ids(&view), [2, 1, 3]);
+        view.change(Change::Hidden([1; 16], true), &mut None);
+        assert_eq!(ids(&view), [2, 3]);
     }
 }

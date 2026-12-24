@@ -413,9 +413,11 @@ when present) and, for files without an EXIF block, from XMP
 
 ### Right-click commands and folder manager
 
-Right-click any Image Browser card or the grid background (or press **Shift+F10**) for **Command…**, **Add Folder…**, **Manage folders**, **New Vault…**, **Open Vault…**, and **Fullscreen**. **Command…** also opens with **⌘⇧P** on macOS or **Ctrl+Shift+P** on Linux and Windows.
+Right-click an Image Browser folder or vault image card (or press **Shift+F10**) for **Open**, **Hide/Unhide**, **Reveal** (folder cards), **Copy Path** or **Copy Item Name**, **Command…**, **Add Folder…**, **Manage folders**, **New Vault…**, **Open Vault…**, and **Fullscreen**. The grid background and AI Browser cards do not use this menu. **Command…** also opens with **⌘C** on macOS or **Ctrl+Shift+P** on Linux and Windows; Copy and Paste inside text fields keep their normal behavior.
 
 The command palette filters commands live as you type, including case-insensitive and fuzzy label matches. Use **↑/↓** to change the selection, **Enter** to run it, and **Esc** to close it. **Add Folder…** adds an existing directory to Sources; **Open Vault…** accepts an AssetVault `.pvlib` file. **Manage folders** lists current Sources with **Open** and **Remove** actions. Remove only detaches the folder from Sources—it never deletes files from disk.
+
+**Hide** removes an image from the current grid without deleting the original. Enable **Settings → Show hidden images** to display hidden cards and choose **Unhide** to restore one. Folder hides are remembered as canonical paths in `inspector.json`; vault hides are stored as encrypted concepts inside the `.pvlib`, with no plaintext filenames or hidden markers written to preferences.
 
 ## Vaults
 
@@ -464,8 +466,8 @@ palette in dark mode). The choice applies for the current session.
 | Open… | ⌘O |
 | New Vault… | ⌘N |
 | New Folder… | ⇧⌘N |
-| Command palette | ⇧⌘P (Ctrl+Shift+P on Linux/Windows) |
-| Image Browser context menu | Shift+F10 or right-click |
+| Command palette | ⌘C (Ctrl+Shift+P on Linux/Windows) |
+| Image Browser card context menu | Shift+F10 or right-click an image card |
 | Focus search | ⌘F |
 | Toggle activity bar | ⌥⌘A |
 | Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |

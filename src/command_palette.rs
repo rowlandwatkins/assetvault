@@ -3,6 +3,8 @@ use super::*;
 use gpui_kit::WeakEntity;
 use gpui_kit::component::menu::PopupMenu;
 
+pub(super) const HIDDEN_CONCEPT: &str = "assetvault:hidden";
+
 pub(crate) struct CommandPaletteState {
     pub(super) open: bool,
     pub(super) manage_folders_open: bool,
@@ -105,11 +107,23 @@ fn filtered_commands(query: &str) -> Vec<CommandAction> {
     matches.into_iter().map(|(_, _, action)| action).collect()
 }
 
-/// Build the shared Image Browser secondary-click menu.
-pub(super) fn image_browser_menu(
-    menu: PopupMenu,
-    app: WeakEntity<PhotosApp>,
-) -> PopupMenu {
+#[derive(Clone)]
+pub(super) enum ImageCardTarget {
+    Folder {
+        index: usize,
+        path: PathBuf,
+        hidden: bool,
+    },
+    Vault {
+        vault_index: usize,
+        item_index: usize,
+        id: vault::ItemId,
+        name: String,
+        hidden: bool,
+    },
+}
+
+fn append_global_actions(menu: PopupMenu, app: WeakEntity<PhotosApp>) -> PopupMenu {
     let command = app.clone();
     let menu = menu
         .item(
@@ -157,7 +171,135 @@ pub(super) fn image_browser_menu(
     )
 }
 
+/// Build a menu only for an Image Browser folder/vault image card.
+pub(super) fn image_card_menu(
+    menu: PopupMenu,
+    app: WeakEntity<PhotosApp>,
+    target: ImageCardTarget,
+) -> PopupMenu {
+    let open_app = app.clone();
+    let open_target = target.clone();
+    let menu = menu.item(PopupMenuItem::new("Open").on_click(move |_, window, cx| {
+        open_app
+            .update(cx, |app, cx| {
+                match &open_target {
+                    ImageCardTarget::Folder { index, .. } => app.selected = Some(*index),
+                    ImageCardTarget::Vault { item_index, .. } => {
+                        app.selected_vault_item = Some(*item_index)
+                    }
+                }
+                app.open_selected(window, cx);
+            })
+            .ok();
+    }));
+    let hide_app = app.clone();
+    let hide_target = target.clone();
+    let hide_label = match &target {
+        ImageCardTarget::Folder { hidden, .. } | ImageCardTarget::Vault { hidden, .. } => {
+            if *hidden { "Unhide" } else { "Hide" }
+        }
+    };
+    let menu = menu.item(PopupMenuItem::new(hide_label).on_click(move |_, _, cx| {
+        hide_app
+            .update(cx, |app, cx| app.toggle_card_hidden(hide_target.clone(), cx))
+            .ok();
+    }));
+    let menu = match &target {
+        ImageCardTarget::Folder { path, .. } => {
+            let reveal_path = path.clone();
+            let menu = menu.item(PopupMenuItem::new("Reveal").on_click(move |_, _, cx| {
+                cx.reveal_path(&reveal_path);
+            }));
+            let copy_text = path.display().to_string();
+            menu.item(PopupMenuItem::new("Copy Path").on_click(move |_, _, cx| {
+                cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(copy_text.clone()));
+            }))
+        }
+        ImageCardTarget::Vault { name, .. } => {
+            let copy_text = name.clone();
+            menu.item(PopupMenuItem::new("Copy Item Name").on_click(move |_, _, cx| {
+                cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(copy_text.clone()));
+            }))
+        }
+    };
+    append_global_actions(menu.separator(), app)
+}
+
 impl PhotosApp {
+    pub(super) fn folder_image_hidden(&self, path: &Path) -> bool {
+        self.inspector_preferences
+            .hidden_paths
+            .contains(&inspector_preferences::path_key(path))
+    }
+
+    fn toggle_card_hidden(&mut self, target: ImageCardTarget, cx: &mut Context<Self>) {
+        match target {
+            ImageCardTarget::Folder { path, .. } => {
+                let key = inspector_preferences::path_key(&path);
+                if !self.inspector_preferences.hidden_paths.remove(&key) {
+                    self.inspector_preferences.hidden_paths.insert(key);
+                }
+                self.inspector_preferences.save();
+                self.selected = None;
+                self.meta_cache = None;
+                self.meta_created = None;
+                self.hovered_name = None;
+                self.apply_filter();
+                cx.notify();
+            }
+            ImageCardTarget::Vault { vault_index, id, .. } => {
+                let result = {
+                    let Some(session) = self
+                        .vaults
+                        .get_mut(vault_index)
+                        .and_then(|slot| slot.session.as_mut())
+                    else {
+                        return;
+                    };
+                    let current = session
+                        .library
+                        .find(&id)
+                        .map(|entry| {
+                            entry.concepts.iter().any(|concept| concept == HIDDEN_CONCEPT)
+                        })
+                        .unwrap_or(false);
+                    let hidden = !current;
+                    session
+                        .library
+                        .set_concept(&id, HIDDEN_CONCEPT, hidden)
+                        .map(|_| hidden)
+                };
+                match result {
+                    Ok(hidden) => self.change_vault_view(VaultChange::Hidden(id, hidden), cx),
+                    Err(error) => {
+                        self.command_palette.open = true;
+                        self.command_palette.manage_folders_open = false;
+                        self.command_palette.error =
+                            Some(format!("Could not update hidden state: {error}"));
+                        self.command_palette.focus_pending = true;
+                        cx.notify();
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn toggle_show_hidden(&mut self, cx: &mut Context<Self>) {
+        self.display.show_hidden = !self.display.show_hidden;
+        self.display.save();
+        self.selected = None;
+        self.meta_cache = None;
+        self.meta_created = None;
+        self.hovered_name = None;
+        if self.current_vault.is_some() {
+            let show = self.display.show_hidden;
+            self.change_vault_view(VaultChange::ShowHidden(show), cx);
+        } else {
+            self.apply_filter();
+        }
+        cx.notify();
+    }
+
     pub(super) fn show_command_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.vault_prompt.is_some() {
             return;
