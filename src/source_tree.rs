@@ -69,20 +69,6 @@ impl PhotosApp {
                 vault.name.clone(),
             ));
         }
-        if source_children.is_empty() {
-            source_children.push(
-                TreeItem::new(
-                    "sources-empty",
-                    if vault_mode {
-                        "No vaults yet."
-                    } else {
-                        "No folders or vaults yet."
-                    },
-                )
-                .disabled(true),
-            );
-            source_children.push(TreeItem::new("sources-open", "Open…"));
-        }
         let sources = fixed_section("SOURCES", "SOURCES", source_children);
 
         vec![
@@ -250,8 +236,6 @@ impl PhotosApp {
                     })
                     .into_any_element()
             });
-        } else if id == "sources-open" {
-            row = row.on_click(cx.listener(|app, _, _, cx| app.open(cx)));
         }
         row
     }
@@ -278,6 +262,11 @@ mod tests {
         assert!(section.is_expanded());
         assert!(section.is_disabled());
         assert!(section.is_folder());
+
+        let empty = fixed_section("SOURCES", "SOURCES", Vec::new());
+        assert!(empty.is_expanded());
+        assert!(empty.is_disabled());
+        assert!(!empty.is_folder());
     }
 
     #[test]

@@ -599,7 +599,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Opening or adding a folder or vault returns to Image Browser and expands Sources, cancelling temporary inspector displacement; launching alone preserves a collapsed preference. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Opening or adding a folder or vault returns to Image Browser and expands Sources, cancelling temporary inspector displacement; launching alone preserves a collapsed preference. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -5671,7 +5671,7 @@ impl PhotosApp {
                                             .into_any_element()
                                     }
                                 } else if self.folders.is_empty() && self.vaults.is_empty() {
-                                    // Empty page: no folders open.
+                                    // Empty page: no folder or vault has been opened.
                                     v_flex()
                                         .size_full()
                                         .items_center()
@@ -5682,17 +5682,17 @@ impl PhotosApp {
                                                 .text_lg()
                                                 .font_weight(gpui_kit::FontWeight::MEDIUM)
                                                 .text_color(cx.theme().foreground)
-                                                .child("No folders open"),
+                                                .child("Add a Source to Get Started"),
                                         )
                                         .children((layout.grid_width >= 260.).then(|| {
                                             div().text_sm()
                                                 .text_color(cx.theme().secondary_foreground)
-                                                .child("Open a folder to browse your images.")
+                                                .child("Open a folder or vault to browse your library.")
                                         }))
                                         .child(
                                             Button::new("open-folder-empty")
                                                 .primary()
-                                                .label("Open Folder")
+                                                .label("Open Source")
                                                 .on_click(cx.listener(|app, _, _, cx| {
                                                     app.open(cx)
                                                 })),
