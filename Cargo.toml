@@ -37,6 +37,9 @@ libmpv-sys = "3.1.0"
 ed25519-dalek = { version = "3", default-features = false }
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-24", "coreml", "directml", "openvino"] }
 
+[dev-dependencies]
+vtracer = "1.0.0"
+
 [lints.rust]
 unused = "warn"
 
@@ -47,8 +50,10 @@ codegen-units = 1
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 raw-window-handle = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "NSGraphics", "NSAppearance", "NSGlassEffectView", "NSWorkspace", "NSLayoutConstraint", "objc2-core-foundation"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "NSGraphics", "NSAppearance", "NSGlassEffectView", "NSWorkspace", "NSLayoutConstraint", "NSImage", "NSColor", "NSFontDescriptor", "objc2-core-foundation"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["CFCGTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSString", "NSData"] }
+vtracer = "1.0.0"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }

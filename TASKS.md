@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review the labeled Activity rail locally** — names are shown by default beside blue runtime SF Symbols on macOS, with per-symbol Lucide fallback and no bundled artwork or `gpui-macos` dependency. High-resolution host pixels are vectorized on a background executor into genuine SVG paths for HiDPI, with padded viewBoxes and 24 px slots to prevent edge clipping, plus pending/ready caching and Lucide shown until ready or on failure. **Settings → Layout → Hide activity names** persists the compact icon-only rail; layout reset restores labels. Dynamic width is shared by the shell, title bar, panel layout and Liquid Glass. **370 tests passed with 4 ignored**, strict Linux/Mac clippy, Windows GNU compile and Mac build/codesign passed. GPUI verified labeled/compact modes, relaunch persistence, dark mode, workspace selection, narrow layouts, whole-rail restoration and Liquid Glass reset. Notices are complete at **842 versions / 504 texts / zero unresolved**. **No push or CI. Native Windows GUI/Linux and older-system fallback remain untested; labeled narrow layouts use fewer columns and compress some toolbar actions. Offscreen Glass captures do not prove refraction.**
+
 - [ ] **Review the title-bar toggle icon sizing locally** — collapse/open glyphs are reduced from 27 px to **22 px** to match the activity rail, while explicit **36×36 px hit targets** and the 51 px title bar are preserved. GPUI verified both toggle bounds and actions; an initial child-glyph layout that reduced the reported height was corrected before acceptance. **368 tests passed with 4 ignored** on the independent title-bar change. **No push or CI; maintainer review remains.**
 
 - [ ] **Review the AI Browser video title-bar clearance locally** — the native video detail now uses the shared macOS title bar and activity shell instead of covering the traffic-light region with a bare full-window page. The same double-clicked PG fixture moved Back from `(8, 9.5)` to **`(88, 60.5)`**, retained active playback and returned to the grid. **368 tests passed with 4 ignored**, strict clippy, Windows GNU compile and Mac debug build/codesign passed. **No push or CI. Offscreen captures do not include or click native buttons; real-window macOS button acceptance, **native Windows GUI playback/window-control review**, Linux review and maintainer review remain.** See [the video clearance notes](docs/design-review-2026-12-23.md#ai-browser-video-title-bar-clearance).
@@ -498,7 +500,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **368 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **370 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

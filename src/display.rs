@@ -144,6 +144,7 @@ mod tests {
         assert!(d.filenames && d.extensions && d.formats && d.ai && d.gps);
         assert!(!d.fit && !d.separate_search);
         assert!(d.face_overlays);
+        assert!(!d.panels.hide_activity_names);
         let saved = DisplayOptions::decode(br#"{"formats":false,"size":168}"#);
         assert!(!saved.formats && !saved.separate_search);
         assert_eq!(saved.size, 168.);
@@ -151,13 +152,15 @@ mod tests {
 
     #[test]
     fn layout_reset_preserves_thumbnail_choices() {
-        let mut d = DisplayOptions::decode(br#"{"size":173,"formats":false,"separate_search":true,"panels":{"sources":230,"inspector":405,"collapsed":true}}"#);
+        let mut d = DisplayOptions::decode(br#"{"size":173,"formats":false,"separate_search":true,"panels":{"sources":230,"inspector":405,"collapsed":true,"hide_activity_names":true}}"#);
+        assert!(d.panels.hide_activity_names);
         assert_eq!(d.panels.sources, 230.);
         assert_eq!(d.panels.inspector, 405.);
         assert!(d.panels.collapsed && d.panels.show_inspector);
         assert_eq!(DisplayOptions::decode(&serde_json::to_vec(&d).unwrap()), d);
         d.restore_layout();
         assert_eq!(d.panels, DisplayOptions::default().panels);
+        assert!(!d.panels.hide_activity_names);
         assert!(!d.separate_search && !d.formats);
         assert_eq!(d.size, 173.);
     }

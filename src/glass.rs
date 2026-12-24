@@ -103,8 +103,8 @@ impl PhotosApp {
             return 0.;
         }
         let rail_progress = self.rail_progress(window, cx);
-        let rail_width = shell::RAIL_WIDTH * rail_progress;
         let prefs = self.display.panels;
+        let rail_width = prefs.activity_rail_width() * rail_progress;
         let sources_progress = gpui_kit::base::transition(
             "sources-panel-progress",
             if prefs.collapsed { 0_f32 } else { 1_f32 },
@@ -115,7 +115,7 @@ impl PhotosApp {
         );
         let layout = prefs.layout_with_rail(
             window.viewport_size().width.as_f32(),
-            prefs.rail_width() * rail_progress,
+            prefs.activity_rail_width() * rail_progress,
         );
         rail_width + layout.source_width * sources_progress
     }

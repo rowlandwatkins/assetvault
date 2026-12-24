@@ -1,4 +1,5 @@
 mod activity;
+mod activity_symbols;
 mod ai_browser;
 mod ai_search;
 mod civitai_download;
@@ -418,6 +419,8 @@ struct PhotosApp {
     glass_pending_active: bool,
     #[cfg(target_os = "macos")]
     navigation_glass_error: Option<String>,
+    #[cfg(target_os = "macos")]
+    activity_symbols: HashMap<activity_symbols::Symbol, activity_symbols::CachedSymbol>,
     folders: Vec<PathBuf>,
     current_folder: Option<usize>,
     files: Rc<Vec<media::scan::MediaFile>>,
@@ -566,7 +569,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Click Image Browser (⌘1) to show or hide sources, the sparkles icon for AI Browser or the person icon for People. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane lists folders and vaults, the middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1597,6 +1600,8 @@ impl PhotosApp {
             glass_pending_active: false,
             #[cfg(target_os = "macos")]
             navigation_glass_error: None,
+            #[cfg(target_os = "macos")]
+            activity_symbols: HashMap::new(),
             current_folder: (!folders.is_empty()).then_some(0),
             folders,
             files: Rc::new(Vec::new()),
@@ -3629,7 +3634,7 @@ impl PhotosApp {
         let rail_progress = self.rail_progress(window, cx);
         let layout = panel_prefs.layout_with_rail(
             window.viewport_size().width.as_f32(),
-            panel_prefs.rail_width() * rail_progress,
+            panel_prefs.activity_rail_width() * rail_progress,
         );
         // Stable value transition so opening/closing the right pane is smooth
         // (and reversible mid-flight), with the grid resizing alongside it.

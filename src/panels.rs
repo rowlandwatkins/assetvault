@@ -1,5 +1,8 @@
 //! Image Browser side panels. Store desired widths separately from viewport constraints.
-use super::{META_PANEL_WIDTH, PhotosApp, SIDEBAR_WIDTH, shell::RAIL_WIDTH};
+use super::{
+    META_PANEL_WIDTH, PhotosApp, SIDEBAR_WIDTH,
+    shell::{LABELED_RAIL_WIDTH, RAIL_WIDTH},
+};
 use gpui_kit::component::resizable::{HandleEdge, resize_handle};
 use gpui_kit::{
     AppContext, Axis, Context, IntoElement, Render, Window, base::InteractiveElementExt as _, div,
@@ -36,6 +39,8 @@ pub struct PanelPreferences {
     pub sources: f32,
     pub inspector: f32,
     pub hide_activity: bool,
+    /// Keep the compact icon-only rail instead of showing activity names.
+    pub hide_activity_names: bool,
     pub collapsed: bool,
     pub show_inspector: bool,
     /// Session-only manual inspector opening at a narrow viewport.
@@ -49,6 +54,7 @@ impl Default for PanelPreferences {
             sources: SIDEBAR_WIDTH,
             inspector: META_PANEL_WIDTH,
             hide_activity: false,
+            hide_activity_names: false,
             collapsed: false,
             show_inspector: true,
             inspector_overlay: false,
@@ -85,8 +91,21 @@ impl PanelPreferences {
         self.inspector = self.inspector.round().clamp(MIN_INSPECTOR, 600.);
     }
 
+    /// Selected width used by the animated shell, including while hiding.
+    pub fn activity_rail_width(self) -> f32 {
+        if self.hide_activity_names {
+            RAIL_WIDTH
+        } else {
+            LABELED_RAIL_WIDTH
+        }
+    }
+
     pub fn rail_width(self) -> f32 {
-        if self.hide_activity { 0. } else { RAIL_WIDTH }
+        if self.hide_activity {
+            0.
+        } else {
+            self.activity_rail_width()
+        }
     }
 
     pub fn layout(self, viewport: f32) -> Layout {
@@ -324,6 +343,13 @@ mod tests {
     use super::*;
     use crate::shell::MIN_WINDOW_WIDTH;
 
+    fn compact_preferences() -> PanelPreferences {
+        PanelPreferences {
+            hide_activity_names: true,
+            ..Default::default()
+        }
+    }
+
     #[test]
     fn gallery_dimensions_keep_preferences_when_viewport_shrinks() {
         let mut size = GallerySize {
@@ -339,7 +365,7 @@ mod tests {
 
     #[test]
     fn grid_counts_only_internal_gaps_and_centres_complete_rows() {
-        let prefs = PanelPreferences::default();
+        let prefs = compact_preferences();
         let viewport = RAIL_WIDTH + SIDEBAR_WIDTH + META_PANEL_WIDTH + 660.;
         let layout = prefs.layout(viewport);
         let (w1, inset1) = layout.fixed_grid_metrics(5, 8.);
@@ -353,7 +379,7 @@ mod tests {
 
     #[test]
     fn dividers_measure_from_the_correct_edges() {
-        let mut prefs = PanelPreferences::default();
+        let mut prefs = compact_preferences();
         prefs.drag(Side::Sources, 1200., RAIL_WIDTH + 201.);
         prefs.drag(Side::Inspector, 1200., 817.);
         let layout = prefs.layout(1200.);
@@ -387,6 +413,7 @@ mod tests {
         let mut prefs = PanelPreferences {
             sources: 420.,
             inspector: 600.,
+            hide_activity_names: true,
             ..Default::default()
         };
         let automatic = prefs.layout(800.);
@@ -396,7 +423,7 @@ mod tests {
         prefs.inspector_overlay = true;
         assert_eq!(
             prefs.layout(800.).grid_width,
-            800. - RAIL_WIDTH - GRID_PADDING - 600.
+            (800. - RAIL_WIDTH - GRID_PADDING - 600.).max(MIN_GRID)
         );
         prefs.drag(Side::Sources, 800., -100.);
         prefs.drag(Side::Inspector, 800., 900.);
@@ -408,7 +435,7 @@ mod tests {
 
     #[test]
     fn hiding_activity_bar_reclaims_space_and_adjusts_drag_origin() {
-        let mut prefs = PanelPreferences::default();
+        let mut prefs = compact_preferences();
         let before = prefs.layout(1200.);
         prefs.hide_activity = true;
         assert_eq!(
@@ -424,7 +451,7 @@ mod tests {
 
     #[test]
     fn narrow_windows_hide_inspector_unless_manually_opened() {
-        let mut prefs = PanelPreferences::default();
+        let mut prefs = compact_preferences();
         assert!(!prefs.layout(MIN_WINDOW_WIDTH).inspector);
         assert!(!prefs.layout(760.).inspector);
         assert!(prefs.layout(1200.).inspector);
@@ -487,6 +514,23 @@ mod tests {
         let encoded = serde_json::to_vec(&prefs).unwrap();
         let decoded: PanelPreferences = serde_json::from_slice(&encoded).unwrap();
         assert!(!decoded.inspector_overlay);
+    }
+
+    #[test]
+    fn activity_names_control_width_and_persist() {
+        let mut prefs = PanelPreferences::default();
+        assert!(!prefs.hide_activity_names);
+        assert_eq!(prefs.rail_width(), LABELED_RAIL_WIDTH);
+        prefs.hide_activity_names = true;
+        assert_eq!(prefs.rail_width(), RAIL_WIDTH);
+        let decoded: PanelPreferences =
+            serde_json::from_slice(&serde_json::to_vec(&prefs).unwrap()).unwrap();
+        assert!(decoded.hide_activity_names);
+        prefs.hide_activity = true;
+        assert_eq!(prefs.rail_width(), 0.);
+        assert_eq!(prefs.activity_rail_width(), RAIL_WIDTH);
+        let existing: PanelPreferences = serde_json::from_str("{}").unwrap();
+        assert!(!existing.hide_activity_names);
     }
 
     #[test]

@@ -3,11 +3,11 @@
     "canonical": 4,
     "nested": 2,
     "readme": 35,
-    "root": 766,
+    "root": 777,
     "source_headers": 2,
-    "upstream": 24
+    "upstream": 26
   },
-  "package_versions": 829,
+  "package_versions": 842,
   "records": [
     {
       "checksum": "d3b7f7f85a7e5f68090000ed7622545829afd484d210358702ae4cb97dd0c320",
@@ -374,6 +374,23 @@
         "x86_64-unknown-linux-gnu"
       ],
       "version": "1.1.5"
+    },
+    {
+      "checksum": "250f629c0161ad8107cf89319e990051fae62832fd343083bea452d93e2205fd",
+      "evidence": [
+        {
+          "origin": "crate:aliasable-0.1.3/LICENSE",
+          "sha256": "b6e8f9bd07084b3ed3a061cd0e9f0c5d5fb46667ef007684c87573a7c8090a34"
+        }
+      ],
+      "license": "MIT",
+      "name": "aliasable",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.1.3"
     },
     {
       "checksum": "ee4508988c62edf04abd8d92897fca0c2995d907ce1dfeaf369dac3716a40685",
@@ -1446,6 +1463,27 @@
         "x86_64-unknown-linux-gnu"
       ],
       "version": "0.10.2"
+    },
+    {
+      "checksum": "349f9b6a179ed607305526ca489b34ad0a41aed5f7980fa90eb03160b69598fb",
+      "evidence": [
+        {
+          "origin": "crate:bit-vec-0.6.3/LICENSE-APACHE",
+          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90"
+        },
+        {
+          "origin": "crate:bit-vec-0.6.3/LICENSE-MIT",
+          "sha256": "7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0"
+        }
+      ],
+      "license": "MIT/Apache-2.0",
+      "name": "bit-vec",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.6.3"
     },
     {
       "checksum": "cb2907cc03d08cdb1c6724ad0670ce67c4a71e1c45a6d7635224011714cfc4b1",
@@ -4063,6 +4101,40 @@
       "version": "1.1.11"
     },
     {
+      "checksum": "1c227ffb4f98baa9073c033e23243089d0ed3dd1f5cd620894452074db48a29b",
+      "evidence": [
+        {
+          "origin": "https://spdx.org/licenses/Apache-2.0.txt",
+          "sha256": "c274f80372d90c012937370f0e1f15087d22e308ef98b27cea5dc0d2d088366c"
+        }
+      ],
+      "license": "Apache-2.0",
+      "name": "flo_curves",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.3.1"
+    },
+    {
+      "checksum": "5937462c05a3c43fecd2b0402b995b92888a35cc7dd6ca39306094c9b60a32fd",
+      "evidence": [
+        {
+          "origin": "crate:flo_curves-0.8.1/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "license": "Apache-2.0",
+      "name": "flo_curves",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.8.1"
+    },
+    {
       "checksum": "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4",
       "evidence": [
         {
@@ -5599,7 +5671,9 @@
       "license": "MIT OR Apache-2.0",
       "name": "heck",
       "targets": [
-        "aarch64-apple-darwin"
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
       ],
       "version": "0.4.1"
     },
@@ -6456,6 +6530,27 @@
         "x86_64-unknown-linux-gnu"
       ],
       "version": "0.14.0"
+    },
+    {
+      "checksum": "f56a2d0bc861f9165be4eb3442afd3c236d8a98afd426f65d92324ae1091a484",
+      "evidence": [
+        {
+          "origin": "crate:itertools-0.8.2/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "origin": "crate:itertools-0.8.2/LICENSE-MIT",
+          "sha256": "7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545"
+        }
+      ],
+      "license": "MIT/Apache-2.0",
+      "name": "itertools",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.8.2"
     },
     {
       "checksum": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
@@ -8799,6 +8894,48 @@
       "version": "2.0.0-rc.15"
     },
     {
+      "checksum": "1e0f050db9c44b97a94723127e6be766ac5c340c48f2c4bb3ffa11713744be59",
+      "evidence": [
+        {
+          "origin": "crate:ouroboros-0.18.5/LICENSE_APACHE",
+          "sha256": "33b9a1c1bb6c09f51adae737d27a770f0c0d025c7e65111b7088df98174fce4b"
+        },
+        {
+          "origin": "crate:ouroboros-0.18.5/LICENSE_MIT",
+          "sha256": "b87740f87cbb0e8be9c4c21db4a265d5f297cd9ee3ea0ff4cf702de819ef6de7"
+        }
+      ],
+      "license": "MIT OR Apache-2.0",
+      "name": "ouroboros",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.18.5"
+    },
+    {
+      "checksum": "3c7028bdd3d43083f6d8d4d5187680d0d3560d54df4cc9d752005268b41e64d0",
+      "evidence": [
+        {
+          "origin": "crate:ouroboros_macro-0.18.5/LICENSE_APACHE",
+          "sha256": "33b9a1c1bb6c09f51adae737d27a770f0c0d025c7e65111b7088df98174fce4b"
+        },
+        {
+          "origin": "crate:ouroboros_macro-0.18.5/LICENSE_MIT",
+          "sha256": "b87740f87cbb0e8be9c4c21db4a265d5f297cd9ee3ea0ff4cf702de819ef6de7"
+        }
+      ],
+      "license": "MIT OR Apache-2.0",
+      "name": "ouroboros_macro",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.18.5"
+    },
+    {
       "checksum": "30d5b2194ed13191c1999ae0704b7839fb18384fa22e49b57eeaa97d79ce40da",
       "evidence": [
         {
@@ -9826,6 +9963,27 @@
       "version": "1.0.107"
     },
     {
+      "checksum": "af066a9c399a26e020ada66a034357a868728e72cd426f3adcd35f80d88d88c8",
+      "evidence": [
+        {
+          "origin": "crate:proc-macro2-diagnostics-0.10.1/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "origin": "crate:proc-macro2-diagnostics-0.10.1/LICENSE-MIT",
+          "sha256": "38176bb6aad910a449a304967836091da15384cdb73c7477d805b1f6045d14d6"
+        }
+      ],
+      "license": "MIT/Apache-2.0",
+      "name": "proc-macro2-diagnostics",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.10.1"
+    },
+    {
       "checksum": "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5",
       "evidence": [
         {
@@ -10741,6 +10899,40 @@
         "x86_64-unknown-linux-gnu"
       ],
       "version": "0.17.14"
+    },
+    {
+      "checksum": "84348444bd7ad45729d0c49a4240d7cdc11c9d512c06c5ad1835c1ad4acda6db",
+      "evidence": [
+        {
+          "origin": "crate:roots-0.0.6/LICENSE",
+          "sha256": "30046c1fdb02876290d416ca87f9e0bbe703fab78f72a23400d0145c116ad514"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "name": "roots",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.0.6"
+    },
+    {
+      "checksum": "082f11ffa03bbef6c2c6ea6bea1acafaade2fd9050ae0234ab44a2153742b058",
+      "evidence": [
+        {
+          "origin": "crate:roots-0.0.8/LICENSE",
+          "sha256": "30046c1fdb02876290d416ca87f9e0bbe703fab78f72a23400d0145c116ad514"
+        }
+      ],
+      "license": "BSD-2-Clause",
+      "name": "roots",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.0.8"
     },
     {
       "checksum": "4045a00dc327d084a2bbf126976e14125b54f23bd30511d45b842eba76c52d74",
@@ -13825,6 +14017,44 @@
       "version": "0.9.5"
     },
     {
+      "checksum": "84af9c2ece99261bf0a14cff5162221350b7288e33a78534017ebf07c9389bff",
+      "evidence": [
+        {
+          "origin": "crate:visioncortex-0.9.3/LICENSE-APACHE",
+          "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb"
+        },
+        {
+          "origin": "crate:visioncortex-0.9.3/LICENSE-MIT",
+          "sha256": "7f6013869a65ec6cb32fb5aface4e0d28b2d0253cababaa200744c3546ba2c9b"
+        }
+      ],
+      "license": "MIT OR Apache-2.0",
+      "name": "visioncortex",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "0.9.3"
+    },
+    {
+      "checksum": "8f58e18e5f56ddc43c756665544fa08c166a71561673c2265a3720f0e3234325",
+      "evidence": [
+        {
+          "origin": "https://raw.githubusercontent.com/visioncortex/vtracer/f045d9e93ad89cbd0339d998a5337d3c8d937a75/LICENSE",
+          "sha256": "81ee739f355765c110fc89feff14ffffce829901f96ba811fd0b65a41a8636c7"
+        }
+      ],
+      "license": "MIT OR Apache-2.0",
+      "name": "vtracer",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "checksum": "09ac3b126d3914f9849036f826e054cbabdc8519970b8998ddaf3b5bd3c65f11",
       "evidence": [
         {
@@ -15291,6 +15521,27 @@
         "x86_64-unknown-linux-gnu"
       ],
       "version": "0.8.0"
+    },
+    {
+      "checksum": "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049",
+      "evidence": [
+        {
+          "origin": "crate:yansi-1.0.1/LICENSE-APACHE",
+          "sha256": "a8410ec5312922e0edae227ae056c7ea78093092503717ae377a2be4f0d295f1"
+        },
+        {
+          "origin": "crate:yansi-1.0.1/LICENSE-MIT",
+          "sha256": "ce1f970284c4ab06e90671a984086692dc44da3e2b8ee86444d79b6f77bcf9e7"
+        }
+      ],
+      "license": "MIT OR Apache-2.0",
+      "name": "yansi",
+      "targets": [
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "version": "1.0.1"
     },
     {
       "checksum": "ac366ea532fa8ee6a992cec9dea525b1dc284e69702f36c2ab5fbebadc81ec86",
@@ -16992,6 +17243,13 @@
     },
     {
       "origins": [
+        "crate:roots-0.0.6/LICENSE",
+        "crate:roots-0.0.8/LICENSE"
+      ],
+      "sha256": "30046c1fdb02876290d416ca87f9e0bbe703fab78f72a23400d0145c116ad514"
+    },
+    {
+      "origins": [
         "crate:strict-num-0.1.1/LICENSE"
       ],
       "sha256": "3085885678bb161f6c472bbd331f66a2550b555eb76128f7f8247779128199c0"
@@ -17057,6 +17315,13 @@
     },
     {
       "origins": [
+        "crate:ouroboros-0.18.5/LICENSE_APACHE",
+        "crate:ouroboros_macro-0.18.5/LICENSE_APACHE"
+      ],
+      "sha256": "33b9a1c1bb6c09f51adae737d27a770f0c0d025c7e65111b7088df98174fce4b"
+    },
+    {
+      "origins": [
         "crate:zeno-0.3.3/LICENSE-MIT"
       ],
       "sha256": "34dff8202d63e6df022f4f0ce88dab24f254c35ee0d5958b74dcf74d9eae21cc"
@@ -17109,6 +17374,12 @@
         "crate:wasm-bindgen-shared-0.2.130/LICENSE-MIT"
       ],
       "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    },
+    {
+      "origins": [
+        "crate:proc-macro2-diagnostics-0.10.1/LICENSE-MIT"
+      ],
+      "sha256": "38176bb6aad910a449a304967836091da15384cdb73c7477d805b1f6045d14d6"
     },
     {
       "origins": [
@@ -17540,6 +17811,7 @@
         "crate:pastey-0.1.1/LICENSE-APACHE",
         "crate:pastey-0.2.3/LICENSE-APACHE",
         "crate:proc-macro2-1.0.107/LICENSE-APACHE",
+        "crate:proc-macro2-diagnostics-0.10.1/LICENSE-APACHE",
         "crate:quote-1.0.47/LICENSE-APACHE",
         "crate:ref-cast-1.0.27/LICENSE-APACHE",
         "crate:ref-cast-impl-1.0.27/LICENSE-APACHE",
@@ -17877,6 +18149,7 @@
         "crate:itertools-0.11.0/LICENSE-MIT",
         "crate:itertools-0.13.0/LICENSE-MIT",
         "crate:itertools-0.14.0/LICENSE-MIT",
+        "crate:itertools-0.8.2/LICENSE-MIT",
         "crate:rawpointer-0.2.1/LICENSE-MIT"
       ],
       "sha256": "7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545"
@@ -17887,6 +18160,7 @@
         "crate:gif-0.14.2/LICENSE-APACHE",
         "crate:glow-0.18.0/LICENSE-APACHE",
         "crate:page_size-0.6.0/LICENSE-APACHE",
+        "crate:visioncortex-0.9.3/LICENSE-APACHE",
         "crate:weezl-0.1.12/LICENSE-APACHE"
       ],
       "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb"
@@ -17952,6 +18226,7 @@
     },
     {
       "origins": [
+        "crate:bit-vec-0.6.3/LICENSE-MIT",
         "crate:gimli-0.34.1/LICENSE-MIT",
         "crate:heck-0.4.1/LICENSE-MIT",
         "crate:heck-0.5.0/LICENSE-MIT",
@@ -18041,6 +18316,12 @@
     },
     {
       "origins": [
+        "crate:visioncortex-0.9.3/LICENSE-MIT"
+      ],
+      "sha256": "7f6013869a65ec6cb32fb5aface4e0d28b2d0253cababaa200744c3546ba2c9b"
+    },
+    {
+      "origins": [
         "crate:inotify-0.11.5/LICENSE"
       ],
       "sha256": "7f78b31de4e7a3e2ac8de40e2b409eda313f03637aa62b8416fbde9bdc5ce4c9"
@@ -18062,11 +18343,18 @@
       "origins": [
         "crate:bit-set-0.11.1/LICENSE-APACHE",
         "crate:bit-vec-0.10.2/LICENSE-APACHE",
+        "crate:bit-vec-0.6.3/LICENSE-APACHE",
         "crate:downcast-rs-1.2.1/LICENSE-APACHE",
         "crate:presser-0.3.1/LICENSE-APACHE",
         "crate:qoi-0.4.1/LICENSE-APACHE"
       ],
       "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90"
+    },
+    {
+      "origins": [
+        "https://raw.githubusercontent.com/visioncortex/vtracer/f045d9e93ad89cbd0339d998a5337d3c8d937a75/LICENSE"
+      ],
+      "sha256": "81ee739f355765c110fc89feff14ffffce829901f96ba811fd0b65a41a8636c7"
     },
     {
       "origins": [
@@ -18591,6 +18879,7 @@
         "crate:itertools-0.11.0/LICENSE-APACHE",
         "crate:itertools-0.13.0/LICENSE-APACHE",
         "crate:itertools-0.14.0/LICENSE-APACHE",
+        "crate:itertools-0.8.2/LICENSE-APACHE",
         "crate:jobserver-0.1.36/LICENSE-APACHE",
         "crate:khronos-egl-6.0.0/LICENSE-APACHE",
         "crate:lazy_static-1.5.1/LICENSE-APACHE",
@@ -18741,6 +19030,12 @@
         "crate:typenum-1.20.1/LICENSE-MIT"
       ],
       "sha256": "a825bd853ab71619a4923d7b4311221427848070ff44d990da39b0b274c1683f"
+    },
+    {
+      "origins": [
+        "crate:yansi-1.0.1/LICENSE-APACHE"
+      ],
+      "sha256": "a8410ec5312922e0edae227ae056c7ea78093092503717ae377a2be4f0d295f1"
     },
     {
       "origins": [
@@ -18983,6 +19278,12 @@
     },
     {
       "origins": [
+        "crate:aliasable-0.1.3/LICENSE"
+      ],
+      "sha256": "b6e8f9bd07084b3ed3a061cd0e9f0c5d5fb46667ef007684c87573a7c8090a34"
+    },
+    {
+      "origins": [
         "crate:version_check-0.9.5/LICENSE-MIT"
       ],
       "sha256": "b7e650f3fce5c53249d1cdc608b54df156a97edd636cf9d23498d0cfe7aec63e"
@@ -18998,6 +19299,13 @@
         "crate:async-recursion-1.2.0/LICENSE-APACHE"
       ],
       "sha256": "b8601fc79bdf8d8088f0938bea861ffc63ed0eebbedf25f44ab2cf2e85bd7edc"
+    },
+    {
+      "origins": [
+        "crate:ouroboros-0.18.5/LICENSE_MIT",
+        "crate:ouroboros_macro-0.18.5/LICENSE_MIT"
+      ],
+      "sha256": "b87740f87cbb0e8be9c4c21db4a265d5f297cd9ee3ea0ff4cf702de819ef6de7"
     },
     {
       "origins": [
@@ -19318,6 +19626,12 @@
     },
     {
       "origins": [
+        "crate:yansi-1.0.1/LICENSE-MIT"
+      ],
+      "sha256": "ce1f970284c4ab06e90671a984086692dc44da3e2b8ee86444d79b6f77bcf9e7"
+    },
+    {
+      "origins": [
         "crate:fixedbitset-0.5.9/LICENSE-MIT"
       ],
       "sha256": "ce592787ff2321feab698a4c612237f4378cc658ebb1d472913e5802cc47afb4"
@@ -19341,6 +19655,7 @@
         "crate:ctutils-0.4.9/LICENSE-APACHE",
         "crate:encode_unicode-1.0.0/LICENSE-APACHE",
         "crate:encoding_rs-0.8.44/LICENSE-APACHE",
+        "crate:flo_curves-0.8.1/LICENSE",
         "crate:kurbo-0.13.2/LICENSE-APACHE",
         "crate:lru-slab-0.1.3/LICENSE-APACHE",
         "crate:multiversion-0.8.1/LICENSE-APACHE",
@@ -19966,6 +20281,6 @@
       "sha256": "fffe218c1e349e1d482a05677f2ce850502f88298174d77f6ac7c04821db7899"
     }
   ],
-  "unique_texts": 495,
+  "unique_texts": 504,
   "unresolved": []
 }

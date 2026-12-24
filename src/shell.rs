@@ -20,6 +20,8 @@ use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _};
 pub const RAIL_WIDTH: f32 = 80.;
 #[cfg(not(target_os = "macos"))]
 pub const RAIL_WIDTH: f32 = 52.;
+/// Expanded rail used when activity names are visible.
+pub const LABELED_RAIL_WIDTH: f32 = 176.;
 pub const MIN_WINDOW_WIDTH: f32 = RAIL_WIDTH + 428.;
 
 pub(super) const TITLE_HEIGHT: f32 = if cfg!(target_os = "macos") { 51. } else { 0. };
@@ -162,7 +164,8 @@ impl PhotosApp {
         // space; track the animated rail width so the title moves smoothly
         // while the rail's divider slides left underneath the lights.
         let rail_progress = self.rail_progress(window, cx);
-        let inset = RAIL_WIDTH - RAIL_WIDTH * rail_progress;
+        let full_rail_width = self.display.panels.activity_rail_width();
+        let inset = full_rail_width * (1. - rail_progress);
         let glass_active = self.navigation_glass_is_active();
         let title_bar = gpui_kit::component::TitleBar::new()
             .pl(px(inset + 4.))
@@ -189,7 +192,7 @@ impl PhotosApp {
             )
             .child(
                 h_flex()
-                    .w(px(RAIL_WIDTH + 32.))
+                    .w(px(full_rail_width + 32.))
                     .pr_1()
                     .justify_end()
                     .children(inspector.map(|visible| {
@@ -240,7 +243,153 @@ impl PhotosApp {
         }
     }
 
-    fn activity_bar(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn activity_icon(
+        &mut self,
+        symbol: super::activity_symbols::Symbol,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        #[cfg(target_os = "macos")]
+        {
+            let artwork = match self.activity_symbols.get(&symbol) {
+                Some(super::activity_symbols::CachedSymbol::Ready(artwork)) => artwork.clone(),
+                _ => None,
+            };
+            if let Some(artwork) = artwork {
+                let (width, height) = artwork.fit(24.);
+                return div()
+                    .w(px(24.))
+                    .h(px(24.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        gpui_kit::svg()
+                            .data(artwork.bytes.as_ref())
+                            .w(px(width))
+                            .h(px(height))
+                            .text_color(cx.theme().blue)
+                            .into_any_element(),
+                    )
+                    .into_any_element();
+            }
+            if !self.activity_symbols.contains_key(&symbol) {
+                self.activity_symbols.insert(
+                    symbol,
+                    super::activity_symbols::CachedSymbol::Pending,
+                );
+                if let Some((width, height, rgba)) =
+                    super::activity_symbols::macos::rasterize(symbol)
+                {
+                    cx.spawn(async move |this, cx| {
+                        let artwork = cx
+                            .background_executor()
+                            .spawn(async move {
+                                super::activity_symbols::vectorize(width, height, rgba)
+                            })
+                            .await;
+                        this.update(cx, |app, cx| {
+                            app.activity_symbols.insert(
+                                symbol,
+                                super::activity_symbols::CachedSymbol::Ready(artwork),
+                            );
+                            cx.notify();
+                        })
+                        .ok();
+                    })
+                    .detach();
+                } else {
+                    self.activity_symbols.insert(
+                        symbol,
+                        super::activity_symbols::CachedSymbol::Ready(None),
+                    );
+                }
+            }
+        }
+        Icon::new(symbol.lucide())
+            .with_size(px(22.))
+            .text_color(cx.theme().blue)
+            .into_any_element()
+    }
+
+    fn activity_nav_button(
+        &mut self,
+        id: &'static str,
+        symbol: super::activity_symbols::Symbol,
+        name: &'static str,
+        selected: bool,
+        cx: &mut Context<Self>,
+    ) -> Button {
+        let labeled = !self.display.panels.hide_activity_names;
+        let icon = self.activity_icon(symbol, cx);
+        let mut button = Button::new(id)
+            .ghost()
+            .rounded(px(8.))
+            .accessibility_label(name);
+        if labeled {
+            button = button.w_full().h(px(36.)).child(
+                h_flex()
+                    .w_full()
+                    .items_center()
+                    .gap_2()
+                    .child(icon)
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_sm()
+                            .font_weight(if selected {
+                                gpui_kit::FontWeight::SEMIBOLD
+                            } else {
+                                gpui_kit::FontWeight::NORMAL
+                            })
+                            .text_color(if selected {
+                                cx.theme().blue
+                            } else {
+                                cx.theme().foreground
+                            })
+                            .child(name),
+                    ),
+            );
+        } else {
+            button = button.w(px(36.)).h(px(36.)).child(icon);
+        }
+        button
+    }
+
+    fn activity_row(
+        button: Button,
+        selected: bool,
+        cx: &Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        h_flex()
+            .w_full()
+            .justify_center()
+            .rounded(px(8.))
+            .bg(if selected {
+                cx.theme().secondary
+            } else {
+                cx.theme().transparent
+            })
+            .child(button)
+            .into_any_element()
+    }
+
+    fn activity_appearance_toggle(&mut self, cx: &mut Context<Self>) -> Button {
+        let dark = cx.theme().mode.is_dark();
+        let (symbol, name, tooltip) = if dark {
+            (super::activity_symbols::Symbol::Sun, "Light mode", "Switch to light mode")
+        } else {
+            (super::activity_symbols::Symbol::Moon, "Dark mode", "Switch to dark mode")
+        };
+        self.activity_nav_button("toggle-appearance", symbol, name, false, cx)
+            .tooltip_with_action(tooltip, &super::ToggleAppearance, None)
+            .on_click(|_, window, cx| {
+                window.dispatch_action(Box::new(super::ToggleAppearance), cx)
+            })
+    }
+
+    fn activity_bar(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         #[cfg(target_os = "macos")]
         let glass_active = self.navigation_glass_is_active();
         #[cfg(not(target_os = "macos"))]
@@ -250,88 +399,102 @@ impl PhotosApp {
         } else {
             "Image Browser — hide sources"
         };
-        let button = |id: &'static str, icon: IconName, name: &'static str| {
-            Button::new(id)
-                .ghost()
-                .w(px(36.))
-                .h(px(36.))
-                .rounded(px(8.))
-                .icon(Icon::new(icon).with_size(px(22.)))
-                .accessibility_label(name)
-        };
+        let images_selected = self.active_section == super::ai_browser::Section::Images;
+        let ai_selected = self.active_section == super::ai_browser::Section::AiBrowser;
+        let people_selected = self.active_section == super::ai_browser::Section::People;
         v_flex()
-            .w(px(RAIL_WIDTH))
+            .w(px(self.display.panels.activity_rail_width()))
             .h_full()
             .flex_shrink_0()
-            .items_center()
+            .items_stretch()
+            .px_2()
             .pt(px(TITLE_HEIGHT + 2.))
             .pb_2()
             .gap_1()
             .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
-            .child(
-                div()
-                    .rounded(px(8.))
-                    .bg(if self.active_section == super::ai_browser::Section::Images {
-                        cx.theme().secondary
-                    } else {
-                        cx.theme().transparent
-                    })
-                    .child(
-                        button("workspace-images", IconName::Images, hint)
-                            .tooltip_with_action(hint, &ToggleSidebar, None)
-                            .on_click(cx.listener(|app, _, _, cx| app.switch_to_images(cx))),
-                    ),
-            )
-            .child(
-                div()
-                    .rounded(px(8.))
-                    .bg(if self.active_section == super::ai_browser::Section::AiBrowser {
-                        cx.theme().secondary
-                    } else {
-                        cx.theme().transparent
-                    })
-                    .child(
-                        button("workspace-ai", IconName::Sparkles, "AI Browser")
-                            .tooltip("AI Browser — CivitAI downloads")
-                            .on_click(cx.listener(|app, _, _, cx| app.select_ai_browser(cx))),
-                    ),
-            )
-            .child(
-                div()
-                    .rounded(px(8.))
-                    .bg(if self.active_section == super::ai_browser::Section::People {
-                        cx.theme().secondary
-                    } else {
-                        cx.theme().transparent
-                    })
-                    .child(
-                        button("workspace-people", IconName::User, "People")
-                            .tooltip("People — local face recognition")
-                            .on_click(cx.listener(|app, _, window, cx| app.select_people(window, cx))),
-                    ),
-            )
+            .child(Self::activity_row(
+                self.activity_nav_button(
+                    "workspace-images",
+                    super::activity_symbols::Symbol::Images,
+                    "Image Browser",
+                    images_selected,
+                    cx,
+                )
+                .accessibility_label(hint)
+                .tooltip_with_action(hint, &ToggleSidebar, None)
+                .on_click(cx.listener(|app, _, _, cx| app.switch_to_images(cx))),
+                images_selected,
+                cx,
+            ))
+            .child(Self::activity_row(
+                self.activity_nav_button(
+                    "workspace-ai",
+                    super::activity_symbols::Symbol::AiBrowser,
+                    "AI Browser",
+                    ai_selected,
+                    cx,
+                )
+                .tooltip("AI Browser — CivitAI downloads")
+                .on_click(cx.listener(|app, _, _, cx| app.select_ai_browser(cx))),
+                ai_selected,
+                cx,
+            ))
+            .child(Self::activity_row(
+                self.activity_nav_button(
+                    "workspace-people",
+                    super::activity_symbols::Symbol::People,
+                    "People",
+                    people_selected,
+                    cx,
+                )
+                .tooltip("People — local face recognition")
+                .on_click(cx.listener(|app, _, window, cx| app.select_people(window, cx))),
+                people_selected,
+                cx,
+            ))
             .child(div().flex_1())
-            .child(
-                button("activity-settings", IconName::Settings, "Settings")
-                    .tooltip_with_action("Settings", &OpenSettings, None)
-                    .on_click(cx.listener(|app, _, window, cx| app.show_settings(window, cx))),
-            )
-            .child(
-                button("activity-help", IconName::CircleQuestionMark, "User Guide")
-                    .tooltip_with_action("User Guide", &UserGuide, None)
-                    .on_click(cx.listener(|app, _, window, cx| app.show_guide(window, cx))),
-            )
-            .child(self.appearance_toggle(cx))
+            .child(Self::activity_row(
+                self.activity_nav_button(
+                    "activity-settings",
+                    super::activity_symbols::Symbol::Settings,
+                    "Settings",
+                    false,
+                    cx,
+                )
+                .tooltip_with_action("Settings", &OpenSettings, None)
+                .on_click(cx.listener(|app, _, window, cx| app.show_settings(window, cx))),
+                false,
+                cx,
+            ))
+            .child(Self::activity_row(
+                self.activity_nav_button(
+                    "activity-help",
+                    super::activity_symbols::Symbol::Help,
+                    "User Guide",
+                    false,
+                    cx,
+                )
+                .tooltip_with_action("User Guide", &UserGuide, None)
+                .on_click(cx.listener(|app, _, window, cx| app.show_guide(window, cx))),
+                false,
+                cx,
+            ))
+            .child(Self::activity_row(
+                self.activity_appearance_toggle(cx),
+                false,
+                cx,
+            ))
     }
 
     pub(super) fn render_shell(
-        &self,
+        &mut self,
         workspace: impl IntoElement,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
         let rail_progress = self.rail_progress(window, cx);
-        let rail_width = RAIL_WIDTH * rail_progress;
+        let full_rail_width = self.display.panels.activity_rail_width();
+        let rail_width = full_rail_width * rail_progress;
         let show_rail = !self.display.panels.hide_activity || rail_progress > 0.001;
         #[cfg(target_os = "macos")]
         let glass_active = self.navigation_glass_is_active();
@@ -354,8 +517,8 @@ impl PhotosApp {
                         div()
                             .absolute()
                             .top_0()
-                            .left(px(rail_width - RAIL_WIDTH))
-                            .w(px(RAIL_WIDTH))
+                            .left(px(rail_width - full_rail_width))
+                            .w(px(full_rail_width))
                             .h_full()
                             .child(self.activity_bar(cx)),
                     )

@@ -103,6 +103,19 @@ The local changes address the findings as follows:
 - The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
 
+### Labeled Activity rail and runtime SF Symbols
+
+**Status: implemented and validated locally; native Windows GUI/Linux and older-system fallback review, maintainer review, push and release remain pending.**
+
+- Activity names are shown by default beside blue icons. macOS uses host-supplied SF Symbols; missing symbols and other platforms use the existing Lucide catalog. No artwork is bundled and `gpui-macos` is not a dependency.
+- A small clean-room AppKit path exports high-resolution host pixels on the main thread. A background executor traces their alpha mask into genuine SVG paths with `vtracer`, preserving faint hierarchical details and aspect ratio. GPUI renders those paths directly at any scale; no raster image is embedded. Expanded viewBoxes and 24 px slots preserve clear left/right margins instead of clipping edge-touching paths. Pending/ready caching shows Lucide until the SVG is ready or if export/tracing fails. Raw SVG also requires an explicit GPUI text color to paint.
+- The first luminance-based trace dropped the faint Help ring. Alpha-mask tracing with a high threshold fixed it; light and dark captures now show every rail symbol, including Help and the alternate Sun/Moon action.
+- **Settings → Layout → Hide activity names** switches between the 176 px labeled rail and the existing compact rail (80 px on macOS, 52 px elsewhere). The preference persists across relaunches; Restore Default Layout/Defaults shows names again. Accessibility names, tooltips and actions are unchanged.
+- Shell geometry, title-bar insets, panel dragging/layout and Liquid Glass bounds all use the selected width. A separate animated-width query preserves whole-rail collapse behavior.
+- **370 tests passed with 4 ignored**, including labeled/compact width, persistence/reset coverage, and regressions proving real SVG paths, AssetVault blue, 2:1 aspect preservation and padded viewBoxes. Strict Linux/macOS Clippy, Windows GNU compile and Mac build/strict codesign passed. Rust notices are complete at **842 package versions / 504 texts / zero unresolved**, including canonical Apache-2.0 evidence for `flo_curves 0.3.1`'s declared licence, and all **26 playback-input hashes** match.
+- GPUI verified full labels, blue symbols in light/dark mode, compact mode and relaunch persistence, AI Browser/People selection, whole-rail hide/show, and Liquid Glass reset. Restored dark and Glass-reset captures were byte-identical. At 760 px, labeled mode uses two grid columns and compact mode three; labeled mode also compresses some toolbar actions, so compact mode remains the space-saving alternative.
+- Native **Windows GUI** and Linux rendering, older-macOS symbol fallback, and real-window Glass refraction were not validated. Offscreen captures verify layout and interaction only.
+
 ### Title-bar toggle icon sizing
 
 **Status: implemented and validated locally; maintainer review, push and release remain pending.**

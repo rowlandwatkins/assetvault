@@ -25,6 +25,14 @@ impl PhotosApp {
         cx.notify();
     }
 
+    pub(super) fn toggle_activity_names(&mut self, cx: &mut Context<Self>) {
+        self.display.panels.hide_activity_names = !self.display.panels.hide_activity_names;
+        self.display.save();
+        self.rebuild_row_sizes();
+        self.reveal_selection = true;
+        cx.notify();
+    }
+
     pub(super) fn show_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.vault_prompt.is_some() {
             return;
@@ -175,6 +183,18 @@ impl PhotosApp {
                 .child(checkbox("Put search and sort on a second bar", |p| {
                     &mut p.separate_search
                 }))
+                .child(
+                    Checkbox::new("hide-activity-names")
+                        .label("Hide activity names")
+                        .checked(self.display.panels.hide_activity_names)
+                        .on_click(cx.listener(|app, _, _, cx| app.toggle_activity_names(cx))),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("Activity names are shown by default. Hide them to use the compact icon-only rail."),
+                )
                 .children(self.navigation_glass_setting(cx))
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))

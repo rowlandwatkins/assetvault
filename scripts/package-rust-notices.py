@@ -53,6 +53,10 @@ def github_repo(url):
 
 VERSIONED_EVIDENCE = {
     ('seahash', '4.1.0'): 'https://sources.debian.org/data/main/r/rust-seahash/4.1.0-1/debian/copyright',
+    # flo_curves 0.3.1 declares Apache-2.0 in Cargo.toml, but neither the
+    # crate nor its tagged upstream revision includes a licence file. Attach
+    # the canonical text to that declaration without inventing upstream evidence.
+    ('flo_curves', '0.3.1'): 'https://spdx.org/licenses/Apache-2.0.txt',
 }
 
 
