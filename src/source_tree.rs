@@ -94,6 +94,24 @@ impl PhotosApp {
         ]
     }
 
+    /// Reveal Sources after an explicit folder/vault open or add action.
+    pub(super) fn reveal_sources_for_opened_item(&mut self, cx: &mut Context<Self>) {
+        if self.gallery_open() {
+            self.close_viewer(cx);
+        }
+        if self.active_section != ai_browser::Section::Images {
+            self.stop_video();
+            self.active_section = ai_browser::Section::Images;
+        }
+        panels::reveal_sources_preferences(
+            &mut self.display.panels,
+            &mut self.inspector_auto_opened,
+        );
+        self.display.save();
+        self.rebuild_source_tree(cx);
+        cx.notify();
+    }
+
     /// Rebuild after the current click dispatch, preserving selection by stable ID.
     pub(super) fn rebuild_source_tree(&mut self, cx: &mut Context<Self>) {
         let items = self.source_tree_items();

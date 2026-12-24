@@ -182,6 +182,14 @@ pub fn toggle_inspector_preferences(
     }
 }
 
+/// Reveal Sources after an explicit open/add action and cancel any temporary
+/// narrow-window inspector displacement.
+pub fn reveal_sources_preferences(prefs: &mut PanelPreferences, auto_opened: &mut bool) {
+    prefs.collapsed = false;
+    prefs.inspector_overlay = false;
+    *auto_opened = false;
+}
+
 /// An explicit sources choice cancels any temporary inspector swap.
 pub fn toggle_sources_preferences(prefs: &mut PanelPreferences, auto_opened: &mut bool) {
     prefs.collapsed = !prefs.collapsed;
@@ -514,6 +522,22 @@ mod tests {
         assert!(auto_opened);
         toggle_sources_preferences(&mut prefs, &mut auto_opened);
         assert!(!auto_opened && !prefs.collapsed && !prefs.inspector_overlay);
+        assert!(!prefs.layout(760.).inspector);
+    }
+
+    #[test]
+    fn opened_source_reveals_panel_and_cancels_temporary_inspector() {
+        let mut prefs = PanelPreferences {
+            collapsed: true,
+            inspector_overlay: true,
+            show_inspector: true,
+            ..Default::default()
+        };
+        let mut auto_opened = true;
+        reveal_sources_preferences(&mut prefs, &mut auto_opened);
+        assert!(!prefs.collapsed);
+        assert!(!prefs.inspector_overlay);
+        assert!(!auto_opened);
         assert!(!prefs.layout(760.).inspector);
     }
 

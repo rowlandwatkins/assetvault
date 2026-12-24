@@ -599,7 +599,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses a GPUI-kit Tree with fixed, always-expanded Library and Sources headers—no dropdown toggles—completely left-justified, with depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. DATES, PEOPLE and PLACES are disabled placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows. Opening or adding a folder or vault returns to Image Browser and expands Sources, cancelling temporary inspector displacement; launching alone preserves a collapsed preference. Add Folder remains at the bottom. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -2478,6 +2478,9 @@ impl PhotosApp {
                 self.vaults.len() - 1
             }
         };
+        self.source_filter = SourceFilter::All;
+        self.source_selection = source_tree::vault_tree_id(index, &path);
+        self.reveal_sources_for_opened_item(cx);
         if self.vaults[index].session.is_some() {
             self.select_vault(index, cx);
         } else {
@@ -2655,6 +2658,9 @@ impl PhotosApp {
                             };
                             save_vault_paths(&app.vaults);
                             app.current_vault = Some(index);
+                            app.source_filter = SourceFilter::All;
+                            app.source_selection = source_tree::vault_tree_id(index, &path);
+                            app.reveal_sources_for_opened_item(cx);
                             app.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
                             app.current_folder = None;
                             app.selected = None;
@@ -2699,7 +2705,7 @@ impl PhotosApp {
         let session_is_none = slot.session.is_none();
         self.source_filter = SourceFilter::All;
         self.source_selection = source_tree::vault_tree_id(index, &path);
-        self.rebuild_source_tree(cx);
+        self.reveal_sources_for_opened_item(cx);
         if session_is_none {
             self.vault_prompt = Some(VaultPrompt {
                 request: None,
@@ -3679,7 +3685,7 @@ impl PhotosApp {
             self.source_selection = source_tree::folder_tree_id(index, &self.folders[index]);
             self.load_current_folder(cx);
             self.scroll_handle.scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
-            self.rebuild_source_tree(cx);
+            self.reveal_sources_for_opened_item(cx);
             cx.notify();
         }
     }

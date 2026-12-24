@@ -455,7 +455,7 @@ impl PhotosApp {
         self.meta_cache = None;
         self.meta_created = None;
         self.load_current_folder(cx);
-        self.rebuild_source_tree(cx);
+        self.reveal_sources_for_opened_item(cx);
     }
 
     pub(super) fn add_folder(&mut self, cx: &mut Context<Self>) {
