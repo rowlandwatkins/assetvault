@@ -14,15 +14,34 @@ pub(crate) const MAX_KEYWORD_BYTES: usize = 64;
 pub(crate) const MAX_KEYWORDS: usize = 32;
 const CAPTION_CHUNK_BYTES: usize = 51;
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
 pub(crate) struct ImageText {
+    #[serde(default = "schema_version")]
+    pub(crate) version: u32,
     pub(crate) caption: String,
     pub(crate) keywords: BTreeSet<String>,
 }
 
+const fn schema_version() -> u32 {
+    1
+}
+
+impl Default for ImageText {
+    fn default() -> Self {
+        Self {
+            version: schema_version(),
+            caption: String::new(),
+            keywords: BTreeSet::new(),
+        }
+    }
+}
+
 impl ImageText {
     pub(crate) fn validate(&self) -> Result<(), String> {
+        if self.version != schema_version() {
+            return Err(format!("Unsupported image-text sidecar version {}.", self.version));
+        }
         if self.caption.len() > MAX_CAPTION_BYTES {
             return Err(format!("Caption is limited to {MAX_CAPTION_BYTES} UTF-8 bytes."));
         }
@@ -84,6 +103,7 @@ impl ImageText {
         let text = Self {
             caption: chunks.into_values().collect(),
             keywords,
+            ..Default::default()
         };
         text.validate()?;
         Ok(text)
@@ -271,7 +291,11 @@ impl PhotosApp {
         let item = edit.item.clone();
         let caption = edit.caption.read(cx).value().trim().to_string();
         let keywords = parse_keywords(&edit.keywords.read(cx).value());
-        let text = ImageText { caption, keywords };
+        let text = ImageText {
+            caption,
+            keywords,
+            ..Default::default()
+        };
         if let Err(error) = text.validate() {
             if let Some(edit) = self.image_text_edit.as_mut() {
                 edit.error = Some(error);
@@ -411,6 +435,7 @@ mod tests {
         let text = ImageText {
             caption: "London 🌉 bridge".repeat(10),
             keywords: BTreeSet::from(["city".into(), "river".into()]),
+            ..Default::default()
         };
         let concepts = text.concepts().unwrap();
         assert!(concepts.len() > 2);
@@ -426,14 +451,27 @@ mod tests {
         let text = ImageText {
             caption: "A synthetic caption".into(),
             keywords: BTreeSet::from(["london".into()]),
+            ..Default::default()
         };
         save_folder(&image, &text).unwrap();
         assert_eq!(load_folder(&image).unwrap(), text);
         let invalid = ImageText {
             caption: String::new(),
             keywords: BTreeSet::from(["caption:0000:not-a-keyword".into()]),
+            ..Default::default()
         };
         assert!(save_folder(&image, &invalid).is_err());
+    }
+
+    #[test]
+    fn sidecar_version_is_explicit_and_backward_compatible() {
+        let text = ImageText::default();
+        assert_eq!(text.version, 1);
+        assert_eq!(serde_json::to_value(&text).unwrap()["version"], 1);
+        let legacy: ImageText = serde_json::from_str(r#"{"caption":"Legacy","keywords":[]}"#).unwrap();
+        assert_eq!(legacy.version, 1);
+        let unsupported: ImageText = serde_json::from_str(r#"{"version":2}"#).unwrap();
+        assert!(unsupported.validate().is_err());
     }
 
     #[test]

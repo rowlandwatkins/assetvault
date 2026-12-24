@@ -149,7 +149,7 @@ Later scans skip unchanged folder files and saved vault results. In a vault, pro
 
 Open the properties **Tags** tab and choose **Edit image text & keywords** to add or change a caption and comma-separated keywords. Current values appear as copyable metadata, and Escape or Cancel leaves them unchanged.
 
-Folder captions and keywords are stored in a versioned sidecar named `<image-file-name>.assetvault-meta.json` next to the image, written atomically. Captions are limited to 256 UTF-8 bytes; up to 32 keywords are allowed, each limited to 64 bytes. The reserved `caption:` prefix cannot be used as a keyword.
+Folder captions and keywords are stored in a `version: 1` sidecar named `<image-file-name>.assetvault-meta.json` next to the image, written atomically. Older sidecars without a version field are read as version 1; unsupported versions are rejected. Captions are limited to 256 UTF-8 bytes; up to 32 keywords are allowed, each limited to 64 bytes. The reserved `caption:` prefix cannot be used as a keyword.
 
 In an unlocked vault, captions are split at UTF-8 boundaries into indexed encrypted concept records and reconstructed in order. Keywords use the existing encrypted concept model, and each edit is applied as one grouped encrypted commit. No plaintext caption sidecar or inspector-preferences entry is created for vault items.
 
