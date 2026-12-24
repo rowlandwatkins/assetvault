@@ -73,6 +73,7 @@ impl PhotosApp {
                 .rounded(px(9.))
                 .child(Self::title_bar_icon(icon))
                 .size(px(36.))
+                .px_1()
         } else {
             Button::new("toggle-activity-bar")
                 .ghost()
@@ -131,6 +132,7 @@ impl PhotosApp {
                 .rounded(px(9.))
                 .child(Self::title_bar_icon(icon))
                 .size(px(36.))
+                .px_1()
         } else {
             Button::new("toolbar-toggle-metadata")
                 .ghost()
@@ -324,6 +326,9 @@ impl PhotosApp {
         let mut button = Button::new(id)
             .ghost()
             .rounded(px(8.))
+            // Normal-button padding would leave only 16 px for a 24 px child
+            // in the 36 px compact rail and clip both sides of the icon.
+            .px_1()
             .accessibility_label(name);
         if labeled {
             button = button.w_full().h(px(36.)).child(
