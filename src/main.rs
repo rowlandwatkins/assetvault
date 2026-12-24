@@ -7,6 +7,7 @@ mod display;
 mod dock;
 mod gallery;
 mod glass;
+mod image_text;
 mod inspector;
 mod inspector_preferences;
 mod media;
@@ -409,6 +410,7 @@ struct PhotosApp {
     meta_scroll_handle: VirtualListScrollHandle,
     settings_scroll_handle: VirtualListScrollHandle,
     inspector_preferences: inspector_preferences::InspectorPreferences,
+    image_text_edit: Option<image_text::ImageTextEdit>,
     inspector_auto_opened: bool,
     #[cfg(target_os = "macos")]
     navigation_glass: Option<Rc<glass::NavigationGlass>>,
@@ -645,7 +647,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Metadata & EXIF",
-        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. Name includes a favourite heart, Location includes map actions, and Path/Vault includes reveal and copy actions. Storage and Other start collapsed, with choices and folder favourites saved in inspector.json; vault favourites use encrypted star records. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Labels are right-aligned and long values wrap across lines instead of being truncated; double-click any row to copy its full value.",
+        body: "With nothing selected, File summarises the entire folder or unlocked vault, including size, formats and metadata counts. Selecting an item reveals the File, EXIF and Tags icon tabs, with accessible names and descriptive tooltips. Press Esc in the grid to hide the tabs and return to the overview. The File tab shows name, kind, size, added/created/modified dates, location and path (plus AI indicators and, for vault items, Vault); Added is the vault import time or first folder-scan time. Name includes a favourite heart, Location includes map actions, and Path/Vault includes reveal and copy actions. Storage and Other start collapsed, with choices and folder favourites saved in inspector.json; vault favourites use encrypted star records. The EXIF tab shows the decoded metadata (EXIF, PNG text chunks, HEIC EXIF). Section chevrons rotate while height and opacity animate smoothly, with Reduce Motion respected and expanded state exposed to accessibility clients. The Tags tab includes Edit image text & keywords for captions and comma-separated keywords, stored in versioned folder sidecars or grouped encrypted vault concepts. The Tags tab runs local SigLIP 2 tagging (top five labels under Search model tags with scores) and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF); vault tags stay in memory and are never cached on disk. Labels are right-aligned and long values wrap across lines instead of being truncated; double-click any row to copy its full value.",
         image: include_bytes!("../assets/guide/06-exif.jpg"),
     },
     GuideSection {
@@ -1592,6 +1594,7 @@ impl PhotosApp {
             meta_scroll_handle: VirtualListScrollHandle::new(),
             settings_scroll_handle: VirtualListScrollHandle::new(),
             inspector_preferences: inspector_preferences::InspectorPreferences::load(),
+            image_text_edit: None,
             inspector_auto_opened: false,
             #[cfg(target_os = "macos")]
             navigation_glass: None,
@@ -2313,7 +2316,7 @@ impl PhotosApp {
             && self.viewer.is_none() && self.model_view.is_none()
             && self.vault_viewer.is_none() && self.map_overlay.is_none()
             && self.vault_prompt.is_none() && !self.about_open && !self.settings_open
-            && !self.guide_open
+            && !self.guide_open && self.image_text_edit.is_none()
     }
 
     /// Index into `files` of the selected file, if any.
@@ -4443,6 +4446,23 @@ impl PhotosApp {
         }
         }
 
+        if self.meta_tab == 2
+            && inspecting_item
+            && let Ok(text) = self.current_image_text(favorite_file.as_ref(), favorite_item.as_ref())
+        {
+            if !text.caption.is_empty() {
+                entries.push(MetaEntry::Heading("Image text".into()));
+                entries.push(MetaEntry::Row("Caption".into(), text.caption));
+            }
+            if !text.keywords.is_empty() {
+                entries.push(MetaEntry::Heading("Keywords".into()));
+                entries.push(MetaEntry::Row(
+                    "Keywords".into(),
+                    text.keywords.into_iter().collect::<Vec<_>>().join(", "),
+                ));
+            }
+        }
+
         if property_people_rows.is_some() {
             entries.clear();
             message = None;
@@ -4451,6 +4471,12 @@ impl PhotosApp {
             self.copy_all_metadata(&entries, cx)
         } else { None };
         let mut meta_rows: Vec<gpui_kit::AnyElement> = Vec::new();
+        if self.meta_tab == 2 && inspecting_item {
+            meta_rows.push(
+                self.image_text_edit_button(favorite_file.clone(), favorite_item.clone(), cx)
+                    .into_any_element(),
+            );
+        }
         if let Some(msg) = message {
             meta_rows.push(
                 div()
@@ -6292,6 +6318,7 @@ impl Render for PhotosApp {
         let guide_modal = self.render_user_guide(cx);
         let people_rename_modal = self.render_people_rename_modal(cx);
         let face_reassign_modal = self.render_face_reassign_modal(cx);
+        let image_text_modal = self.render_image_text_editor(cx);
 
         div()
             .relative()
@@ -6303,6 +6330,10 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &OpenSettings, window, cx| app.show_settings(window, cx)))
             .on_action(cx.listener(|app, _: &CheckForUpdates, _, cx| app.check_for_updates(cx)))
             .on_action(cx.listener(|app, _: &CloseViewer, window, cx| {
+                if app.image_text_edit.is_some() {
+                    app.close_image_text_editor(window, cx);
+                    return;
+                }
                 if app.settings_open {
                     app.dismiss_settings(window, cx);
                     return;
@@ -6377,7 +6408,7 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &ToggleMetadata, window, cx| app.toggle_inspector(window, cx)))
             .on_action(cx.listener(|app, _: &FocusSearch, window, cx| {
                 if app.archive_review.is_some() || app.model_record.is_some() || app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
-                    || app.guide_open || app.about_open { return; }
+                    || app.guide_open || app.about_open || app.image_text_edit.is_some() { return; }
                 if app.active_section == ai_browser::Section::People {
                     return;
                 }
@@ -6399,7 +6430,7 @@ impl Render for PhotosApp {
             }))
             .on_key_down(cx.listener(
                 |app, event: &gpui_kit::KeyDownEvent, window, cx| {
-                    if app.model_record.is_some() || app.archive_review.is_some() { return; }
+                    if app.model_record.is_some() || app.archive_review.is_some() || app.image_text_edit.is_some() { return; }
                     if app.gallery_open() {
                         app.gallery_key(event, window, cx);
                         return;
@@ -6451,6 +6482,7 @@ impl Render for PhotosApp {
             .children(about_modal)
             .children(guide_modal)
             .children(settings_modal)
+            .children(image_text_modal)
             .into_any_element()
     }
 }

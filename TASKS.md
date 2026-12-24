@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] **Review editable image text and keywords locally** — the Tags tab now has an editor for captions and comma-separated keywords, with current values rendered as metadata. Folder captions/keywords use atomic versioned `*.assetvault-meta.json` sidecars; vaults use UTF-8-safe caption chunks and keyword concepts applied as one grouped encrypted commit. **378 Linux tests and 368 macOS tests passed**, strict clippy, Windows GNU compile, all 38 offline checks and Mac build/codesign passed. GPUI verified creation, editing, keyword removal, long-caption reconstruction and relaunch persistence in both storage modes, with no plaintext vault sidecar or preferences file. **No push or CI. Native Windows GUI/Linux, real-window acceptance and guide-image refreshes remain separate.**
+
 - [ ] **Review the manual missing-person workflow locally** — Add missing person… is available for empty and populated selections, opens the selected folder image or decrypted vault preview, and presents a draggable/resizable new face box. Confirmation waits for valid image dimensions, then reuses local detection/embedding and persistent folder/vault insertion with existing cluster assignment. **374 Linux tests and 364 macOS tests passed**, strict clippy, Windows GNU compile and Mac build/codesign passed. GPUI created and named `Manual Person` in SQLite and added a second face to the encrypted `Vault Person` cluster, both persistent after relaunch. **No push or CI. Editable image text/keywords is the next schema phase; native Windows GUI/Linux and real-window acceptance remain separate.**
 
 - [ ] **Review the inspector actions and adaptive labels phase locally** — Storage/Other start collapsed with choices persisted in `inspector.json`; folder favourites use canonical paths there, while vault favourites use encrypted star records. Name has a favourite heart, Location has overlay/system-map/copy actions, Path/Vault has reveal/copy actions, empty states have clearer hierarchy, symbols have bounded optical scaling, and narrow windows automatically use compact labels unless that behavior is disabled. **372 Linux tests and 362 macOS tests passed**, strict clippy, Windows GNU compile, all 38 offline checks and Mac build/codesign passed. GPUI verified favourite and section persistence, exact clipboard contents, encrypted vault-star persistence without plaintext vault preferences, map overlay, and automatic/manual narrow modes. **No push or CI. Manual missing-person and editable-text schema work is the next phase; native Windows GUI/Linux and real-window acceptance remain separate.**
@@ -504,7 +506,7 @@
 
 ## Test Suite
 
-- `cargo test --locked` — **374 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
+- `cargo test --locked` — **378 passed on Linux, 0 failed, 4 ignored**. Includes vault, media, gallery, AI discovery, independent filters, queue, responsive-panel, and face-assignment tests. Windows GNU compile, Mac debug build/strict codesign, real reqwest HTTPS, and GPUI smoke also passed locally. See [progress](docs/progress.md) for manual verification and limitations.
 - Manual verification via the GPUI driver (debug builds):
 
 ```shell

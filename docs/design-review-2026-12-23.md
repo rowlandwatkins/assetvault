@@ -103,6 +103,15 @@ The local changes address the findings as follows:
 - The same double-clicked PG video fixture was tested before and after. After the fix, Back moved to **`(88, 60.5)`**, the player reported **Pause (Space)** during playback, and Back returned to the results grid and its Play video action. **368 tests passed with 4 ignored**, strict Clippy and Windows GNU compile passed, and the Mac debug build passed strict codesign.
 - The GPUI offscreen renderer does not include the native traffic-light buttons and cannot perform a real minimize/maximize click. Geometry and playback routing are verified, but **real-window visual observation and native button acceptance are still required**. Native **Windows GUI** playback/window-control review and Linux review also remain separate.
 
+### Editable image text and keywords
+
+**Status: implemented and validated locally; native Windows GUI/Linux, real-window acceptance and guide-image refreshes remain pending.**
+
+- The Tags tab includes **Edit image text & keywords**, a modal with caption and comma-separated keyword inputs, current-value rendering, Save/Cancel actions and Escape handling. Captions are limited to 256 UTF-8 bytes; up to 32 keywords are allowed, each limited to 64 bytes and excluding the reserved `caption:` prefix.
+- Folder text uses versioned `*.assetvault-meta.json` sidecars written through a temporary file and atomic persist. Vault captions are split at UTF-8 boundaries into indexed `caption:NNNN:` concepts and reconstructed in order; keywords reuse existing concepts. Desired-set diffs add/remove only changes and `Library::set_concepts` applies them in one encrypted commit.
+- **378 Linux tests and 368 macOS tests passed**, covering UTF-8 chunk round trips, sidecar persistence/validation, actual-only concept diffs and grouped vault updates. Strict Linux/macOS Clippy, Windows GNU compile, all 38 offline checks and Mac build/strict codesign passed.
+- GPUI verified caption creation, editing and keyword removal in a folder sidecar, plus a long encrypted-vault caption reconstructed after relaunch. No plaintext vault sidecar or `inspector.json` was created.
+
 ### Manual missing-person workflow
 
 **Status: implemented and validated locally; editable image text/keywords, native Windows GUI/Linux and real-window acceptance remain pending.**

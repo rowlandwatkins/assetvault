@@ -439,24 +439,39 @@ impl Library {
         name: &str,
         member: bool,
     ) -> Result<(), LibraryError> {
+        self.set_concepts(id, &[(name.to_string(), member)])
+    }
+
+    /// Applies a group of concept additions/removals with one encrypted commit.
+    pub(crate) fn set_concepts(
+        &mut self,
+        id: &ItemId,
+        changes: &[(String, bool)],
+    ) -> Result<(), LibraryError> {
         if self.catalogue.find(id).is_none() {
             return Err(LibraryError::NoSuchItem);
         }
-
-        let name = name.trim();
-        let record = ConceptRecord {
-            id: *id,
-            name: name.to_string(),
-            member,
-        };
-
-        self.append(&[PendingRecord {
-            kind: RecordKind::Concept,
-            plaintext: record.encode()?,
-        }])?;
-
-        self.catalogue.set_concept(id, name, member);
-
+        if changes.is_empty() {
+            return Ok(());
+        }
+        let records = changes
+            .iter()
+            .map(|(name, member)| {
+                let record = ConceptRecord {
+                    id: *id,
+                    name: name.trim().to_string(),
+                    member: *member,
+                };
+                Ok(PendingRecord {
+                    kind: RecordKind::Concept,
+                    plaintext: record.encode()?,
+                })
+            })
+            .collect::<Result<Vec<_>, LibraryError>>()?;
+        self.append(&records)?;
+        for (name, member) in changes {
+            self.catalogue.set_concept(id, name.trim(), *member);
+        }
         Ok(())
     }
 
@@ -1939,6 +1954,32 @@ mod tests {
         assert_eq!(again.entries()[0].concepts, vec!["eurorack"]);
         assert_eq!(again.members_of("eurorack"), vec![id]);
         assert!(again.members_of("desk").is_empty());
+    }
+
+    #[test]
+    fn grouped_concept_changes_survive_reopen() {
+        let temp = TempLibrary::new();
+        let mut library = create(&temp);
+        let id = library.add("one.png", 0, &[1u8; 2048]).unwrap();
+        library
+            .set_concepts(
+                &id,
+                &[
+                    ("eurorack".into(), true),
+                    ("caption:0000:Hello".into(), true),
+                ],
+            )
+            .unwrap();
+        library
+            .set_concepts(&id, &[("eurorack".into(), false), ("desk".into(), true)])
+            .unwrap();
+        drop(library);
+
+        let reopened = Library::unlock(temp.path(), "correct horse").unwrap();
+        assert_eq!(
+            reopened.entries()[0].concepts,
+            vec!["caption:0000:Hello", "desk"]
+        );
     }
 
     #[test]

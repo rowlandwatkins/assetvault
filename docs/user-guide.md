@@ -145,6 +145,14 @@ Later scans skip unchanged folder files and saved vault results. In a vault, pro
 - **Settings → Image Browser → Face recognition** shows the current `ASSETVAULT_FACE_BACKEND` value, requested mode, effective Detector and Embedder backends, and the loaded ONNX Runtime library. The environment variable is read at startup, so restart AssetVault after changing it.
 
 
+## Image text and keywords
+
+Open the properties **Tags** tab and choose **Edit image text & keywords** to add or change a caption and comma-separated keywords. Current values appear as copyable metadata, and Escape or Cancel leaves them unchanged.
+
+Folder captions and keywords are stored in a versioned sidecar named `<image-file-name>.assetvault-meta.json` next to the image, written atomically. Captions are limited to 256 UTF-8 bytes; up to 32 keywords are allowed, each limited to 64 bytes. The reserved `caption:` prefix cannot be used as a keyword.
+
+In an unlocked vault, captions are split at UTF-8 boundaries into indexed encrypted concept records and reconstructed in order. Keywords use the existing encrypted concept model, and each edit is applied as one grouped encrypted commit. No plaintext caption sidecar or inspector-preferences entry is created for vault items.
+
 ## AI Browser — online discovery
 
 ![AI Browser — Models](../assets/guide/15-ai-models.jpg)
