@@ -3,6 +3,7 @@ mod activity_symbols;
 mod ai_browser;
 mod ai_search;
 mod civitai_download;
+mod command_palette;
 mod display;
 mod dock;
 mod gallery;
@@ -37,7 +38,7 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants as _},
     Icon, IconName, Sizable as _,
     input::{Input, InputEvent, InputState},
-    menu::{DropdownMenu as _, PopupMenuItem},
+    menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenuItem},
     label::Label,
     scroll::{ScrollbarAxis, ScrollableElement as _},
     status_bar::StatusBar,
@@ -72,6 +73,7 @@ gpui_kit::actions!(
         NewVault,
         NewFolder,
         About,
+        CommandPalette,
         OpenSettings,
         CheckForUpdates,
         HideApp,
@@ -298,6 +300,10 @@ fn main() {
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("ctrl-,", OpenSettings, None),
             #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-shift-p", CommandPalette, None),
+            #[cfg(not(target_os = "macos"))]
+            KeyBinding::new("ctrl-shift-p", CommandPalette, None),
+            #[cfg(target_os = "macos")]
             KeyBinding::new("cmd-o", OpenFolder, None),
             #[cfg(target_os = "macos")]
             KeyBinding::new("cmd-shift-l", OpenModelLibrary, None),
@@ -411,6 +417,7 @@ struct PhotosApp {
     settings_scroll_handle: VirtualListScrollHandle,
     inspector_preferences: inspector_preferences::InspectorPreferences,
     image_text_edit: Option<image_text::ImageTextEdit>,
+    command_palette: command_palette::CommandPaletteState,
     inspector_auto_opened: bool,
     #[cfg(target_os = "macos")]
     navigation_glass: Option<Rc<glass::NavigationGlass>>,
@@ -660,7 +667,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "New folders and vaults",
-        body: "Use the + New button (or File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O) accepts both folders and existing .pvlib vaults.",
+        body: "Use + New (or the File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O) accepts folders and existing .pvlib vaults. Right-click any Image Browser card or grid background (Shift+F10) for Command…, Add Folder…, Manage folders, New Vault…, Open Vault… and Fullscreen. Command… also opens with ⌘⇧P (Ctrl+Shift+P on Linux/Windows) and filters live as you type; use ↑/↓, Enter and Esc. Manage folders opens or removes Sources without deleting files from disk.",
         image: include_bytes!("../assets/guide/08-new-menu.jpg"),
     },
     GuideSection {
@@ -1602,6 +1609,15 @@ impl PhotosApp {
             )
             .detach();
         }
+        let command_palette = command_palette::CommandPaletteState::new(window, cx);
+        cx.subscribe(&command_palette.input, |this: &mut Self, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) {
+                this.command_palette.selected = 0;
+                this.command_palette.error = None;
+                cx.notify();
+            }
+        })
+        .detach();
         // Default to the user's Pictures folder so the panel has content on launch.
         let default_folder = dirs::picture_dir().unwrap_or_default();
         let folders = if default_folder.as_os_str().is_empty() {
@@ -1623,6 +1639,7 @@ impl PhotosApp {
             settings_scroll_handle: VirtualListScrollHandle::new(),
             inspector_preferences: inspector_preferences::InspectorPreferences::load(),
             image_text_edit: None,
+            command_palette,
             inspector_auto_opened: false,
             #[cfg(target_os = "macos")]
             navigation_glass: None,
@@ -2395,20 +2412,7 @@ impl PhotosApp {
                 this.update(cx, |app, cx| {
                     for path in paths {
                         if path.is_dir() {
-                            let idx = match app.folders.iter().position(|p| p == &path) {
-                                Some(i) => i,
-                                None => {
-                                    app.folders.push(path);
-                                    app.folders.len() - 1
-                                }
-                            };
-                            app.current_folder = Some(idx);
-                            app.current_vault = None;
-                            app.selected_vault_item = None;
-                            app.selected = None;
-                            app.meta_cache = None;
-                            app.meta_created = None;
-                            app.load_current_folder(cx);
+                            app.add_folder_path(path, cx);
                         } else if path
                             .extension()
                             .and_then(|e| e.to_str())
@@ -2469,20 +2473,7 @@ impl PhotosApp {
             if let Ok(Ok(Some(path))) = rx.await {
                 let _ = std::fs::create_dir_all(&path);
                 this.update(cx, |app, cx| {
-                    let idx = match app.folders.iter().position(|p| p == &path) {
-                        Some(i) => i,
-                        None => {
-                            app.folders.push(path);
-                            app.folders.len() - 1
-                        }
-                    };
-                    app.current_folder = Some(idx);
-                    app.current_vault = None;
-                    app.selected_vault_item = None;
-                    app.selected = None;
-                    app.meta_cache = None;
-                    app.meta_created = None;
-                    app.load_current_folder(cx);
+                    app.add_folder_path(path, cx);
                     cx.notify();
                 })
                 .ok();
@@ -3627,6 +3618,15 @@ impl Focusable for PhotosApp {
 
 impl PhotosApp {
     fn render_workspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+        if std::mem::take(&mut self.command_palette.focus_pending) {
+            if self.command_palette.open {
+                self.command_palette
+                    .input
+                    .update(cx, |state, cx| state.focus(window, cx));
+            } else {
+                self.focus_handle.focus(window, cx);
+            }
+        }
         if self.active_section == ai_browser::Section::People {
             return self.render_people_workspace(window, cx);
         }
@@ -6341,6 +6341,10 @@ impl PhotosApp {
             )
             .children(self.activity_panel(window, cx))
             .child(bottom_bar);
+        let menu_app = cx.entity().downgrade();
+        let main = main.context_menu(move |menu, _, _| {
+            command_palette::image_browser_menu(menu, menu_app.clone())
+        });
         self.render_shell(main, window, cx)
     }
 }
@@ -6376,6 +6380,8 @@ impl Render for PhotosApp {
         let people_rename_modal = self.render_people_rename_modal(cx);
         let face_reassign_modal = self.render_face_reassign_modal(cx);
         let image_text_modal = self.render_image_text_editor(cx);
+        let command_palette_modal = self.render_command_palette(cx);
+        let folder_manager_modal = self.render_folder_manager(cx);
 
         div()
             .relative()
@@ -6385,8 +6391,15 @@ impl Render for PhotosApp {
             .track_focus(&self.focus_handle)
             .key_context(if self.gallery_open() { "Gallery" } else { "Browser" })
             .on_action(cx.listener(|app, _: &OpenSettings, window, cx| app.show_settings(window, cx)))
+            .on_action(cx.listener(|app, _: &CommandPalette, window, cx| {
+                app.show_command_palette(window, cx)
+            }))
             .on_action(cx.listener(|app, _: &CheckForUpdates, _, cx| app.check_for_updates(cx)))
             .on_action(cx.listener(|app, _: &CloseViewer, window, cx| {
+                if app.command_palette.open || app.command_palette.manage_folders_open {
+                    app.close_command_overlays(window, cx);
+                    return;
+                }
                 if app.image_text_edit.is_some() {
                     app.close_image_text_editor(window, cx);
                     return;
@@ -6487,6 +6500,26 @@ impl Render for PhotosApp {
             }))
             .on_key_down(cx.listener(
                 |app, event: &gpui_kit::KeyDownEvent, window, cx| {
+                    if app.command_palette.open {
+                        match event.keystroke.key.as_str() {
+                            "down" => app.move_command_selection(1, cx),
+                            "up" => app.move_command_selection(-1, cx),
+                            "enter" => app.run_selected_command(window, cx),
+                            "escape" => app.close_command_overlays(window, cx),
+                            _ => {}
+                        }
+                        if matches!(event.keystroke.key.as_str(), "down" | "up" | "enter" | "escape") {
+                            cx.stop_propagation();
+                        }
+                        return;
+                    }
+                    if app.command_palette.manage_folders_open {
+                        if event.keystroke.key.as_str() == "escape" {
+                            app.close_command_overlays(window, cx);
+                            cx.stop_propagation();
+                        }
+                        return;
+                    }
                     if app.model_record.is_some() || app.archive_review.is_some() || app.image_text_edit.is_some() { return; }
                     if app.gallery_open() {
                         app.gallery_key(event, window, cx);
@@ -6540,6 +6573,8 @@ impl Render for PhotosApp {
             .children(guide_modal)
             .children(settings_modal)
             .children(image_text_modal)
+            .children(command_palette_modal)
+            .children(folder_manager_modal)
             .into_any_element()
     }
 }

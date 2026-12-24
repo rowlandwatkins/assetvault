@@ -411,6 +411,12 @@ when present) and, for files without an EXIF block, from XMP
 - **+ New → New Folder…** (⇧⌘N) — create a new folder and add it to the
   folder list.
 
+### Right-click commands and folder manager
+
+Right-click any Image Browser card or the grid background (or press **Shift+F10**) for **Command…**, **Add Folder…**, **Manage folders**, **New Vault…**, **Open Vault…**, and **Fullscreen**. **Command…** also opens with **⌘⇧P** on macOS or **Ctrl+Shift+P** on Linux and Windows.
+
+The command palette filters commands live as you type, including case-insensitive and fuzzy label matches. Use **↑/↓** to change the selection, **Enter** to run it, and **Esc** to close it. **Add Folder…** adds an existing directory to Sources; **Open Vault…** accepts an AssetVault `.pvlib` file. **Manage folders** lists current Sources with **Open** and **Remove** actions. Remove only detaches the folder from Sources—it never deletes files from disk.
+
 ## Vaults
 
 ![Locked vault and unlock dialog](../assets/guide/09-vault-unlock.jpg)
@@ -458,6 +464,8 @@ palette in dark mode). The choice applies for the current session.
 | Open… | ⌘O |
 | New Vault… | ⌘N |
 | New Folder… | ⇧⌘N |
+| Command palette | ⇧⌘P (Ctrl+Shift+P on Linux/Windows) |
+| Image Browser context menu | Shift+F10 or right-click |
 | Focus search | ⌘F |
 | Toggle activity bar | ⌥⌘A |
 | Toggle Image Browser sources (grid) | ⌘1 or ⌥⌘S |

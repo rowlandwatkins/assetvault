@@ -125,7 +125,6 @@
 
 ## Later / Ideas
 
-- [ ] **Command palette** — add keyboard-driven discovery and execution for frequent actions across Image Browser, AI Browser, People, Library and Settings. Define shortcut behavior, fuzzy matching, narrow-window presentation and vault-privacy boundaries before implementation.
 - [ ] **Navigation pane** — design a unified pane for switching between Image Browser, AI Browser, People, Library and Settings, including keyboard navigation, clear current-location state, compact/narrow layouts and interaction with the existing Activity rail.
 
 - [ ] Complete the remaining [2026-12-23 design review](docs/design-review-2026-12-23.md) follow-up: native-panel and native Windows GUI rendering reviews, populated native-picker Library flows, real-target updater scenarios, true OS-level Reduce Motion, and the full guide-image refresh. Linux rendering and dark-surface/keyboard checks are complete. The responsive/layout, Activity, metadata, long-name, People, and map fixes are implemented locally and await maintainer review.
@@ -162,6 +161,8 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Add the Image Browser right-click menu and live command palette** (2026-12-24) — right-click on cards or the grid background (and Shift+F10) now offers Command…, Add Folder…, Manage folders, New Vault…, Open Vault… and Fullscreen. Command… opens with ⌘⇧P/Ctrl+Shift+P and provides live case-insensitive/fuzzy filtering, ↑/↓ selection, Enter and Escape. Add Folder uses an existing-directory picker, Open Vault validates `.pvlib`, and Manage folders supports Open/Remove/Done without deleting disk files. **382 Linux tests and 372 macOS tests passed**, strict Linux/Mac Clippy and Windows GNU compile passed. GPUI verified both menu targets, filtering, keyboard flow, manager Open/Remove/empty states and shortcut dismissal. **Native pickers and real-window Fullscreen still need native acceptance; no push or CI.**
 
 - [x] **Fix Liquid Glass root-surface opacity** (2026-12-24) — found that `WindowStateHost` was painting an opaque theme background over the correctly positioned native Glass host. The Base Root style now becomes transparent only while Glass is active and restores the original theme surface when disabled or when leaving Image Browser. **379 Linux tests and 369 macOS tests passed**, strict Linux/Mac Clippy and Mac build/strict codesign passed. GPUI alpha checks verified the 336 px navigation region, opaque People/content, restoration on return, a 238 px region at 760 px, relaunch persistence, dark mode, and byte-identical off-state restoration. **Real-window refraction still needs maintainer visual acceptance; offscreen captures omit the native underlay. No push or CI.**
 
