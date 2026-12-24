@@ -165,6 +165,9 @@ fn source_item_factor(animated_count: f32, position: usize) -> f32 {
 
 impl PhotosApp {
     fn selected_source_progress(&self) -> Option<SourceProgress> {
+        if self.insights.open {
+            return None;
+        }
         if self.active_section != ai_browser::Section::Images {
             return None;
         }
@@ -204,6 +207,7 @@ impl PhotosApp {
         match title {
             "LIBRARY" => vec![
                 TreeItem::new(filter_tree_id(SourceFilter::All), "All Items"),
+                TreeItem::new(insights::TREE_ID, "Insights"),
                 TreeItem::new(filter_tree_id(SourceFilter::Favorites), "Favorites"),
                 TreeItem::new(filter_tree_id(SourceFilter::Hidden), "Hidden"),
             ],
@@ -410,6 +414,7 @@ impl PhotosApp {
 
     /// Reveal Sources after an explicit folder/vault open or add action.
     pub(super) fn reveal_sources_for_opened_item(&mut self, cx: &mut Context<Self>) {
+        self.insights.open = false;
         if self.gallery_open() {
             self.close_viewer(cx);
         }
@@ -611,7 +616,9 @@ impl PhotosApp {
             .unwrap_or(1.);
         let factor = section_factor * item_factor;
         let weak = cx.entity().downgrade();
-        let icon = if id.starts_with("filter:All") {
+        let icon = if id == insights::TREE_ID {
+            gpui_kit::assets::IconName::ChartColumnBig
+        } else if id.starts_with("filter:All") {
             gpui_kit::assets::IconName::Images
         } else if id.starts_with("filter:Favorites") {
             gpui_kit::assets::IconName::Heart
@@ -654,7 +661,11 @@ impl PhotosApp {
                     ),
             );
 
-        if id.starts_with("filter:") {
+        if id == insights::TREE_ID {
+            row = row.on_click(cx.listener(|app, _, window, cx| {
+                app.select_insights(window, cx)
+            }));
+        } else if id.starts_with("filter:") {
             let filter = match id.as_str() {
                 "filter:Favorites" => SourceFilter::Favorites,
                 "filter:Hidden" => SourceFilter::Hidden,

@@ -241,6 +241,7 @@ fn supported_image_name(name: &str) -> bool {
 
 impl PhotosApp {
     pub(super) fn select_people(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.insights.open = false;
         if self.active_section == ai_browser::Section::People {
             return;
         }

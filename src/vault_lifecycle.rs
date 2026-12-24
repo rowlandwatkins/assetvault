@@ -19,6 +19,7 @@ impl PhotosApp {
         let Some(slot) = self.vaults.get(index) else {
             return;
         };
+        self.insights.open = false;
         let active = self.current_vault == Some(index);
         let loaded = self.people.loaded_vault.as_ref() == Some(&slot.path);
         self.property_face_generation = self.property_face_generation.wrapping_add(1);

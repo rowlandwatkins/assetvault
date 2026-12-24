@@ -11,6 +11,7 @@ mod glass;
 mod image_text;
 mod inspector;
 mod inspector_preferences;
+mod insights;
 mod media;
 mod overview;
 mod people;
@@ -472,6 +473,7 @@ struct PhotosApp {
     sort_key: SortKey,
     sort_asc: bool,
     source_filter: SourceFilter,
+    insights: insights::State,
     source_trees: HashMap<String, Entity<gpui_kit::component::tree::TreeState>>,
     source_section_focus: HashMap<String, FocusHandle>,
     source_count_transition: gpui_kit::base::TransitionState<f32>,
@@ -606,7 +608,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are empty collapsible placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are empty collapsible placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Insights, directly beneath All Items, aggregates every open folder and unlocked vault into total/photo/video/favorite cards, EXIF capture-date coverage, photo-only capture charts, and an On This Day five-year anniversary list. Hovering a bar shows exactly one rounded bubble with its period and photo count while sibling bars in that chart fade to 25%. Photography Style ranks EXIF aperture, ISO and focal-length buckets; Cameras Used ranks camera models; Faces reports current scan coverage, items with and without faces, the maximum face count and common face counts. Missing EXIF, unscanned or stale face data are reported rather than estimated; locked vaults are excluded and hidden items are included. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1716,6 +1718,7 @@ impl PhotosApp {
             sort_key: SortKey::Name,
             sort_asc: true,
             source_filter: SourceFilter::All,
+            insights: insights::State::default(),
             source_trees,
             source_section_focus,
             source_count_transition: Default::default(),
@@ -2727,6 +2730,7 @@ impl PhotosApp {
     /// Select an unlocked vault (shows its items in the grid); a locked vault
     /// asks for its password instead.
     fn select_vault(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.insights.open = false;
         let Some(slot) = self.vaults.get(index) else { return };
         let path = slot.path.clone();
         let session_is_none = slot.session.is_none();
@@ -3671,6 +3675,7 @@ impl PhotosApp {
         if index >= self.folders.len() {
             return;
         }
+        self.insights.open = false;
         self.stage_folder_removal(index, cx);
         self.folders.remove(index);
         let was_current = self.current_folder == Some(index);
@@ -3698,6 +3703,7 @@ impl PhotosApp {
     }
 
     fn select_folder(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.insights.open = false;
         if self.current_folder != Some(index)
             || self.current_vault.is_some()
             || self.source_filter != SourceFilter::All
@@ -4215,6 +4221,10 @@ impl PhotosApp {
                     self.resize_handle(panels::Panel::Grid(panels::Side::Sources), cx)
                 }),
             );
+
+        if self.insights.open {
+            return insights::render_workspace(self, panel_anim, window, cx);
+        }
 
         // ── Right panel: metadata (File / EXIF tabs) ──
         // Read/compute the EXIF lines lazily for the current file.
@@ -6423,6 +6433,8 @@ impl Render for PhotosApp {
                     app.close_guide(cx);
                 } else if app.map_overlay.is_some() {
                     app.close_map_overlay(cx);
+                } else if app.insights.open {
+                    app.close_insights(window, cx);
                 } else if app.active_section == ai_browser::Section::People {
                     app.switch_to_images(cx);
                 } else if app.active_section == ai_browser::Section::AiBrowser && app.vault_prompt.is_none() {
@@ -6464,6 +6476,9 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &FocusSearch, window, cx| {
                 if app.archive_review.is_some() || app.model_record.is_some() || app.settings_open || app.filters_open() || app.gallery_open() || app.vault_prompt.is_some() || app.map_overlay.is_some()
                     || app.guide_open || app.about_open || app.image_text_edit.is_some() { return; }
+                if app.insights.open {
+                    return;
+                }
                 if app.active_section == ai_browser::Section::People {
                     return;
                 }
@@ -6512,6 +6527,9 @@ impl Render for PhotosApp {
                     }
                     if app.active_section == ai_browser::Section::AiBrowser {
                         if !app.ai_browser.library.active && !app.filters_open() { app.model_key(event, window, cx); }
+                        return;
+                    }
+                    if app.insights.open {
                         return;
                     }
                     if !app.grid_shortcuts_active(window, cx) {

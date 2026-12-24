@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, params, params_from_iter};
 
 use super::{Face, FaceAssignment};
 use super::sface::{EMBEDDING_DIM, cosine, l2_normalize};
@@ -32,6 +32,13 @@ pub struct PersonSummary {
     pub photo_count: usize,
     /// A representative face crop `(path, [x, y, w, h])`.
     pub cover: Option<(PathBuf, [f32; 4])>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FaceInsight {
+    /// The recorded model and file signature still match the current photo.
+    pub current: bool,
+    pub faces: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -119,6 +126,24 @@ impl FaceIndex {
         Self::open(&default_index_path())
     }
 
+    /// Open an existing index without creating a database or writing WAL files.
+    pub fn open_default_read_only() -> Result<Option<Self>, String> {
+        let path = default_index_path();
+        if !path.is_file() {
+            return Ok(None);
+        }
+        Self::open_read_only(&path).map(Some)
+    }
+
+    pub fn open_read_only(path: &Path) -> Result<Self, String> {
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )
+        .map_err(map_err("open face index read-only"))?;
+        Ok(Self { conn })
+    }
+
     pub fn open(path: &Path) -> Result<Self, String> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("create face index dir: {e}"))?;
@@ -176,6 +201,58 @@ impl FaceIndex {
         Ok(
             matches!(row, Some((m, s, model)) if m == mtime && s == size && model == FACE_MODEL_REVISION),
         )
+    }
+
+    /// Lightweight face counts and scan freshness for library Insights.
+    /// Paths absent from the result have never been scanned. No embeddings,
+    /// cover crops, or person names are loaded.
+    pub fn insights_for_paths(
+        &self,
+        signatures: &HashMap<String, (i64, i64)>,
+    ) -> Result<HashMap<String, FaceInsight>, String> {
+        let keys: Vec<&String> = signatures.keys().collect();
+        let mut out = HashMap::new();
+        for chunk in keys.chunks(400) {
+            let placeholders = std::iter::repeat_n("?", chunk.len())
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!(
+                "SELECT face_images.path, face_images.mtime, face_images.size, \
+                 face_images.model, COUNT(faces.id) \
+                 FROM face_images LEFT JOIN faces ON faces.path = face_images.path \
+                 WHERE face_images.path IN ({placeholders}) \
+                 GROUP BY face_images.path, face_images.mtime, face_images.size, face_images.model"
+            );
+            let mut stmt = self
+                .conn
+                .prepare(&sql)
+                .map_err(map_err("prepare Insights face counts"))?;
+            let rows = stmt
+                .query_map(params_from_iter(chunk.iter().map(|key| key.as_str())), |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, i64>(1)?,
+                        row.get::<_, i64>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, i64>(4)?,
+                    ))
+                })
+                .map_err(map_err("query Insights face counts"))?;
+            for row in rows {
+                let (path, mtime, size, model, faces) =
+                    row.map_err(map_err("read Insights face count"))?;
+                let current = model == FACE_MODEL_REVISION
+                    && signatures.get(&path) == Some(&(mtime, size));
+                out.insert(
+                    path,
+                    FaceInsight {
+                        current,
+                        faces: faces.max(0) as usize,
+                    },
+                );
+            }
+        }
+        Ok(out)
     }
 
     /// Stores (or replaces) the faces of one image and updates clusters.
@@ -909,6 +986,73 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let index = FaceIndex::open(&dir.path().join("faces.sqlite")).unwrap();
         (index, dir)
+    }
+
+    #[test]
+    fn insights_counts_current_stale_and_zero_face_scans_read_only() {
+        let (mut index, dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[
+                    face([1.0, 0.0, 0.0, 0.0], 0.0),
+                    face([0.0, 1.0, 0.0, 0.0], 10.0),
+                ],
+            )
+            .unwrap();
+        index.store_file_faces("/photos/b.jpg", 2, 20, &[]).unwrap();
+        index
+            .store_file_faces(
+                "/photos/stale.jpg",
+                3,
+                30,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        let signatures = HashMap::from([
+            ("/photos/a.jpg".into(), (1, 10)),
+            ("/photos/b.jpg".into(), (2, 20)),
+            ("/photos/stale.jpg".into(), (999, 30)),
+            ("/photos/new.jpg".into(), (4, 40)),
+        ]);
+        let insights = index.insights_for_paths(&signatures).unwrap();
+        assert_eq!(
+            insights.get("/photos/a.jpg"),
+            Some(&FaceInsight {
+                current: true,
+                faces: 2,
+            })
+        );
+        assert_eq!(
+            insights.get("/photos/b.jpg"),
+            Some(&FaceInsight {
+                current: true,
+                faces: 0,
+            })
+        );
+        assert_eq!(
+            insights.get("/photos/stale.jpg"),
+            Some(&FaceInsight {
+                current: false,
+                faces: 1,
+            })
+        );
+        assert!(!insights.contains_key("/photos/new.jpg"));
+
+        drop(index);
+        let path = dir.path().join("faces.sqlite");
+        let mut read_only = FaceIndex::open_read_only(&path).unwrap();
+        assert_eq!(
+            read_only.insights_for_paths(&signatures).unwrap()["/photos/a.jpg"].faces,
+            2
+        );
+        assert!(
+            read_only
+                .store_file_faces("/photos/write.jpg", 1, 1, &[])
+                .is_err()
+        );
     }
 
     #[test]

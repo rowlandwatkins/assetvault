@@ -287,6 +287,7 @@ impl AiBrowserState {
 
 impl PhotosApp {
     pub(super) fn switch_to_images(&mut self, cx: &mut Context<Self>) {
+        self.insights.open = false;
         if self.active_section != Section::Images {
             self.stop_video();
             self.active_section = Section::Images;
@@ -298,6 +299,7 @@ impl PhotosApp {
     }
 
     pub(super) fn select_ai_browser(&mut self, cx: &mut Context<Self>) {
+        self.insights.open = false;
         self.active_section = Section::AiBrowser;
         self.rebuild_source_tree(cx);
         self.ai_browser.show_downloads = false;

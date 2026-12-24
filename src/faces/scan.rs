@@ -21,7 +21,7 @@ pub struct ScanReport {
     pub errors: usize,
 }
 
-fn file_signature(path: &Path) -> Option<(i64, i64)> {
+pub(crate) fn file_signature(path: &Path) -> Option<(i64, i64)> {
     let meta = std::fs::metadata(path).ok()?;
     let size = meta.len() as i64;
     let mtime = meta

@@ -1,7 +1,17 @@
+use chrono::{NaiveDate, NaiveDateTime};
 use std::io::Cursor;
 use std::path::Path;
 
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
+
+#[derive(Clone, Debug, Default)]
+pub struct LibraryMetadata {
+    pub capture_time: Option<NaiveDateTime>,
+    pub camera: Option<String>,
+    pub aperture: Option<f64>,
+    pub iso: Option<u32>,
+    pub focal_length: Option<f64>,
+}
 
 fn is_ai_filename(path: &Path) -> bool {
     path.file_name()
@@ -201,6 +211,115 @@ pub fn read_metadata_lines(bytes: &[u8]) -> std::result::Result<Vec<String>, Str
     }
 }
 
+/// Read the library Insights fields from the same cached metadata lines used
+/// by the inspector. Missing values remain missing; filesystem data is not used.
+pub fn library_metadata(path: &Path) -> LibraryMetadata {
+    metadata_from_lines(&read_metadata(path))
+}
+
+/// Read library Insights fields from encoded bytes, including vault items.
+pub fn library_metadata_bytes(bytes: &[u8]) -> LibraryMetadata {
+    read_metadata_lines(bytes)
+        .map(|lines| metadata_from_lines(&lines))
+        .unwrap_or_default()
+}
+
+fn metadata_from_lines(lines: &[String]) -> LibraryMetadata {
+    let mut metadata = LibraryMetadata {
+        capture_time: capture_time_from_lines(lines),
+        ..LibraryMetadata::default()
+    };
+    let mut make = None;
+    let mut model = None;
+    for line in lines {
+        let Some((key, value)) = line.split_once(": ") else {
+            continue;
+        };
+        match key {
+            "Make" => make = nonempty_metadata_text(value),
+            "Model" => model = nonempty_metadata_text(value),
+            "FNumber" | "ApertureValue" if metadata.aperture.is_none() => {
+                metadata.aperture = parse_metadata_number(value).filter(|value| *value > 0.0);
+            }
+            "PhotographicSensitivity" | "ISOSpeedRatings" if metadata.iso.is_none() => {
+                metadata.iso = parse_metadata_number(value)
+                    .filter(|value| value.is_finite() && *value > 0.0)
+                    .map(|value| value.round() as u32);
+            }
+            "FocalLength" if metadata.focal_length.is_none() => {
+                metadata.focal_length = parse_metadata_number(value).filter(|value| *value > 0.0);
+            }
+            _ => {}
+        }
+    }
+    // EXIF Model is normally the complete consumer camera name (for example
+    // "iPhone X"); Make is the fallback for bodies that only record a maker.
+    metadata.camera = model.or(make);
+    metadata
+}
+
+fn nonempty_metadata_text(value: &str) -> Option<String> {
+    let value = value
+        .trim()
+        .trim_matches('"')
+        .trim()
+        .trim_end_matches('\0')
+        .trim();
+    (!value.is_empty()).then(|| value.to_string())
+}
+
+fn parse_metadata_number(value: &str) -> Option<f64> {
+    let value = value.trim().trim_matches('"').trim();
+    let value = value
+        .strip_prefix("f/")
+        .or_else(|| value.strip_prefix("ISO "))
+        .unwrap_or(value);
+    let token = value.split_whitespace().next()?;
+    if let Some((numerator, denominator)) = token.split_once('/') {
+        let numerator = numerator.parse::<f64>().ok()?;
+        let denominator = denominator.parse::<f64>().ok()?;
+        (denominator != 0.0).then_some(numerator / denominator)
+    } else {
+        token.parse::<f64>().ok()
+    }
+    .filter(|value| value.is_finite())
+}
+
+fn capture_time_from_lines(lines: &[String]) -> Option<NaiveDateTime> {
+    for tag in ["DateTimeOriginal", "DateTimeDigitized", "DateTime"] {
+        for line in lines {
+            let Some((key, value)) = line.split_once(": ") else {
+                continue;
+            };
+            if key == tag
+                && let Some(capture) = parse_capture_datetime(value)
+            {
+                return Some(capture);
+            }
+        }
+    }
+    None
+}
+
+fn parse_capture_datetime(value: &str) -> Option<NaiveDateTime> {
+    let value = value.trim();
+    for format in ["%Y:%m:%d %H:%M:%S", "%Y-%m-%d %H:%M:%S"] {
+        if let Some(prefix) = value.get(..19)
+            && let Ok(capture) = NaiveDateTime::parse_from_str(prefix, format)
+        {
+            return Some(capture);
+        }
+    }
+    for format in ["%Y:%m:%d", "%Y-%m-%d"] {
+        if let Some(prefix) = value.get(..10)
+            && let Ok(date) = NaiveDate::parse_from_str(prefix, format)
+        {
+            return date.and_hms_opt(0, 0, 0);
+        }
+    }
+    None
+}
+
 fn read_png_metadata_lines(bytes: &[u8]) -> std::result::Result<Vec<String>, String> {
     let decoder = png::Decoder::new(Cursor::new(bytes));
     let reader = decoder.read_info().map_err(|error| error.to_string())?;
@@ -358,6 +477,60 @@ pub fn is_png(bytes: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn library_metadata_reads_camera_and_photography_fields() {
+        let metadata = library_metadata_bytes(include_bytes!(
+            "../../assets/guide/provenance/examples/06-camera-exif.jpg"
+        ));
+        assert_eq!(
+            metadata.capture_time,
+            NaiveDate::from_ymd_opt(2026, 12, 16)
+                .unwrap()
+                .and_hms_opt(10, 0, 0)
+        );
+        assert_eq!(metadata.camera.as_deref(), Some("Sample Camera X1"));
+        assert_eq!(metadata.aperture, Some(2.8));
+        assert_eq!(metadata.iso, Some(100));
+        assert_eq!(metadata.focal_length, Some(50.0));
+    }
+
+    #[test]
+    fn metadata_numbers_accept_units_prefixes_and_rationals() {
+        assert_eq!(parse_metadata_number("f/2.8"), Some(2.8));
+        assert_eq!(parse_metadata_number("50 mm"), Some(50.0));
+        assert_eq!(parse_metadata_number("14/5"), Some(2.8));
+        assert_eq!(parse_metadata_number("ISO 100"), Some(100.0));
+        assert_eq!(parse_metadata_number("unknown"), None);
+        assert_eq!(parse_metadata_number("1/0"), None);
+    }
+
+    #[test]
+    fn capture_datetime_accepts_exif_and_iso_forms_only() {
+        let expected = NaiveDate::from_ymd_opt(2026, 12, 16)
+            .unwrap()
+            .and_hms_opt(10, 0, 0)
+            .unwrap();
+        assert_eq!(
+            parse_capture_datetime("2026:12:16 10:00:00"),
+            Some(expected)
+        );
+        assert_eq!(
+            parse_capture_datetime("2026-12-16 10:00:00"),
+            Some(expected)
+        );
+        assert_eq!(
+            parse_capture_datetime("2026:12:16"),
+            Some(
+                NaiveDate::from_ymd_opt(2026, 12, 16)
+                    .unwrap()
+                    .and_hms_opt(0, 0, 0)
+                    .unwrap()
+            )
+        );
+        assert_eq!(parse_capture_datetime("16/12/2026 10:00"), None);
+        assert_eq!(parse_capture_datetime("not a date"), None);
+    }
 
     #[test]
     fn user_comment_unicode_le_is_decoded() {

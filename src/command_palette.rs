@@ -306,6 +306,7 @@ impl PhotosApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.insights.open = false;
         self.source_filter = filter;
         self.source_selection = source_tree::filter_tree_id(filter);
         self.search_query.clear();

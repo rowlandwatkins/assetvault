@@ -236,21 +236,32 @@ fn embed_is_current(embed: &Embedding) -> bool {
 impl VaultFaceIndex {
     /// Loads encrypted face bundles from an unlocked vault into memory.
     pub fn load(library: &Library, reader: &LibraryReader) -> Result<Self, String> {
+        let entries: Vec<_> = library
+            .entries()
+            .iter()
+            .filter_map(|entry| entry.embed.map(|embed| (entry.id, embed)))
+            .collect();
+        Self::load_entries(reader, &entries)
+    }
+
+    /// Load from lightweight catalogue metadata so decryption can run on a
+    /// background executor without moving the app's Library out of its session.
+    pub(crate) fn load_entries(
+        reader: &LibraryReader,
+        entries: &[(ItemId, Embedding)],
+    ) -> Result<Self, String> {
         let mut index = Self::default();
-        for entry in library.entries() {
-            let Some(embed) = entry.embed else {
-                continue;
-            };
-            if !embed_is_current(&embed) {
+        for (id, embed) in entries {
+            if !embed_is_current(embed) {
                 continue;
             }
-            let Some(bytes) = reader.embedding_bytes(&entry.id) else {
+            let Some(bytes) = reader.embedding_bytes(id) else {
                 continue;
             };
             let records = decode_bundle(&bytes)?;
-            index.scanned.insert(entry.id);
+            index.scanned.insert(*id);
             if !records.is_empty() {
-                index.faces.insert(entry.id, Arc::new(records));
+                index.faces.insert(*id, Arc::new(records));
             }
         }
         index.rebuild_people();
