@@ -16,7 +16,21 @@ const MAX_ORIGINAL: u64 = 512 * 1024 * 1024;
 pub(super) struct Batch {
     pending: VecDeque<PathBuf>,
     cancel: Arc<AtomicBool>,
+    pub(super) processed: usize,
+    pub(super) total: usize,
 }
+impl Batch {
+    fn extend(&mut self, paths: Vec<PathBuf>) {
+        self.pending.extend(paths);
+        self.total = self.total.max(self.processed + self.pending.len());
+    }
+
+    fn record_progress(&mut self, processed: usize, total: usize) {
+        self.processed = processed;
+        self.total = total.max(processed + self.pending.len());
+    }
+}
+
 impl Drop for Batch {
     fn drop(&mut self) {
         self.cancel.store(true, Relaxed);
@@ -208,7 +222,7 @@ impl PhotosApp {
                     "Previous import stopping · retry after it finishes",
                 );
             } else {
-                batch.pending.extend(paths);
+                batch.extend(paths);
             }
             cx.notify();
             return;
@@ -228,6 +242,8 @@ impl PhotosApp {
         session.import = Some(Batch {
             pending,
             cancel: cancel.clone(),
+            processed: 0,
+            total,
         });
         cx.notify();
         cx.spawn(async move |this, cx| {
@@ -261,7 +277,8 @@ impl PhotosApp {
                             session.library.accept_import(&session.reader, item);
                         }
                         let batch = session.import.as_mut()?;
-                        total = total.max(counts.processed() + batch.pending.len());
+                        batch.record_progress(counts.processed(), total);
+                        total = batch.total;
                         let stopping = cancel.load(Relaxed);
                         if !stopping
                             && !counts.write_error

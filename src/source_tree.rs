@@ -1,12 +1,122 @@
 //! GPUI-kit Tree model and rendering for the Library/Sources navigation panel.
 use super::*;
+use gpui_kit::WeakEntity;
 use gpui_kit::component::{
     list::ListItem,
+    menu::PopupMenu,
+    progress::ProgressCircle,
     tree::{self, TreeEntry, TreeItem},
 };
 
 const SOURCE_TREE_ANIMATION_MS: u64 = 180;
 pub(super) const SOURCE_SECTIONS: [&str; 5] = ["LIBRARY", "SOURCES", "DATES", "PEOPLE", "PLACES"];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SourceCreationAction {
+    Chapter,
+    Person,
+    Group,
+    Location,
+    Source,
+}
+
+impl SourceCreationAction {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Chapter => "New Chapter…",
+            Self::Person => "New Person…",
+            Self::Group => "New Group…",
+            Self::Location => "New Location…",
+            Self::Source => "New Source…",
+        }
+    }
+
+    fn enabled(self) -> bool {
+        matches!(self, Self::Source)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct SourceCreationMenuItem {
+    action: SourceCreationAction,
+    separator_before: bool,
+}
+
+pub(super) const SOURCE_CREATION_MENU: [SourceCreationMenuItem; 5] = [
+    SourceCreationMenuItem {
+        action: SourceCreationAction::Chapter,
+        separator_before: false,
+    },
+    SourceCreationMenuItem {
+        action: SourceCreationAction::Person,
+        separator_before: true,
+    },
+    SourceCreationMenuItem {
+        action: SourceCreationAction::Group,
+        separator_before: false,
+    },
+    SourceCreationMenuItem {
+        action: SourceCreationAction::Location,
+        separator_before: true,
+    },
+    SourceCreationMenuItem {
+        action: SourceCreationAction::Source,
+        separator_before: true,
+    },
+];
+
+pub(super) fn source_creation_menu(mut menu: PopupMenu, app: WeakEntity<PhotosApp>) -> PopupMenu {
+    for entry in SOURCE_CREATION_MENU {
+        if entry.separator_before {
+            menu = menu.separator();
+        }
+        let action = entry.action;
+        let item = PopupMenuItem::new(action.label()).disabled(!action.enabled());
+        menu = match action {
+            SourceCreationAction::Source => {
+                let app = app.clone();
+                menu.item(item.on_click(move |_, _, cx| {
+                    app.update(cx, |app, cx| app.add_folder(cx)).ok();
+                }))
+            }
+            _ => menu.item(item),
+        };
+    }
+    menu
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct SourceProgress {
+    done: usize,
+    total: usize,
+    operation: &'static str,
+    source_name: String,
+}
+
+impl SourceProgress {
+    fn fraction(&self) -> f32 {
+        if self.total == 0 {
+            0.
+        } else {
+            (self.done as f32 / self.total as f32).clamp(0., 1.)
+        }
+    }
+
+    fn percent(&self) -> u32 {
+        (self.fraction() * 100.).floor() as u32
+    }
+
+    fn accessibility_label(&self) -> String {
+        format!(
+            "{} — {} · {}/{} · {}%",
+            self.source_name,
+            self.operation,
+            self.done,
+            self.total,
+            self.percent()
+        )
+    }
+}
 
 pub(super) struct PendingSourceRemoval {
     item: TreeItem,
@@ -54,6 +164,42 @@ fn source_item_factor(animated_count: f32, position: usize) -> f32 {
 }
 
 impl PhotosApp {
+    fn selected_source_progress(&self) -> Option<SourceProgress> {
+        if self.active_section != ai_browser::Section::Images {
+            return None;
+        }
+        if let Some(index) = self.current_vault {
+            let slot = self.vaults.get(index)?;
+            let batch = slot.session.as_ref()?.import.as_ref()?;
+            if batch.total == 0 {
+                return None;
+            }
+            return Some(SourceProgress {
+                done: batch.processed,
+                total: batch.total,
+                operation: "Vault import",
+                source_name: slot.name.clone(),
+            });
+        }
+        if !self.processing || !self.progress_visible || self.scanning {
+            return None;
+        }
+        let folder = self.folders.get(self.current_folder?)?;
+        if self.process_total == 0 {
+            return None;
+        }
+        let source_name = folder
+            .file_name()
+            .and_then(|name| name.to_str())
+            .map_or_else(|| folder.to_string_lossy().into_owned(), str::to_string);
+        Some(SourceProgress {
+            done: self.process_done,
+            total: self.process_total,
+            operation: "Folder processing",
+            source_name,
+        })
+    }
+
     pub(super) fn source_section_items(&self, title: &str) -> Vec<TreeItem> {
         match title {
             "LIBRARY" => vec![
@@ -322,6 +468,32 @@ impl PhotosApp {
         ).value
     }
 
+    pub(super) fn render_selected_source_progress(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        let Some(progress) = self.selected_source_progress() else {
+            return div().into_any_element();
+        };
+        let percent = progress.percent();
+        ProgressCircle::new("selected-source-progress")
+            .value(percent as f32)
+            // Custom circle sizes are scaled by 0.75: 26 -> 19.5 px, matching
+            // the 20 px + button instead of increasing the footer height.
+            .with_size(px(26.))
+            .color(cx.theme().blue)
+            .accessibility_id("selected-source-progress")
+            .accessibility_label(progress.accessibility_label())
+            .child(
+                div()
+                    .text_size(px(6.5))
+                    .font_family(cx.theme().mono_font_family.clone())
+                    .text_color(cx.theme().secondary_foreground)
+                    .child(format!("{percent}%")),
+            )
+            .into_any_element()
+    }
+
     pub(super) fn render_source_section(
         &self,
         title: &'static str,
@@ -543,6 +715,71 @@ impl PhotosApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn source_progress_clamps_and_labels_real_counts() {
+        let progress = SourceProgress {
+            done: 1,
+            total: 3,
+            operation: "Folder processing",
+            source_name: "Pictures".into(),
+        };
+        assert_eq!(progress.percent(), 33);
+        assert_eq!(
+            progress.accessibility_label(),
+            "Pictures — Folder processing · 1/3 · 33%"
+        );
+        let complete = SourceProgress {
+            done: 8,
+            total: 4,
+            operation: "Vault import",
+            source_name: "Private".into(),
+        };
+        assert_eq!(complete.percent(), 100);
+        let empty = SourceProgress {
+            done: 0,
+            total: 0,
+            operation: "Vault import",
+            source_name: "Private".into(),
+        };
+        assert_eq!(empty.percent(), 0);
+    }
+
+    #[test]
+    fn source_creation_menu_has_requested_order_and_separators() {
+        let labels: Vec<_> = SOURCE_CREATION_MENU
+            .iter()
+            .map(|entry| entry.action.label())
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                "New Chapter…",
+                "New Person…",
+                "New Group…",
+                "New Location…",
+                "New Source…",
+            ]
+        );
+        let separators: Vec<_> = SOURCE_CREATION_MENU
+            .iter()
+            .enumerate()
+            .filter_map(|(index, entry)| entry.separator_before.then_some(index))
+            .collect();
+        assert_eq!(separators, [1, 3, 4]);
+    }
+
+    #[test]
+    fn only_new_source_is_enabled_until_creation_workflows_exist() {
+        for entry in SOURCE_CREATION_MENU {
+            assert_eq!(
+                entry.action.enabled(),
+                entry.action == SourceCreationAction::Source,
+                "{}",
+                entry.action.label()
+            );
+        }
+    }
 
     #[test]
     fn indentation_is_consistent_and_depth_based() {

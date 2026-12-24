@@ -95,6 +95,8 @@
 
 ## Later / Ideas
 
+- [ ] **Investigate dropdown Escape dismissal under the Linux GPUI driver** — both the existing toolbar New menu (`src/main.rs:4097`) and the new sidebar menu (`src/source_tree.rs:67`) remain open after driver Escape, while click-outside dismissal works. This is pre-existing framework/driver behavior, not a regression from the sidebar change.
+
 - [ ] **Navigation pane** — design a unified pane for switching between Image Browser, AI Browser, People, Library and Settings, including keyboard navigation, clear current-location state, compact/narrow layouts and interaction with the existing Activity rail.
 
 - [ ] Complete the remaining [2026-12-23 design review](docs/design-review-2026-12-23.md) follow-up: native-panel and native Windows GUI rendering reviews, populated native-picker Library flows, real-target updater scenarios, true OS-level Reduce Motion, and the full guide-image refresh. Linux rendering and dark-surface/keyboard checks are complete. The responsive/layout, Activity, metadata, long-name, People, and map fixes are implemented locally and await maintainer review.
@@ -131,6 +133,10 @@
       supported; folders are added via Open).
 
 ## Done (recent)
+
+- [x] **Add selected-source progress indicator** (2026-12-24) — added a circular percentage ring opposite the navigation **+**, using exact per-source counts for folder metadata/thumbnail processing and selected-vault imports, with accessibility details and idle/outside-Browser hiding. Final validation: **394 Linux tests with 4 ignored and 384 macOS tests with 3 ignored**, strict Linux/macOS Clippy and Windows GNU compilation. Synthetic Linux and macOS bundle runs verified 0% → 33% → 66% and idle hiding. The ring was reduced to 19 px / 19.5 px, fitting the existing 20 px button row without increasing footer height; the rebuilt Mac app passed strict deep codesign. Vault batch progress has regression coverage; no end-to-end vault-import capture was available. **Local only; no push or CI.**
+
+- [x] **Add compact navigation creation menu** (2026-12-24) — replaced **+ Add Folder** with an icon-only **+** and the exact requested items/dividers. **New Source…** retains the existing-directory picker; the other four items are disabled placeholders. Driver checks on Linux and macOS verified labels, order, disabled states, dividers, and click-outside dismissal. The native picker was not invoked, and existing guide images still need regeneration. **Local only; no push or CI.**
 
 - [x] **Publish AssetVault v0.5.5** (2026-12-24) — bumped `Cargo.toml`/`Cargo.lock` to **0.5.5**, updated the full release documentation, pushed commit `09d69f97bba87e001ca7e4fe2ad1e172516b85d90636637ca07b51075750dde3` to `master`, and pushed annotated tag `v0.5.5`. Local validation passed **390 Linux tests with 4 ignored**, **380 macOS tests with 3 ignored**, strict Linux/macOS Clippy, Windows GNU compilation, all **38 relevant offline checks**, and macOS strict deep codesign; RustSec reported no vulnerabilities with six known maintenance warnings. Release workflow **`51636716306`** completed successfully across macOS, Windows, Linux, Arch Linux and Windows playback sources. Published release ID **496458293** with **22 byte-verified assets** at <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.5>; every checksum sidecar, exact three-route v2 manifest and its Ed25519 signature passed independent verification. Native acceptance and documented distribution/legal evidence limitations remain explicit.
 

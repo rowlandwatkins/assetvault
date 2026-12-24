@@ -75,6 +75,26 @@ fn background_import_keeps_reader_live_and_reopens_with_thumbnail() {
 }
 
 #[test]
+fn batch_progress_tracks_completed_and_newly_added_paths() {
+    let cancel = Arc::new(AtomicBool::new(false));
+    let mut batch = Batch {
+        pending: VecDeque::from([PathBuf::from("second")]),
+        cancel,
+        processed: 0,
+        total: 2,
+    };
+    batch.record_progress(1, 2);
+    assert_eq!(batch.processed, 1);
+    assert_eq!(batch.total, 2);
+    batch.extend(vec![PathBuf::from("third")]);
+    assert_eq!(batch.total, 3);
+    batch.pending.pop_front();
+    batch.record_progress(2, 3);
+    assert_eq!(batch.processed, 2);
+    assert_eq!(batch.total, 3);
+}
+
+#[test]
 fn cancellation_retains_only_committed_items_and_releases_pending_paths() {
     let dir = tempfile::tempdir().unwrap();
     let vault = dir.path().join("test.pvlib");
@@ -84,6 +104,8 @@ fn cancellation_retains_only_committed_items_and_releases_pending_paths() {
     let batch = Batch {
         pending: VecDeque::from([dir.path().join("pending")]),
         cancel: cancel.clone(),
+        processed: 0,
+        total: 1,
     };
     let first = writer
         .import("first".into(), 0, b"one".to_vec(), |_| None, &cancel)
