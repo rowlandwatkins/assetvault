@@ -87,10 +87,11 @@ The app remembers these display settings and the Model Library card size across 
 
 | Badge | Position | Meaning |
 |---|---|---|
-| **AI** (pink) | top-left | Filename or embedded metadata matches an AI indicator; this does not prove origin |
+| **AI** (pink) | top-left, or directly below SDR when both appear | Filename or embedded metadata matches an AI indicator; this does not prove origin |
 | **Location pin** | bottom-left | Image has GPS coordinates (hover the card to expand the badge with coordinates) |
 | **Format** (colour-coded) | top-right | JPG, PNG, GIF, WEBP, HEIC, AVIF, BMP, TIFF, **3D** |
-| **HDR / SDR** | below the format badge | HEIF dynamic range detected in the background; no badge for unknown, unreadable, or non-HEIF data |
+| **SDR** | top-left | Standard-dynamic-range HEIF detected in the background; AI stacks below it when both are present |
+| **HDR** | below the format badge on the right | HDR HEIF detected in the background; no dynamic-range badge for unknown, unreadable, or non-HEIF data |
 
 ![HDR and SDR badges with the sort menu open](../assets/guide/02-sort.jpg)
 

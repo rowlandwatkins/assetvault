@@ -577,7 +577,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images also show HDR or SDR after background analysis; unreadable or unsupported files show no HDR badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images show SDR at the top-left after background analysis, with AI stacked below it when both are present; HDR stays below the format badge at the top-right. Unreadable or unsupported files show no dynamic-range badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
@@ -991,8 +991,11 @@ pub(crate) fn middle_ellipsis(value: &str, max_chars: usize) -> String {
     format!("{start}…{end}")
 }
 
+type Badge = (&'static str, gpui_kit::Rgba);
+type DynamicRangeBadges = (Option<Badge>, Option<Badge>);
+
 /// Map a file extension to a short type badge (label, colour).
-fn ext_badge(ext: &str, show_formats: bool) -> Option<(&'static str, gpui_kit::Rgba)> {
+fn ext_badge(ext: &str, show_formats: bool) -> Option<Badge> {
     // Palette chosen so white badge text meets WCAG AA (≥ 4.5:1) contrast.
     Some(match ext {
         "gif" => ("GIF", rgb(0x15803D)),
@@ -1011,10 +1014,7 @@ fn ext_badge(ext: &str, show_formats: bool) -> Option<(&'static str, gpui_kit::R
 
 /// Map an HDR detection result to a badge, honoring the format-badge preference.
 /// `None` means no badge; `Some(false)` is a detected SDR image.
-fn hdr_badge_style(
-    detection: Option<bool>,
-    show_formats: bool,
-) -> Option<(&'static str, gpui_kit::Rgba)> {
+fn hdr_badge_style(detection: Option<bool>, show_formats: bool) -> Option<Badge> {
     if !show_formats {
         return None;
     }
@@ -1022,6 +1022,22 @@ fn hdr_badge_style(
         Some(true) => Some(("HDR", rgb(0x7E22CE))),
         Some(false) => Some(("SDR", rgb(0x475569))),
         None => None,
+    }
+}
+
+/// Split dynamic-range badges by corner: SDR belongs top-left, HDR top-right.
+fn dynamic_range_badges(
+    detection: Option<bool>,
+    show_formats: bool,
+    cell: f32,
+) -> DynamicRangeBadges {
+    if !show_hdr_badge(cell) {
+        return (None, None);
+    }
+    match hdr_badge_style(detection, show_formats) {
+        Some(("SDR", color)) => (Some(("SDR", color)), None),
+        Some(("HDR", color)) => (None, Some(("HDR", color))),
+        _ => (None, None),
     }
 }
 
@@ -1063,6 +1079,15 @@ fn hdr_badge_defaults() {
     assert_eq!(hdr_badge_style(Some(false), true).unwrap().0, "SDR");
     assert!(hdr_badge_style(None, true).is_none());
     assert!(hdr_badge_style(Some(true), false).is_none());
+
+    let (sdr, hdr) = dynamic_range_badges(Some(false), true, 120.);
+    assert_eq!(sdr.unwrap().0, "SDR");
+    assert!(hdr.is_none());
+    let (sdr, hdr) = dynamic_range_badges(Some(true), true, 120.);
+    assert!(sdr.is_none());
+    assert_eq!(hdr.unwrap().0, "HDR");
+    assert_eq!(dynamic_range_badges(Some(false), true, 80.), (None, None));
+    assert_eq!(dynamic_range_badges(Some(false), false, 120.), (None, None));
 }
 
 #[test]
@@ -5124,14 +5149,11 @@ impl PhotosApp {
                                         } else {
                                             None
                                         };
-                                        let hdr_badge = if show_hdr_badge(cell) {
-                                            hdr_badge_style(
-                                                app.hdr_cache.get(file.path.as_path()).copied().flatten(),
-                                                app.display.formats,
-                                            )
-                                        } else {
-                                            None
-                                        };
+                                        let (sdr_badge, hdr_badge) = dynamic_range_badges(
+                                            app.hdr_cache.get(file.path.as_path()).copied().flatten(),
+                                            app.display.formats,
+                                            cell,
+                                        );
                                         // Read the AI flag from the cache only — the
                                         // background processing pipeline fills it
                                         // (never run detection inside render).
@@ -5205,12 +5227,27 @@ impl PhotosApp {
                                                     }),
                                             );
 
-                                        // AI badge, top-left (pink pill).
-                                        if app.display.ai && is_ai {
+                                        // SDR occupies the top-left; AI stacks below it.
+                                        let ai_top = if sdr_badge.is_some() { 24. } else { 4. };
+                                        if let Some((text, color)) = sdr_badge {
                                             card = card.child(
                                                 div()
                                                     .absolute()
                                                     .top(px(4.))
+                                                    .left(px(4.))
+                                                    .px_1()
+                                                    .rounded(px(3.))
+                                                    .bg(color)
+                                                    .text_color(gpui_kit::hsla(0., 0., 1., 1.))
+                                                    .text_xs()
+                                                    .child(text),
+                                            );
+                                        }
+                                        if app.display.ai && is_ai {
+                                            card = card.child(
+                                                div()
+                                                    .absolute()
+                                                    .top(px(ai_top))
                                                     .left(px(4.))
                                                     .px_1()
                                                     .rounded(px(3.))
@@ -5258,7 +5295,7 @@ impl PhotosApp {
                                             );
                                         }
 
-                                        // HDR/SDR badge, below the type badge.
+                                        // HDR badge, below the type badge on the right.
                                         if let Some((text, color)) = hdr_badge {
                                             card = card.child(
                                                 div()
@@ -5782,14 +5819,11 @@ impl PhotosApp {
                                                                     } else {
                                                                         None
                                                                     };
-                                                                    let hdr_badge = if show_hdr_badge(cell) {
-                                                                        hdr_badge_style(
-                                                                            app.vault_hdr_cached(vault_index, &item.id),
-                                                                            app.display.formats,
-                                                                        )
-                                                                    } else {
-                                                                        None
-                                                                    };
+                                                                    let (sdr_badge, hdr_badge) = dynamic_range_badges(
+                                                                        app.vault_hdr_cached(vault_index, &item.id),
+                                                                        app.display.formats,
+                                                                        cell,
+                                                                    );
                                                                     let hover_name = name.clone();
                                                                     let is_selected =
                                                                         app.selected_vault_item == Some(index);
@@ -5883,7 +5917,7 @@ impl PhotosApp {
                                                                                 .child(text),
                                                                         );
                                                                     }
-                                                                    // HDR/SDR badge, below the type badge.
+                                                                    // HDR badge, below the type badge on the right.
                                                                     if let Some((text, color)) = hdr_badge {
                                                                         card = card.child(
                                                                             div()
@@ -5920,13 +5954,29 @@ impl PhotosApp {
                                                                         );
                                                                         pin_key = Some(key);
                                                                     }
+                                                                    // SDR occupies the top-left; AI stacks below it.
+                                                                    let ai_top = if sdr_badge.is_some() { 24. } else { 4. };
+                                                                    if let Some((text, color)) = sdr_badge {
+                                                                        card = card.child(
+                                                                            div()
+                                                                                .absolute()
+                                                                                .top(px(4.))
+                                                                                .left(px(4.))
+                                                                                .px_1()
+                                                                                .rounded(px(3.))
+                                                                                .bg(color)
+                                                                                .text_color(gpui_kit::hsla(0., 0., 1., 1.))
+                                                                                .text_xs()
+                                                                                .child(text),
+                                                                        );
+                                                                    }
                                                                     if app.display.ai && app
                                                                         .vault_ai_cached(vault_index, &item.id) == Some(true)
                                                                     {
                                                                         card = card.child(
                                                                             div()
                                                                                 .absolute()
-                                                                                .top(px(4.))
+                                                                                .top(px(ai_top))
                                                                                 .left(px(4.))
                                                                                 .px_1()
                                                                                 .rounded(px(3.))

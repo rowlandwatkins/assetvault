@@ -163,6 +163,8 @@
 
 ## Done (recent)
 
+- [x] **Move SDR badges to the top-left of folder and vault cards** (2026-12-24) — SDR now occupies the top-left at `(4, 4)`; AI remains visible and stacks at `(4, 24)` when both are present, while HDR stays below the format badge on the right. Shared partitioning covers compact-card and format-preference behavior. **379 Linux tests and 369 macOS tests passed**, strict Linux/Mac Clippy and Mac build/strict codesign passed, and GPUI verified SDR, HDR, AI+SDR and AI+HDR in both storage modes using synthetic HEIC fixtures and a disposable four-item vault. **No push or CI; maintainer review remains.**
+
 - [x] **Refresh all 26 guide images and complete the interrupted Mac captures** (2026-12-24) — verified the dark map/editor frames and reviewed a complete 26-frame contact sheet plus targeted full-resolution checks. Regenerated every 900×600 JPEG and all capture/inventory hashes. **379 Linux tests and 369 macOS tests passed**, all 38 relevant offline checks passed, and refreshed Mac build/strict codesign passed. Provenance records the temporary About-only keybinding, its removal and the restored-source build; the in-app Guide thumbnail limitation is explicit. **No push or CI.**
 
 - [x] **Apply 47 compatible Rust dependency updates** (2026-12-23) — updated `gpui-kit` 1.0.0→1.1.0, `rustix` 1.1.6→1.1.7, `tokio` 1.54.2→1.55.0, `zip` 9.10.0→9.10.1, and compatible transitive packages. Full suite passed **343 tests with 4 ignored**, clippy passed, and Cargo audit reported no vulnerabilities with six unmaintained warnings. Regenerated dependency inventory (**827 versions**) and notices (**496 unique texts, zero unresolved**). Major/version-line updates remain deferred; see [the dependency review](docs/dependency-updates-2026-12-23.md).
