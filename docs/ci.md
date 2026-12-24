@@ -126,9 +126,10 @@ plus a single publish job:
 ### Cutting a release
 
 ```shell
-# 1. Bump the version in Cargo.toml and Cargo.lock (and update docs/TASKS).
+# 1. Bump Cargo.toml/Cargo.lock and update release notes, migration/current-
+#    version docs, task/progress ledgers and any candidate pins/tests.
 #    build-app.sh reads the version from Cargo.toml automatically.
-git add Cargo.toml Cargo.lock README.md TASKS.md docs/ci.md
+git add Cargo.toml Cargo.lock README.md TASKS.md docs scripts/test-webli-review.py
 git commit -m "Release vX.Y.Z"
 git push origin master
 

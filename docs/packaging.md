@@ -23,8 +23,8 @@ layout (`AssetVault-linux-x86_64/` containing the binary, ONNX Runtime,
 `faces/`, `tags/`, README, LICENSE, notices, desktop file and icon):
 
 ```sh
-bash scripts/package-deb.sh AssetVault-0.5.4-linux-x86_64.tar.gz dist
-bash scripts/package-pacman.sh AssetVault-0.5.4-linux-x86_64.tar.gz dist
+bash scripts/package-deb.sh AssetVault-0.5.5-linux-x86_64.tar.gz dist
+bash scripts/package-pacman.sh AssetVault-0.5.5-linux-x86_64.tar.gz dist
 ```
 
 `package-pacman.sh` runs `makepkg` as a non-root user and therefore works on

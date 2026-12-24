@@ -5,7 +5,7 @@
   "current_distribution_review_sha256": "2bba81aba37adf93ef755a43e412891d2a3382f19cf395ec299839fd8b12ff45",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
   "current_model_review_sha256": "39ca0f0f0992cc7835d08c063308bc1f5f49f87f242b25cabb00003e2d1d8397",
-  "status": "PUBLISHED — v0.5.4 release published with 22 verified assets; documented evidence limitations and follow-up checks remain; no legal clearance",
+  "status": "CANDIDATE — v0.5.5 release requested; final artifact verification and publication remain; documented evidence limitations and follow-up checks remain; no legal clearance",
   "maintainer_disposition": {
     "decision_date": "2026-12-23",
     "components": {
@@ -15,18 +15,10 @@
       "playback_and_other_third_party": "keep"
     },
     "action": "keep_all_and_proceed_with_candidate_validation",
-    "candidate_version": "0.5.4",
-    "release_tag": "v0.5.4",
-    "release_approval": {
-      "status": "published",
-      "tag": "v0.5.4",
-      "commit": "5aa36a2330fda556bd140814345f676374135d1cc2f7dbef0ce56e9af7e97085",
-      "release_id": 494780273,
-      "url": "https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4",
-      "published_at": "2026-12-23T15:36:29Z",
-      "asset_count": 22
-    },
-    "note": "Maintainer elected to keep all current components and proceed with technical validation and conditional v0.5.4 preparation. This is not independent legal clearance; documented evidence limitations remain."
+    "candidate_version": "0.5.5",
+    "release_tag": "v0.5.5",
+    "release_approval": null,
+    "note": "Maintainer elected to keep all current components and requested the v0.5.5 release on 2026-12-24. Final artifact verification and publication remain. This is not independent legal clearance; documented evidence limitations remain."
   },
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
@@ -143,8 +135,8 @@
     "qualified_reviewer": null,
     "external_review_required": false,
     "target_jurisdictions": [],
-    "decision": "published-v0.5.4",
-    "status": "PUBLISHED — v0.5.4 release published; documented evidence limitations and follow-up checks remain; no legal clearance"
+    "decision": null,
+    "status": "CANDIDATE — v0.5.5 release requested; final artifact verification and publication remain; documented evidence limitations and follow-up checks remain; no legal clearance"
   },
   "danbooru_terms": {
     "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",

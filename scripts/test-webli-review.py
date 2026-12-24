@@ -165,7 +165,7 @@ class WebliReviewTests(unittest.TestCase):
         pins = load(EVIDENCE / 'source-pins.json')
         disposition = pins['maintainer_disposition']
         self.assertEqual(disposition['action'], 'keep_all_and_proceed_with_candidate_validation')
-        self.assertEqual(disposition['candidate_version'], '0.5.4')
+        self.assertEqual(disposition['candidate_version'], '0.5.5')
         cargo_manifest = ROOT / 'Cargo.toml'
         if cargo_manifest.is_file():
             with cargo_manifest.open('rb') as stream:
@@ -173,20 +173,16 @@ class WebliReviewTests(unittest.TestCase):
         # Playback-source archives intentionally rely on the Git tag for the
         # application manifest; they still carry and check the candidate pin.
         self.assertEqual(set(disposition['components'].values()), {'keep'})
-        approval = disposition['release_approval']
-        self.assertEqual(approval['status'], 'published')
-        self.assertEqual(approval['tag'], 'v0.5.4')
-        self.assertEqual(approval['commit'], '5aa36a2330fda556bd140814345f676374135d1cc2f7dbef0ce56e9af7e97085')
-        self.assertEqual(approval['release_id'], 494780273)
-        self.assertEqual(approval['asset_count'], 22)
+        self.assertIsNone(disposition['release_approval'])
+        self.assertIn('v0.5.5 release requested', pins['status'])
         review = pins['webli_review']
         self.assertEqual(review['packet_sha256'], sha256(PACKET))
         self.assertEqual(review['source_manifest_sha256'], sha256(SOURCES / 'manifest.json'))
         self.assertIsNone(review['qualified_reviewer'])  # no independent external reviewer
         self.assertEqual(review['review_contact']['type'], 'maintainer')
         self.assertEqual(review['target_jurisdictions'], [])
-        self.assertEqual(review['decision'], 'published-v0.5.4')
-        self.assertIn('PUBLISHED', review['status'])
+        self.assertIsNone(review['decision'])
+        self.assertIn('CANDIDATE', review['status'])
         self.assertEqual(pins['webli_paper']['paper_title'],
                          'PaLI: A Jointly-Scaled Multilingual Language-Image Model')
         self.assertIsNone(pins['webli_paper']['exact_siglip2_dataset_release'])
