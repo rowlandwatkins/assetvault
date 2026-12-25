@@ -224,6 +224,40 @@ pub fn library_metadata_bytes(bytes: &[u8]) -> LibraryMetadata {
         .unwrap_or_default()
 }
 
+/// Read only the capture date while preserving the distinction between a
+/// missing EXIF value and metadata that could not be decoded.
+pub fn capture_date_status(path: &Path) -> Result<Option<NaiveDateTime>, String> {
+    let lines = read_metadata(path);
+    if lines
+        .iter()
+        .any(|line| is_absent_exif_error(line))
+    {
+        return Ok(None);
+    }
+    if let Some(error) = lines
+        .iter()
+        .find_map(|line| line.strip_prefix("Unable to read image metadata: "))
+    {
+        return Err(error.to_string());
+    }
+    Ok(capture_time_from_lines(&lines))
+}
+
+/// Byte-oriented form used for decrypted vault items.
+pub fn capture_date_status_bytes(bytes: &[u8]) -> Result<Option<NaiveDateTime>, String> {
+    match read_metadata_lines(bytes) {
+        Ok(lines) => Ok(capture_time_from_lines(&lines)),
+        Err(error) if is_absent_exif_error(&error) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn is_absent_exif_error(error: &str) -> bool {
+    error
+        .to_ascii_lowercase()
+        .contains("no exif data found")
+}
+
 fn metadata_from_lines(lines: &[String]) -> LibraryMetadata {
     let mut metadata = LibraryMetadata {
         capture_time: capture_time_from_lines(lines),
@@ -493,6 +527,31 @@ mod tests {
         assert_eq!(metadata.aperture, Some(2.8));
         assert_eq!(metadata.iso, Some(100));
         assert_eq!(metadata.focal_length, Some(50.0));
+    }
+
+    #[test]
+    fn capture_date_status_distinguishes_missing_and_unreadable_metadata() {
+        let dated = capture_date_status_bytes(include_bytes!(
+            "../../assets/guide/provenance/examples/06-camera-exif.jpg"
+        ))
+        .unwrap();
+        assert_eq!(
+            dated,
+            NaiveDate::from_ymd_opt(2026, 12, 16)
+                .unwrap()
+                .and_hms_opt(10, 0, 0)
+        );
+        let missing = capture_date_status_bytes(include_bytes!(
+            "../../assets/guide/provenance/examples/07-transparent-logo.png"
+        ))
+        .unwrap();
+        assert_eq!(missing, None);
+        let missing_jpeg = capture_date_status_bytes(include_bytes!(
+            "../../assets/guide/provenance/examples/05-ai-generated.jpg"
+        ))
+        .unwrap();
+        assert_eq!(missing_jpeg, None);
+        assert!(capture_date_status_bytes(b"not an image").is_err());
     }
 
     #[test]

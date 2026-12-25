@@ -16,6 +16,7 @@ impl PhotosApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.cancel_date_scan();
         let Some(slot) = self.vaults.get(index) else {
             return;
         };
@@ -81,6 +82,7 @@ impl PhotosApp {
         save_vault_paths(&self.vaults);
         self.source_filter = SourceFilter::All;
         self.source_selection = source_tree::filter_tree_id(SourceFilter::All);
+        self.refresh_date_scan(cx);
         self.rebuild_source_tree(cx);
         cx.notify();
     }

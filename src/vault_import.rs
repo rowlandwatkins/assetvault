@@ -320,6 +320,7 @@ impl PhotosApp {
                         }
                         if counts.added > 0 {
                             app.kick_vault_ai_scan(index, cx);
+                            app.start_vault_date_scan(index, cx);
                         }
                         cx.notify();
                         None

@@ -4,6 +4,7 @@ mod ai_browser;
 mod ai_search;
 mod civitai_download;
 mod command_palette;
+mod dates;
 mod display;
 mod dock;
 mod gallery;
@@ -473,6 +474,9 @@ struct PhotosApp {
     sort_key: SortKey,
     sort_asc: bool,
     source_filter: SourceFilter,
+    date_generation: u64,
+    dates_loading: bool,
+    capture_dates: HashMap<String, dates::CaptureDate>,
     insights: insights::State,
     source_trees: HashMap<String, Entity<gpui_kit::component::tree::TreeState>>,
     source_section_focus: HashMap<String, FocusHandle>,
@@ -608,7 +612,7 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES, PEOPLE and PLACES are empty collapsible placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Insights, directly beneath All Items, aggregates every open folder and unlocked vault into total/photo/video/favorite cards, EXIF capture-date coverage, photo-only capture charts, and an On This Day five-year anniversary list. Hovering a bar shows exactly one rounded bubble with its period and photo count while sibling bars in that chart fade to 25%. Photography Style ranks EXIF aperture, ISO and focal-length buckets; Cameras Used ranks camera models; Faces reports current scan coverage, items with and without faces, the maximum face count and common face counts. Missing EXIF, unscanned or stale face data are reported rather than estimated; locked vaults are excluded and hidden items are included. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES provides No Date, On This Day, 2000s, 2010s and 2020s filters using EXIF capture dates in the current folder or unlocked vault, never filesystem timestamps. No Date means valid images with no EXIF capture date; unreadable and not-yet-loaded items are not misclassified. On This Day uses the current month/day over the current year and previous four years. PEOPLE and PLACES remain empty collapsible placeholders for later categorisation. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Insights, directly beneath All Items, aggregates every open folder and unlocked vault into total/photo/video/favorite cards, EXIF capture-date coverage, photo-only capture charts, and an On This Day five-year anniversary list. Hovering a bar shows exactly one rounded bubble with its period and photo count while sibling bars in that chart fade to 25%. Photography Style ranks EXIF aperture, ISO and focal-length buckets; Cameras Used ranks camera models; Faces reports current scan coverage, items with and without faces, the maximum face count and common face counts. Missing EXIF, unscanned or stale face data are reported rather than estimated; locked vaults are excluded and hidden items are included. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
@@ -1150,6 +1154,7 @@ pub(crate) enum SourceFilter {
     All,
     Favorites,
     Hidden,
+    Date(dates::DateCategory),
 }
 
 /// Grid ordering key.
@@ -1718,6 +1723,9 @@ impl PhotosApp {
             sort_key: SortKey::Name,
             sort_asc: true,
             source_filter: SourceFilter::All,
+            date_generation: 0,
+            dates_loading: false,
+            capture_dates: HashMap::new(),
             insights: insights::State::default(),
             source_trees,
             source_section_focus,
@@ -2688,6 +2696,7 @@ impl PhotosApp {
                             };
                             save_vault_paths(&app.vaults);
                             app.current_vault = Some(index);
+                            app.start_vault_date_scan(index, cx);
                             app.source_filter = SourceFilter::All;
                             app.source_selection = source_tree::vault_tree_id(index, &path);
                             app.reveal_sources_for_opened_item(cx);
@@ -2749,6 +2758,7 @@ impl PhotosApp {
             return;
         }
         self.current_vault = Some(index);
+        self.start_vault_date_scan(index, cx);
         self.change_vault_view(VaultChange::SourceFilter(SourceFilter::All), cx);
         if let Some(session) = &mut self.vaults[index].session {
             session.items.reset_person();
@@ -3190,6 +3200,7 @@ impl PhotosApp {
             Some(dir) => {
                 self.scanning = true;
                 cx.notify();
+                let date_dir = dir.clone();
                 let task = cx
                     .background_executor()
                     .spawn(async move {
@@ -3208,11 +3219,12 @@ impl PhotosApp {
                     let (files, summary, added) = task.await;
                     this.update(cx, |app, cx| {
                         if app.scan_generation == generation {
-                            app.all_files = files;
+                            app.all_files = files.clone();
                             app.folder_overview = summary;
                             app.added_cache = added;
                             app.scanning = false;
                             app.apply_filter();
+                            app.start_folder_date_scan(date_dir.clone(), files, cx);
                             app.start_processing(cx);
                             cx.notify();
                         }
@@ -3224,6 +3236,7 @@ impl PhotosApp {
             None => {
                 self.all_files.clear();
                 self.scanning = false;
+                self.cancel_date_scan();
                 self.apply_filter();
                 cx.notify();
             }
@@ -3607,6 +3620,7 @@ impl PhotosApp {
             let q = self.search_query.clone();
             view.retain(|f| f.name().to_lowercase().contains(&q));
         }
+        let today = dates::today();
         match self.source_filter {
             SourceFilter::All => {}
             SourceFilter::Favorites => view.retain(|file| {
@@ -3618,6 +3632,16 @@ impl PhotosApp {
                 self.inspector_preferences
                     .hidden_paths
                     .contains(&inspector_preferences::path_key(&file.path))
+            }),
+            SourceFilter::Date(category) => view.retain(|file| {
+                if !media::scan::is_supported_image(&file.path) {
+                    return false;
+                }
+                let key = inspector_preferences::path_key(&file.path);
+                let Some(capture) = self.capture_dates.get(&key) else {
+                    return false;
+                };
+                dates::matches(category, *capture, today)
             }),
         }
         if self.source_filter != SourceFilter::Hidden && !self.display.show_hidden {
@@ -3862,7 +3886,7 @@ impl PhotosApp {
         // The metadata-panel toggle sits on the grid/panel divider, so we need
         // the window width and the panel width.
         let right_w = px(anim_inspector_width);
-        let count_label = if vault_mode {
+        let mut count_label = if vault_mode {
             if let Some(secs) = self.ai_browser.retry_remaining {
                 if self.ai_browser.results.is_empty() {
                     format!("Rate limited · retrying in {secs}s")
@@ -3887,6 +3911,8 @@ impl PhotosApp {
             } else {
                 self.ai_browser.loaded()
             }
+        } else if self.dates_loading && self.active_date_category().is_some() {
+            "Reading capture dates…".to_string()
         } else if let Some(session) = self.active_vault() {
             session.items.count_label()
         } else if self.scanning {
@@ -3896,6 +3922,12 @@ impl PhotosApp {
         } else {
             format!("{} of {} items", total_items, self.all_files.len())
         };
+        if !vault_mode && !self.dates_loading && self.active_date_category().is_some() {
+            let unreadable = self.date_unreadable_count();
+            if unreadable > 0 {
+                count_label.push_str(&format!(" · {unreadable} unreadable"));
+            }
+        }
 
         let compact = window_w.as_f32() < 680.;
         let (sort_key_now, ascending) = self.active_vault()
@@ -5050,10 +5082,12 @@ impl PhotosApp {
 
         let bottom_bar = StatusBar::new()
             .left(
-                h_flex().gap_2().child(self.activity_button(cx)).child(div()
-                    .text_xs()
-                    .text_color(cx.theme().secondary_foreground)
-                    .child(count_label)),
+                h_flex().gap_2().child(self.activity_button(cx)).child(
+                    Label::new(count_label)
+                        .id("source-count-label")
+                        .text_xs()
+                        .text_color(cx.theme().secondary_foreground),
+                ),
             )
             .child(progress_el)
             .right(if self.settings_open {
@@ -5281,12 +5315,18 @@ impl PhotosApp {
                                                 })
                                                 .text_color(cx.theme().foreground)
                                                 .child(
-                                                    div()
+                                                    Label::new(app.display.caption(&name))
                                                         .w_full()
                                                         .overflow_hidden()
                                                         .whitespace_normal()
                                                         .text_center()
-                                                        .child(app.display.caption(&name)),
+                                                        .text_xs()
+                                                        .font_weight(if is_selected {
+                                                            gpui_kit::FontWeight::BOLD
+                                                        } else {
+                                                            gpui_kit::FontWeight::NORMAL
+                                                        })
+                                                        .text_color(cx.theme().foreground),
                                                 ),
                                         );
 
@@ -5861,12 +5901,18 @@ impl PhotosApp {
                                                                                 })
                                                                                 .text_color(cx.theme().foreground)
                                                                                 .child(
-                                                                                    div()
+                                                                                    Label::new(app.display.caption(&name))
                                                                                         .w_full()
                                                                                         .overflow_hidden()
                                                                                         .whitespace_normal()
                                                                                         .text_center()
-                                                                                        .child(app.display.caption(&name)),
+                                                                                        .text_xs()
+                                                                                        .font_weight(if is_selected {
+                                                                                            gpui_kit::FontWeight::BOLD
+                                                                                        } else {
+                                                                                            gpui_kit::FontWeight::NORMAL
+                                                                                        })
+                                                                                        .text_color(cx.theme().foreground),
                                                                                 ),
                                                                         );
                                                                     if let Some((text, color)) = badge {
@@ -6130,7 +6176,9 @@ impl PhotosApp {
                                                 .flex_1()
                                                 .min_h_0()
                                                 .child(
-                                                if no_matches {
+                                                if no_matches && self.active_date_category().is_some() {
+                                                    self.render_date_empty_state(cx)
+                                                } else if no_matches {
                                                     v_flex().size_full().items_center().justify_center().gap_3()
                                                         .child("No matching items")
                                                         .child(Button::new("clear-vault-search").small().label("Clear search")
@@ -6176,7 +6224,9 @@ impl PhotosApp {
                                         .into_any_element()
                                 } else {
                                     let grid_content: gpui_kit::AnyElement =
-                                        if self.files.is_empty() && !self.scanning {
+                                        if self.files.is_empty() && !self.scanning && self.active_date_category().is_some() {
+                                            self.render_date_empty_state(cx)
+                                        } else if self.files.is_empty() && !self.scanning {
                                             let (icon, title, sub): (
                                                 IconName,
                                                 String,

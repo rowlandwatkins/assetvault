@@ -129,6 +129,7 @@ pub(super) fn filter_tree_id(filter: SourceFilter) -> String {
         SourceFilter::All => "All",
         SourceFilter::Favorites => "Favorites",
         SourceFilter::Hidden => "Hidden",
+        SourceFilter::Date(category) => return category.tree_id(),
     };
     format!("filter:{label}")
 }
@@ -243,6 +244,10 @@ impl PhotosApp {
                 }
                 children
             }
+            "DATES" => dates::DATE_CATEGORIES
+                .into_iter()
+                .map(|category| TreeItem::new(category.tree_id(), category.label()))
+                .collect(),
             _ => Vec::new(),
         }
     }
@@ -624,6 +629,8 @@ impl PhotosApp {
             gpui_kit::assets::IconName::Heart
         } else if id.starts_with("filter:Hidden") {
             gpui_kit::assets::IconName::EyeOff
+        } else if let Some(category) = dates::DateCategory::from_tree_id(&id) {
+            category.icon()
         } else if id.starts_with("folder:") {
             gpui_kit::assets::IconName::FolderOpen
         } else if id.starts_with("vault:") {
@@ -669,7 +676,9 @@ impl PhotosApp {
             let filter = match id.as_str() {
                 "filter:Favorites" => SourceFilter::Favorites,
                 "filter:Hidden" => SourceFilter::Hidden,
-                _ => SourceFilter::All,
+                _ => dates::DateCategory::from_tree_id(&id)
+                    .map(SourceFilter::Date)
+                    .unwrap_or(SourceFilter::All),
             };
             row = row.on_click(cx.listener(move |app, _, window, cx| {
                 app.select_source_filter(filter, window, cx)
@@ -826,6 +835,12 @@ mod tests {
         assert_eq!(filter_tree_id(SourceFilter::All), "filter:All");
         assert_eq!(filter_tree_id(SourceFilter::Favorites), "filter:Favorites");
         assert_eq!(filter_tree_id(SourceFilter::Hidden), "filter:Hidden");
+        for category in dates::DATE_CATEGORIES {
+            assert_eq!(
+                filter_tree_id(SourceFilter::Date(category)),
+                category.tree_id()
+            );
+        }
         let id = vault_tree_id(12, Path::new("C:\\photos\\demo.pvlib"));
         assert_eq!(parse_indexed_id(&id, "vault:"), Some((12, "C:\\photos\\demo.pvlib")));
         let id = folder_tree_id(3, Path::new("/tmp/photo.jpg"));

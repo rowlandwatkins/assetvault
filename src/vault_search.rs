@@ -2,10 +2,10 @@
 //! needed to sort or filter. A view offset is never a catalogue offset.
 use super::{
     Context, Entity, InputEvent, InputState, Path, PhotosApp, Rc, SortKey, SourceFilter, VaultItem,
-    VaultSession, Window, vault,
+    VaultSession, Window, dates, media, vault,
 };
 use gpui_kit::AppContext;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone)]
 pub(super) struct VaultView {
@@ -16,6 +16,7 @@ pub(super) struct VaultView {
     person: Option<HashSet<vault::ItemId>>,
     show_hidden: bool,
     source_filter: SourceFilter,
+    capture_dates: Rc<HashMap<vault::ItemId, dates::CaptureDate>>,
     pub key: SortKey,
     pub asc: bool,
 }
@@ -30,6 +31,7 @@ impl VaultView {
             person: None,
             show_hidden: false,
             source_filter: SourceFilter::All,
+            capture_dates: Default::default(),
             key: SortKey::Name,
             asc: true,
         };
@@ -39,6 +41,31 @@ impl VaultView {
 
     pub fn all(&self) -> &[VaultItem] {
         &self.all
+    }
+    pub fn missing_capture_date_ids(&self) -> Vec<vault::ItemId> {
+        self.all
+            .iter()
+            .filter(|item| {
+                media::scan::is_supported_image(Path::new(&item.name))
+                    && !self.capture_dates.contains_key(&item.id)
+            })
+            .map(|item| item.id)
+            .collect()
+    }
+    pub fn set_capture_dates(
+        &mut self,
+        dates: HashMap<vault::ItemId, dates::CaptureDate>,
+    ) {
+        Rc::make_mut(&mut self.capture_dates).extend(dates);
+        self.filter();
+    }
+    pub fn capture_date_unreadable(&self) -> usize {
+        self.all
+            .iter()
+            .filter(|item| {
+                self.capture_dates.get(&item.id) == Some(&dates::CaptureDate::Unreadable)
+            })
+            .count()
     }
     pub fn len(&self) -> usize {
         self.visible.len()
@@ -95,6 +122,7 @@ impl VaultView {
         self.filter();
     }
     fn filter(&mut self) {
+        let today = dates::today();
         self.visible = Rc::new(
             self.order
                 .iter()
@@ -107,6 +135,13 @@ impl VaultView {
                             item.starred && (self.show_hidden || !item.hidden)
                         }
                         SourceFilter::Hidden => item.hidden,
+                        SourceFilter::Date(category) => {
+                            (self.show_hidden || !item.hidden)
+                                && media::scan::is_supported_image(Path::new(&item.name))
+                                && self.capture_dates.get(&item.id).is_some_and(|capture| {
+                                    dates::matches(category, *capture, today)
+                                })
+                        }
                     })
                         && (self.query.is_empty() || item.folded.contains(&self.query))
                         && self
@@ -369,6 +404,59 @@ mod tests {
         assert_eq!(ids(&view), [2, 1, 3]);
         view.change(Change::Hidden([1; 16], true), &mut None);
         assert_eq!(ids(&view), [2, 3]);
+    }
+
+    #[test]
+    fn date_filters_use_known_capture_dates_and_exclude_unreadable_and_non_images() {
+        fn capture(year: i32, month: u32, day: u32) -> chrono::NaiveDateTime {
+            chrono::NaiveDate::from_ymd_opt(year, month, day)
+                .unwrap()
+                .and_hms_opt(10, 0, 0)
+                .unwrap()
+        }
+
+        let today = dates::today();
+        let mut items = data();
+        items[1].hidden = true;
+        items.push(item(4, "movie.mp4", 1, 1));
+        items.push(item(5, "unreadable.jpg", 1, 1));
+        items.push(item(6, "new.jpg", 1, 1));
+        let mut view = VaultView::new(items);
+        assert_eq!(
+            view.missing_capture_date_ids(),
+            vec![[1; 16], [2; 16], [3; 16], [5; 16], [6; 16]]
+        );
+        view.set_capture_dates(HashMap::from([
+            ([1; 16], dates::CaptureDate::Missing),
+            (
+                [2; 16],
+                dates::CaptureDate::Date(capture(
+                    chrono::Datelike::year(&today),
+                    chrono::Datelike::month(&today),
+                    chrono::Datelike::day(&today),
+                )),
+            ),
+            ([3; 16], dates::CaptureDate::Date(capture(2015, 6, 15))),
+            ([4; 16], dates::CaptureDate::Missing),
+            ([5; 16], dates::CaptureDate::Unreadable),
+        ]));
+        assert_eq!(view.missing_capture_date_ids(), vec![[6; 16]]);
+        assert_eq!(view.capture_date_unreadable(), 1);
+
+        view.set_source_filter(SourceFilter::Date(dates::DateCategory::NoDate));
+        assert_eq!(ids(&view), [1], "unknown and non-image items are not No Date");
+        view.set_source_filter(SourceFilter::Date(dates::DateCategory::OnThisDay));
+        assert!(ids(&view).is_empty(), "hidden anniversaries stay hidden");
+        view.set_show_hidden(true);
+        assert_eq!(ids(&view), [2]);
+        view.set_source_filter(SourceFilter::Date(dates::DateCategory::Decade2000));
+        assert!(ids(&view).is_empty());
+        view.set_source_filter(SourceFilter::Date(dates::DateCategory::Decade2010));
+        assert_eq!(ids(&view), [3]);
+        if (2020..=2029).contains(&chrono::Datelike::year(&today)) {
+            view.set_source_filter(SourceFilter::Date(dates::DateCategory::Decade2020));
+            assert_eq!(ids(&view), [2]);
+        }
     }
 
     #[test]

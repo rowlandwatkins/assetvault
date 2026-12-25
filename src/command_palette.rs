@@ -333,6 +333,9 @@ impl PhotosApp {
         } else {
             self.apply_filter();
         }
+        if matches!(filter, SourceFilter::Date(_)) {
+            self.refresh_date_scan(cx);
+        }
         self.scroll_handle
             .scroll_to_item(0, gpui_kit::ScrollStrategy::Top);
         self.rebuild_source_tree(cx);
