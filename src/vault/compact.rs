@@ -1,4 +1,5 @@
 use crate::vault::catalogue::{Embedding, Entry};
+use crate::vault::format::{PersonDetails, PersonDetailsRecord};
 use crate::vault::crypto::Keys;
 use crate::vault::format::{
     Commit, ConceptRecord, EmbedEntryRecord, EntryRecord, LibraryId, RecordKind, StarRecord,
@@ -8,6 +9,7 @@ use crate::vault::reader::{read_blob, read_embed, read_thumb};
 use crate::vault::writer::{append_group, write_commit, PendingRecord};
 use crate::vault::LibraryError;
 use crate::vault::platform::write_all_at;
+use std::collections::HashMap;
 use std::fs::File;
 #[cfg(test)]
 use std::path::{Path, PathBuf};
@@ -33,6 +35,7 @@ pub(crate) struct Rewrite<'a> {
     pub(crate) library_id: &'a LibraryId,
     pub(crate) keys: &'a Keys,
     pub(crate) entries: &'a [Entry],
+    pub(crate) person_details: &'a HashMap<u64, PersonDetails>,
     pub(crate) padded: bool,
     pub(crate) progress: &'a AtomicUsize,
 }
@@ -47,6 +50,7 @@ pub(crate) fn rewrite(
         library_id,
         keys,
         entries,
+        person_details,
         padded,
         progress,
     } = plan;
@@ -206,12 +210,37 @@ pub(crate) fn rewrite(
         commit = next;
     }
 
+    if !person_details.is_empty() {
+        let mut details: Vec<_> = person_details.iter().collect();
+        details.sort_by_key(|(person_id, _)| *person_id);
+        let group: Vec<PendingRecord> = details
+            .into_iter()
+            .map(|(person_id, details)| {
+                Ok(PendingRecord {
+                    kind: RecordKind::PersonDetails,
+                    plaintext: PersonDetailsRecord {
+                        person_id: *person_id,
+                        details: Some(details.clone()),
+                    }
+                    .encode()?,
+                })
+            })
+            .collect::<Result<_, LibraryError>>()?;
+        let (next, _) = append_group(target, library_id, keys, commit, &group, padded)?;
+        commit = next;
+    }
+
     write_commit(target, library_id, keys, &commit)?;
 
     Ok((commit, rebuilt))
 }
 
-pub(crate) fn reclaimable(file_len: u64, entries: &[Entry], padded: bool) -> u64 {
+pub(crate) fn reclaimable(
+    file_len: u64,
+    entries: &[Entry],
+    person_details: &HashMap<u64, PersonDetails>,
+    padded: bool,
+) -> u64 {
     let live: u64 = entries
         .iter()
         .map(|entry| {
@@ -240,6 +269,19 @@ pub(crate) fn reclaimable(file_len: u64, entries: &[Entry], padded: bool) -> u64
                     .unwrap_or(0)
         })
         .sum();
+    let live = live
+        + person_details
+            .values()
+            .map(|details| {
+                PersonDetailsRecord {
+                    person_id: 0,
+                    details: Some(details.clone()),
+                }
+                .encode()
+                .map(|bytes| crate::vault::writer::record_len(bytes.len(), false))
+                .unwrap_or(0)
+            })
+            .sum::<u64>();
 
     file_len.saturating_sub(HEADER_LEN as u64 + live)
 }

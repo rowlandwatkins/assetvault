@@ -7,6 +7,7 @@ use crate::activity::{MlKind, MlState, StageUnit};
 use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
 use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
 use crate::faces::{face_crop_rgba, models_dir, scan};
+use crate::vault::format::PersonDetails;
 use crate::vault::ItemId;
 use crate::vault_search::Change as VaultChange;
 use gpui_kit::component::{
@@ -40,6 +41,7 @@ pub(crate) enum PersonCover {
 pub(crate) struct PersonCard {
     pub(crate) key: PersonKey,
     pub(crate) name: Option<String>,
+    pub(crate) details: PersonDetails,
     pub(crate) face_count: usize,
     pub(crate) photo_count: usize,
     pub(crate) cover: PersonCover,
@@ -99,10 +101,15 @@ pub(crate) struct PeopleState {
     pub(crate) scan_notes: Option<String>,
     pub(crate) error: Option<String>,
     pub(crate) covers: HashMap<PersonKey, Arc<gpui_kit::RenderImage>>,
+    pub(crate) profile_covers: HashSet<PersonKey>,
     pub(crate) cover_pending: HashSet<PersonKey>,
     pub(crate) rename_target: Option<PersonKey>,
     pub(crate) inline_rename: Option<PersonKey>,
     pub(crate) rename_input: Entity<InputState>,
+    pub(crate) birth_date_input: Entity<InputState>,
+    pub(crate) death_date_input: Entity<InputState>,
+    pub(crate) profile_image: Option<Vec<u8>>,
+    pub(crate) profile_image_loading: bool,
     pub(crate) filter: Option<PersonFilter>,
     /// Cached face boxes for the image currently open in the plaintext viewer.
     pub(crate) overlay_cache: Option<(PathBuf, Vec<NamedFace>)>,
@@ -113,6 +120,11 @@ pub(crate) struct PeopleState {
 impl PeopleState {
     pub(crate) fn new(window: &mut Window, cx: &mut Context<PhotosApp>) -> Self {
         let rename_input = cx.new(|cx| InputState::new(window, cx).placeholder("Person name"));
+        let birth_date_input =
+            cx.new(|cx| InputState::new(window, cx).placeholder("YYYY-MM-DD"));
+        let death_date_input = cx.new(|cx| {
+            InputState::new(window, cx).placeholder("YYYY-MM-DD (optional)")
+        });
         Self {
             summaries: Vec::new(),
             loaded_folder: None,
@@ -132,10 +144,15 @@ impl PeopleState {
             scan_notes: None,
             error: None,
             covers: HashMap::new(),
+            profile_covers: HashSet::new(),
             cover_pending: HashSet::new(),
             rename_target: None,
             inline_rename: None,
             rename_input,
+            birth_date_input,
+            death_date_input,
+            profile_image: None,
+            profile_image_loading: false,
             filter: None,
             overlay_cache: None,
             vault_overlay_cache: None,
@@ -471,6 +488,7 @@ impl PhotosApp {
                     cards.push(PersonCard {
                         key,
                         name: summary.name,
+                        details: summary.details,
                         face_count: summary.face_count,
                         photo_count: summary.photo_count,
                         cover,
@@ -479,12 +497,16 @@ impl PhotosApp {
                 (cards, covers)
             };
             self.people.summaries = cards;
+            self.refresh_profile_covers();
             for (key, image) in covers {
                 self.people.covers.entry(key).or_insert(image);
             }
             self.people
                 .covers
                 .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
+            self.people
+                .profile_covers
+                .retain(|key| self.people.summaries.iter().any(|s| s.key == *key));
             self.people.error = None;
             self.rebuild_source_tree(cx);
             cx.notify();
@@ -500,6 +522,7 @@ impl PhotosApp {
                     .map(|summary| PersonCard {
                         key: PersonKey::Folder(summary.id),
                         name: summary.name,
+                        details: summary.details,
                         face_count: summary.face_count,
                         photo_count: summary.photo_count,
                         cover: summary
@@ -515,12 +538,43 @@ impl PhotosApp {
             }
         };
         self.people.summaries = cards;
+        self.refresh_profile_covers();
         self.people
             .covers
             .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
+        self.people
+            .profile_covers
+            .retain(|key| self.people.summaries.iter().any(|s| s.key == *key));
         self.ensure_people_covers(cx);
         self.rebuild_source_tree(cx);
         cx.notify();
+    }
+
+    fn refresh_profile_covers(&mut self) {
+        let active: HashSet<PersonKey> = self
+            .people
+            .summaries
+            .iter()
+            .filter(|summary| summary.details.profile_image.is_some())
+            .map(|summary| summary.key)
+            .collect();
+        let stale: Vec<PersonKey> = self
+            .people
+            .profile_covers
+            .difference(&active)
+            .copied()
+            .collect();
+        for key in stale {
+            self.people.covers.remove(&key);
+        }
+        self.people.profile_covers = active;
+        for summary in &self.people.summaries {
+            if let Some(bytes) = &summary.details.profile_image
+                && let Some(image) = decode_image(bytes)
+            {
+                self.people.covers.insert(summary.key, image);
+            }
+        }
     }
 
     fn ensure_people_covers(&mut self, cx: &mut Context<Self>) {
@@ -529,6 +583,9 @@ impl PhotosApp {
             .summaries
             .iter()
             .filter_map(|summary| {
+                if summary.details.profile_image.is_some() {
+                    return None;
+                }
                 let PersonCover::File(path, bbox) = &summary.cover else {
                     return None;
                 };
@@ -889,6 +946,84 @@ impl PhotosApp {
         .detach();
     }
 
+    fn face_removal_succeeded(&mut self, in_vault: bool, cx: &mut Context<Self>) {
+        self.face_edit = None;
+        self.gallery.reassign = None;
+        self.people.rename_target = None;
+        self.people.inline_rename = None;
+        self.property_face_generation = self.property_face_generation.wrapping_add(1);
+        if in_vault {
+            self.property_face_crops
+                .retain(|key, _| !matches!(key, PropertyFaceKey::Vault(..)));
+            self.people.loaded_vault = None;
+            self.people.vault_overlay_cache = None;
+        } else {
+            self.property_face_crops
+                .retain(|key, _| !matches!(key, PropertyFaceKey::Folder(_)));
+            self.people.loaded_folder = None;
+            self.people.overlay_cache = None;
+        }
+        self.people.scan_notes =
+            Some("Removed face from image. The original photo is unchanged.".into());
+        self.refresh_people(cx);
+    }
+
+    /// Removes one selected detection from an image without altering the
+    /// original photo or vault item bytes.
+    pub(super) fn remove_face_from_image(
+        &mut self,
+        source: gallery::FaceEditSource,
+        cx: &mut Context<Self>,
+    ) {
+        match source {
+            gallery::FaceEditSource::Folder { path, face_id } => {
+                let key = path_key(&path);
+                match FaceIndex::open_default()
+                    .and_then(|mut index| index.remove_face(&key, face_id))
+                {
+                    Ok(_) => self.face_removal_succeeded(false, cx),
+                    Err(error) => {
+                        self.people.error = Some(error);
+                        cx.notify();
+                    }
+                }
+            }
+            gallery::FaceEditSource::Vault { item, index } => {
+                let person = match self.vault_face_person(item, index) {
+                    Ok(person) => person,
+                    Err(error) => {
+                        self.people.error = Some(error);
+                        cx.notify();
+                        return;
+                    }
+                };
+                match self.edit_vault_faces(|faces| faces.remove_face(item, index)) {
+                    Ok(_) => {
+                        let person_removed = self
+                            .current_vault
+                            .and_then(|vi| self.vaults.get(vi))
+                            .and_then(|slot| slot.session.as_ref())
+                            .is_some_and(|session| {
+                                !session.vault_faces.people.contains_key(&person)
+                            });
+                        if person_removed
+                            && let Err(error) = self.remove_vault_person_details(person)
+                        {
+                            self.people.error = Some(error);
+                            cx.notify();
+                            return;
+                        }
+                        self.face_removal_succeeded(true, cx);
+                    }
+                    Err(error) => {
+                        self.people.error = Some(error);
+                        cx.notify();
+                    }
+                }
+            }
+        }
+    }
+
     /// Removes the cover face capture shown on a person card (or every face
     /// of the person when `all` is true). Original photos are untouched.
     pub(super) fn remove_person_faces(
@@ -937,6 +1072,19 @@ impl PhotosApp {
                     })
                 }) {
                     Ok(()) => {
+                        let remove_details = all
+                            || self
+                                .current_vault
+                                .and_then(|vi| self.vaults.get(vi))
+                                .and_then(|slot| slot.session.as_ref())
+                                .is_some_and(|session| !session.vault_faces.people.contains_key(&id));
+                        if remove_details
+                            && let Err(error) = self.remove_vault_person_details(id)
+                        {
+                            self.people.error = Some(error);
+                            cx.notify();
+                            return;
+                        }
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
                         self.people.vault_overlay_cache = None;
@@ -978,6 +1126,99 @@ impl PhotosApp {
         cx.notify();
     }
 
+    fn details_for_person(&mut self, key: PersonKey) -> PersonDetails {
+        match key {
+            PersonKey::Folder(id) => match FaceIndex::open_default()
+                .and_then(|index| index.person_details(id))
+            {
+                Ok(details) => details,
+                Err(error) => {
+                    self.people.error = Some(error);
+                    PersonDetails::default()
+                }
+            },
+            PersonKey::Vault(id) => self
+                .current_vault
+                .and_then(|index| self.vaults.get(index))
+                .and_then(|slot| slot.session.as_ref())
+                .map(|session| session.vault_faces.person_details(id))
+                .unwrap_or_default(),
+        }
+    }
+
+    fn details_from_inputs(&self, cx: &App) -> PersonDetails {
+        let birth_date = self.people.birth_date_input.read(cx).value().trim().to_string();
+        let death_date = self.people.death_date_input.read(cx).value().trim().to_string();
+        PersonDetails {
+            birth_date: (!birth_date.is_empty()).then_some(birth_date),
+            death_date: (!death_date.is_empty()).then_some(death_date),
+            profile_image: self.people.profile_image.clone(),
+        }
+    }
+
+    fn vault_face_person(&self, item: ItemId, index: usize) -> Result<u64, String> {
+        self.current_vault
+            .and_then(|vi| self.vaults.get(vi))
+            .and_then(|slot| slot.session.as_ref())
+            .ok_or("The vault face index is no longer available.")?
+            .vault_faces
+            .face_person(item, index)
+    }
+
+    fn set_vault_person_details(
+        &mut self,
+        person_id: u64,
+        details: PersonDetails,
+    ) -> Result<(), String> {
+        let session = self
+            .current_vault
+            .and_then(|index| self.vaults.get_mut(index))
+            .and_then(|slot| slot.session.as_mut())
+            .ok_or("The vault face index is no longer available.")?;
+        session
+            .library
+            .set_person_details(person_id, details.clone())
+            .map_err(|error| error.to_string())?;
+        session.vault_faces.set_person_details(person_id, details)
+    }
+
+    fn remove_vault_person_details(&mut self, person_id: u64) -> Result<(), String> {
+        let session = self
+            .current_vault
+            .and_then(|index| self.vaults.get_mut(index))
+            .and_then(|slot| slot.session.as_mut())
+            .ok_or("The vault face index is no longer available.")?;
+        session
+            .library
+            .remove_person_details(person_id)
+            .map_err(|error| error.to_string())?;
+        session.vault_faces.remove_person_details(person_id);
+        Ok(())
+    }
+
+    fn persist_vault_details_merge(
+        &mut self,
+        from: u64,
+        into: u64,
+    ) -> Result<(), String> {
+        let session = self
+            .current_vault
+            .and_then(|index| self.vaults.get_mut(index))
+            .and_then(|slot| slot.session.as_mut())
+            .ok_or("The vault face index is no longer available.")?;
+        let merged = session.vault_faces.person_details(into);
+        session
+            .library
+            .set_person_details(into, merged)
+            .map_err(|error| error.to_string())?;
+        session
+            .library
+            .remove_person_details(from)
+            .map_err(|error| error.to_string())?;
+        session.vault_faces.remove_person_details(from);
+        Ok(())
+    }
+
     pub(super) fn begin_people_rename(
         &mut self,
         key: PersonKey,
@@ -991,11 +1232,20 @@ impl PhotosApp {
             .find(|s| s.key == key)
             .and_then(|s| s.name.clone())
             .unwrap_or_default();
+        let details = self.details_for_person(key);
         self.people.inline_rename = None;
         self.people.rename_target = Some(key);
+        self.people.profile_image = details.profile_image;
+        self.people.profile_image_loading = false;
         self.people.rename_input.update(cx, |state, cx| {
             state.set_value(name, window, cx);
             state.focus(window, cx);
+        });
+        self.people.birth_date_input.update(cx, |state, cx| {
+            state.set_value(details.birth_date.unwrap_or_default(), window, cx);
+        });
+        self.people.death_date_input.update(cx, |state, cx| {
+            state.set_value(details.death_date.unwrap_or_default(), window, cx);
         });
         cx.notify();
     }
@@ -1003,6 +1253,8 @@ impl PhotosApp {
     pub(super) fn close_people_rename(&mut self, cx: &mut Context<Self>) {
         let had = self.people.rename_target.take().is_some()
             | self.people.inline_rename.take().is_some();
+        self.people.profile_image = None;
+        self.people.profile_image_loading = false;
         if had {
             cx.notify();
         }
@@ -1031,12 +1283,26 @@ impl PhotosApp {
         let Some(key) = self.people.rename_target.or(self.people.inline_rename) else {
             return;
         };
+        let editing_details = self.people.rename_target.is_some();
+        let details = editing_details.then(|| self.details_from_inputs(cx));
+        if let Some(details) = &details
+            && let Err(error) = details.validate()
+        {
+            self.people.error = Some(error.to_string());
+            cx.notify();
+            return;
+        }
         let name = self.people.rename_input.read(cx).value().to_string();
         match key {
             PersonKey::Folder(id) => {
-                match FaceIndex::open_default()
-                    .and_then(|index| index.rename_person(id, Some(&name)))
-                {
+                let result = FaceIndex::open_default().and_then(|mut index| {
+                    index.rename_person(id, Some(&name))?;
+                    if let Some(details) = &details {
+                        index.set_person_details(id, details.clone())?;
+                    }
+                    Ok(())
+                });
+                match result {
                     Ok(()) => {
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
@@ -1051,12 +1317,20 @@ impl PhotosApp {
                 }
             }
             PersonKey::Vault(id) => {
-                match self.edit_vault_faces(|index| {
-                    if name.trim().len() > u16::MAX as usize {
-                        return Err("Face name is too long to save in the vault.".into());
-                    }
-                    Ok(index.rename_person(id, Some(&name)))
-                }) {
+                let result = self
+                    .edit_vault_faces(|index| {
+                        if name.trim().len() > u16::MAX as usize {
+                            return Err("Face name is too long to save in the vault.".into());
+                        }
+                        Ok(index.rename_person(id, Some(&name)))
+                    })
+                    .and_then(|_| {
+                        if let Some(details) = &details {
+                            self.set_vault_person_details(id, details.clone())?;
+                        }
+                        Ok(())
+                    });
+                match result {
                     Ok(()) => {
                         self.people.rename_target = None;
                         self.people.inline_rename = None;
@@ -1070,6 +1344,57 @@ impl PhotosApp {
                 }
             }
         }
+    }
+
+    pub(super) fn choose_profile_image(&mut self, cx: &mut Context<Self>) {
+        if self.people.profile_image_loading {
+            return;
+        }
+        self.people.profile_image_loading = true;
+        cx.notify();
+        let rx = cx.prompt_for_paths(gpui_kit::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("Choose a profile image".into()),
+        });
+        cx.spawn(async move |this, cx| {
+            let selected = match rx.await {
+                Ok(Ok(Some(paths))) => paths.into_iter().next(),
+                _ => None,
+            };
+            if let Some(path) = selected {
+                let result = cx
+                    .background_executor()
+                    .spawn(async move {
+                        let bytes = std::fs::read(&path)
+                            .map_err(|error| format!("Could not read profile image: {error}"))?;
+                        person_details::normalize_profile_image(&bytes)
+                    })
+                    .await;
+                this.update(cx, |app, cx| {
+                    app.people.profile_image_loading = false;
+                    match result {
+                        Ok(image) => app.people.profile_image = Some(image),
+                        Err(error) => app.people.error = Some(error),
+                    }
+                    cx.notify();
+                })
+                .ok();
+            } else {
+                this.update(cx, |app, cx| {
+                    app.people.profile_image_loading = false;
+                    cx.notify();
+                })
+                .ok();
+            }
+        })
+        .detach();
+    }
+
+    pub(super) fn remove_profile_image(&mut self, cx: &mut Context<Self>) {
+        self.people.profile_image = None;
+        cx.notify();
     }
 
     pub(super) fn merge_people_into(
@@ -1102,6 +1427,11 @@ impl PhotosApp {
             (PersonKey::Vault(from_id), PersonKey::Vault(into_id)) => {
                 match self.edit_vault_faces(|index| Ok(index.merge_people(from_id, into_id))) {
                     Ok(()) => {
+                        if let Err(error) = self.persist_vault_details_merge(from_id, into_id) {
+                            self.people.error = Some(error);
+                            cx.notify();
+                            return;
+                        }
                         if self.people.filter.as_ref().is_some_and(|f| !f.vault_items.is_empty()) {
                             self.clear_people_filter(cx);
                         }
@@ -1145,6 +1475,11 @@ impl PhotosApp {
             })
             .collect();
         let error = self.people.error.clone();
+        let profile_image = self
+            .people
+            .profile_image
+            .as_ref()
+            .and_then(|bytes| decode_image(bytes));
         Some(
             div()
                 .id("people-rename-modal")
@@ -1161,7 +1496,10 @@ impl PhotosApp {
                         .justify_center()
                         .child(
                             div()
+                                .id("people-details-form")
                                 .w(px(420.))
+                                .max_h_full()
+                                .overflow_y_scroll()
                                 .p_6()
                                 .rounded(px(8.))
                                 .bg(cx.theme().background)
@@ -1171,11 +1509,10 @@ impl PhotosApp {
                                 .flex_col()
                                 .gap_3()
                                 .child(
-                                    div()
+                                    Label::new(format!("Person details · {current_name}"))
                                         .text_lg()
                                         .font_weight(gpui_kit::FontWeight::MEDIUM)
-                                        .text_color(cx.theme().foreground)
-                                        .child(format!("Name or merge · {current_name}")),
+                                        .text_color(cx.theme().foreground),
                                 )
                                 .child(
                                     div()
@@ -1188,6 +1525,71 @@ impl PhotosApp {
                                         }),
                                 )
                                 .child(Input::new(&self.people.rename_input))
+                                .child(
+                                    Label::new("Date of birth (YYYY-MM-DD)")
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground),
+                                )
+                                .child(Input::new(&self.people.birth_date_input))
+                                .child(
+                                    Label::new("Date died (optional, YYYY-MM-DD)")
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground),
+                                )
+                                .child(Input::new(&self.people.death_date_input))
+                                .child(
+                                    h_flex()
+                                        .w_full()
+                                        .items_center()
+                                        .gap_3()
+                                        .children(profile_image.map(|image| {
+                                            img(image)
+                                                .w(px(64.))
+                                                .h(px(64.))
+                                                .rounded_full()
+                                                .object_fit(gpui_kit::ObjectFit::Cover)
+                                                .into_any_element()
+                                        }))
+                                        .child(
+                                            v_flex()
+                                                .flex_1()
+                                                .min_w_0()
+                                                .gap_1()
+                                                .child(
+                                                    Label::new("Profile image")
+                                                        .text_sm()
+                                                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                                                        .text_color(cx.theme().foreground),
+                                                )
+                                                .child(
+                                                    h_flex()
+                                                        .gap_2()
+                                                        .child(
+                                                            Button::new("profile-image-choose")
+                                                                .outline()
+                                                                .small()
+                                                                .label(if self.people.profile_image_loading {
+                                                                    "Loading…"
+                                                                } else {
+                                                                    "Choose image…"
+                                                                })
+                                                                .disabled(self.people.profile_image_loading)
+                                                                .on_click(cx.listener(|app, _, _, cx| {
+                                                                    app.choose_profile_image(cx);
+                                                                })),
+                                                        )
+                                                        .children(self.people.profile_image.is_some().then(|| {
+                                                            Button::new("profile-image-remove")
+                                                                .ghost()
+                                                                .small()
+                                                                .label("Remove")
+                                                                .on_click(cx.listener(|app, _, _, cx| {
+                                                                    app.remove_profile_image(cx);
+                                                                }))
+                                                        })),
+                                                ),
+                                        ),
+                                )
                                 .children(error.map(|e| {
                                     div()
                                         .text_xs()
@@ -1212,7 +1614,8 @@ impl PhotosApp {
                                             Button::new("people-rename-save")
                                                 .primary()
                                                 .small()
-                                                .label("Save name")
+                                                .label("Save details")
+                                                .disabled(self.people.profile_image_loading)
                                                 .on_click(cx.listener(|app, _, _, cx| {
                                                     app.save_people_rename(cx);
                                                 })),
@@ -1476,6 +1879,10 @@ impl PhotosApp {
                     summary.face_count,
                     if summary.face_count == 1 { "" } else { "s" }
                 );
+                let lifespan = person_details::lifespan_label(
+                    &summary.details,
+                    person_details::today(),
+                );
                 let cover = self.people.covers.get(&key).cloned();
                 let has_cover = cover.is_some();
                 let filter_label = label.clone();
@@ -1612,6 +2019,12 @@ impl PhotosApp {
                                             .text_color(cx.theme().muted_foreground)
                                             .child(subtitle.clone()),
                                     )
+                                    .children(lifespan.map(|text| {
+                                        Label::new(text)
+                                            .text_xs()
+                                            .text_color(cx.theme().secondary_foreground)
+                                            .into_any_element()
+                                    }))
                                     .children(unnamed.then(|| {
                                         div()
                                             .text_xs()

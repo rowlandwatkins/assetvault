@@ -1668,18 +1668,19 @@ impl PhotosApp {
             {
                 continue;
             }
+            let accessibility_label = face.name.as_deref().map_or_else(
+                || format!("Face {}", index + 1),
+                |name| format!("Face {}: {name}", index + 1),
+            );
             let left = (face.bbox[0] * sx).max(0.0);
             let top = (face.bbox[1] * sy).max(0.0);
             let width = (face.bbox[2] * sx).max(1.0).min(dw - left);
             let height = (face.bbox[3] * sy).max(1.0).min(dh - top);
             let mut el = div()
-                .id(("face-box", index))
+                .id(("face-box-content", index))
+                .w_full()
+                .h_full()
                 .group("face-box")
-                .absolute()
-                .left(px(left))
-                .top(px(top))
-                .w(px(width))
-                .h(px(height))
                 .border_2()
                 .border_color(rgb(0x38bdf8))
                 .rounded(px(3.))
@@ -1723,47 +1724,78 @@ impl PhotosApp {
                 (Some(OverlaySource::Vault { .. }), Some(id)) => Some(PersonKey::Vault(id)),
                 _ => None,
             };
-            let element = if let Some(key) = person_key {
-                let weak_menu = cx.entity().downgrade();
-                let label = face
-                    .name
-                    .clone()
-                    .unwrap_or_else(|| "Unnamed person".into());
-                let source_for_menu = face_source.clone();
-                el.context_menu(move |menu, _, _| {
-                    let weak = weak_menu.clone();
-                    let mut menu = menu.item(
-                        PopupMenuItem::new("Rename person…").on_click(move |_, _, cx| {
-                            let weak = weak.clone();
-                            weak.update(cx, |app, cx| {
-                                app.request_person_rename_for_face(key, cx);
-                            })
-                            .ok();
-                        }),
-                    );
-                    if let Some(source) = source_for_menu.clone() {
+            let weak_menu = cx.entity().downgrade();
+            let label = face
+                .name
+                .clone()
+                .unwrap_or_else(|| "Unnamed person".into());
+            let source_for_menu = face_source.clone();
+            let remove_source = face_source.clone();
+            let element = div()
+                .id(("face-box", index))
+                .role(gpui_kit::Role::Button)
+                .aria_label(accessibility_label)
+                .absolute()
+                .left(px(left))
+                .top(px(top))
+                .w(px(width))
+                .h(px(height))
+                .child(
+                    el.context_menu(move |menu, _, _| {
+                    let mut menu = menu;
+                    let mut has_items = false;
+                    if let Some(key) = person_key {
                         let weak = weak_menu.clone();
-                        let label = label.clone();
-                        menu = menu.separator().item(
-                            PopupMenuItem::new("Move face to another person…").on_click(
-                                move |_, _, cx| {
+                        menu = menu.item(
+                            PopupMenuItem::new("Rename person…").on_click(move |_, _, cx| {
+                                let weak = weak.clone();
+                                weak.update(cx, |app, cx| {
+                                    app.request_person_rename_for_face(key, cx);
+                                })
+                                .ok();
+                            }),
+                        );
+                        has_items = true;
+                        if let Some(source) = source_for_menu.clone() {
+                            let weak = weak_menu.clone();
+                            let label = label.clone();
+                            menu = menu.separator().item(
+                                PopupMenuItem::new("Move face to another person…").on_click(
+                                    move |_, _, cx| {
+                                        let weak = weak.clone();
+                                        let source = source.clone();
+                                        let label = label.clone();
+                                        weak.update(cx, |app, cx| {
+                                            app.begin_face_reassign(source, Some(key), label, cx);
+                                        })
+                                        .ok();
+                                    },
+                                ),
+                            );
+                        }
+                    }
+                    if let Some(source) = remove_source.clone() {
+                        let weak = weak_menu.clone();
+                        if has_items {
+                            menu = menu.separator();
+                        }
+                        menu = menu.item(
+                            PopupMenuItem::new("Remove face from image")
+                                .danger()
+                                .on_click(move |_, _, cx| {
                                     let weak = weak.clone();
                                     let source = source.clone();
-                                    let label = label.clone();
                                     weak.update(cx, |app, cx| {
-                                        app.begin_face_reassign(source, Some(key), label, cx);
+                                        app.remove_face_from_image(source, cx);
                                     })
                                     .ok();
-                                },
-                            ),
+                                }),
                         );
                     }
-                    menu
-                })
-                .into_any_element()
-            } else {
-                el.into_any_element()
-            };
+                            menu
+                        }),
+                )
+                .into_any_element();
             elements.push(element);
         }
         if let Some(edit) = self.face_edit.as_ref()

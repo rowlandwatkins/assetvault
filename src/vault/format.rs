@@ -1,5 +1,6 @@
 use crate::vault::crypto::{KdfParams, KEY_LEN, NONCE_LEN, SALT_LEN, TAG_LEN};
 use crate::vault::LibraryError;
+use chrono::NaiveDate;
 
 pub(crate) const MAGIC: [u8; 6] = *b"PVLIB\x1f";
 pub(crate) const FORMAT_VERSION: u16 = 3;
@@ -55,6 +56,7 @@ pub(crate) enum RecordKind {
     Embed,
     EmbedEntry,
     Concept,
+    PersonDetails,
 }
 
 impl RecordKind {
@@ -69,6 +71,7 @@ impl RecordKind {
             Self::Embed => 8,
             Self::EmbedEntry => 9,
             Self::Concept => 10,
+            Self::PersonDetails => 11,
         }
     }
 
@@ -83,6 +86,7 @@ impl RecordKind {
             8 => Some(Self::Embed),
             9 => Some(Self::EmbedEntry),
             10 => Some(Self::Concept),
+            11 => Some(Self::PersonDetails),
             _ => None,
         }
     }
@@ -281,6 +285,157 @@ impl EmbedEntryRecord {
             schema: reader.u8()?,
         })
     }
+}
+
+pub(crate) const MAX_PROFILE_IMAGE_BYTES: usize = 2 * 1024 * 1024;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct PersonDetails {
+    pub(crate) birth_date: Option<String>,
+    pub(crate) death_date: Option<String>,
+    pub(crate) profile_image: Option<Vec<u8>>,
+}
+
+impl PersonDetails {
+    pub(crate) fn validate(&self) -> Result<(), LibraryError> {
+        let birth = self
+            .birth_date
+            .as_deref()
+            .map(parse_detail_date)
+            .transpose()?;
+        let death = self
+            .death_date
+            .as_deref()
+            .map(parse_detail_date)
+            .transpose()?;
+        if let (Some(birth), Some(death)) = (birth, death)
+            && death < birth
+        {
+            return Err(LibraryError::Corrupt(
+                "date died cannot be before date of birth",
+            ));
+        }
+        if let Some(image) = &self.profile_image {
+            if image.len() > MAX_PROFILE_IMAGE_BYTES {
+                return Err(LibraryError::TooLarge);
+            }
+            if image.len() < 4
+                || image[..2] != [0xff, 0xd8]
+                || image[image.len() - 2..] != [0xff, 0xd9]
+            {
+                return Err(LibraryError::Corrupt("profile image must be a JPEG"));
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn merged(&self, other: &Self) -> Self {
+        Self {
+            birth_date: self.birth_date.clone().or_else(|| other.birth_date.clone()),
+            death_date: self.death_date.clone().or_else(|| other.death_date.clone()),
+            profile_image: self
+                .profile_image
+                .clone()
+                .or_else(|| other.profile_image.clone()),
+        }
+    }
+}
+
+fn parse_detail_date(value: &str) -> Result<NaiveDate, LibraryError> {
+    if value.len() != 10 {
+        return Err(LibraryError::Corrupt("person dates must use YYYY-MM-DD"));
+    }
+    NaiveDate::parse_from_str(value, "%Y-%m-%d")
+        .map_err(|_| LibraryError::Corrupt("person dates must use YYYY-MM-DD"))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PersonDetailsRecord {
+    pub(crate) person_id: u64,
+    pub(crate) details: Option<PersonDetails>,
+}
+
+impl PersonDetailsRecord {
+    pub(crate) fn encode(&self) -> Result<Vec<u8>, LibraryError> {
+        if let Some(details) = &self.details {
+            details.validate()?;
+        }
+        let mut out = Vec::new();
+        out.push(u8::from(self.details.is_some()));
+        out.extend_from_slice(&self.person_id.to_le_bytes());
+        if let Some(details) = &self.details {
+            push_optional_string(&mut out, &details.birth_date)?;
+            push_optional_string(&mut out, &details.death_date)?;
+            out.push(u8::from(details.profile_image.is_some()));
+            if let Some(image) = &details.profile_image {
+                out.extend_from_slice(&(image.len() as u32).to_le_bytes());
+                out.extend_from_slice(image);
+            }
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn decode(bytes: &[u8]) -> Result<Self, LibraryError> {
+        let mut reader = Cursor::new(bytes);
+        let has_details = reader.u8()? != 0;
+        let person_id = reader.u64()?;
+        if !has_details {
+            if reader.at != bytes.len() {
+                return Err(LibraryError::Corrupt("person details tombstone has trailing bytes"));
+            }
+            return Ok(Self {
+                person_id,
+                details: None,
+            });
+        }
+        let birth_date = read_optional_string(&mut reader)?;
+        let death_date = read_optional_string(&mut reader)?;
+        let has_image = reader.u8()? != 0;
+        let profile_image = if has_image {
+            let len = reader.u32()? as usize;
+            Some(reader.take(len)?.to_vec())
+        } else {
+            None
+        };
+        if reader.at != bytes.len() {
+            return Err(LibraryError::Corrupt("person details have trailing bytes"));
+        }
+        let details = PersonDetails {
+            birth_date,
+            death_date,
+            profile_image,
+        };
+        details.validate()?;
+        Ok(Self {
+            person_id,
+            details: Some(details),
+        })
+    }
+}
+
+fn push_optional_string(out: &mut Vec<u8>, value: &Option<String>) -> Result<(), LibraryError> {
+    if let Some(value) = value {
+        let bytes = value.as_bytes();
+        if bytes.len() > u16::MAX as usize {
+            return Err(LibraryError::TooLarge);
+        }
+        out.push(1);
+        out.extend_from_slice(&(bytes.len() as u16).to_le_bytes());
+        out.extend_from_slice(bytes);
+    } else {
+        out.push(0);
+    }
+    Ok(())
+}
+
+fn read_optional_string(reader: &mut Cursor<'_>) -> Result<Option<String>, LibraryError> {
+    if reader.u8()? == 0 {
+        return Ok(None);
+    }
+    let len = reader.u16()? as usize;
+    let value = String::from_utf8(reader.take(len)?.to_vec())
+        .map_err(|_| LibraryError::Corrupt("person date is not valid UTF-8"))?;
+    Ok(Some(value))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -594,6 +749,77 @@ mod tests {
         assert_eq!(
             parse_record_header(&fixed).unwrap(),
             (Some(RecordKind::Star), 33, nonce)
+        );
+    }
+
+    #[test]
+    fn person_details_round_trip_tombstone_and_validation() {
+        let details = PersonDetails {
+            birth_date: Some("1990-01-02".into()),
+            death_date: None,
+            profile_image: Some(vec![0xff, 0xd8, 0xff, 0xd9]),
+        };
+        let record = PersonDetailsRecord {
+            person_id: 42,
+            details: Some(details.clone()),
+        };
+        let encoded = record.encode().unwrap();
+        assert_eq!(PersonDetailsRecord::decode(&encoded).unwrap(), record);
+        assert_eq!(RecordKind::PersonDetails.as_byte(), 11);
+        assert_eq!(RecordKind::from_byte(11), Some(RecordKind::PersonDetails));
+
+        let tombstone = PersonDetailsRecord {
+            person_id: 42,
+            details: None,
+        };
+        let encoded = tombstone.encode().unwrap();
+        assert_eq!(PersonDetailsRecord::decode(&encoded).unwrap(), tombstone);
+
+        assert!(
+            PersonDetailsRecord {
+                person_id: 42,
+                details: Some(PersonDetails {
+                    birth_date: Some("not-a-date".into()),
+                    ..PersonDetails::default()
+                }),
+            }
+            .encode()
+            .is_err()
+        );
+        assert!(
+            PersonDetailsRecord {
+                person_id: 42,
+                details: Some(PersonDetails {
+                    birth_date: Some("2000-01-01".into()),
+                    death_date: Some("1999-01-01".into()),
+                    ..PersonDetails::default()
+                }),
+            }
+            .encode()
+            .is_err()
+        );
+        assert!(
+            PersonDetailsRecord {
+                person_id: 42,
+                details: Some(PersonDetails {
+                    profile_image: Some(b"not a jpeg".to_vec()),
+                    ..PersonDetails::default()
+                }),
+            }
+            .encode()
+            .is_err()
+        );
+        assert!(
+            PersonDetailsRecord {
+                person_id: 42,
+                details: Some(PersonDetails {
+                    profile_image: Some(vec![0xff, 0xd8, 0x00, 0x00]),
+                    ..PersonDetails::default()
+                }),
+            }
+            .encode()
+            .is_err(),
+            "a truncated JPEG must not be persisted"
         );
     }
 

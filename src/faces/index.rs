@@ -5,11 +5,12 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, params, params_from_iter};
 
 use super::{Face, FaceAssignment};
+use crate::vault::format::PersonDetails;
 use super::sface::{EMBEDDING_DIM, cosine, l2_normalize};
 
 /// Cosine similarity needed to attach a new face to an existing cluster.
@@ -26,6 +27,7 @@ pub const FACE_MODEL_REVISION: &str = "yunet-2026may+sface-int8-2021dec";
 pub struct PersonSummary {
     pub id: i64,
     pub name: Option<String>,
+    pub details: PersonDetails,
     /// Faces of this person in the queried folder.
     pub face_count: usize,
     /// Distinct photos containing this person in the queried folder.
@@ -117,6 +119,80 @@ fn embedding_from_bytes(bytes: &[u8]) -> Vec<f32> {
         .collect()
 }
 
+fn ensure_person_details_columns(conn: &Connection) -> Result<(), String> {
+    // UI and scan workers can open an older index together. Serialize the
+    // column check and ALTERs so one opener cannot duplicate another's work.
+    conn.execute_batch("BEGIN IMMEDIATE")
+        .map_err(map_err("begin person details migration"))?;
+    let result = (|| {
+        let columns: HashSet<String> = {
+            let mut stmt = conn
+                .prepare("PRAGMA table_info(people)")
+                .map_err(map_err("inspect people columns"))?;
+            let rows = stmt
+                .query_map([], |row| row.get::<_, String>(1))
+                .map_err(map_err("read people columns"))?;
+            rows.filter_map(Result::ok).collect()
+        };
+        for (name, kind) in [
+            ("birth_date", "TEXT"),
+            ("death_date", "TEXT"),
+            ("profile_image", "BLOB"),
+        ] {
+            if !columns.contains(name) {
+                conn.execute(
+                    &format!("ALTER TABLE people ADD COLUMN {name} {kind}"),
+                    [],
+                )
+                .map_err(map_err("add person details column"))?;
+            }
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        let _ = conn.execute_batch("ROLLBACK");
+        return Err(error);
+    }
+    conn.execute_batch("COMMIT")
+        .map_err(map_err("commit person details migration"))
+}
+
+fn read_person_details(conn: &Connection, person_id: i64) -> Result<PersonDetails, String> {
+    let details = conn
+        .query_row(
+            "SELECT birth_date, death_date, profile_image FROM people WHERE id = ?1",
+            params![person_id],
+            |row| {
+                Ok(PersonDetails {
+                    birth_date: row.get(0)?,
+                    death_date: row.get(1)?,
+                    profile_image: row.get(2)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(map_err("read person details"))?;
+    Ok(details.unwrap_or_default())
+}
+
+fn write_person_details(
+    conn: &Connection,
+    person_id: i64,
+    details: &PersonDetails,
+) -> Result<usize, String> {
+    details.validate().map_err(|error| error.to_string())?;
+    conn.execute(
+        "UPDATE people SET birth_date = ?1, death_date = ?2, profile_image = ?3 WHERE id = ?4",
+        params![
+            details.birth_date.as_deref(),
+            details.death_date.as_deref(),
+            details.profile_image.as_deref(),
+            person_id
+        ],
+    )
+    .map_err(map_err("write person details"))
+}
+
 fn map_err(context: &str) -> impl FnOnce(rusqlite::Error) -> String + '_ {
     move |e| format!("{context}: {e}")
 }
@@ -149,6 +225,8 @@ impl FaceIndex {
             std::fs::create_dir_all(parent).map_err(|e| format!("create face index dir: {e}"))?;
         }
         let conn = Connection::open(path).map_err(map_err("open face index"))?;
+        conn.busy_timeout(Duration::from_secs(10))
+            .map_err(map_err("set face index busy timeout"))?;
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
              PRAGMA synchronous = NORMAL;
@@ -183,6 +261,7 @@ impl FaceIndex {
              CREATE INDEX IF NOT EXISTS idx_faces_person ON faces(person_id);",
         )
         .map_err(map_err("initialise face index"))?;
+        ensure_person_details_columns(&conn)?;
         Ok(Self { conn })
     }
 
@@ -421,6 +500,40 @@ impl FaceIndex {
         Ok(())
     }
 
+    pub fn person_details(&self, person_id: i64) -> Result<PersonDetails, String> {
+        read_person_details(&self.conn, person_id)
+    }
+
+    pub fn set_person_details(
+        &mut self,
+        person_id: i64,
+        details: PersonDetails,
+    ) -> Result<(), String> {
+        if write_person_details(&self.conn, person_id, &details)? == 0 {
+            return Err("That person is no longer in the index.".into());
+        }
+        Ok(())
+    }
+
+    pub fn remove_person_details(&mut self, person_id: i64) -> Result<(), String> {
+        if write_person_details(&self.conn, person_id, &PersonDetails::default())? == 0 {
+            return Err("That person is no longer in the index.".into());
+        }
+        Ok(())
+    }
+
+    pub fn face_person(&self, face_id: i64) -> Result<Option<i64>, String> {
+        self.conn
+            .query_row(
+                "SELECT person_id FROM faces WHERE id = ?1",
+                params![face_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(map_err("read face person"))?
+            .ok_or_else(|| "That face is no longer in the index.".to_string())
+    }
+
     /// Merge `from` into `to`, moving all faces and removing `from`.
     pub fn merge_people(&mut self, from: i64, to: i64) -> Result<(), String> {
         if from == to {
@@ -430,6 +543,7 @@ impl FaceIndex {
             .conn
             .transaction()
             .map_err(map_err("begin merge transaction"))?;
+        let merged_details = read_person_details(&tx, to)?.merged(&read_person_details(&tx, from)?);
         tx.execute(
             "UPDATE faces SET person_id = ?1 WHERE person_id = ?2",
             params![to, from],
@@ -438,6 +552,7 @@ impl FaceIndex {
         tx.execute("DELETE FROM people WHERE id = ?1", params![from])
             .map_err(map_err("delete merged person"))?;
         recompute_person(&tx, to)?;
+        write_person_details(&tx, to, &merged_details)?;
         tx.commit().map_err(map_err("commit merge"))?;
         Ok(())
     }
@@ -467,17 +582,35 @@ impl FaceIndex {
         &self,
         folder_paths: Option<&HashSet<String>>,
     ) -> Result<Vec<PersonSummary>, String> {
-        let mut names: HashMap<i64, Option<String>> = HashMap::new();
+        let mut names: HashMap<i64, (Option<String>, PersonDetails)> = HashMap::new();
         {
             let mut stmt = self
                 .conn
-                .prepare("SELECT id, name FROM people")
+                .prepare("SELECT id, name, birth_date, death_date, profile_image FROM people")
                 .map_err(map_err("prepare person names"))?;
             let rows = stmt
-                .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get(1)?)))
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, Option<String>>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<String>>(3)?,
+                        row.get::<_, Option<Vec<u8>>>(4)?,
+                    ))
+                })
                 .map_err(map_err("query person names"))?;
-            for row in rows.filter_map(Result::ok) {
-                names.insert(row.0, row.1);
+            for (id, name, birth_date, death_date, profile_image) in rows.filter_map(Result::ok) {
+                names.insert(
+                    id,
+                    (
+                        name,
+                        PersonDetails {
+                            birth_date,
+                            death_date,
+                            profile_image,
+                        },
+                    ),
+                );
             }
         }
 
@@ -535,9 +668,10 @@ impl FaceIndex {
         let mut out: Vec<PersonSummary> = acc
             .into_iter()
             .filter_map(|(id, acc)| {
-                names.get(&id).map(|name| PersonSummary {
+                names.get(&id).map(|(name, details)| PersonSummary {
                     id,
                     name: name.clone(),
+                    details: details.clone(),
                     face_count: acc.face_count,
                     photo_count: acc.photos.len(),
                     cover: acc.cover,
@@ -863,6 +997,44 @@ impl FaceIndex {
         Ok(())
     }
 
+    /// Removes one selected face capture from one image. The scan marker is
+    /// retained so an unchanged false positive is not immediately recreated.
+    /// Returns the person's remaining face count, or zero for an unassigned face.
+    pub fn remove_face(&mut self, path_key: &str, face_id: i64) -> Result<usize, String> {
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(map_err("begin remove selected face"))?;
+        let old_person: Option<i64> = tx
+            .query_row(
+                "SELECT person_id FROM faces WHERE id = ?1 AND path = ?2",
+                params![face_id, path_key],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(map_err("read selected face"))?
+            .ok_or_else(|| "That face is no longer in the index.".to_string())?;
+        tx.execute("DELETE FROM faces WHERE id = ?1", params![face_id])
+            .map_err(map_err("delete selected face"))?;
+        if let Some(person_id) = old_person {
+            recompute_person(&tx, person_id)?;
+            let remaining = tx
+                .query_row(
+                    "SELECT face_count FROM people WHERE id = ?1",
+                    params![person_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .optional()
+                .map_err(map_err("read remaining selected-face count"))?
+                .unwrap_or(0);
+            tx.commit().map_err(map_err("commit remove selected face"))?;
+            Ok(remaining.max(0) as usize)
+        } else {
+            tx.commit().map_err(map_err("commit remove selected face"))?;
+            Ok(0)
+        }
+    }
+
     /// Removes the representative/cover face shown for a person (highest
     /// scoring face, matching the summary cover query). The person is deleted
     /// if no faces remain. Returns the person's remaining face count.
@@ -1168,6 +1340,250 @@ mod tests {
         assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
         assert!(index.is_file_current("/photos/a.jpg", 2, 10).unwrap());
         assert!(!index.is_file_current("/photos/a.jpg", 1, 10).unwrap());
+    }
+
+    #[test]
+    fn person_details_migrate_an_older_people_table() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("faces.sqlite");
+        let conn = Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE people (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                centroid BLOB NOT NULL,
+                face_count INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+            );
+            INSERT INTO people(id, name, centroid, face_count, created_at)
+            VALUES (1, 'Ada', zeroblob(512), 1, 0);",
+        )
+        .unwrap();
+        drop(conn);
+
+        let mut index = FaceIndex::open(&path).unwrap();
+        assert_eq!(index.person_details(1).unwrap(), PersonDetails::default());
+        let details = PersonDetails {
+            birth_date: Some("1990-01-02".into()),
+            death_date: None,
+            profile_image: Some(vec![0xff, 0xd8, 0xff, 0xd9]),
+        };
+        index.set_person_details(1, details.clone()).unwrap();
+        assert_eq!(index.person_details(1).unwrap(), details);
+        index.remove_person_details(1).unwrap();
+        assert_eq!(index.person_details(1).unwrap(), PersonDetails::default());
+    }
+
+    #[test]
+    fn person_details_migration_allows_concurrent_opens() {
+        use std::sync::{Arc, Barrier};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("faces.sqlite");
+        let conn = Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "PRAGMA journal_mode = WAL;
+             CREATE TABLE face_images (
+                 path TEXT PRIMARY KEY,
+                 mtime INTEGER NOT NULL,
+                 size INTEGER NOT NULL,
+                 model TEXT NOT NULL,
+                 scanned_at INTEGER NOT NULL
+             );
+             CREATE TABLE people (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 name TEXT,
+                 centroid BLOB NOT NULL,
+                 face_count INTEGER NOT NULL DEFAULT 0,
+                 created_at INTEGER NOT NULL
+             );
+             CREATE TABLE faces (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 path TEXT NOT NULL,
+                 face_index INTEGER NOT NULL,
+                 x REAL NOT NULL,
+                 y REAL NOT NULL,
+                 w REAL NOT NULL,
+                 h REAL NOT NULL,
+                 score REAL NOT NULL,
+                 embedding BLOB NOT NULL,
+                 person_id INTEGER,
+                 UNIQUE(path, face_index)
+             );
+             CREATE INDEX idx_faces_path ON faces(path);
+             CREATE INDEX idx_faces_person ON faces(person_id);",
+        )
+        .unwrap();
+        drop(conn);
+
+        let barrier = Arc::new(Barrier::new(8));
+        let workers: Vec<_> = (0..8)
+            .map(|_| {
+                let path = path.clone();
+                let barrier = barrier.clone();
+                std::thread::spawn(move || {
+                    barrier.wait();
+                    FaceIndex::open(&path).and_then(|index| index.person_details(1))
+                })
+            })
+            .collect();
+        for worker in workers {
+            assert_eq!(
+                worker.join().unwrap().unwrap(),
+                PersonDetails::default()
+            );
+        }
+    }
+
+    #[test]
+    fn person_details_merge_uses_target_then_source_fallbacks() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        index
+            .store_file_faces(
+                "/photos/b.jpg",
+                1,
+                10,
+                &[face([0.0, 1.0, 0.0, 0.0], 20.0)],
+            )
+            .unwrap();
+        let people = index.people().unwrap();
+        let from = people[0].id;
+        let to = people[1].id;
+        index
+            .set_person_details(
+                from,
+                PersonDetails {
+                    birth_date: Some("1990-01-02".into()),
+                    death_date: None,
+                    profile_image: Some(vec![0xff, 0xd8, 0xff, 0xd9]),
+                },
+            )
+            .unwrap();
+        index
+            .set_person_details(
+                to,
+                PersonDetails {
+                    birth_date: None,
+                    death_date: Some("2020-03-04".into()),
+                    profile_image: None,
+                },
+            )
+            .unwrap();
+
+        index.merge_people(from, to).unwrap();
+        let merged = index.person_details(to).unwrap();
+        assert_eq!(merged.birth_date.as_deref(), Some("1990-01-02"));
+        assert_eq!(merged.death_date.as_deref(), Some("2020-03-04"));
+        assert_eq!(merged.profile_image, Some(vec![0xff, 0xd8, 0xff, 0xd9]));
+        assert_eq!(index.person_details(from).unwrap(), PersonDetails::default());
+
+        assert!(
+            index
+                .set_person_details(
+                    to,
+                    PersonDetails {
+                        birth_date: Some("2000-01-01".into()),
+                        death_date: Some("1999-01-01".into()),
+                        profile_image: None,
+                    },
+                )
+                .is_err()
+        );
+        index.remove_person_details(to).unwrap();
+        assert_eq!(index.person_details(to).unwrap(), PersonDetails::default());
+    }
+
+    #[test]
+    fn removing_selected_face_only_deletes_that_capture() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0), face([0.99, 0.1, 0.0, 0.0], 5.0)],
+            )
+            .unwrap();
+        index
+            .store_file_faces(
+                "/photos/b.jpg",
+                1,
+                10,
+                &[face([0.0, 1.0, 0.0, 0.0], 20.0)],
+            )
+            .unwrap();
+        let faces = index.faces_for_path("/photos/a.jpg").unwrap();
+        let first_id = faces[0].id;
+        let second_id = faces[1].id;
+        let person = index.people().unwrap()[0].id;
+
+        assert_eq!(index.remove_face("/photos/a.jpg", first_id).unwrap(), 1);
+        let remaining = index.faces_for_path("/photos/a.jpg").unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id, second_id);
+        assert_eq!(index.faces_for_path("/photos/b.jpg").unwrap().len(), 1);
+        assert!(index.is_file_current("/photos/a.jpg", 1, 10).unwrap());
+
+        assert_eq!(index.remove_face("/photos/a.jpg", second_id).unwrap(), 0);
+        assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
+        assert!(
+            index
+                .people()
+                .unwrap()
+                .iter()
+                .all(|candidate| candidate.id != person)
+        );
+        assert!(index.is_file_current("/photos/a.jpg", 1, 10).unwrap());
+    }
+
+    #[test]
+    fn selected_face_removal_preserves_details_until_the_persons_last_capture() {
+        let (mut index, _dir) = test_index();
+        index
+            .store_file_faces(
+                "/photos/a.jpg",
+                1,
+                10,
+                &[face([1.0, 0.0, 0.0, 0.0], 0.0)],
+            )
+            .unwrap();
+        index
+            .store_file_faces(
+                "/photos/b.jpg",
+                1,
+                10,
+                &[face([0.99, 0.1, 0.0, 0.0], 20.0)],
+            )
+            .unwrap();
+        assert_eq!(index.people().unwrap().len(), 1);
+        let person = index.people().unwrap()[0].id;
+        let details = PersonDetails {
+            birth_date: Some("1990-01-02".into()),
+            death_date: None,
+            profile_image: None,
+        };
+        index.set_person_details(person, details.clone()).unwrap();
+
+        let first = index.faces_for_path("/photos/a.jpg").unwrap()[0].id;
+        assert_eq!(index.remove_face("/photos/a.jpg", first).unwrap(), 1);
+        assert!(index.faces_for_path("/photos/a.jpg").unwrap().is_empty());
+        assert_eq!(index.person_details(person).unwrap(), details);
+
+        let last = index.faces_for_path("/photos/b.jpg").unwrap()[0].id;
+        assert_eq!(index.remove_face("/photos/b.jpg", last).unwrap(), 0);
+        assert!(index.people().unwrap().is_empty());
+        assert_eq!(
+            index.person_details(person).unwrap(),
+            PersonDetails::default()
+        );
     }
 
     #[test]

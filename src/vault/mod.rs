@@ -25,7 +25,7 @@ use crypto::{
 pub(crate) use format::ItemId;
 use format::{
     blank_header, decode_kdf_params, encode_kdf_params, read_flags, Commit, ConceptRecord,
-    EmbedEntryRecord, EntryRecord, LibraryId, RecordKind, StarRecord, ThumbEntryRecord,
+    EmbedEntryRecord, EntryRecord, LibraryId, PersonDetails, PersonDetailsRecord, RecordKind, StarRecord, ThumbEntryRecord,
     COMMIT_BLOCK_AT, COMMIT_BLOCK_LEN, FLAG_PAD_BLOBS, FORMAT_VERSION, HEADER_AAD_LEN, HEADER_LEN,
     KDF_AT, LIBRARY_ID_AT, LIBRARY_ID_LEN, MAGIC, MIN_READABLE_VERSION, REVISION_LEN, SALT_AT,
     VERSION_AT, WRAPPED_KEY_AT, WRAPPED_KEY_LEN, WRAP_NONCE_AT,
@@ -500,6 +500,40 @@ impl Library {
             .collect()
     }
 
+    pub(crate) fn set_person_details(
+        &mut self,
+        person_id: u64,
+        details: PersonDetails,
+    ) -> Result<(), LibraryError> {
+        let record = PersonDetailsRecord {
+            person_id,
+            details: Some(details),
+        };
+        self.append(&[PendingRecord {
+            kind: RecordKind::PersonDetails,
+            plaintext: record.encode()?,
+        }])?;
+        self.catalogue.set_person_details(person_id, record.details);
+        Ok(())
+    }
+
+    pub(crate) fn remove_person_details(&mut self, person_id: u64) -> Result<(), LibraryError> {
+        let record = PersonDetailsRecord {
+            person_id,
+            details: None,
+        };
+        self.append(&[PendingRecord {
+            kind: RecordKind::PersonDetails,
+            plaintext: record.encode()?,
+        }])?;
+        self.catalogue.set_person_details(person_id, None);
+        Ok(())
+    }
+
+    pub(crate) fn person_details(&self) -> &std::collections::HashMap<u64, PersonDetails> {
+        self.catalogue.person_details()
+    }
+
     #[cfg(test)]
     pub(crate) fn set_embedding(
         &mut self,
@@ -676,7 +710,12 @@ impl Library {
     }
 
     pub(crate) fn reclaimable_bytes(&self) -> u64 {
-        compact::reclaimable(self.file_len(), self.catalogue.entries(), self.pad_blobs)
+        compact::reclaimable(
+            self.file_len(),
+            self.catalogue.entries(),
+            self.catalogue.person_details(),
+            self.pad_blobs,
+        )
     }
 
     pub(crate) fn change_password(&mut self, password: &str) -> Result<(), LibraryError> {
@@ -726,14 +765,21 @@ impl Library {
         read_exact_at(&self.file, &mut header, 0)?;
         // A worker can release the append lock before the foreground receives
         // its catalogue changes. Never rewrite from that older snapshot.
-        if read_commit(&header, &self.library_id, &self.keys)? != append.commit
-            || replay(&self.file, &self.library_id, &self.keys, &append.commit)?.entries()
-                != self.catalogue.entries()
-        {
-            return Err(std::io::Error::new(
+        let pending = || -> LibraryError {
+            std::io::Error::new(
                 std::io::ErrorKind::WouldBlock,
                 "Vault changes are pending. Finish background work or reopen before compacting.",
-            ).into());
+            )
+            .into()
+        };
+        if read_commit(&header, &self.library_id, &self.keys)? != append.commit {
+            return Err(pending());
+        }
+        let replayed = replay(&self.file, &self.library_id, &self.keys, &append.commit)?;
+        if replayed.entries() != self.catalogue.entries()
+            || replayed.person_details() != self.catalogue.person_details()
+        {
+            return Err(pending());
         }
         header[COMMIT_BLOCK_AT..].fill(0);
         header[format::FLAGS_AT..format::FLAGS_AT + 4]
@@ -747,6 +793,7 @@ impl Library {
                 library_id: &self.library_id,
                 keys: &self.keys,
                 entries: self.catalogue.entries(),
+                person_details: self.catalogue.person_details(),
                 padded: self.pad_blobs,
                 progress,
             },
@@ -1529,6 +1576,7 @@ mod tests {
                 library_id: &library.library_id,
                 keys: &library.keys,
                 entries: &broken,
+                person_details: &std::collections::HashMap::new(),
                 padded: false,
                 progress: &std::sync::atomic::AtomicUsize::new(0),
             },
@@ -1558,6 +1606,34 @@ mod tests {
         assert_eq!(
             Library::unlock(temp.path(), "correct horse").unwrap().len(),
             1
+        );
+    }
+
+    #[test]
+    fn compaction_refuses_stale_person_details() {
+        let temp = TempLibrary::new();
+        let mut library = create(&temp);
+        library
+            .set_person_details(
+                42,
+                PersonDetails {
+                    birth_date: Some("1990-01-02".into()),
+                    death_date: None,
+                    profile_image: None,
+                },
+            )
+            .unwrap();
+        // Simulate a worker that appended details and released the write lock
+        // before the foreground applied the same catalogue update.
+        library.catalogue.set_person_details(42, None);
+
+        let error = match library.compact() {
+            Err(error) => error,
+            Ok(_) => panic!("compaction accepted stale person details"),
+        };
+        assert!(
+            matches!(&error, LibraryError::Io(error) if error.kind() == std::io::ErrorKind::WouldBlock),
+            "{error:?}"
         );
     }
 

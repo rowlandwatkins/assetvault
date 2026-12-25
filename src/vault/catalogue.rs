@@ -1,4 +1,5 @@
-use crate::vault::format::{EntryRecord, ItemId, HASH_LEN, REVISION_LEN};
+use crate::vault::format::{EntryRecord, ItemId, PersonDetails, HASH_LEN, REVISION_LEN};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Entry {
@@ -29,6 +30,7 @@ pub(crate) struct Embedding {
 #[derive(Debug, Default)]
 pub(crate) struct Catalogue {
     entries: Vec<Entry>,
+    person_details: HashMap<u64, PersonDetails>,
 }
 
 impl Catalogue {
@@ -105,6 +107,18 @@ impl Catalogue {
 
     pub(crate) fn entries(&self) -> &[Entry] {
         &self.entries
+    }
+
+    pub(crate) fn set_person_details(&mut self, person_id: u64, details: Option<PersonDetails>) {
+        if let Some(details) = details {
+            self.person_details.insert(person_id, details);
+        } else {
+            self.person_details.remove(&person_id);
+        }
+    }
+
+    pub(crate) fn person_details(&self) -> &HashMap<u64, PersonDetails> {
+        &self.person_details
     }
 
     pub(crate) fn find(&self, id: &ItemId) -> Option<&Entry> {

@@ -17,6 +17,7 @@ mod media;
 mod mcp;
 mod overview;
 mod people;
+mod person_details;
 mod panels;
 mod settings;
 mod shell;

@@ -39,6 +39,7 @@ impl VaultFaceIndex {
             faces: self.faces.clone(),
             people: self.people.clone(),
             scanned: HashSet::new(),
+            details: self.details.clone(),
         };
         let affected = edit(&mut draft)?;
         if affected.is_empty() {
@@ -51,6 +52,7 @@ impl VaultFaceIndex {
         persist(library, reader, writes)?;
         self.faces = draft.faces;
         self.people = draft.people;
+        self.details = draft.details;
         Ok(())
     }
 }

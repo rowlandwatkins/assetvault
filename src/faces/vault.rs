@@ -16,7 +16,7 @@ use image::RgbImage;
 use crate::faces::index::NamedFace;
 use crate::faces::{Face, FaceAssignment, FaceEngine, encode_jpeg, face_crop_rgb, sface};
 use crate::vault::catalogue::{Embedding, Entry};
-use crate::vault::format::REVISION_LEN;
+use crate::vault::format::{PersonDetails, REVISION_LEN};
 use crate::vault::{EmbeddingWrite, ItemId, Library, LibraryReader};
 
 pub const VAULT_FACE_MODEL_ID: u16 = 0xFA01;
@@ -51,6 +51,7 @@ pub struct VaultPerson {
 pub struct VaultPersonSummary {
     pub id: u64,
     pub name: Option<String>,
+    pub details: PersonDetails,
     pub face_count: usize,
     pub photo_count: usize,
     pub cover_jpeg: Option<Vec<u8>>,
@@ -65,6 +66,8 @@ pub struct VaultFaceIndex {
     /// Items whose face bundle matches the current model revision (including
     /// items scanned with zero faces).
     pub scanned: HashSet<ItemId>,
+    /// Optional biographical details and profile images keyed by person id.
+    details: HashMap<u64, PersonDetails>,
 }
 
 #[derive(Debug, Clone)]
@@ -241,7 +244,7 @@ impl VaultFaceIndex {
             .iter()
             .filter_map(|entry| entry.embed.map(|embed| (entry.id, embed)))
             .collect();
-        Self::load_entries(reader, &entries)
+        Self::load_entries_with_details(reader, &entries, library.person_details().clone())
     }
 
     /// Load from lightweight catalogue metadata so decryption can run on a
@@ -250,7 +253,18 @@ impl VaultFaceIndex {
         reader: &LibraryReader,
         entries: &[(ItemId, Embedding)],
     ) -> Result<Self, String> {
-        let mut index = Self::default();
+        Self::load_entries_with_details(reader, entries, HashMap::new())
+    }
+
+    pub(crate) fn load_entries_with_details(
+        reader: &LibraryReader,
+        entries: &[(ItemId, Embedding)],
+        details: HashMap<u64, PersonDetails>,
+    ) -> Result<Self, String> {
+        let mut index = Self {
+            details,
+            ..Self::default()
+        };
         for (id, embed) in entries {
             if !embed_is_current(embed) {
                 continue;
@@ -266,6 +280,32 @@ impl VaultFaceIndex {
         }
         index.rebuild_people();
         Ok(index)
+    }
+
+    pub fn face_person(&self, item_id: ItemId, face_index: usize) -> Result<u64, String> {
+        self.faces
+            .get(&item_id)
+            .and_then(|records| records.get(face_index))
+            .map(|record| record.person_id)
+            .ok_or_else(|| "That face is no longer in the vault index.".to_string())
+    }
+
+    pub fn person_details(&self, person_id: u64) -> PersonDetails {
+        self.details.get(&person_id).cloned().unwrap_or_default()
+    }
+
+    pub fn set_person_details(
+        &mut self,
+        person_id: u64,
+        details: PersonDetails,
+    ) -> Result<(), String> {
+        details.validate().map_err(|error| error.to_string())?;
+        self.details.insert(person_id, details);
+        Ok(())
+    }
+
+    pub fn remove_person_details(&mut self, person_id: u64) {
+        self.details.remove(&person_id);
     }
 
     fn rebuild_people(&mut self) {
@@ -316,6 +356,8 @@ impl VaultFaceIndex {
             );
         }
         self.people = people;
+        self.details
+            .retain(|person_id, _| self.people.contains_key(person_id));
     }
 
     pub fn summaries(&self) -> Vec<VaultPersonSummary> {
@@ -348,6 +390,7 @@ impl VaultFaceIndex {
                 name: person.name.clone(),
                 face_count: person.face_count,
                 photo_count: photos.get(&person.id).map_or(0, |m| m.len()),
+                details: self.details.get(&person.id).cloned().unwrap_or_default(),
                 cover_jpeg: covers.get(&person.id).map(|(_, bytes)| bytes.clone()),
             })
             .collect();
@@ -546,6 +589,7 @@ impl VaultFaceIndex {
             .get(&into)
             .and_then(|p| p.name.clone())
             .or_else(|| self.people.get(&from).and_then(|p| p.name.clone()));
+        let merged_details = self.person_details(into).merged(&self.person_details(from));
         self.people.remove(&from);
         let mut affected = Vec::new();
         for (item_id, records) in self.faces.iter_mut() {
@@ -567,6 +611,8 @@ impl VaultFaceIndex {
             return affected;
         }
         self.rebuild_people();
+        self.details.insert(into, merged_details);
+        self.details.remove(&from);
         if let Some(person) = self.people.get_mut(&into) {
             person.name = into_label;
         }
@@ -783,6 +829,23 @@ impl VaultFaceIndex {
         let records = Arc::make_mut(records);
         records[face_index].person_id = target_id;
         records[face_index].label = label;
+        self.rebuild_people();
+        Ok(vec![item_id])
+    }
+
+    /// Removes one selected face record from an item while retaining its
+    /// scanned marker, returning the affected item id for encrypted persistence.
+    pub fn remove_face(&mut self, item_id: ItemId, face_index: usize) -> Result<Vec<ItemId>, String> {
+        let Some(records) = self.faces.get_mut(&item_id) else {
+            return Err("That vault item has no face index.".into());
+        };
+        if face_index >= records.len() {
+            return Err("That face is no longer in the vault index.".into());
+        }
+        Arc::make_mut(records).remove(face_index);
+        if records.is_empty() {
+            self.faces.remove(&item_id);
+        }
         self.rebuild_people();
         Ok(vec![item_id])
     }
@@ -1098,6 +1161,169 @@ mod tests {
         assert_eq!(index.people.len(), 1);
         assert_eq!(index.people.get(&person_a).unwrap().face_count, 3);
         assert_eq!(index.faces.get(&item_a).unwrap()[0].person_id, person_a);
+    }
+
+    #[test]
+    fn vault_remove_selected_face_preserves_other_records_and_scan_marker() {
+        let mut index = VaultFaceIndex::default();
+        let item_a = [1u8; 16];
+        let item_b = [2u8; 16];
+        let records = index.apply_scanned_item(
+            item_a,
+            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)],
+        );
+        let person = records[0].person_id;
+        index.apply_scanned_item(item_b, &[scanned(0, 0.0, -1.0)]);
+
+        assert_eq!(index.remove_face(item_a, 0).unwrap(), vec![item_a]);
+        assert_eq!(index.records_for_item(&item_a).len(), 1);
+        assert_eq!(index.records_for_item(&item_b).len(), 1);
+        assert!(index.scanned.contains(&item_a));
+
+        assert_eq!(index.remove_face(item_a, 0).unwrap(), vec![item_a]);
+        assert!(index.records_for_item(&item_a).is_empty());
+        assert!(index.scanned.contains(&item_a));
+        assert!(!index.people.contains_key(&person));
+        assert_eq!(index.records_for_item(&item_b).len(), 1);
+    }
+
+    #[test]
+    fn vault_face_removal_preserves_details_until_the_persons_last_capture() {
+        let mut index = VaultFaceIndex::default();
+        let item_a = [1u8; 16];
+        let item_b = [2u8; 16];
+        let first = index.apply_scanned_item(item_a, &[scanned(0, 0.0, 1.0)]);
+        let person = first[0].person_id;
+        let second = index.apply_scanned_item(item_b, &[scanned(0, 20.0, 1.0)]);
+        assert_eq!(second[0].person_id, person);
+        let details = PersonDetails {
+            birth_date: Some("1990-01-02".into()),
+            death_date: None,
+            profile_image: None,
+        };
+        index.set_person_details(person, details.clone()).unwrap();
+
+        index.remove_face(item_a, 0).unwrap();
+        assert!(index.records_for_item(&item_a).is_empty());
+        assert!(index.people.contains_key(&person));
+        assert_eq!(index.person_details(person), details);
+
+        index.remove_face(item_b, 0).unwrap();
+        assert!(!index.people.contains_key(&person));
+        assert_eq!(index.person_details(person), PersonDetails::default());
+    }
+
+    #[test]
+    fn vault_remove_selected_face_persists_without_changing_photo_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("remove-face.pvlib");
+        let mut library = Library::create_with(
+            &path,
+            "test",
+            crate::vault::crypto::KdfParams {
+                m_cost: 8,
+                t_cost: 1,
+                ..Default::default()
+            },
+            false,
+        )
+        .unwrap();
+        let bytes = include_bytes!("../../assets/guide/provenance/examples/06-camera-exif.jpg");
+        let item_a = library.add("a.jpg", 0, bytes).unwrap();
+        let mut other_bytes = bytes.to_vec();
+        other_bytes.push(b'\n');
+        let item_b = library.add("b.jpg", 0, &other_bytes).unwrap();
+        let reader = library.reader().unwrap();
+        let original_a = reader.bytes(&item_a).unwrap();
+        let original_b = reader.bytes(&item_b).unwrap();
+        persist_item(
+            &mut library,
+            &reader,
+            item_a,
+            &[record(7, 1.0), record(7, 20.0)],
+        )
+        .unwrap();
+        persist_item(&mut library, &reader, item_b, &[record(8, 1.0)]).unwrap();
+        let mut index = VaultFaceIndex::load(&library, &reader).unwrap();
+
+        index
+            .commit_edit(&mut library, &reader, |draft| draft.remove_face(item_a, 0))
+            .unwrap();
+        assert_eq!(reader.bytes(&item_a).unwrap(), original_a);
+        assert_eq!(reader.bytes(&item_b).unwrap(), original_b);
+        let reloaded = VaultFaceIndex::load(&library, &reader).unwrap();
+        assert_eq!(reloaded.records_for_item(&item_a).len(), 1);
+        assert_eq!(reloaded.records_for_item(&item_b).len(), 1);
+        assert!(reloaded.scanned.contains(&item_a));
+
+        index
+            .commit_edit(&mut library, &reader, |draft| draft.remove_face(item_a, 0))
+            .unwrap();
+        assert_eq!(reader.bytes(&item_a).unwrap(), original_a);
+        drop(reader);
+        drop(library);
+
+        let reopened = Library::unlock(&path, "test").unwrap();
+        let reader = reopened.reader().unwrap();
+        assert_eq!(reader.bytes(&item_a).unwrap(), original_a);
+        assert_eq!(reader.bytes(&item_b).unwrap(), original_b);
+        let reloaded = VaultFaceIndex::load(&reopened, &reader).unwrap();
+        assert!(reloaded.records_for_item(&item_a).is_empty());
+        assert!(reloaded.scanned.contains(&item_a));
+        assert_eq!(reloaded.records_for_item(&item_b).len(), 1);
+        assert!(!reloaded.people.contains_key(&7));
+    }
+
+    #[test]
+    fn person_details_persist_reopen_and_compact() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("person-details.pvlib");
+        let mut library = Library::create_with(
+            &path,
+            "test",
+            crate::vault::crypto::KdfParams {
+                m_cost: 8,
+                t_cost: 1,
+                ..Default::default()
+            },
+            false,
+        )
+        .unwrap();
+        let bytes = include_bytes!("../../assets/guide/provenance/examples/06-camera-exif.jpg");
+        let item = library.add("person.jpg", 0, bytes).unwrap();
+        let reader = library.reader().unwrap();
+        let original = reader.bytes(&item).unwrap();
+        persist_item(&mut library, &reader, item, &[record(42, 1.0)]).unwrap();
+        let details = PersonDetails {
+            birth_date: Some("1990-01-02".into()),
+            death_date: Some("2020-03-04".into()),
+            profile_image: Some(vec![0xff, 0xd8, 0xff, 0xd9]),
+        };
+        library.set_person_details(42, details.clone()).unwrap();
+
+        let index = VaultFaceIndex::load(&library, &reader).unwrap();
+        assert_eq!(index.person_details(42), details);
+        library.compact().unwrap();
+        drop(reader);
+        drop(library);
+
+        let reopened = Library::unlock(&path, "test").unwrap();
+        let reader = reopened.reader().unwrap();
+        assert_eq!(reader.bytes(&item).unwrap(), original);
+        let index = VaultFaceIndex::load(&reopened, &reader).unwrap();
+        assert_eq!(index.person_details(42), details);
+
+        let mut reopened = reopened;
+        reopened.remove_person_details(42).unwrap();
+        reopened.compact().unwrap();
+        drop(reader);
+        drop(reopened);
+
+        let reopened = Library::unlock(&path, "test").unwrap();
+        let reader = reopened.reader().unwrap();
+        let index = VaultFaceIndex::load(&reopened, &reader).unwrap();
+        assert_eq!(index.person_details(42), PersonDetails::default());
+        assert_eq!(reader.bytes(&item).unwrap(), original);
     }
 
     #[test]

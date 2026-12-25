@@ -2,7 +2,7 @@ use crate::vault::catalogue::{Catalogue, Embedding};
 use crate::vault::crypto::{open, Keys, TAG_LEN};
 use crate::vault::format::{
     advance_tail, decode_remove, parse_record_header, record_aad, Commit, ConceptRecord,
-    EmbedEntryRecord, EntryRecord, ItemId, LibraryId, RecordKind, StarRecord, ThumbEntryRecord,
+    EmbedEntryRecord, EntryRecord, ItemId, LibraryId, PersonDetailsRecord, RecordKind, StarRecord, ThumbEntryRecord,
     HASH_LEN, HEADER_LEN, RECORD_HEADER_LEN,
 };
 use crate::vault::LibraryError;
@@ -113,6 +113,10 @@ fn apply(
                     schema: embed.schema,
                 },
             );
+        }
+        RecordKind::PersonDetails => {
+            let record = PersonDetailsRecord::decode(plaintext)?;
+            catalogue.set_person_details(record.person_id, record.details);
         }
         RecordKind::Blob | RecordKind::Thumb | RecordKind::Embed => {}
     }
