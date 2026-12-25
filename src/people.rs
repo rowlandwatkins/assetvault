@@ -265,6 +265,29 @@ impl PhotosApp {
             .cloned()
     }
 
+    pub(super) fn people_text_entry_active(&self) -> bool {
+        self.people.rename_target.is_some()
+            || self.people.inline_rename.is_some()
+            || self.gallery.reassign.is_some()
+    }
+
+    pub(super) fn people_source_loaded(&self) -> bool {
+        if self.scanning || self.people.error.is_some() {
+            return false;
+        }
+        if let Some(index) = self.current_vault {
+            let Some(path) = self.vaults.get(index).map(|slot| slot.path.clone()) else {
+                return false;
+            };
+            self.people.loaded_vault.as_ref() == Some(&path)
+        } else {
+            let Some(folder) = self.current_folder_key() else {
+                return false;
+            };
+            self.people.loaded_folder.as_ref() == Some(&folder)
+        }
+    }
+
     fn current_folder_path_keys(&self) -> HashSet<String> {
         self.all_files.iter().map(|f| path_key(&f.path)).collect()
     }
@@ -419,6 +442,7 @@ impl PhotosApp {
         if self.current_vault.is_some() {
             if !self.load_current_vault_faces() {
                 self.people.summaries.clear();
+                self.rebuild_source_tree(cx);
                 cx.notify();
                 return;
             }
@@ -462,6 +486,7 @@ impl PhotosApp {
                 .covers
                 .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
             self.people.error = None;
+            self.rebuild_source_tree(cx);
             cx.notify();
             return;
         }
@@ -494,6 +519,7 @@ impl PhotosApp {
             .covers
             .retain(|key, _| self.people.summaries.iter().any(|s| &s.key == key));
         self.ensure_people_covers(cx);
+        self.rebuild_source_tree(cx);
         cx.notify();
     }
 
@@ -534,6 +560,16 @@ impl PhotosApp {
                 .ok();
             })
             .detach();
+        }
+    }
+
+    /// Add people through the existing local face-detection workflow. With no
+    /// source selected, first ask the user to open a folder or vault.
+    pub(super) fn add_person(&mut self, cx: &mut Context<Self>) {
+        if self.current_vault.is_none() && self.current_folder_key().is_none() {
+            self.open(cx);
+        } else {
+            self.start_people_scan(cx);
         }
     }
 
@@ -1397,31 +1433,32 @@ impl PhotosApp {
                         .text_color(cx.theme().muted_foreground),
                 )
                 .child(
-                    div()
-                        .text_lg()
-                        .font_weight(gpui_kit::FontWeight::MEDIUM)
-                        .child(if scanning {
-                            "Looking for faces…"
-                        } else {
-                            "No people indexed here yet"
-                        }),
+                    Label::new(if scanning {
+                        "Looking for faces…".to_string()
+                    } else {
+                        "No People Yet".to_string()
+                    })
+                    .text_lg()
+                    .font_weight(gpui_kit::FontWeight::MEDIUM)
+                    .text_color(cx.theme().foreground),
                 )
                 .child(
-                    div()
-                        .max_w(px(560.))
-                        .text_sm()
-                        .text_color(cx.theme().secondary_foreground)
-                        .child(if in_vault {
-                            "Scan this unlocked vault to detect faces and group them into people. Face boxes, embeddings, cover crops and names are stored encrypted inside the vault and loaded only in memory while unlocked; nothing is written to the plaintext face index."
-                        } else {
-                            "Scan this folder to detect faces, group them into people and give them names. Everything runs locally on this computer; nothing is uploaded."
-                        }),
+                    Label::new(if scanning {
+                        "Detecting faces and grouping them into people on this computer.".to_string()
+                    } else {
+                        "Add your first person to get started".to_string()
+                    })
+                    .max_w(px(560.))
+                    .text_sm()
+                    .text_center()
+                    .text_color(cx.theme().secondary_foreground),
                 )
                 .children((!scanning).then(|| {
-                    Button::new("people-scan-empty")
+                    Button::new("people-add-empty")
                         .primary()
-                        .label("Scan faces")
-                        .on_click(cx.listener(|app, _, _, cx| app.start_people_scan(cx)))
+                        .label("Add Person...")
+                        .tooltip("Detect faces and add people from this source")
+                        .on_click(cx.listener(|app, _, _, cx| app.add_person(cx)))
                 }))
                 .into_any_element()
         } else {
@@ -1547,7 +1584,7 @@ impl PhotosApp {
                                         },
                                     ))
                                     .child(
-                                        div()
+                                        Label::new(crate::middle_ellipsis(&label, 24))
                                             .flex_1()
                                             .min_w_0()
                                             .text_sm()
@@ -1557,8 +1594,7 @@ impl PhotosApp {
                                                 cx.theme().muted_foreground
                                             } else {
                                                 cx.theme().foreground
-                                            })
-                                            .child(crate::middle_ellipsis(&label, 24)),
+                                            }),
                                     )
                                     .child(svg_icon(
                                         ICON_PENCIL,

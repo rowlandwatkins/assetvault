@@ -134,6 +134,22 @@ pub(super) fn filter_tree_id(filter: SourceFilter) -> String {
     format!("filter:{label}")
 }
 
+fn person_tree_id(key: people::PersonKey) -> String {
+    match key {
+        people::PersonKey::Folder(id) => format!("person:folder:{id}"),
+        people::PersonKey::Vault(id) => format!("person:vault:{id}"),
+    }
+}
+
+fn parse_person_id(id: &str) -> Option<people::PersonKey> {
+    if let Some(id) = id.strip_prefix("person:folder:") {
+        return id.parse().ok().map(people::PersonKey::Folder);
+    }
+    id.strip_prefix("person:vault:")
+        .and_then(|id| id.parse().ok())
+        .map(people::PersonKey::Vault)
+}
+
 pub(super) fn folder_tree_id(index: usize, path: &Path) -> String {
     format!("folder:{index}:{}", inspector_preferences::path_key(path))
 }
@@ -243,6 +259,24 @@ impl PhotosApp {
                     children.insert(position.min(children.len()), pending.item.clone());
                 }
                 children
+            }
+            "PEOPLE" => {
+                let mut items: Vec<_> = self
+                    .people
+                    .summaries
+                    .iter()
+                    .map(|summary| {
+                        let label = summary
+                            .name
+                            .clone()
+                            .unwrap_or_else(|| "Unnamed person".into());
+                        TreeItem::new(person_tree_id(summary.key), label)
+                    })
+                    .collect();
+                if items.is_empty() && self.people_source_loaded() {
+                    items.push(TreeItem::new("people:empty", "No People").disabled(true));
+                }
+                items
             }
             "DATES" => dates::DATE_CATEGORIES
                 .into_iter()
@@ -505,12 +539,15 @@ impl PhotosApp {
     }
 
     pub(super) fn render_source_section(
-        &self,
+        &mut self,
         title: &'static str,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
         let expanded = self.source_section_target(title);
+        if title == "PEOPLE" && expanded {
+            self.ensure_people_loaded(cx);
+        }
         let selected = self.source_selection == title;
         let focus_handle = self
             .source_section_focus
@@ -631,6 +668,8 @@ impl PhotosApp {
             gpui_kit::assets::IconName::EyeOff
         } else if let Some(category) = dates::DateCategory::from_tree_id(&id) {
             category.icon()
+        } else if id.starts_with("person:") || id == "people:empty" {
+            gpui_kit::assets::IconName::User
         } else if id.starts_with("folder:") {
             gpui_kit::assets::IconName::FolderOpen
         } else if id.starts_with("vault:") {
@@ -668,6 +707,10 @@ impl PhotosApp {
                     ),
             );
 
+        if id == "people:empty" {
+            row = row.disabled(true);
+        }
+
         if id == insights::TREE_ID {
             row = row.on_click(cx.listener(|app, _, window, cx| {
                 app.select_insights(window, cx)
@@ -682,6 +725,17 @@ impl PhotosApp {
             };
             row = row.on_click(cx.listener(move |app, _, window, cx| {
                 app.select_source_filter(filter, window, cx)
+            }));
+        } else if let Some(key) = parse_person_id(&id) {
+            let label = self
+                .people
+                .summaries
+                .iter()
+                .find(|summary| summary.key == key)
+                .and_then(|summary| summary.name.clone())
+                .unwrap_or_else(|| "Unnamed person".into());
+            row = row.on_click(cx.listener(move |app, _, _, cx| {
+                app.open_person_filter(key, label.clone(), cx);
             }));
         } else if let Some((index, _)) = parse_indexed_id(&id, "folder:") {
             row = row.on_click(cx.listener(move |app, _, _, cx| {
@@ -841,6 +895,13 @@ mod tests {
                 category.tree_id()
             );
         }
+        let folder_person = person_tree_id(people::PersonKey::Folder(42));
+        assert_eq!(folder_person, "person:folder:42");
+        assert_eq!(parse_person_id(&folder_person), Some(people::PersonKey::Folder(42)));
+        let vault_person = person_tree_id(people::PersonKey::Vault(99));
+        assert_eq!(vault_person, "person:vault:99");
+        assert_eq!(parse_person_id(&vault_person), Some(people::PersonKey::Vault(99)));
+        assert_eq!(parse_person_id("people:empty"), None);
         let id = vault_tree_id(12, Path::new("C:\\photos\\demo.pvlib"));
         assert_eq!(parse_indexed_id(&id, "vault:"), Some((12, "C:\\photos\\demo.pvlib")));
         let id = folder_tree_id(3, Path::new("/tmp/photo.jpg"));

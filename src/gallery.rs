@@ -870,6 +870,9 @@ impl PhotosApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.people_text_entry_active() {
+            return;
+        }
         if self.map_overlay.is_some()
             || self.settings_open
             || self.about_open
