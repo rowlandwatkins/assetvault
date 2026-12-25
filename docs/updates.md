@@ -73,6 +73,12 @@ for development releases lives outside the repository at
 **v0.6.0** is the current release: it adds a headless, allowlisted MCP stdio server with eight source/search/metadata/People/favorite/keyword/vault-session tools, explicit mutation opt-in, hidden-item exclusion, password elicitation, and an independent JSON-RPC client. It also includes the compact source menu and selected-source progress, library Insights, EXIF DATE filters, and confirmed-empty/defined People states with shortcut-safe renaming. It retains the v0.5.3 recovery safeguards and the v0.5.4 model pins and v2 updater routes. Native acceptance, third-party MCP client acceptance, and documented distribution/legal evidence limitations remain explicit in the [release notes](update-release-note.md) and [MCP guide](mcp.md).
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.6.0
 
+| Platform | Core archive (v0.6.0) | Full archive (v0.6.0) |
+|---|---:|---:|
+| macOS arm64 | 67.7 MB | 591.0 MB |
+| Windows x86-64 | 43.7 MB | 566.4 MB |
+| Linux x86-64 | 46.6 MB | 569.3 MB |
+
 **v0.5.5** was the previous release: it added grouped and animated Library/Sources navigation, numbered Activity shortcuts, card-only commands and encrypted hidden-image controls, editable captions/keywords, manual missing-person and People inspectors, Activity/properties refinements, dependency updates, and a fully refreshed guide.
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.5
 

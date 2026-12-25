@@ -5,7 +5,7 @@
   "current_distribution_review_sha256": "2bba81aba37adf93ef755a43e412891d2a3382f19cf395ec299839fd8b12ff45",
   "current_model_review": "docs/siglip-onnx/review-2026-12-23.md",
   "current_model_review_sha256": "39ca0f0f0992cc7835d08c063308bc1f5f49f87f242b25cabb00003e2d1d8397",
-  "status": "CANDIDATE — v0.6.0 release requested; final artifact verification and publication remain; documented evidence limitations and follow-up checks remain; no legal clearance",
+  "status": "PUBLISHED — v0.6.0 release published with 22 byte-verified assets; documented evidence limitations and follow-up checks remain; no legal clearance",
   "maintainer_disposition": {
     "decision_date": "2026-12-23",
     "components": {
@@ -17,8 +17,19 @@
     "action": "keep_all_and_proceed_with_candidate_validation",
     "candidate_version": "0.6.0",
     "release_tag": "v0.6.0",
-    "release_approval": null,
-    "note": "Maintainer elected to keep all current components and requested the v0.6.0 release on 2026-12-25. Final artifact verification and publication remain. This is not independent legal clearance; documented evidence limitations remain."
+    "release_approval": {
+      "status": "published",
+      "tag": "v0.6.0",
+      "commit": "99c0288275a6474e85b9de00280cc532a393bb8a11fba6f80c5c8430bce41a5c",
+      "release_id": 497301849,
+      "url": "https://github.com/rowlandwatkins/assetvault/releases/tag/v0.6.0",
+      "published_at": "2026-12-25T12:28:48Z",
+      "asset_count": 22,
+      "workflow_run": 51781496268,
+      "workflow_url": "https://github.com/rowlandwatkins/assetvault/actions/runs/51781496268",
+      "manifest_sha256": "1765403bb4e89920c127232a24f5b8dfb34eabb03e820dee3295396c7eaa866f"
+    },
+    "note": "Maintainer elected to keep all current components and requested the v0.6.0 release on 2026-12-25. Workflow 51781496268 completed successfully; all 22 assets, checksum sidecars, exact manifest bytes and the Ed25519 signature were independently verified. This is not independent legal clearance; documented evidence limitations remain."
   },
   "google_model": {
     "repo": "google/siglip2-base-patch16-256",
@@ -135,8 +146,8 @@
     "qualified_reviewer": null,
     "external_review_required": false,
     "target_jurisdictions": [],
-    "decision": null,
-    "status": "CANDIDATE — v0.6.0 release requested; final artifact verification and publication remain; documented evidence limitations and follow-up checks remain; no legal clearance"
+    "decision": "published-v0.6.0",
+    "status": "PUBLISHED — v0.6.0 release published; documented evidence limitations and follow-up checks remain; no legal clearance"
   },
   "danbooru_terms": {
     "commit": "84bc9a26f99179b0793d8a860bba5fe714104185",
