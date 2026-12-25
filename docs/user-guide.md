@@ -293,6 +293,14 @@ For face scans, **new** means the face joined an identity created for that photo
 
 ![Activity — Local tasks](../assets/guide/25-activity-local-tasks.jpg)
 
+## MCP — local automation
+
+AssetVault 0.6.0 can run as a **headless MCP 2025-11-25 stdio server** for local clients and scripts. Start it with explicit roots, for example `assetvault mcp-stdio --root /path/to/Photos`, or add `--allow-mutations` to permit favorites, keyword edits, and vault unlocking. See [the MCP guide](mcp.md) for client configuration, all eight tools, and examples.
+
+Clients receive opaque source/asset IDs rather than supplying paths. Dotfiles, symlinks, and hidden items are always excluded in this release. Mutations are disabled unless explicitly enabled at process launch. Vault passwords are requested through MCP elicitation, never tool arguments; clients must mask them and avoid logging them. An unlocked MCP vault holds the normal writer lease until `lock_vault` or process exit, so do not open it in the GUI or another writer at the same time.
+
+This first MCP release does not drive a running GUI or share its unlocked sessions. It does not expose arbitrary filesystem access, hidden items, full-image resources, imports, person renaming/merging, deletion, compaction, or password changes. External edits are not pushed into a running GUI; close the GUI before mutating the same roots or preferences.
+
 ## Updates
 
 **AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and staged, **Restart & Install** closes AssetVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to AssetVault X.Y.Z” notification appears after the restarted app launches.

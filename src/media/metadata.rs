@@ -252,13 +252,13 @@ pub fn capture_date_status_bytes(bytes: &[u8]) -> Result<Option<NaiveDateTime>, 
     }
 }
 
-fn is_absent_exif_error(error: &str) -> bool {
+pub(crate) fn is_absent_exif_error(error: &str) -> bool {
     error
         .to_ascii_lowercase()
         .contains("no exif data found")
 }
 
-fn metadata_from_lines(lines: &[String]) -> LibraryMetadata {
+pub(crate) fn metadata_from_lines(lines: &[String]) -> LibraryMetadata {
     let mut metadata = LibraryMetadata {
         capture_time: capture_time_from_lines(lines),
         ..LibraryMetadata::default()

@@ -3,7 +3,7 @@
 AssetVault uses a small in-app updater built on the existing tag-triggered
 GitHub Releases workflow.
 
-**Version scope:** **v0.5.3** was the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. **v0.5.5 is the current release** and retains those safeguards. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The v0.5.4 SigLIP vision-model pin change also means **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
+**Version scope:** **v0.5.3** was the first release with these recovery safeguards, v2 manifest routes and complete-folder installers. **v0.6.0 is the current release** and retains those safeguards. Users upgrading from v0.5.0–v0.5.2 need a [one-time separate full installation](update-release-note.md); do not use the old app's Restart & Install. The v0.5.4 SigLIP vision-model pin change also means **v0.5.3 and earlier installations need one full archive once** before later core updates. See the [migration review](update-migration.md#siglip-model-pin-transition).
 
 ## User flow
 
@@ -70,7 +70,10 @@ for development releases lives outside the repository at
 
 ## Released versions
 
-**v0.5.5** is the current release: it adds grouped and animated Library/Sources navigation, numbered Activity shortcuts, card-only commands and encrypted hidden-image controls, editable captions/keywords, manual missing-person and People inspectors, Activity/properties refinements, dependency updates, and a fully refreshed guide. It retains the v0.5.3 recovery safeguards and the v0.5.4 model pins and v2 updater routes, so compatible v0.5.4 installations can use a core update when their installed model hashes match. Native acceptance and documented distribution/legal evidence limitations remain explicit in the [release notes](update-release-note.md).
+**v0.6.0** is the current release: it adds a headless, allowlisted MCP stdio server with eight source/search/metadata/People/favorite/keyword/vault-session tools, explicit mutation opt-in, hidden-item exclusion, password elicitation, and an independent JSON-RPC client. It also includes the compact source menu and selected-source progress, library Insights, EXIF DATE filters, and confirmed-empty/defined People states with shortcut-safe renaming. It retains the v0.5.3 recovery safeguards and the v0.5.4 model pins and v2 updater routes. Native acceptance, third-party MCP client acceptance, and documented distribution/legal evidence limitations remain explicit in the [release notes](update-release-note.md) and [MCP guide](mcp.md).
+https://github.com/rowlandwatkins/assetvault/releases/tag/v0.6.0
+
+**v0.5.5** was the previous release: it added grouped and animated Library/Sources navigation, numbered Activity shortcuts, card-only commands and encrypted hidden-image controls, editable captions/keywords, manual missing-person and People inspectors, Activity/properties refinements, dependency updates, and a fully refreshed guide.
 https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.5
 
 | Platform | Core archive (v0.5.5) | Full archive (v0.5.5) |

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeSet,
     fs,
+    io::Write as _,
     path::Path,
 };
 
@@ -31,29 +32,54 @@ impl InspectorPreferences {
         let Some(dir) = dirs::config_dir() else {
             return Self::default();
         };
-        fs::read(dir.join("assetvault/inspector.json"))
-            .map(|data| Self::decode(&data))
-            .unwrap_or_default()
+        Self::load_from(&dir.join("assetvault/inspector.json"))
     }
 
+    pub(crate) fn load_from(path: &Path) -> Self {
+        Self::try_load_from(path).unwrap_or_default()
+    }
+
+    pub(crate) fn try_load_from(path: &Path) -> Result<Self, String> {
+        match fs::read(path) {
+            Ok(data) => serde_json::from_slice(&data)
+                .map_err(|error| format!("Could not decode inspector preferences: {error}")),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(error) => Err(format!("Could not read inspector preferences: {error}")),
+        }
+    }
+
+    #[cfg(test)]
     fn decode(data: &[u8]) -> Self {
         serde_json::from_slice(data).unwrap_or_default()
     }
 
     pub(crate) fn save(&self) {
-        let Some(dir) = dirs::config_dir() else {
-            return;
-        };
-        let dir = dir.join("assetvault");
-        let write = || -> std::io::Result<()> {
-            fs::create_dir_all(&dir)?;
-            let tmp = dir.join(format!("inspector-{}.tmp", std::process::id()));
-            fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
-            fs::rename(tmp, dir.join("inspector.json"))
-        };
-        if let Err(error) = write() {
+        if let Err(error) = self.try_save() {
             eprintln!("Cannot save inspector preferences: {error}");
         }
+    }
+
+    pub(crate) fn try_save(&self) -> Result<(), String> {
+        let Some(dir) = dirs::config_dir() else {
+            return Err("Could not determine the AssetVault configuration directory.".into());
+        };
+        self.try_save_to(&dir.join("assetvault/inspector.json"))
+    }
+
+    pub(crate) fn try_save_to(&self, path: &Path) -> Result<(), String> {
+        let parent = path
+            .parent()
+            .ok_or_else(|| "Inspector preferences have no parent directory.".to_string())?;
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("Could not create preferences directory: {error}"))?;
+        let data = serde_json::to_vec_pretty(self).map_err(|error| error.to_string())?;
+        let mut tmp = tempfile::NamedTempFile::new_in(parent)
+            .map_err(|error| format!("Could not create preferences temporary file: {error}"))?;
+        tmp.write_all(&data)
+            .map_err(|error| format!("Could not write preferences: {error}"))?;
+        tmp.persist(path)
+            .map_err(|error| format!("Could not publish preferences: {}", error.error))?;
+        Ok(())
     }
 }
 

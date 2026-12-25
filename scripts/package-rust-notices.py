@@ -290,7 +290,10 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     # Keep generated notices byte-stable across Git's CRLF normalization.
     # Evidence hashes above still refer to the original upstream bytes.
-    output = '\n'.join(lines).replace('\r\n', '\n').encode('utf-8')
+    # Preserve evidence bytes and hashes above, but keep generated files free
+    # of trailing whitespace introduced by upstream Markdown licence texts.
+    normalized = '\n'.join(lines).replace('\r\n', '\n')
+    output = '\n'.join(line.rstrip() for line in normalized.split('\n')).encode('utf-8')
     args.output.write_bytes(output)
     report = {
         'schema': 1,

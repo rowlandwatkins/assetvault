@@ -14,6 +14,7 @@ mod inspector;
 mod inspector_preferences;
 mod insights;
 mod media;
+mod mcp;
 mod overview;
 mod people;
 mod panels;
@@ -287,6 +288,16 @@ const CARD_RADIUS: f32 = 7.0;
 // ─── Main (mirrors gpui-kit story app main.rs) ──────────────────────────────
 
 fn main() {
+    let mut arguments = std::env::args();
+    let _ = arguments.next();
+    if matches!(arguments.next().as_deref(), Some("mcp-stdio" | "--mcp-stdio")) {
+        if let Err(error) = mcp::run_stdio(arguments.collect()) {
+            eprintln!("AssetVault MCP: {error}");
+            std::process::exit(2);
+        }
+        return;
+    }
+
     // The default component subset omits the activity and Display Options icons.
     let app = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
 

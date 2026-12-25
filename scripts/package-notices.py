@@ -1,5 +1,6 @@
 """Build offline notices and verify licence files and optional source information."""
 import argparse
+import json
 from pathlib import Path
 import tarfile
 import zipfile
@@ -16,7 +17,7 @@ SECTIONS = (
      'notices/TAG_MODELS.txt'),
     ('Microsoft ONNX Runtime 1.32.0', 'notices/onnxruntime-LICENSE.txt'),
     ('ONNX Runtime 1.32.0 third-party notices', 'notices/onnxruntime-ThirdPartyNotices.txt'),
-    ('Rust dependency attributions and licence texts (829 package versions)', 'notices/rust-dependencies.txt'),
+    ('Rust dependency attributions and licence texts', 'notices/rust-dependencies.txt'),
     ('macOS playback attributions and licence texts', 'notices/macos-playback.txt'),
     ('Windows playback and toolchain attributions and licence texts', 'notices/windows-playback.txt'),
 )
@@ -28,7 +29,10 @@ SOURCE_OFFER = 'SOURCE-OFFER.md'
 
 def notices():
     parts = ['AssetVault — third-party attributions and licence texts\n']
+    rust_report = json.loads((ASSETS.parent / 'docs/rust-notice-inventory.json').read_text())
     for title, source in SECTIONS:
+        if source == 'notices/rust-dependencies.txt':
+            title = f"{title} ({rust_report['package_versions']} package versions)"
         text = (ASSETS / source).read_text(encoding='utf-8')
         if not text.strip():
             raise ValueError(f'Empty notice: {source}')
