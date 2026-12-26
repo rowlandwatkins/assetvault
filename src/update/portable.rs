@@ -233,6 +233,11 @@ impl Package {
     }
 }
 
+/// Keep PowerShell headless; DETACHED_PROCESS can make Windows PowerShell
+/// 5.1 exit successfully without executing the helper.
+#[cfg(windows)]
+const WINDOWS_HELPER_CREATION_FLAGS: u32 = 0x08000000; // CREATE_NO_WINDOW
+
 #[cfg(target_os = "windows")]
 pub(super) fn install(
     pid: u32,
@@ -260,7 +265,7 @@ pub(super) fn install(
         .env("AV_INSTALL_SOURCE", staged)
         .env("AV_INSTALL_TARGET", target)
         .current_dir(work)
-        .creation_flags(0x00000008 | 0x00000200)
+        .creation_flags(WINDOWS_HELPER_CREATION_FLAGS)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

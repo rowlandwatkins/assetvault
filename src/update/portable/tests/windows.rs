@@ -5,7 +5,11 @@ fn helper_output(
     command: &mut std::process::Command,
     scenario: &str,
 ) -> std::process::Output {
-    let mut child = command.spawn().unwrap();
+    use std::os::windows::process::CommandExt;
+    let mut child = command
+        .creation_flags(WINDOWS_HELPER_CREATION_FLAGS)
+        .spawn()
+        .unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
         if child.try_wait().unwrap().is_some() {

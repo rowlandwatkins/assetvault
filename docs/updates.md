@@ -160,6 +160,8 @@ for v0.5.1).
 
 ## Recovery and retention
 
+**Windows portable v0.5.5 and v0.6.0:** if **Restart & Install** quits without restarting, check the original install folder. The published helper's PowerShell launch flags can make it exit silently before changing any files. If the original app is still there, you can start it again. To upgrade, extract the official full ZIP into a **new** dedicated folder instead of merging it into the old one. Keep vaults and user data separate from both installations. The source fix does not change already-published binaries. See the [Windows rehearsal](windows-update-rehearsal.md) for the verified failure and recovery boundary.
+
 **Settings → Image Browser → Updates → Show previous installation** reveals the latest recognised backup. Quit AssetVault before restoring it. An update staged but never installed is not a backup. Do not change these folders while an update is pending.
 
 AssetVault keeps the latest previous installation. On macOS and Linux, 30 seconds after a confirmed launch, a background task can send **one older, unchanged installation** to the system Trash. It checks that the current installation and most recent backup still exist, that the chain of versions and directory identities agrees, and that both backup trees match the inventories and content hashes captured when they were staged as verified updates. Additional files, missing files, links, changed contents, an intervening update or an interrupted check prevent cleanup. The updater never empties Trash and has no permanent-delete fallback. The small enclosing staging directories may remain.
