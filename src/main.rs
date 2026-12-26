@@ -1210,8 +1210,12 @@ struct MediaWorkItem {
 
 impl MediaWorkItem {
     fn new(file: media::scan::MediaFile) -> Self {
+        let thumbnail = media::cache::scanned_thumb_path(&file);
+        Self::with_thumbnail(file, thumbnail)
+    }
+
+    fn with_thumbnail(file: media::scan::MediaFile, thumbnail: Option<PathBuf>) -> Self {
         let ai = media::cache::load_ai_flag(&file.path);
-        let thumbnail = media::cache::thumb_path(&file.path);
         let location = media::cache::load_location(&file.path);
         let hdr = if file.is_heic() { media::cache::load_hdr(&file) } else { Some(None) };
         Self { file, ai, thumbnail, location, hdr }
@@ -3216,6 +3220,9 @@ impl PhotosApp {
         self.clear_tags();
         self.people.filter = None;
         self.people.loaded_folder = None;
+        self.people.pending_folder = None;
+        self.people.summaries.clear();
+        self.added_cache.clear();
         self.scan_generation = self.scan_generation.wrapping_add(1);
         let generation = self.scan_generation;
         let dir = self.current_folder.and_then(|i| self.folders.get(i).cloned());
@@ -3229,28 +3236,19 @@ impl PhotosApp {
                     .spawn(async move {
                         let files = media::scan::scan_dir_shallow(&dir);
                         let summary = overview::Overview::from_items(files.iter().map(|f| (f.name(), f.size)));
-                        let added = files
-                            .iter()
-                            .filter_map(|file| {
-                                media::cache::remember_added(&file.path)
-                                    .map(|time| (file.path.clone(), time))
-                            })
-                            .collect::<HashMap<_, _>>();
-                        (files, summary, added)
+                        (files, summary)
                     });
                 cx.spawn(async move |this, cx| {
-                    let (files, summary, added) = task.await;
+                    let (files, summary) = task.await;
                     this.update(cx, |app, cx| {
                         if app.scan_generation == generation {
                             app.all_files = files.clone();
                             app.folder_overview = summary;
-                            app.added_cache = added;
                             app.scanning = false;
-                            app.people.loaded_folder = None;
-                            app.ensure_people_loaded(cx);
                             app.apply_filter();
-                            app.start_folder_date_scan(date_dir.clone(), files, cx);
                             app.start_processing(cx);
+                            app.start_folder_date_scan(date_dir, files, cx);
+                            app.ensure_people_loaded(cx);
                             cx.notify();
                         }
                     })
@@ -3268,6 +3266,25 @@ impl PhotosApp {
         }
     }
 
+    fn load_folder_added_times(&self, cx: &mut Context<Self>) {
+        let generation = self.scan_generation;
+        let paths: Vec<_> = self.all_files.iter().map(|file| file.path.clone()).collect();
+        let task = cx.background_executor().spawn(async move {
+            paths.into_iter().filter_map(|path| {
+                media::cache::remember_added(&path).map(|time| (path, time))
+            }).collect::<HashMap<_, _>>()
+        });
+        cx.spawn(async move |this, cx| {
+            let added = task.await;
+            this.update(cx, |app, cx| {
+                if app.scan_generation == generation {
+                    app.added_cache = added;
+                    cx.notify();
+                }
+            }).ok();
+        }).detach();
+    }
+
     /// Start the background processing pipeline for the current folder: for
     /// every file in `all_files`, compute the AI-generated flag and generate a
     /// thumbnail (both disk-cached), in batches, updating progress for the
@@ -3275,8 +3292,8 @@ impl PhotosApp {
     fn start_processing(&mut self, cx: &mut Context<Self>) {
         self.process_generation = self.process_generation.wrapping_add(1);
         let generation = self.process_generation;
-        let files = self.all_files.clone();
-        let total = files.len();
+        let scan_generation = self.scan_generation;
+        let total = self.all_files.len();
         if let Some(run) = self.media_metadata_run.take() {
             self.activity.stages.cancel(run);
         }
@@ -3293,18 +3310,45 @@ impl PhotosApp {
             return;
         }
         self.sync_dock_badge();
-        // Cache checks involve filesystem calls per item. Keep them off the UI
-        // thread and only create Activity stages for files that need work.
-        let plan = cx.background_executor().spawn(async move {
-            let work: Vec<_> = files.into_iter().map(MediaWorkItem::new).collect();
-            let metadata_total = work.iter().filter(|item| item.needs_metadata()).count();
-            let thumbnail_total = work.iter().filter(|item| item.thumbnail.is_none()).count();
-            (work, metadata_total, thumbnail_total)
+        // Reuse the cached thumbnails for the first screen before planning
+        // the rest of the folder. Use display order, not directory order.
+        let (first, rest) = media::scan::prioritize_visible(&self.all_files, &self.files, 32);
+        let first = cx.background_executor().spawn(async move {
+            first.into_iter().map(|file| {
+                let thumb = media::cache::scanned_thumb_path(&file);
+                (file, thumb)
+            }).collect::<Vec<_>>()
         });
         cx.spawn(async move |this, cx| {
-            let (work, metadata_total, thumbnail_total) = plan.await;
+            let first = first.await;
+            if !this.update(cx, |app, cx| {
+                if app.scan_generation != scan_generation || app.process_generation != generation {
+                    return false;
+                }
+                for (file, thumb) in &first {
+                    if let Some(thumb) = thumb {
+                        app.thumb_ready.insert(file.path.clone(), thumb.clone());
+                    }
+                }
+                app.load_folder_added_times(cx);
+                cx.notify();
+                true
+            }).unwrap_or(false) {
+                return;
+            }
+            // Only create Activity stages for files that need work. Reuse
+            // the first-screen thumbnail lookups in the full plan.
+            let (work, metadata_total, thumbnail_total) = cx.background_executor().spawn(async move {
+                let work: Vec<_> = first.into_iter()
+                    .map(|(file, thumb)| MediaWorkItem::with_thumbnail(file, thumb))
+                    .chain(rest.into_iter().map(MediaWorkItem::new))
+                    .collect();
+                let metadata_total = work.iter().filter(|item| item.needs_metadata()).count();
+                let thumbnail_total = work.iter().filter(|item| item.thumbnail.is_none()).count();
+                (work, metadata_total, thumbnail_total)
+            }).await;
             let Some((metadata_run, thumbnail_run)) = this.update(cx, |app, cx| {
-                if app.process_generation != generation {
+                if app.scan_generation != scan_generation || app.process_generation != generation {
                     return None;
                 }
                 let begin = |stage, count| (count > 0).then(|| {
@@ -3359,7 +3403,7 @@ impl PhotosApp {
                 let done = results.len();
                 let keep_going = this
                     .update(cx, |app, cx| {
-                        if app.process_generation != generation {
+                        if app.scan_generation != scan_generation || app.process_generation != generation {
                             return false;
                         }
                         for (path, is_ai, thumb, location, hdr) in results {
@@ -3610,13 +3654,7 @@ impl PhotosApp {
     fn apply_filter(&mut self) {
         let mut view: Vec<media::scan::MediaFile> = self.all_files.clone();
         match self.sort_key {
-            SortKey::Name => {
-                view.sort_by(|a, b| {
-                    a.name()
-                        .to_lowercase()
-                        .cmp(&b.name().to_lowercase())
-                })
-            }
+            SortKey::Name => view.sort_by_cached_key(|file| file.name().to_lowercase()),
             SortKey::Date => view.sort_by_key(|file| file.mtime),
             SortKey::Size => view.sort_by_key(|file| file.size),
             SortKey::Type => view.sort_by(|a, b| {
@@ -3660,7 +3698,10 @@ impl PhotosApp {
                 dates::matches(category, *capture, today)
             }),
         }
-        if self.source_filter != SourceFilter::Hidden && !self.display.show_hidden {
+        if self.source_filter != SourceFilter::Hidden
+            && !self.display.show_hidden
+            && !self.inspector_preferences.hidden_paths.is_empty()
+        {
             view.retain(|file| {
                 !self
                     .inspector_preferences

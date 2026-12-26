@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::SharedString;
 use crate::activity::{MlKind, MlState, StageUnit};
-use crate::faces::index::{FaceIndex, NamedFace, default_index_path, path_key};
+use crate::faces::index::{FaceIndex, NamedFace, PersonSummary, default_index_path, path_key};
 use crate::faces::vault::{VaultFaceIndex, VaultScanReport, persist_item, scan_vault_chunk};
 use crate::faces::{face_crop_rgba, models_dir, scan};
 use crate::vault::format::PersonDetails;
@@ -86,6 +86,8 @@ impl Render for PersonDragPreview {
 pub(crate) struct PeopleState {
     pub(crate) summaries: Vec<PersonCard>,
     pub(crate) loaded_folder: Option<PathBuf>,
+    pub(super) pending_folder: Option<PathBuf>,
+    folder_refresh_generation: u64,
     pub(crate) loaded_vault: Option<PathBuf>,
     pub(crate) scanning: bool,
     pub(crate) scan_generation: u64,
@@ -129,6 +131,8 @@ impl PeopleState {
         Self {
             summaries: Vec::new(),
             loaded_folder: None,
+            pending_folder: None,
+            folder_refresh_generation: 0,
             loaded_vault: None,
             scanning: false,
             scan_generation: 0,
@@ -421,9 +425,33 @@ impl PhotosApp {
             self.ensure_people_covers(cx);
             return;
         }
-        self.people.loaded_folder = Some(folder);
+        if self.scanning || self.people.pending_folder.as_ref() == Some(&folder) {
+            return;
+        }
+        self.people.pending_folder = Some(folder.clone());
         self.people.loaded_vault = None;
-        self.refresh_people(cx);
+        self.people.folder_refresh_generation = self.people.folder_refresh_generation.wrapping_add(1);
+        let refresh = self.people.folder_refresh_generation;
+        let scan = self.scan_generation;
+        let paths: Vec<_> = self.all_files.iter().map(|file| file.path.clone()).collect();
+        let task = cx.background_executor().spawn(async move {
+            let keys = paths.iter().map(|path| path_key(path)).collect();
+            FaceIndex::open_default().and_then(|index| index.summaries(Some(&keys)))
+        });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            this.update(cx, |app, cx| {
+                if app.scan_generation != scan || app.people.folder_refresh_generation != refresh {
+                    return;
+                }
+                app.people.pending_folder = None;
+                if app.current_folder_key().as_ref() != Some(&folder) {
+                    return;
+                }
+                app.people.loaded_folder = Some(folder);
+                app.apply_folder_people(result, cx);
+            }).ok();
+        }).detach();
     }
 
     fn load_current_vault_faces(&mut self) -> bool {
@@ -457,6 +485,8 @@ impl PhotosApp {
     }
 
     pub(super) fn refresh_people(&mut self, cx: &mut Context<Self>) {
+        self.people.folder_refresh_generation = self.people.folder_refresh_generation.wrapping_add(1);
+        self.people.pending_folder = None;
         if self.current_vault.is_some() {
             if !self.load_current_vault_faces() {
                 self.people.summaries.clear();
@@ -515,7 +545,12 @@ impl PhotosApp {
         }
 
         let keys = self.current_folder_path_keys();
-        let cards = match FaceIndex::open_default().and_then(|index| index.summaries(Some(&keys))) {
+        let result = FaceIndex::open_default().and_then(|index| index.summaries(Some(&keys)));
+        self.apply_folder_people(result, cx);
+    }
+
+    fn apply_folder_people(&mut self, result: Result<Vec<PersonSummary>, String>, cx: &mut Context<Self>) {
+        let cards = match result {
             Ok(summaries) => {
                 self.people.error = None;
                 summaries

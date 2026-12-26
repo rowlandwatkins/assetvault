@@ -151,18 +151,12 @@ fn save_hdr_in(root: &Path, file: &super::scan::MediaFile, hdr: Option<bool>) ->
 
 // ─── Thumbnail Cache ────────────────────────────────────────────────────────
 
-pub fn thumb_dir() -> PathBuf {
-    let dir = cache_dir().join("thumbs");
-    let _ = fs::create_dir_all(&dir);
-    dir
-}
-
 // Old image-crate thumbnails lost EXIF orientation during JPEG encoding.
 // Rebuild those lazily, without reprocessing the unchanged sips / 3D caches.
 fn thumbnail_file(path: &Path) -> PathBuf {
     let hash = hash_path(path);
     let suffix = if super::thumb::needs_preview(path) { "jpg" } else { "v2.jpg" };
-    thumb_dir().join(format!("{hash}.{suffix}"))
+    cache_dir().join("thumbs").join(format!("{hash}.{suffix}"))
 }
 
 pub fn save_thumb(path: &Path, jpeg: &[u8]) {
@@ -178,14 +172,18 @@ pub fn save_thumb(path: &Path, jpeg: &[u8]) {
 /// Return the cached thumbnail path if it exists and is fresh (not older than
 /// the source file).
 pub fn thumb_path(path: &Path) -> Option<PathBuf> {
+    thumb_path_at(path, fs::metadata(path).ok()?.modified().ok()?)
+}
+
+/// Use the metadata already collected by the folder scan.
+pub fn scanned_thumb_path(source: &super::scan::MediaFile) -> Option<PathBuf> {
+    thumb_path_at(&source.path, source.mtime)
+}
+
+fn thumb_path_at(path: &Path, source_mtime: SystemTime) -> Option<PathBuf> {
     let file = thumbnail_file(path);
-    let cache_meta = fs::metadata(&file).ok()?;
-    let cache_mtime = cache_meta.modified().ok()?;
-    let source_mtime = fs::metadata(path).ok()?.modified().ok()?;
-    if cache_mtime < source_mtime {
-        return None;
-    }
-    Some(file)
+    let cache_mtime = fs::metadata(&file).ok()?.modified().ok()?;
+    (cache_mtime >= source_mtime).then_some(file)
 }
 
 // ─── AI Detection Cache ─────────────────────────────────────────────────────

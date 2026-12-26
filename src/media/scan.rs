@@ -71,9 +71,9 @@ pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_file()
-            && is_supported_media(&path)
+        if is_supported_media(&path)
             && let Ok(meta) = fs::metadata(&path)
+            && meta.is_file()
         {
             files.push(MediaFile {
                 path,
@@ -84,6 +84,18 @@ pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     }
     files.sort_by(|a, b| b.path.cmp(&a.path));
     files
+}
+
+/// Split the first visible cards (in display order) from the background queue.
+pub fn prioritize_visible(
+    files: &[MediaFile],
+    visible: &[MediaFile],
+    limit: usize,
+) -> (Vec<MediaFile>, Vec<MediaFile>) {
+    let first: Vec<_> = visible.iter().take(limit).cloned().collect();
+    let first_paths: std::collections::HashSet<_> = first.iter().map(|file| &file.path).collect();
+    let rest = files.iter().filter(|file| !first_paths.contains(&file.path)).cloned().collect();
+    (first, rest)
 }
 
 #[cfg(test)]
@@ -106,6 +118,20 @@ mod tests {
         assert!(is_supported_3d(Path::new("/a/b.3mf")));
         assert!(!is_supported_3d(Path::new("/a/b.ply")));
         assert!(!is_supported_3d(Path::new("/a/b.jpg")));
+    }
+
+    #[test]
+    fn visible_files_come_first_without_dropping_filtered_files() {
+        let file = |name: &str| MediaFile {
+            path: PathBuf::from(name),
+            size: 0,
+            mtime: std::time::UNIX_EPOCH,
+        };
+        let all = [file("z.jpg"), file("hidden.jpg"), file("a.jpg"), file("b.jpg")];
+        let visible = [file("b.jpg"), file("a.jpg"), file("z.jpg")];
+        let (first, rest) = prioritize_visible(&all, &visible, 2);
+        assert_eq!(first.iter().map(MediaFile::name).collect::<Vec<_>>(), ["b.jpg", "a.jpg"]);
+        assert_eq!(rest.iter().map(MediaFile::name).collect::<Vec<_>>(), ["z.jpg", "hidden.jpg"]);
     }
 
     #[test]
