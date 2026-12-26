@@ -709,7 +709,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "New folders and vaults",
-        body: "Use + New (or the File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O) accepts folders and existing .pvlib vaults. Right-click an Image Browser folder/vault image card (Shift+F10) for Open, Hide/Unhide, Reveal/Copy, Command… and folder/vault actions. Command… also opens with ⌘C (Ctrl+Shift+P on Linux/Windows) and filters live as you type; use ↑/↓, Enter and Esc. Settings → Show hidden images reveals hidden cards; folder hides use inspector.json and vault hides stay encrypted. Manage folders opens or removes Sources without deleting files from disk.",
+        body: "Use + New (or the File menu) to create a New Vault… (.pvlib encrypted library, ⌘N) or a New Folder… (⇧⌘N). Open (⌘O / Ctrl+O) accepts folders, existing .pvlib vaults and model records. On Windows and Linux, choose Open Folder… or Open Vault or Model Record… first. Right-click an Image Browser folder/vault image card (Shift+F10) for Open, Hide/Unhide, Reveal/Copy, Command… and folder/vault actions. Command… also opens with ⌘C (Ctrl+Shift+P on Linux/Windows) and filters live as you type; use ↑/↓, Enter and Esc. Settings → Show hidden images reveals hidden cards; folder hides use inspector.json and vault hides stay encrypted. Manage folders opens or removes Sources without deleting files from disk.",
         image: include_bytes!("../assets/guide/08-new-menu.jpg"),
     },
     GuideSection {
@@ -2469,16 +2469,44 @@ impl PhotosApp {
         }
     }
 
-    /// Open the native folder picker and add the chosen directory to the
-    /// folder list (and select it).
-    /// "Open" (⌘O): pick folders and/or `.pvlib` vaults.
-    fn open(&mut self, cx: &mut Context<Self>) {
+    /// Offer a choice before opening a native picker on platforms whose
+    /// dialogs cannot select both files and directories in one go.
+    fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if cx.can_select_mixed_files_and_dirs() {
+            self.pick_open_path(true, true, cx);
+            return;
+        }
+        let choice = window.prompt(
+            gpui_kit::PromptLevel::Info,
+            "Open a source or model record",
+            None,
+            &["Open Folder…", "Open Vault or Model Record…", "Cancel"],
+            cx,
+        );
+        cx.spawn(async move |this, cx| {
+            let (files, directories) = match choice.await {
+                Ok(0) => (false, true),
+                Ok(1) => (true, false),
+                _ => return,
+            };
+            this.update(cx, |app, cx| app.pick_open_path(files, directories, cx))
+                .ok();
+        })
+        .detach();
+    }
+
+    fn pick_open_path(&mut self, files: bool, directories: bool, cx: &mut Context<Self>) {
         if self.gallery_open() { self.close_viewer(cx); }
+        let prompt = match (files, directories) {
+            (true, true) => "Open a folder, vault or model record",
+            (true, false) => "Open a vault or model record",
+            _ => "Open a folder",
+        };
         let options = gpui_kit::PathPromptOptions {
-            files: true,
-            directories: true,
+            files,
+            directories,
             multiple: false,
-            prompt: Some("Open a folder, vault or model record".into()),
+            prompt: Some(prompt.into()),
         };
         let rx = cx.prompt_for_paths(options);
         cx.spawn(async move |this, cx| {
@@ -4132,7 +4160,7 @@ impl PhotosApp {
                     .icon(Icon::new(IconName::FolderOpen))
                     .label(if compact { "" } else { "Open" })
                     .tooltip_with_action("Open folder, vault or model record", &OpenFolder, None)
-                    .on_click(cx.listener(|app, _, _, cx| app.open(cx)))
+                    .on_click(cx.listener(|app, _, window, cx| app.open(window, cx)))
             })
             .children(vault_mode.then(|| Button::new("open-record").small().ghost()
                 .icon(Icon::new(IconName::FolderOpen)).label(if compact {""} else {"Open record…"})
@@ -5793,8 +5821,8 @@ impl PhotosApp {
                                             Button::new("open-folder-empty")
                                                 .primary()
                                                 .label("Open Source")
-                                                .on_click(cx.listener(|app, _, _, cx| {
-                                                    app.open(cx)
+                                                .on_click(cx.listener(|app, _, window, cx| {
+                                                    app.open(window, cx)
                                                 })),
                                         )
                                         .into_any_element()
@@ -6306,7 +6334,7 @@ impl PhotosApp {
                                                     Button::new("open-folder-no-images")
                                                         .label("Open Folder")
                                                         .on_click(cx.listener(|app, _, _, cx| {
-                                                            app.open(cx)
+                                                            app.pick_open_path(false, true, cx)
                                                         })),
                                                 );
                                             }
@@ -6520,7 +6548,7 @@ impl Render for PhotosApp {
                 }
                 app.focus_handle.focus(window, cx);
             }))
-            .on_action(cx.listener(|app, _: &OpenFolder, _, cx| app.open(cx)))
+            .on_action(cx.listener(|app, _: &OpenFolder, window, cx| app.open(window, cx)))
             .on_action(cx.listener(|app, _: &OpenModelLibrary, window, cx| app.enter_model_library(window,cx)))
             .on_action(cx.listener(|app, _: &NewVault, _, cx| app.begin_new_vault(cx)))
             .on_action(cx.listener(|app, _: &NewFolder, _, cx| app.new_folder(cx)))

@@ -102,6 +102,7 @@
 
 ## Later / Ideas
 
+- [ ] Retest Escape dismissal for the [Open chooser](src/main.rs:2474) on a Linux desktop with a window manager. The GPUI fallback chooser stayed open on Escape in Xvfb, but its Cancel button dismissed it. The native Windows prompt dismissed on Escape.
 - [ ] **Define MCP People/face and destructive-operation boundaries** — before considering face scans, person rename/merge/removal, asset deletion, compaction, or password changes, specify root/hidden/cross-root cluster semantics, explicit consent, recoverability, cancellation, and original-photo preservation. The current [MCP exclusions](docs/mcp-capabilities.md#capability-matrix) remain unchanged until then.
 - [ ] **Evaluate MCP core extraction and live GUI IPC** — after sidecar acceptance, decide whether to extract a UI-independent `assetvault-core` and whether independent sessions suffice. Any live bridge must be opt-in, local, token-protected, and guarded against Host/Origin/DNS rebinding. Evaluate MCP 2.x only after real client support exists, using application-level job IDs/polling because 2.x removed native tasks.
 - [ ] **Investigate dropdown Escape dismissal under the Linux GPUI driver** — both the existing toolbar New menu (`src/main.rs:4097`) and the new sidebar menu (`src/source_tree.rs:67`) remain open after driver Escape, while click-outside dismissal works. This is pre-existing framework/driver behavior, not a regression from the sidebar change.

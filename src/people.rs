@@ -623,9 +623,9 @@ impl PhotosApp {
 
     /// Add people through the existing local face-detection workflow. With no
     /// source selected, first ask the user to open a folder or vault.
-    pub(super) fn add_person(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn add_person(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.current_vault.is_none() && self.current_folder_key().is_none() {
-            self.open(cx);
+            self.open(window, cx);
         } else {
             self.start_people_scan(cx);
         }
@@ -1879,7 +1879,7 @@ impl PhotosApp {
                         .primary()
                         .label("Add Person...")
                         .tooltip("Detect faces and add people from this source")
-                        .on_click(cx.listener(|app, _, _, cx| app.add_person(cx)))
+                        .on_click(cx.listener(|app, _, window, cx| app.add_person(window, cx)))
                 }))
                 .into_any_element()
         } else {
