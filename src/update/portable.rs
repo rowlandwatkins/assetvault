@@ -70,6 +70,10 @@ impl Package {
         Self::inspect(root, false, cfg!(windows))
     }
     fn inspect(root: &Path, complete: bool, windows: bool) -> Result<Self, String> {
+        #[cfg(any(windows, test))]
+        if windows && super::is_msi_install(root) {
+            return Err(super::MSI_UPDATE_MESSAGE.into());
+        }
         let platform = if windows { WINDOWS } else { LINUX };
         if root.parent().is_none() || !metadata(root)?.is_dir() {
             return Err(UNSAFE.into());

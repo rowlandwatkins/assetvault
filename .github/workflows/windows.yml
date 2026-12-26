@@ -2,7 +2,7 @@ name: AssetVault Windows
 
 on:
   push:
-    branches: [master]
+    branches: [master, ci/windows-installer]
   pull_request:
   workflow_dispatch:
 
@@ -119,13 +119,7 @@ jobs:
         shell: pwsh
         run: |
           $stage = "staging\AssetVault-windows-x86_64"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
-          Copy-Item playback/dlls/*.dll $stage
-          Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
-          Copy-Item README.md, LICENSE, SOURCE-OFFER.md $stage
-          python scripts/package-notices.py (Resolve-Path $stage).Path
-          if ($LASTEXITCODE -ne 0) { throw 'Notice generation failed' }
+          ./scripts/stage-windows-package.ps1 -Stage $stage
           Compress-Archive -Path "$stage\*" -DestinationPath "AssetVault-windows-x86_64.zip" -Force
           $hash = (Get-FileHash -Algorithm SHA256 "AssetVault-windows-x86_64.zip").Hash
           "{0}  {1}" -f $hash.ToLower(), "AssetVault-windows-x86_64.zip" | Set-Content "AssetVault-windows-x86_64.zip.sha256"
@@ -136,4 +130,111 @@ jobs:
           path: |
             AssetVault-windows-x86_64.zip
             AssetVault-windows-x86_64.zip.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+  installer:
+    name: WiX installer (windows-x86_64)
+    needs: build
+    runs-on: windows-latest
+    env:
+      # WiX 5 targets .NET 6; use the supported .NET 8 runtime.
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: AssetVault-windows-x86_64
+          path: portable
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build unsigned per-machine MSI from the full Windows ZIP
+        shell: pwsh
+        run: |
+          python scripts/test-package-windows-msi.py
+          if ($LASTEXITCODE -ne 0) { throw 'WiX source tests failed' }
+          $name = 'AssetVault-windows-x86_64.zip'
+          $zip = Join-Path portable $name
+          $expected = (Get-Content -LiteralPath "$zip.sha256" -Raw).Trim()
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -cne "$hash  $name") { throw 'Windows ZIP checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath payload
+          dotnet tool install --tool-path ./wix-tools wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX tool installation failed' }
+          python scripts/package-windows-msi.py payload wix-build/AssetVault.wxs
+          if ($LASTEXITCODE -ne 0) { throw 'WiX source generation failed' }
+          ./wix-tools/wix.exe build -arch x64 -out AssetVault-windows-x86_64.msi wix-build/AssetVault.wxs
+          if ($LASTEXITCODE -ne 0) { throw 'WiX build failed' }
+
+      - name: Test MSI install, repair and uninstall
+        shell: pwsh
+        run: ./scripts/test-windows-msi.ps1 -Msi AssetVault-windows-x86_64.msi -Payload payload -LogDirectory msi-logs
+
+      - name: Checksum MSI
+        shell: pwsh
+        run: |
+          $name = 'AssetVault-windows-x86_64.msi'
+          $hash = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -LiteralPath "$name.sha256"
+
+      # Public CI rehearses the installation without distributing installers.
+      - uses: actions/upload-artifact@v7
+        if: github.event.repository.private
+        with:
+          name: AssetVault-windows-x86_64-msi-unsigned
+          path: |
+            AssetVault-windows-x86_64.msi
+            AssetVault-windows-x86_64.msi.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Bundle the MSI and Microsoft Visual C++ runtime in Setup.exe
+        shell: pwsh
+        run: |
+          ./scripts/fetch-windows-vc-redist.ps1 -Output wix-build/VC_redist.x64.exe
+          ./wix-tools/wix.exe extension add WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX extension installation failed' }
+          $line = Select-String -Path Cargo.toml -Pattern '^version = "([0-9.]+)"$' | Select-Object -First 1
+          $version = $line.Matches[0].Groups[1].Value
+          $redist = Get-Content -LiteralPath docs/windows-vc-redist-lock.json -Raw | ConvertFrom-Json
+          ./wix-tools/wix.exe build -arch x64 -ext WixToolset.Bal.wixext -ext WixToolset.Util.wixext `
+            -d "ProductVersion=$version" -d "VcRedistVersion=$($redist.version)" `
+            -d "VcRedistPath=wix-build/VC_redist.x64.exe" -d "MsiPath=AssetVault-windows-x86_64.msi" `
+            -out AssetVault-windows-x86_64-setup.exe packaging/windows-setup.wxs
+          if ($LASTEXITCODE -ne 0) { throw 'WiX bootstrapper build failed' }
+
+      - name: Test Setup.exe and load the installed ONNX Runtime
+        shell: pwsh
+        run: ./scripts/test-windows-setup.ps1 -Setup AssetVault-windows-x86_64-setup.exe -LogDirectory msi-logs
+
+      - name: Checksum Setup.exe
+        shell: pwsh
+        run: |
+          $name = 'AssetVault-windows-x86_64-setup.exe'
+          $hash = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -LiteralPath "$name.sha256"
+
+      - uses: actions/upload-artifact@v7
+        if: github.event.repository.private
+        with:
+          name: AssetVault-windows-x86_64-setup-unsigned
+          path: |
+            AssetVault-windows-x86_64-setup.exe
+            AssetVault-windows-x86_64-setup.exe.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: AssetVault-windows-installer-logs
+          path: msi-logs/
           retention-days: 14

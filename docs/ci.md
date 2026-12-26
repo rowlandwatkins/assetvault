@@ -19,7 +19,8 @@ the same Node runtime generation. `macos-14` is no longer available; use
 
 ## Windows CI — `.github/workflows/windows.yml`
 
-Runs on `windows-latest` for pushes, pull requests and manual dispatch:
+Runs on `windows-latest` for pushes to `master` or the `ci/windows-installer`
+rehearsal branch, pull requests, and manual dispatch:
 
 1. install MinGW (`mingw-w64-x86_64-gcc`) from the runner's preinstalled MSYS2
 2. install the Rust beta **GNU-host** toolchain
@@ -34,7 +35,22 @@ Runs on `windows-latest` for pushes, pull requests and manual dispatch:
    DLL is no longer used.
 4. `cargo test --locked --target x86_64-pc-windows-gnu`
 5. `cargo build --release --locked --target x86_64-pc-windows-gnu`
-6. zip `assetvault.exe`, `libmpv-2.dll`, README and LICENSE with a SHA-256
+6. stage the full Windows payload (binary, runtime DLLs, models and notices) with
+   `scripts/stage-windows-package.ps1`, the same staging script as tagged builds,
+   and upload the portable ZIP and SHA-256
+7. the separate installer job verifies and extracts that ZIP, builds an unsigned
+   MSI with WiX 5.0.2, then checks install, file integrity, repair and uninstall on
+   the disposable runner.
+8. the same job builds offline `Setup.exe` with pinned WiX Bal and Util
+   extensions, the MSI, and Microsoft's x64 Visual C++ redistributable, verified
+   by checksum and Authenticode. It runs a setup/uninstall rehearsal and checks
+   that the installed `onnxruntime.dll` loads.
+
+Only private repositories upload `AssetVault-windows-x86_64-msi-unsigned` and
+`AssetVault-windows-x86_64-setup-unsigned` with checksums (14 days). Public runs
+validate the installers but keep both files off the artifact list. The portable
+CI ZIP remains available. Tagged releases publish neither installer. See
+[desktop installers](desktop-installers.md#windows-wix-msi).
 
 The portable Windows filesystem helpers (`src/fsutil.rs`) use
 `GetFileInformationByHandle`, `MoveFileExW` without replace, and no-follow
@@ -49,9 +65,10 @@ on Windows). The macOS `.app` bundle stores models in `Contents/Resources/faces`
 and `libonnxruntime.dylib` in `Contents/Frameworks`; Linux archives carry
 `faces/` and `libonnxruntime.so` beside `assetvault`; the Windows zip carries
 `faces/` and `onnxruntime.dll` beside `assetvault.exe`. Windows also needs the
-Microsoft Visual C++ runtime for the official ONNX Runtime DLL (the official
-ORT docs require the VC++ 2019 runtime; on typical systems it is already
-installed).
+Microsoft Visual C++ x64 Redistributable for the official ONNX Runtime DLL.
+The CI `Setup.exe` installs the required runtime when absent or older than the
+bundled build. The portable ZIP and standalone MSI do not change system
+runtimes; preinstall the redistributable separately for those packages.
 
 ## Semantic tag model
 
@@ -79,6 +96,7 @@ python3 scripts/test-build-land-data.py    # byte-identical Natural Earth regene
 python3 scripts/test-update-manifest.py
 python3 scripts/test-update-migration.py
 python3 scripts/test-windows-toolchain.py
+python3 scripts/test-package-windows-msi.py    # Python 3.12+; source-generation checks, not a native install
 python3 scripts/test-package-candidate.py
 actionlint .github/workflows/*.yml
 ```

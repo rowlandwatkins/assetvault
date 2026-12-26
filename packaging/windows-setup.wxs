@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Name="AssetVault" Manufacturer="AssetVault" Version="$(var.ProductVersion)"
+          UpgradeCode="9fa7e9ec-4657-46a8-b706-f77c35d8282a" Compressed="yes"
+          IconSourceFile="$(sys.SOURCEFILEDIR)assetvault.ico">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" SuppressOptionsUI="yes"
+          LogoFile="$(sys.SOURCEFILEDIR)../assets/icon-256.png"
+          LocalizationFile="$(sys.SOURCEFILEDIR)windows-setup.en-us.wxl"
+          LicenseUrl="https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/" />
+    </BootstrapperApplication>
+    <util:RegistrySearch Id="VcX64Installed" Root="HKLM" Bitness="always64" Result="value"
+        Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Installed" Variable="VcInstalled" />
+    <util:RegistrySearch Id="VcX64Version" Root="HKLM" Bitness="always64" Result="value"
+        Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Version" Variable="VcVersion" />
+    <Chain>
+      <!-- Don't remove this shared system runtime when removing or rolling back AssetVault. -->
+      <ExePackage Id="VcRuntimeX64" SourceFile="$(var.VcRedistPath)" PerMachine="yes" Permanent="yes" Vital="yes"
+          DetectCondition="VcInstalled = 1 AND VcVersion &gt;= v$(var.VcRedistVersion)"
+          InstallArguments="/install /quiet /norestart">
+        <ExitCode Value="3010" Behavior="scheduleReboot" />
+      </ExePackage>
+      <MsiPackage Id="AssetVaultMsi" SourceFile="$(var.MsiPath)" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>
