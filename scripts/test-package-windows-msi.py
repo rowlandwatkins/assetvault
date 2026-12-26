@@ -34,15 +34,19 @@ class PackageTests(unittest.TestCase):
         return ET.parse(output)
 
     def test_every_payload_file_once_and_marker_outside_zip(self):
+        # Exercise a noncanonical spelling on every OS, like a Windows short TEMP path.
+        self.stage = self.stage / '..' / self.stage.name
         tree = self.generate()
         files = tree.findall('.//w:File', NS)
         self.assertEqual(len(files), len(self.files) + 1)
+        # WiX source paths are resolved, so compare them to the resolved root.
+        stage = self.stage.resolve()
         paths = {Path(file.attrib['Source']) for file in files}
-        self.assertEqual({path.relative_to(self.stage).as_posix() for path in paths
-                          if path.is_relative_to(self.stage)}, self.files)
+        self.assertEqual({path.relative_to(stage).as_posix() for path in paths
+                          if path.is_relative_to(stage)}, self.files)
         marker, = (file for file in files if file.attrib['Name'] == msi.MARKER)
-        self.assertFalse(Path(marker.attrib['Source']).is_relative_to(self.stage))
-        self.assertFalse((self.stage / msi.MARKER).exists())
+        self.assertFalse(Path(marker.attrib['Source']).is_relative_to(stage))
+        self.assertFalse((stage / msi.MARKER).exists())
         self.assertEqual(tree.find('.//w:Package', NS).attrib['Scope'], 'perMachine')
         self.assertIsNotNone(tree.find('.//w:StandardDirectory[@Id="ProgramFiles64Folder"]', NS))
         self.assertIsNotNone(tree.find('.//w:File[@Id="AssetVaultExe"]/w:Shortcut', NS))
