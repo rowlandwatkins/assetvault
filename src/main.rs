@@ -1202,29 +1202,23 @@ impl SortKey {
 #[derive(Clone)]
 struct MediaWorkItem {
     file: media::scan::MediaFile,
-    needs_ai: bool,
-    needs_thumbnail: bool,
-    needs_location: bool,
-    needs_hdr: bool,
+    ai: Option<bool>,
+    thumbnail: Option<PathBuf>,
+    location: Option<Option<media::geo::GeoPoint>>,
+    hdr: Option<Option<bool>>,
 }
 
 impl MediaWorkItem {
     fn new(file: media::scan::MediaFile) -> Self {
-        let needs_ai = media::cache::load_ai_flag(&file.path).is_none();
-        let needs_thumbnail = media::cache::thumb_path(&file.path).is_none();
-        let needs_location = media::cache::load_location(&file.path).is_none();
-        let needs_hdr = file.is_heic();
-        Self {
-            file,
-            needs_ai,
-            needs_thumbnail,
-            needs_location,
-            needs_hdr,
-        }
+        let ai = media::cache::load_ai_flag(&file.path);
+        let thumbnail = media::cache::thumb_path(&file.path);
+        let location = media::cache::load_location(&file.path);
+        let hdr = if file.is_heic() { media::cache::load_hdr(&file) } else { Some(None) };
+        Self { file, ai, thumbnail, location, hdr }
     }
 
     fn needs_metadata(&self) -> bool {
-        self.needs_ai || self.needs_location || self.needs_hdr
+        self.ai.is_none() || self.location.is_none() || self.hdr.is_none()
     }
 }
 
@@ -1245,14 +1239,9 @@ fn process_chunk(
 ) -> Vec<ProcessedMedia> {
     let mut out = Vec::with_capacity(files.len());
     for item in files {
-        let MediaWorkItem {
-            file,
-            needs_ai,
-            needs_thumbnail,
-            needs_location,
-            needs_hdr,
-        } = item;
-        let needs_metadata = needs_ai || needs_location || needs_hdr;
+        let needs_metadata = item.needs_metadata();
+        let needs_thumbnail = item.thumbnail.is_none();
+        let MediaWorkItem { file, ai, thumbnail, location, hdr } = item;
         if needs_metadata
             && let Some(run) = &metadata_run
         {
@@ -1263,26 +1252,17 @@ fn process_chunk(
         {
             run.start(1);
         }
-        let is_heic = file.is_heic();
-        let path = file.path;
-        let is_ai = match media::cache::load_ai_flag(&path) {
-            Some(v) => v,
-            None => {
-                let v = media::metadata::is_ai_generated(&path);
-                media::cache::save_ai_flag(&path, v);
-                v
-            }
-        };
-        let thumb = match media::cache::thumb_path(&path) {
-            Some(existing) => Some(existing),
-            None => match media::thumb::make_thumb(&path) {
-                Some(jpeg) => {
-                    media::cache::save_thumb(&path, &jpeg);
-                    media::cache::thumb_path(&path)
-                }
-                None => None,
-            },
-        };
+        let path = &file.path;
+        let is_ai = ai.unwrap_or_else(|| {
+            let flag = media::metadata::is_ai_generated(path);
+            media::cache::save_ai_flag(path, flag);
+            flag
+        });
+        let thumb = thumbnail.or_else(|| {
+            let jpeg = media::thumb::make_thumb(path)?;
+            media::cache::save_thumb(path, &jpeg);
+            media::cache::thumb_path(path)
+        });
         if needs_thumbnail
             && let Some(run) = &thumbnail_run
         {
@@ -1292,25 +1272,28 @@ fn process_chunk(
                 run.fail(1, Some(format!("No thumbnail available for {}", path.display())));
             }
         }
-        let location = match media::cache::load_location(&path) {
-            Some(loc) => loc,
-            None => {
-                let loc = media::geo::location(&path);
-                media::cache::save_location(&path, loc);
-                loc
-            }
-        };
-        let hdr = if is_heic {
-            media::hdr::detect_heic_hdr(&path).map(|info| info.is_hdr)
-        } else {
-            None
+        let location = location.unwrap_or_else(|| {
+            let location = media::geo::location(path);
+            media::cache::save_location(path, location);
+            location
+        });
+        let hdr = match hdr {
+            Some(cached) => Ok(cached),
+            None => media::hdr::detect_heic_hdr(path).map(|info| {
+                let result = info.map(|info| info.is_hdr);
+                media::cache::save_hdr(&file, result);
+                result
+            }),
         };
         if needs_metadata
             && let Some(run) = &metadata_run
         {
-            run.complete(1);
+            match &hdr {
+                Ok(_) => run.complete(1),
+                Err(error) => run.fail(1, Some(format!("Could not read HDR metadata for {}: {error}", path.display()))),
+            }
         }
-        out.push((path, is_ai, thumb, location, hdr));
+        out.push((file.path, is_ai, thumb, location, hdr.unwrap_or(None)));
     }
     out
 }
@@ -3309,56 +3292,47 @@ impl PhotosApp {
             self.sync_dock_badge();
             return;
         }
-        let work: Vec<MediaWorkItem> = files
-            .iter()
-            .cloned()
-            .map(MediaWorkItem::new)
-            .collect();
-        let metadata_total = work.iter().filter(|item| item.needs_metadata()).count();
-        let thumbnail_total = work.iter().filter(|item| item.needs_thumbnail).count();
-        let metadata_run = if metadata_total > 0 {
-            let id = self.activity.stages.begin(
-                activity::TaskStage::MediaMetadata,
-                Some(metadata_total as u64),
-                activity::StageUnit::Files,
-            );
-            self.media_metadata_run = Some(id);
-            Some(Arc::new(activity::StageRunGuard::new(
-                &self.activity.stages,
-                id,
-            )))
-        } else {
-            None
-        };
-        let thumbnail_run = if thumbnail_total > 0 {
-            let id = self.activity.stages.begin(
-                activity::TaskStage::Thumbnails,
-                Some(thumbnail_total as u64),
-                activity::StageUnit::Files,
-            );
-            self.thumbnail_run = Some(id);
-            Some(Arc::new(activity::StageRunGuard::new(
-                &self.activity.stages,
-                id,
-            )))
-        } else {
-            None
-        };
         self.sync_dock_badge();
-        // Delay only the indicator, never the workers. Cached folders often finish first.
-        let delay = cx.background_executor().timer(Duration::from_millis(400));
+        // Cache checks involve filesystem calls per item. Keep them off the UI
+        // thread and only create Activity stages for files that need work.
+        let plan = cx.background_executor().spawn(async move {
+            let work: Vec<_> = files.into_iter().map(MediaWorkItem::new).collect();
+            let metadata_total = work.iter().filter(|item| item.needs_metadata()).count();
+            let thumbnail_total = work.iter().filter(|item| item.thumbnail.is_none()).count();
+            (work, metadata_total, thumbnail_total)
+        });
         cx.spawn(async move |this, cx| {
-            delay.await;
-            this.update(cx, |app, cx| {
-                if app.processing && app.process_generation == generation {
-                    app.progress_visible = true;
-                    cx.notify();
+            let (work, metadata_total, thumbnail_total) = plan.await;
+            let Some((metadata_run, thumbnail_run)) = this.update(cx, |app, cx| {
+                if app.process_generation != generation {
+                    return None;
                 }
-            })
-            .ok();
-        })
-        .detach();
-        cx.spawn(async move |this, cx| {
+                let begin = |stage, count| (count > 0).then(|| {
+                    app.activity.stages.begin(stage, Some(count as u64), activity::StageUnit::Files)
+                });
+                app.media_metadata_run = begin(activity::TaskStage::MediaMetadata, metadata_total);
+                app.thumbnail_run = begin(activity::TaskStage::Thumbnails, thumbnail_total);
+                let guard = |id| Arc::new(activity::StageRunGuard::new(&app.activity.stages, id));
+                let runs = (app.media_metadata_run.map(guard), app.thumbnail_run.map(guard));
+                app.sync_dock_badge();
+                if metadata_total > 0 || thumbnail_total > 0 {
+                    // Delay the indicator, not the work. A cache-only pass
+                    // never shows a processing progress bar.
+                    let delay = cx.background_executor().timer(Duration::from_millis(400));
+                    cx.spawn(async move |this, cx| {
+                        delay.await;
+                        this.update(cx, |app, cx| {
+                            if app.processing && app.process_generation == generation {
+                                app.progress_visible = true;
+                                cx.notify();
+                            }
+                        })
+                        .ok();
+                    }).detach();
+                }
+                cx.notify();
+                Some(runs)
+            }).ok().flatten() else { return; };
             let chunks: Vec<Vec<MediaWorkItem>> = work
                 .chunks(PROCESS_BATCH)
                 .map(|c| c.to_vec())

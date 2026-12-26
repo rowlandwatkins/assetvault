@@ -1,4 +1,10 @@
-# Vault search and indexing
+# Media search and indexing
+
+## Folder metadata cache
+
+On launch, AssetVault still enumerates the open folder to find new, removed, or changed files. Cache checks run off the UI thread. Only files with missing or stale results appear in the **Media metadata** task; a cache-only pass does not show a processing bar.
+
+HEIC and HEIF HDR results are cached for folders, including an unknown result when a readable file has no usable HDR data. The cache compares the source modification time and file size, not when the cache was written. Existing HEIC/HEIF files need one pass to populate the new cache. EXIF display and capture-date lookups reuse cached results even when a readable file has no metadata. Filesystem read failures in HDR and EXIF can be retried. Vault metadata still stays in the unlocked session; it is not sent to the folder cache.
 
 ## In-memory catalogue search
 

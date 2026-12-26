@@ -90,6 +90,65 @@ pub fn save_location(path: &Path, location: Option<crate::media::geo::GeoPoint>)
     }
 }
 
+// ─── HEIC/HEIF HDR Cache ─────────────────────────────────────────────────────
+
+#[derive(serde::Deserialize, serde::Serialize)]
+enum HdrResult {
+    Hdr,
+    Sdr,
+    Unknown,
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct HdrEntry {
+    source_mtime: SystemTime,
+    source_size: u64,
+    result: HdrResult,
+}
+
+fn hdr_cache_file(root: &Path, path: &Path) -> PathBuf {
+    root.join(format!("{}.hdr.v1.json", hash_path(path)))
+}
+
+/// `Some(None)` means the parser found no badge, not that the cache is missing.
+pub fn load_hdr(file: &super::scan::MediaFile) -> Option<Option<bool>> {
+    load_hdr_in(&cache_dir(), file)
+}
+
+fn load_hdr_in(root: &Path, file: &super::scan::MediaFile) -> Option<Option<bool>> {
+    let data = fs::read(hdr_cache_file(root, &file.path)).ok()?;
+    let entry: HdrEntry = serde_json::from_slice(&data).ok()?;
+    if entry.source_mtime != file.mtime || entry.source_size != file.size {
+        return None;
+    }
+    Some(match entry.result {
+        HdrResult::Hdr => Some(true),
+        HdrResult::Sdr => Some(false),
+        HdrResult::Unknown => None,
+    })
+}
+
+pub fn save_hdr(file: &super::scan::MediaFile, hdr: Option<bool>) {
+    let _ = save_hdr_in(&cache_dir(), file, hdr);
+}
+
+fn save_hdr_in(root: &Path, file: &super::scan::MediaFile, hdr: Option<bool>) -> std::io::Result<()> {
+    let entry = HdrEntry {
+        source_mtime: file.mtime,
+        source_size: file.size,
+        result: match hdr {
+            Some(true) => HdrResult::Hdr,
+            Some(false) => HdrResult::Sdr,
+            None => HdrResult::Unknown,
+        },
+    };
+    fs::create_dir_all(root)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(root)?;
+    serde_json::to_writer(&mut tmp, &entry)?;
+    tmp.persist(hdr_cache_file(root, &file.path))?;
+    Ok(())
+}
+
 // ─── Thumbnail Cache ────────────────────────────────────────────────────────
 
 pub fn thumb_dir() -> PathBuf {
@@ -223,4 +282,48 @@ pub fn remember_added(path: &Path) -> Option<SystemTime> {
         let _ = fs::rename(&tmp, &file);
     }
     Some(now)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hdr_cache_reuses_known_and_unknown_results_until_source_changes() {
+        let temp = tempfile::tempdir().unwrap();
+        let cache = temp.path().join("cache");
+        let path = temp.path().join("photo.heic");
+        fs::write(&path, b"original").unwrap();
+        // An mtime ahead of the cache file must not itself force a rescan.
+        let future = SystemTime::now() + std::time::Duration::from_secs(3600);
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(future))
+            .unwrap();
+        let scan = || super::super::scan::scan_dir_shallow(temp.path()).remove(0);
+        let file = scan();
+        assert_eq!(load_hdr_in(&cache, &file), None);
+        for hdr in [Some(true), Some(false), None] {
+            save_hdr_in(&cache, &file, hdr).unwrap();
+            assert_eq!(load_hdr_in(&cache, &scan()), Some(hdr));
+        }
+        let older = file.mtime - std::time::Duration::from_secs(1);
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(older))
+            .unwrap();
+        assert_eq!(load_hdr_in(&cache, &scan()), None);
+        fs::write(&path, b"new length").unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(file.mtime))
+            .unwrap();
+        assert_eq!(load_hdr_in(&cache, &scan()), None);
+    }
 }

@@ -186,20 +186,21 @@ pub fn read_metadata(path: &Path) -> Vec<String> {
         return cached;
     }
 
-    let result = std::fs::read(path)
-        .map_err(|e| e.to_string())
-        .and_then(|bytes| read_metadata_lines(&bytes));
-
-    match result {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) => return vec![format!("Unable to read image metadata: {error}")],
+    };
+    let lines = match read_metadata_lines(&bytes) {
         Ok(lines) if lines.is_empty() => {
             vec![String::from("No image metadata found for this file.")]
         }
-        Ok(lines) => {
-            crate::media::cache::save_exif(path, &lines);
-            lines
-        }
+        Ok(lines) => lines,
         Err(error) => vec![format!("Unable to read image metadata: {error}")],
-    }
+    };
+    // An unchanged readable file produces the same result even if it has no
+    // metadata or cannot be decoded. Retry filesystem read failures instead.
+    crate::media::cache::save_exif(path, &lines);
+    lines
 }
 
 /// Read metadata from raw bytes.

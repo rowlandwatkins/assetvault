@@ -224,13 +224,15 @@ impl PhotosApp {
     ) {
         self.date_generation = self.date_generation.wrapping_add(1);
         let generation = self.date_generation;
+        let has_session_dates = !self.capture_dates.is_empty();
         let todo: Vec<_> = files
             .into_iter()
             .filter(|file| {
                 media::scan::is_supported_image(&file.path)
-                    && !self
-                        .capture_dates
-                        .contains_key(&inspector_preferences::path_key(&file.path))
+                    && (!has_session_dates
+                        || !self
+                            .capture_dates
+                            .contains_key(&inspector_preferences::path_key(&file.path)))
             })
             .collect();
         if todo.is_empty() {

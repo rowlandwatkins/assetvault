@@ -83,12 +83,13 @@ pub fn detect_heic_hdr_bytes(bytes: &[u8]) -> Option<HdrInfo> {
 /// Detect HDR in a HEIC/HEIF file by parsing its ISOBMFF box tree.
 ///
 /// Only reads the first 64KB (enough for the `meta` box), not the full `mdat`.
-/// Returns `None` if the file can't be read, isn't HEIF, or has no `meta` box.
-pub fn detect_heic_hdr(path: &Path) -> Option<HdrInfo> {
-    let file = File::open(path).ok()?;
+/// Returns `Ok(None)` for readable data without a recognized HDR result.
+/// An I/O error is separate so the caller does not cache a failed read.
+pub fn detect_heic_hdr(path: &Path) -> std::io::Result<Option<HdrInfo>> {
+    let file = File::open(path)?;
     let mut buf = Vec::with_capacity(HDR_SCAN_BYTES);
-    file.take(HDR_SCAN_BYTES as u64).read_to_end(&mut buf).ok()?;
-    detect_heic_hdr_bytes(&buf)
+    file.take(HDR_SCAN_BYTES as u64).read_to_end(&mut buf)?;
+    Ok(detect_heic_hdr_bytes(&buf))
 }
 
 fn find_meta_box(data: &[u8]) -> Option<usize> {
@@ -198,7 +199,7 @@ mod tests {
         let data = make_heic(Some(1), Some(1), Some(3));
         let tmp = std::env::temp_dir().join("hdr_test_sdr.heic");
         std::fs::write(&tmp, &data).unwrap();
-        let info = detect_heic_hdr(&tmp).unwrap();
+        let info = detect_heic_hdr(&tmp).unwrap().unwrap();
         assert!(!info.is_hdr);
         std::fs::remove_file(&tmp).ok();
     }
@@ -208,7 +209,7 @@ mod tests {
         let data = make_heic(Some(9), Some(16), Some(3));
         let tmp = std::env::temp_dir().join("hdr_test_pq.heic");
         std::fs::write(&tmp, &data).unwrap();
-        let info = detect_heic_hdr(&tmp).unwrap();
+        let info = detect_heic_hdr(&tmp).unwrap().unwrap();
         assert!(info.is_hdr);
         assert_eq!(info.transfer, Some(16));
         std::fs::remove_file(&tmp).ok();
@@ -219,7 +220,7 @@ mod tests {
         let data = make_heic(Some(9), Some(18), Some(3));
         let tmp = std::env::temp_dir().join("hdr_test_hlg.heic");
         std::fs::write(&tmp, &data).unwrap();
-        let info = detect_heic_hdr(&tmp).unwrap();
+        let info = detect_heic_hdr(&tmp).unwrap().unwrap();
         assert!(info.is_hdr);
         assert_eq!(info.transfer, Some(18));
         std::fs::remove_file(&tmp).ok();
@@ -230,7 +231,7 @@ mod tests {
         let data = make_heic(Some(1), Some(1), Some(4));
         let tmp = std::env::temp_dir().join("hdr_test_10bit.heic");
         std::fs::write(&tmp, &data).unwrap();
-        let info = detect_heic_hdr(&tmp).unwrap();
+        let info = detect_heic_hdr(&tmp).unwrap().unwrap();
         assert!(info.is_hdr);
         assert_eq!(info.bit_depth, Some(4));
         std::fs::remove_file(&tmp).ok();
@@ -257,7 +258,14 @@ mod tests {
     fn non_heic_file_returns_none() {
         let tmp = std::env::temp_dir().join("hdr_test_jpg.jpg");
         std::fs::write(&tmp, b"\xFF\xD8\xFF\xE0not a heic").unwrap();
-        assert!(detect_heic_hdr(&tmp).is_none());
+        assert_eq!(detect_heic_hdr(&tmp).unwrap(), None);
         std::fs::remove_file(&tmp).ok();
+    }
+
+    #[test]
+    fn missing_heic_file_returns_an_io_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let error = detect_heic_hdr(&temp.path().join("missing.heic")).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
     }
 }
