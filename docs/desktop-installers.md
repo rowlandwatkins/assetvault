@@ -1,6 +1,6 @@
 # Desktop installer proposals
 
-These are proposals, not supported formats yet. Keep the existing full portable archives and signed core/full updater routes available while prototyping either format. Neither proposal changes the [Linux packages](packaging.md).
+These formats are not published yet. A local macOS DMG prototype is available; the Windows MSI is still a proposal. The existing full portable archives, signed core/full updater routes, and [Linux packages](packaging.md) are unchanged.
 
 | Platform | Proposed download | Who installs later updates? |
 | --- | --- | --- |
@@ -16,6 +16,24 @@ These are proposals, not supported formats yet. Keep the existing full portable 
 
 ## macOS: drag-and-drop DMG
 
-- Prototype this first: wrap the existing complete app bundle in a read-only `hdiutil` image with an `Applications` shortcut. Do not add a package installer, scripts, or a second payload. Verify that the copied app, including its notices, is unchanged from the one in the full ZIP.
-- Keep publishing the existing ZIPs and leave `latest.json` pointing to them. The app should explain that it must be copied off the mounted image before updating. Rehearse launch and signed updates after copying to a writable destination, and clear error handling when the destination is not writable.
+The local prototype wraps an existing signed, complete `AssetVault.app` in a read-only `hdiutil` image with an `Applications` shortcut. The image does not contain a package installer, scripts, or a second payload.
+
+On macOS with Python 3, run these commands from the repo root. Use the complete app from the full release ZIP, or a complete [local build](../README.md#building) at `target/AssetVault.app`:
+
+```sh
+mkdir -p target/dmg-prototype
+bash scripts/package-macos-dmg.sh target/AssetVault.app target/dmg-prototype/AssetVault-prototype.dmg
+bash scripts/test-package-macos-dmg.sh target/AssetVault.app target/dmg-prototype/AssetVault-prototype.dmg
+```
+
+The test mounts the image read-only, checks its layout, copies the app to a scratch directory, and compares the copy with the source bundle. Strict codesign must pass both before packaging and after copying. Append `--launch` to the test command to eject the image and verify that LaunchServices can start the copy in headless help mode. This does not open a window or replace an existing app.
+
+The Apple-silicon rehearsal wrapped the checksum-verified full v0.6.0 ZIP. The copied app matched all 81 bundle entries, including notices. LaunchServices started the copy in headless help mode after the image was ejected. Existing output and output inside the source bundle were rejected. macOS 27 printed `hdiutil` deprecation warnings; the script uses `hdiutil` for compatibility with older hosts.
+
+The copied app is ad-hoc signed and `stapler validate` found no ticket on the DMG. Gatekeeper assessments were disabled on the test Mac and were not changed. This is not a Gatekeeper, Finder, or post-install update acceptance result.
+
+Before release:
+
+- For Finder acceptance, use a disposable macOS account with synthetic data. Mount the DMG, drag the app into an empty test folder, eject the image, then double-click the copy. Confirm the app opens from the copied path. Do not replace an existing installation. Record any Gatekeeper dialog separately; run that check with assessments enabled on a clean Mac using a quarantined download.
+- Keep publishing the existing ZIPs and leave `latest.json` pointing to them. The app should explain that it must be copied off the mounted image before updating. Rehearse signed updates after copying to a writable destination, and clear error handling when the destination is not writable.
 - A DMG alone does not improve Gatekeeper trust. With Developer ID available, sign the app and image, notarize and staple the distribution, and test the downloaded, quarantined image on a clean Mac. An ad-hoc-signed DMG remains a local prototype, not evidence of notarized distribution.
