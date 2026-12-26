@@ -82,6 +82,9 @@ fn folder_search_metadata_mutations_and_people_are_persistent_and_scoped() {
     }
 
     let service = test_service(&root, temp.path(), true);
+    let sources = service.list_sources().unwrap();
+    assert!(sources["sources"][0].get("root").is_none(), "{sources}");
+    assert!(!sources.to_string().contains(&root.to_string_lossy().to_string()));
     let source = source_id(&service);
     let limited = service.search_assets(&source, None, false, 1).unwrap();
     assert_eq!(limited["total"], 2, "{limited}");

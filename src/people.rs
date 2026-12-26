@@ -23,6 +23,7 @@ const PEOPLE_SCAN_CHUNK: usize = 6;
 const VAULT_SCAN_CHUNK: usize = 3;
 mod scan_progress;
 const ICON_PENCIL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>"#;
+const FACE_REMOVAL_MESSAGE: &str = "Removed face from image. The original photo is unchanged.";
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum PersonKey {
@@ -946,7 +947,12 @@ impl PhotosApp {
         .detach();
     }
 
-    fn face_removal_succeeded(&mut self, in_vault: bool, cx: &mut Context<Self>) {
+    fn face_removal_succeeded(
+        &mut self,
+        in_vault: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.face_edit = None;
         self.gallery.reassign = None;
         self.people.rename_target = None;
@@ -963,9 +969,16 @@ impl PhotosApp {
             self.people.loaded_folder = None;
             self.people.overlay_cache = None;
         }
-        self.people.scan_notes =
-            Some("Removed face from image. The original photo is unchanged.".into());
+        self.people.scan_notes = Some(FACE_REMOVAL_MESSAGE.into());
         self.refresh_people(cx);
+        window.push_notification(
+            Notification::success("").content(|_, _, _| {
+                Label::new(FACE_REMOVAL_MESSAGE)
+                    .text_sm()
+                    .into_any_element()
+            }),
+            cx,
+        );
     }
 
     /// Removes one selected detection from an image without altering the
@@ -973,6 +986,7 @@ impl PhotosApp {
     pub(super) fn remove_face_from_image(
         &mut self,
         source: gallery::FaceEditSource,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         match source {
@@ -981,7 +995,7 @@ impl PhotosApp {
                 match FaceIndex::open_default()
                     .and_then(|mut index| index.remove_face(&key, face_id))
                 {
-                    Ok(_) => self.face_removal_succeeded(false, cx),
+                    Ok(_) => self.face_removal_succeeded(false, window, cx),
                     Err(error) => {
                         self.people.error = Some(error);
                         cx.notify();
@@ -1013,7 +1027,7 @@ impl PhotosApp {
                             cx.notify();
                             return;
                         }
-                        self.face_removal_succeeded(true, cx);
+                        self.face_removal_succeeded(true, window, cx);
                     }
                     Err(error) => {
                         self.people.error = Some(error);
@@ -1786,7 +1800,11 @@ impl PhotosApp {
                     .border_color(cx.theme().border)
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child(note.clone())
+                    .child(
+                        Label::new(note.clone())
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground),
+                    )
                     .into_any_element()
             })
         };

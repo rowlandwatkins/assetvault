@@ -1001,6 +1001,7 @@ pub fn entry_has_current_face_bundle(entry: &Entry) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
     use crate::vault::Library;
 
     fn record(person: u64, x: f32) -> VaultFaceRecord {
@@ -1457,5 +1458,138 @@ mod tests {
         assert_eq!(index.faces.get(&id).unwrap().len(), 1);
         assert_eq!(index.people.get(&7).unwrap().name.as_deref(), Some("Ada"));
         assert_eq!(index.overlay_for_item(&id).len(), 1);
+    }
+
+    const REMOVE_CAMERA: &[u8] = include_bytes!("../../assets/guide/provenance/examples/06-camera-exif.jpg");
+    const REMOVE_LONDON: &[u8] = include_bytes!("../../assets/guide/provenance/examples/01-london.jpg");
+
+    fn remove_ui_record(person_id: u64, x: f32, label: Option<&str>) -> VaultFaceRecord {
+        let mut embedding = vec![0.0; sface::EMBEDDING_DIM];
+        embedding[0] = 1.0;
+        VaultFaceRecord {
+            bbox: [x, 50.0, 120.0, 120.0],
+            score: 0.99,
+            person_id,
+            label: label.map(str::to_string),
+            embedding,
+            crop_jpeg: REMOVE_CAMERA.to_vec(),
+        }
+    }
+
+    fn remove_item_id(library: &Library, name: &str) -> ItemId {
+        library
+            .entries()
+            .iter()
+            .find(|entry| entry.name == name)
+            .unwrap()
+            .id
+    }
+
+    /// Regenerate the synthetic vault used by the Gallery removal driver:
+    /// `ASSETVAULT_REMOVE_FACE_FIXTURE=tests/fixtures/mcp/remove-face-demo.pvlib cargo test faces::vault::tests::generate_remove_face_vault_fixture -- --ignored --exact`
+    #[test]
+    #[ignore]
+    fn generate_remove_face_vault_fixture() {
+        let path = std::env::var("ASSETVAULT_REMOVE_FACE_FIXTURE")
+            .map(PathBuf::from)
+            .expect("ASSETVAULT_REMOVE_FACE_FIXTURE must name the output .pvlib");
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).unwrap();
+        }
+        let _ = std::fs::remove_file(&path);
+        let mut library = Library::create_with(
+            &path,
+            "guide",
+            crate::vault::crypto::KdfParams {
+                m_cost: 8,
+                t_cost: 1,
+                ..Default::default()
+            },
+            false,
+        )
+        .unwrap();
+        let first = library.add("first.jpg", 0, REMOVE_CAMERA).unwrap();
+        let mut second_bytes = REMOVE_LONDON.to_vec();
+        second_bytes.push(b'\n');
+        let second = library.add("second.jpg", 0, &second_bytes).unwrap();
+        let mut stray_bytes = REMOVE_CAMERA.to_vec();
+        stray_bytes.extend_from_slice(b"\n\n");
+        let stray = library.add("stray.jpg", 0, &stray_bytes).unwrap();
+        let reader = library.reader().unwrap();
+        persist_item(
+            &mut library,
+            &reader,
+            first,
+            &[
+                remove_ui_record(42, 60.0, Some("Ada")),
+                remove_ui_record(42, 410.0, Some("Ada")),
+            ],
+        )
+        .unwrap();
+        persist_item(
+            &mut library,
+            &reader,
+            second,
+            &[remove_ui_record(7, 250.0, Some("Ada"))],
+        )
+        .unwrap();
+        persist_item(
+            &mut library,
+            &reader,
+            stray,
+            &[remove_ui_record(99, 250.0, None)],
+        )
+        .unwrap();
+        library
+            .set_person_details(
+                42,
+                PersonDetails {
+                    birth_date: Some("1990-01-02".into()),
+                    death_date: Some("2020-03-04".into()),
+                    profile_image: Some(REMOVE_CAMERA.to_vec()),
+                },
+            )
+            .unwrap();
+        println!(
+            "created {} with items {:?}, {:?}, {:?}",
+            path.display(),
+            first,
+            second,
+            stray
+        );
+    }
+
+    /// Verify the final on-disk state after the Gallery removal driver:
+    /// `ASSETVAULT_VERIFY_REMOVE_VAULT=/tmp/av-remove-vault-linux/Documents/demo.pvlib cargo test faces::vault::tests::verify_remove_face_vault_fixture -- --ignored --exact`
+    #[test]
+    #[ignore]
+    fn verify_remove_face_vault_fixture() {
+        let path = std::env::var("ASSETVAULT_VERIFY_REMOVE_VAULT")
+            .map(PathBuf::from)
+            .expect("ASSETVAULT_VERIFY_REMOVE_VAULT must name the modified .pvlib");
+        let library = Library::unlock(&path, "guide").unwrap();
+        let first = remove_item_id(&library, "first.jpg");
+        let second = remove_item_id(&library, "second.jpg");
+        let stray = remove_item_id(&library, "stray.jpg");
+        let reader = library.reader().unwrap();
+        assert_eq!(reader.bytes(&first).unwrap(), REMOVE_CAMERA);
+        let mut second_bytes = REMOVE_LONDON.to_vec();
+        second_bytes.push(b'\n');
+        assert_eq!(reader.bytes(&second).unwrap(), second_bytes);
+        let mut stray_bytes = REMOVE_CAMERA.to_vec();
+        stray_bytes.extend_from_slice(b"\n\n");
+        assert_eq!(reader.bytes(&stray).unwrap(), stray_bytes);
+
+        let index = VaultFaceIndex::load(&library, &reader).unwrap();
+        assert!(index.records_for_item(&first).is_empty());
+        assert_eq!(index.records_for_item(&second).len(), 1);
+        assert!(index.records_for_item(&stray).is_empty());
+        for item in [first, second, stray] {
+            assert!(index.scanned.contains(&item), "scan marker was lost for {item:?}");
+        }
+        assert!(!index.people.contains_key(&42));
+        assert!(!index.people.contains_key(&99));
+        assert!(index.people.contains_key(&7));
+        assert!(!library.person_details().contains_key(&42));
     }
 }

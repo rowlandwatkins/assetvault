@@ -2,6 +2,10 @@
 
 AssetVault 0.6.0 includes a **headless, local Model Context Protocol server** for scripted access to explicitly allowlisted folders and encrypted vaults. It uses `rust-mcp-sdk` **1.1.1 LTS**, MCP **2025-11-25**, and newline-delimited JSON-RPC over **stdio**. It does not open a window, start an HTTP listener, or contact a remote service.
 
+**Development-status note:** the published 0.6.0 `list_sources` response also contains an absolute `root` field. The current development build removes that field to enforce the opaque-source boundary below; no newer tag or release has been created.
+
+For a task-oriented answer to what automation can and cannot do, see **[MCP capabilities and limits](mcp-capabilities.md)**.
+
 ## Start a server
 
 ```sh
@@ -47,7 +51,7 @@ Omit `--allow-mutations` for a read-only configuration. The client launches a **
 
 | Tool | Access | Typical operation |
 |---|---|---|
-| `list_sources` | Read-only | List allowlisted roots, source IDs, and folder/vault status. |
+| `list_sources` | Read-only | List allowlisted source names, opaque IDs, and folder/vault status without returning filesystem root paths. |
 | `search_assets` | Read-only | Search names, relative paths, captions, and keywords; optionally restrict to favorites. `limit` is 1–100 and defaults to 50. |
 | `get_asset_metadata` | Read-only | Return basic fields, caption/keywords, favorite state, and available EXIF capture/camera/aperture/ISO/focal-length data. |
 | `list_people` | Read-only | List people and face/photo counts in visible items. |
@@ -74,7 +78,7 @@ The MCP vault session is independent of the GUI. It does not share unlocked GUI 
 
 ## Privacy and mutation boundaries
 
-- Clients supply **opaque source and asset IDs, never filesystem paths**. Every lookup is resolved inside an allowlisted root.
+- Clients receive and supply **opaque source and asset IDs, never absolute filesystem paths**. Every lookup is resolved inside an allowlisted root. Source listings omit root paths; asset paths are relative to their source.
 - Dotfiles, symlinks, and assets marked hidden in folder preferences or with the encrypted `assetvault:hidden` concept are **always excluded in 0.6.0**. There is no `include_hidden` option in this release.
 - Malformed or unreadable inspector preferences **fail closed** rather than risking disclosure of hidden paths.
 - Mutations and vault unlocking require the explicit `--allow-mutations` process flag. Read-only configurations reject them without requesting a password.
@@ -91,10 +95,13 @@ This release does **not** provide live-GUI control, arbitrary filesystem access,
 ```sh
 cargo test mcp::
 python3 scripts/test-mcp-client.py
+python3 scripts/test-mcp-pi-client.py  # requires Pi 1.11+ and Node 22+
 ```
 
 The service tests use temporary folders, SQLite indexes, sidecars, and encrypted vaults. They cover search limits, real EXIF, hidden-file and symlink exclusion, malformed-preference fail-closed behavior, favorite/keyword persistence, People filtering, wrong passwords, lock/reopen behavior, and byte-identical original photos.
 
 `scripts/test-mcp-client.py` is an **independent Python JSON-RPC client** and does not import `rust-mcp-sdk`. It launches the real binary in read-only and mutation-enabled modes and checks initialization, tool schemas/annotations, typical operations, ping, concurrent requests, elicitation, cancellation, wrong passwords, lock/reunlock persistence, clean EOF, and password redaction. Its evidence is written to `/tmp/assetvault-mcp-client-evidence.json` by default.
+
+`scripts/test-mcp-pi-client.py` uses the **real Pi CLI, Pi SDK extension, and `@earendil-works/pi-mcp` low-level client**, not AssetVault's Rust SDK and not a model prompt. It checks CLI discovery, annotations, text/structured-result preservation, folder mutations, read-only enforcement, concurrent calls, vault elicitation, cancellation, wrong passwords, lock/reopen persistence, process-exit writer-lease release, and disconnect during elicitation. Evidence is written to `/tmp/assetvault-pi-mcp-client-evidence.json` by default. Pi **1.11.0's built-in extension does not register an elicitation handler**, so its `unlock_vault` call fails cleanly and leaves the vault locked. The low-level Pi client passes when the test supplies an explicit masked elicitation handler. This is a client-capability limitation; AssetVault deliberately does not add a password tool argument as a fallback. Final local runs passed **637 Pi assertions on Linux and 637 on macOS**, with zero unexpected client errors. Acceptance with other third-party clients remains separate.
 
 The checked-in `tests/fixtures/mcp/demo.pvlib` is synthetic and uses the intentionally public password `guide`. The client copies it before testing; the checked-in file is never mutated. See `tests/fixtures/mcp/README.md` for contents, hash, and the test-only regeneration command.

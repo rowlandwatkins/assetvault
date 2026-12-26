@@ -6,6 +6,7 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::{AnyElement, ImageSource, ObjectFit, assets::IconName as Glyph};
 
 use gpui_kit::component::Selectable as _;
+use gpui_kit::base::TestSupportExt as _;
 use panels::{Panel, STRIP_PADDING};
 const BAR: f32 = 44.;
 const GAP: f32 = 8.;
@@ -1733,6 +1734,7 @@ impl PhotosApp {
             let remove_source = face_source.clone();
             let element = div()
                 .id(("face-box", index))
+                .test_support()
                 .role(gpui_kit::Role::Button)
                 .aria_label(accessibility_label)
                 .absolute()
@@ -1782,11 +1784,11 @@ impl PhotosApp {
                         menu = menu.item(
                             PopupMenuItem::new("Remove face from image")
                                 .danger()
-                                .on_click(move |_, _, cx| {
+                                .on_click(move |_, window, cx| {
                                     let weak = weak.clone();
                                     let source = source.clone();
                                     weak.update(cx, |app, cx| {
-                                        app.remove_face_from_image(source, cx);
+                                        app.remove_face_from_image(source, window, cx);
                                     })
                                     .ok();
                                 }),

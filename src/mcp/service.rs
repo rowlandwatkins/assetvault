@@ -197,7 +197,6 @@ impl Service {
                     "id": source.id,
                     "name": source.name,
                     "kind": source.kind.as_str(),
-                    "root": source.root.to_string_lossy(),
                     "status": status,
                 })
             })

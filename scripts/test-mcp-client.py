@@ -264,6 +264,14 @@ def run_read_only(binary: Path, home: Path, folder: Path, vault: Path) -> None:
         sources = structured(client.call("list_sources", {}))
         check(sources["mutations_enabled"] is False, "mutations default to disabled")
         check(sources["hidden_items_included"] is False, "hidden inclusion is explicitly false")
+        check(
+            all("root" not in item for item in sources["sources"]),
+            "source listing omits filesystem root fields",
+        )
+        check(
+            str(folder) not in json.dumps(sources) and str(vault) not in json.dumps(sources),
+            "source listing discloses no absolute root paths",
+        )
         folder_source = source(sources, "folder")
         vault_source = source(sources, "vault")
         check(vault_source["status"] == "locked", "vault starts locked")
