@@ -1,16 +1,31 @@
 # AssetVault
 
-AssetVault is a **cross-platform application** for **macOS, Windows, and Linux**,
-built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit) (GPUI).
-It browses image folders and encrypted `.pvlib` vaults, renders 3D
-models (STL/OBJ/3MF), checks for AI indicators and GPS location data, and
-shows metadata with an offline mini-map.
+AssetVault is a **local-first photo browser for macOS, Windows, and Linux**.
+Open the folders you already have, explore your photos by date, people, or
+metadata, and keep private originals in encrypted `.pvlib` vaults. Face
+recognition and image tagging run on your device, and the GPS map works offline.
+
+The separate **AI Browser** is for discovering Civitai media and saving model
+versions, previews, and metadata to an offline library.
+
+[Download AssetVault](https://github.com/rowlandwatkins/assetvault/releases/latest) ·
+[User guide](docs/user-guide.md)
+
+> **Upgrading from v0.5.3 or earlier?** [Install one full archive before later core
+> updates](docs/update-release-note.md). For **v0.5.0–v0.5.2**, install it in a
+> separate location; do not use the old app’s **Restart & Install**.
+
+## Screenshots
+
+The same sample library on all three platforms. Select a preview for that platform’s gallery.
+
+| [macOS](docs/screenshots/macos.md) | [Windows](docs/screenshots/windows.md) | [Linux](docs/screenshots/linux.md) |
+| --- | --- | --- |
+| [![Image Browser on macOS](assets/screenshots/macos/browser.jpg)](docs/screenshots/macos.md) | [![Image Browser on Windows](assets/screenshots/windows/browser.jpg)](docs/screenshots/windows.md) | [![Image Browser on Linux](assets/screenshots/linux/browser.jpg)](docs/screenshots/linux.md) |
 
 ## Features
 
 - [Workspace shell](docs/workspace-architecture.md) with Image Browser, AI Browser, People, Settings and Help, plus numbered Activity-rail shortcuts and collapsible Library/Sources navigation
-- [MCP automation](docs/mcp.md): a headless, local stdio server with allowlisted folder/vault roots, eight read/search/metadata/People/favorite/keyword/session tools, hidden-item exclusion, explicit mutation opt-in, and password elicitation. No live-GUI or HTTP bridge is exposed.
-- [In-app updates](docs/updates.md) — **v0.6.0** includes the recovery safeguards below; **users upgrading from v0.5.0–v0.5.2** need a [one-time full installation in a separate location](docs/update-release-note.md) to move to the new updater (do not use the old app's Restart & Install). The SigLIP vision-pin change in v0.5.4 also requires **v0.5.3 and earlier installations to install one full archive once** before later core updates. See the [migration review](docs/update-migration.md). **AssetVault → Check for Updates…** / Settings → Updates checks a signed release manifest on GitHub Releases, downloads a small core archive (preserving existing tag models) or full archive, verifies SHA-256 + Ed25519 signature, stages a complete replacement beside the installation and retains the previous version for recovery. Settings can reveal the previous installation. macOS and Linux use system Trash for eligible older copies. Linux and Windows self-updates require a dedicated portable app folder.
 - **Semantic tags** (local): the Inspector **Tags** tab scores the selected folder photo or unlocked vault item with **SigLIP 2** (top 5 “Search model tags” with scores) and also predicts **Danbooru tags** with **WD ViT Tagger v3** (rating, character and general tags — especially useful for Civitai JPGs with no EXIF metadata). Nothing is uploaded; vault tags stay in memory. Models are fetched with `scripts/fetch-tag-models.sh` and bundled in releases; `scripts/make-tag-labels.py` can rebuild `labels.bin` for a custom SigLIP vocabulary.
 - **People** (local face recognition): YuNet detection + SFace embeddings via ONNX Runtime. Folder face data lives in a local SQLite index; unlocked vault face data is stored as encrypted embedding bundles inside `.pvlib` and loaded only in memory. Native face cards, cover crops, scan progress, click-to-edit naming, drag-and-drop/merging, right-click removal of false captures, person filter in the folder/vault grid and native face-box overlays in the viewer (toggle with B / gallery eye button; names show on hover; click a box to move/resize it and confirm a corrected position; right-click a box to rename the person or move just that face to another/new person via a scrollable list). Opt-in per folder or vault; no uploads. Vault scan progress counts saved results only. Scan again to retry unsaved photos without repeating successful scans. Manual vault face edits, including multi-photo merges, save all affected bundles in one encrypted commit. Native GPU execution providers: on macOS Auto uses CoreML (MLProgram) for the detector (SFace stays CPU); set `ASSETVAULT_FACE_BACKEND=gpu` or `ane` to run both through CoreML (GPU or CPU+Neural Engine), or `cpu` to force CPU. Windows/Linux auto-detect DirectML/OpenVINO when the loaded ONNX Runtime includes them; otherwise CPU fallback. Any native session that fails to initialize falls back to CPU automatically.
 - [AI Browser](docs/user-guide.md#ai-browser--online-discovery) for Civitai models, images and videos, with per-tab filters, sort orders, search, cursor paging, preview galleries, generation metadata copy, AI Browser settings (site, ratings) and native libmpv video playback for videos
@@ -53,6 +68,11 @@ shows metadata with an offline mini-map.
 - Background folder scan + processing pipeline (AI flags, thumbnails, GPS
   locations) with progress bar; disk caches with mtime invalidation
 - macOS `.app` bundle (`build-app.sh`)
+
+## Automation and updates
+
+- [MCP automation](docs/mcp.md) runs as a separate local stdio server with explicitly allowed folder and vault roots. It excludes hidden items, requires opt-in for edits, and has no live-GUI or HTTP bridge.
+- [In-app updates](docs/updates.md) verify the signed release manifest and archive before staging a replacement alongside the current install. A core update reuses matching tag models; a full update includes them. Settings can reveal the previous installation for manual recovery. On Linux and Windows, self-updates require a dedicated portable app folder; use the package manager for package-managed installs.
 
 ## Licensing and distribution
 
