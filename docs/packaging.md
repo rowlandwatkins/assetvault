@@ -2,7 +2,8 @@
 
 Linux release packaging is built from the same full Linux release tarball as
 `AssetVault-<version>-linux-x86_64.tar.gz`. The core/full v2 in-app updater
-remains authoritative for the portable tarball installation.
+remains authoritative for the portable tarball installation. For potential Windows
+MSI and macOS DMG downloads, see the [desktop installer proposals](desktop-installers.md).
 
 ## Supported formats
 
