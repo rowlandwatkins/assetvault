@@ -77,6 +77,21 @@ pub fn make_preview(path: &Path) -> Option<Vec<u8>> {
     sips_jpeg(path, PREVIEW_MAX)
 }
 
+/// Decode a bounded cached JPEG for the startup grid off the UI thread.
+pub fn decode_cached_thumbnail(path: &Path) -> Option<image::RgbaImage> {
+    let file = std::fs::File::open(path).ok()?;
+    if file.metadata().ok()?.len() > 1024 * 1024 {
+        return None;
+    }
+    let mut reader =
+        ImageReader::with_format(std::io::BufReader::new(file), image::ImageFormat::Jpeg);
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(THUMB_MAX);
+    limits.max_image_height = Some(THUMB_MAX);
+    reader.limits(limits);
+    Some(reader.decode().ok()?.into_rgba8())
+}
+
 /// Generate a thumbnail from the exact snapshot being imported, not a second
 /// read of a path that may have been moved or changed since selection.
 pub fn import_thumb(path: &Path, bytes: &[u8]) -> Option<Vec<u8>> {

@@ -69,7 +69,7 @@ pub fn is_supported_media(path: &Path) -> bool {
     is_supported_image(path) || is_supported_3d(path)
 }
 
-/// Scan a single directory (non-recursive) for media files.
+/// Scan a single directory (non-recursive) for media files, in descending path order.
 pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     let mut files = Vec::new();
     let Ok(entries) = fs::read_dir(dir) else {
@@ -90,6 +90,12 @@ pub fn scan_dir_shallow(dir: &Path) -> Vec<MediaFile> {
     }
     files.sort_by(|a, b| b.path.cmp(&a.path));
     files
+}
+
+/// Find a file in the descending path order returned by `scan_dir_shallow`.
+pub fn find_scanned_file<'a>(files: &'a [MediaFile], path: &Path) -> Option<&'a MediaFile> {
+    let index = files.binary_search_by(|file| path.cmp(&file.path)).ok()?;
+    files.get(index)
 }
 
 /// Split the first visible cards (in display order) from the background queue.
@@ -124,6 +130,20 @@ mod tests {
         assert!(is_supported_3d(Path::new("/a/b.3mf")));
         assert!(!is_supported_3d(Path::new("/a/b.ply")));
         assert!(!is_supported_3d(Path::new("/a/b.jpg")));
+    }
+
+    #[test]
+    fn finds_startup_entries_in_the_full_scan_including_missing_files() {
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["a.jpg", "c.png", "z.jpg"] {
+            fs::write(folder.path().join(name), name).unwrap();
+        }
+        let files = scan_dir_shallow(folder.path());
+        assert_eq!(files.iter().map(MediaFile::name).collect::<Vec<_>>(), ["z.jpg", "c.png", "a.jpg"]);
+        for file in &files {
+            assert_eq!(find_scanned_file(&files, &file.path).unwrap().size, file.size);
+        }
+        assert!(find_scanned_file(&files, &folder.path().join("b.jpg")).is_none());
     }
 
     #[test]

@@ -2,7 +2,28 @@
 
 ## Folder metadata cache
 
-On launch, AssetVault still enumerates the open folder to find new, removed, or changed files. It lists the folder without waiting for first-seen timestamps or the People index, then checks cached thumbnails for the first 32 cards in display order before planning the rest of the folder. Those thumbnails can appear without waiting for the full metadata pass. Cache checks and the initial folder People lookup run off the UI thread. Only files with missing or stale results appear in the **Media metadata** task; a cache-only pass does not show a processing bar.
+On launch, AssetVault still enumerates the open folder to find new, removed, or changed files. On a warm launch in the default name-sorted **All Items** view, it starts validating and decoding up to 12 cached thumbnails before opening the window, without waiting for the full listing. These cards are a noninteractive preview until the scan completes. AssetVault checks folder access, each file's size and modification time, current hidden-item settings, and thumbnail freshness. Missing, changed, or symlinked preview entries are not shown. A first visit or cleared cache still needs the ordinary folder scan. Saved vault shortcuts remain visible but locked when their storage is offline; AssetVault does not check their volumes on the startup path.
+
+### Measuring first images
+
+The [macOS startup benchmark](../scripts/benchmark-folder-startup.py) uses
+Pillow, a scratch `HOME` and synthetic JPEGs. It times a fresh process through
+the first GPUI screenshot containing actual thumbnail pixels (including capture
+and PNG output overhead). An internal optimized build with the offscreen driver
+is suitable for comparison. Never distribute a driver-enabled release binary.
+
+```sh
+cargo build --release --locked --bin assetvault --features gpui-kit/driver-in-release
+python3 scripts/benchmark-folder-startup.py target/release/assetvault --files 50000 --runs 5
+```
+
+On an M1 Max with a warm cache, five launches showed a first thumbnail in
+**0.40–0.44 s** with 1,200 images, and **0.40–0.41 s** with 50,000 images. The
+50,000-image cold warmup took **5.30 s**. These results are for local synthetic
+files and do not establish the timing of large user libraries, network volumes,
+cloud-backed files, or a first launch without a snapshot.
+
+The folder listing does not wait for first-seen timestamps or the People index. On that path, AssetVault checks cached thumbnails for the first 32 cards in display order before planning the rest. Cache checks and the initial folder People lookup run off the UI thread. Only files with missing or stale results appear in the **Media metadata** task; a cache-only pass does not show a processing bar.
 
 HEIC and HEIF HDR results are cached for folders, including an unknown result when a readable file has no usable HDR data. The cache compares the source modification time and file size, not when the cache was written. Existing HEIC/HEIF files need one pass to populate the new cache. EXIF display and capture-date lookups reuse cached results even when a readable file has no metadata. Filesystem read failures in HDR and EXIF can be retried. Vault metadata still stays in the unlocked session; it is not sent to the folder cache.
 

@@ -61,7 +61,7 @@ use gpui_kit::{
     Render, StatefulInteractiveElement as _, Styled,
     Window, div, img,
 };
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -306,6 +306,7 @@ fn main() {
     let app = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
 
     app.run(move |cx| {
+        let launch = LaunchFolder::prepare(cx);
         gpui_kit::init(cx);
         cx.set_app_identity("com.cydeas.assetvault", "AssetVault");
         cx.activate(true);
@@ -413,8 +414,8 @@ fn main() {
                 ..shell::window_options()
             },
             cx,
-            |window, cx| {
-                let view = cx.new(|cx| PhotosApp::new(window, cx));
+            move |window, cx| {
+                let view = cx.new(|cx| PhotosApp::new(window, cx, launch));
                 // GPUI's notification area does not exist during PhotosApp::new.
                 // Confirm the installation only after the root is attached.
                 let startup = view.downgrade();
@@ -542,6 +543,8 @@ struct PhotosApp {
     thumbnail_run: Option<u64>,
     /// Cached thumbnail file paths for files that have a thumbnail.
     thumb_ready: HashMap<PathBuf, PathBuf>,
+    startup_preview: Option<FolderStartupPreview>,
+    startup_images: HashMap<PathBuf, Arc<gpui_kit::RenderImage>>,
     /// HEIC/AVIF files whose viewer preview is currently being generated.
     preview_pending: HashSet<PathBuf>,
     /// Interactive 3D model for the viewer (rotatable with the mouse).
@@ -1202,6 +1205,37 @@ impl SortKey {
     }
 }
 
+struct StartupTile {
+    cached: media::cache::StartupThumbnail,
+    image: Arc<gpui_kit::RenderImage>,
+}
+
+struct FolderStartupPreview {
+    tiles: Vec<StartupTile>,
+    hidden_paths: BTreeSet<String>,
+}
+
+fn folder_startup_preview(
+    executor: &gpui_kit::BackgroundExecutor,
+    folder: PathBuf,
+    hidden_paths: BTreeSet<String>,
+) -> gpui_kit::Task<FolderStartupPreview> {
+    executor.spawn(async move {
+        let tiles = media::cache::startup_thumbnails(&folder, |path| {
+            !hidden_paths.is_empty()
+                && inspector_preferences::path_set_contains(&hidden_paths, path)
+        }).into_iter().filter_map(|cached| {
+            // Decode off the UI thread so the first frame carrying content
+            // doesn't need another asset-load roundtrip.
+            let rgba = media::thumb::decode_cached_thumbnail(&cached.thumbnail)?;
+            let (width, height) = rgba.dimensions();
+            let image = render_image_from_rgba(width, height, rgba.into_raw())?;
+            Some(StartupTile { cached, image })
+        }).collect();
+        FolderStartupPreview { tiles, hidden_paths }
+    })
+}
+
 #[derive(Clone)]
 struct MediaWorkItem {
     file: media::scan::MediaFile,
@@ -1517,35 +1551,63 @@ fn vault_list_file() -> PathBuf {
         .join("vaults.json")
 }
 
-/// Load the persisted vault paths.
+/// Restore locked vault shortcuts without touching the storage that holds them.
+/// An offline volume must not hold up the browser or silently lose its shortcut.
 fn load_vault_paths() -> Vec<PathBuf> {
     let Ok(data) = std::fs::read_to_string(vault_list_file()) else {
         return Vec::new();
     };
-    serde_json::from_str::<Vec<String>>(&data)
-        .map(|paths| {
-            paths
-                .into_iter()
-                .map(PathBuf::from)
-                .filter(|path| path.is_file())
-                .collect()
-        })
+    decode_vault_paths(&data)
+}
+
+fn decode_vault_paths(data: &str) -> Vec<PathBuf> {
+    serde_json::from_str::<Vec<String>>(data)
         .unwrap_or_default()
+        .iter()
+        .filter_map(|path| fsutil::decode_path(path))
+        .filter(|path| !path.as_os_str().is_empty())
+        .collect()
 }
 
 /// Persist the vault paths (paths only).
 fn save_vault_paths(slots: &[VaultSlot]) {
-    let file = vault_list_file();
-    if let Some(parent) = file.parent() {
-        let _ = std::fs::create_dir_all(parent);
+    let paths = slots.iter().map(|slot| slot.path.as_path());
+    if let Err(error) = write_vault_paths(&vault_list_file(), paths) {
+        eprintln!("Cannot save the vault list: {error}");
     }
-    let paths: Vec<String> = slots
-        .iter()
-        .map(|slot| slot.path.to_string_lossy().to_string())
-        .collect();
-    if let Ok(json) = serde_json::to_string(&paths) {
-        let _ = std::fs::write(file, json);
-    }
+}
+
+/// Replace the list in one step so an interrupted save keeps the old shortcuts.
+fn write_vault_paths<'a>(
+    file: &Path,
+    paths: impl Iterator<Item = &'a Path>,
+) -> std::io::Result<()> {
+    let parent = file.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
+    std::fs::create_dir_all(parent)?;
+    let paths: Vec<String> = paths.map(fsutil::encode_path).collect();
+    let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+    serde_json::to_writer(&mut tmp, &paths)?;
+    tmp.persist(file)?;
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn saved_vault_shortcuts_survive_unavailable_storage() {
+    let temp = tempfile::tempdir().unwrap();
+    let list = temp.path().join("config/vaults.json");
+    let offline = temp.path().join("offline.pvlib");
+    assert!(!offline.exists());
+    let paths = [offline.clone(), PathBuf::new()];
+    write_vault_paths(&list, paths.iter().map(PathBuf::as_path)).unwrap();
+    let data = std::fs::read_to_string(&list).unwrap();
+    assert_eq!(decode_vault_paths(&data), vec![offline.clone()]);
+    // Ordinary paths stay plain text, compatible with earlier releases.
+    assert_eq!(
+        serde_json::from_str::<Vec<PathBuf>>(&data).unwrap()[0],
+        offline
+    );
+    assert!(decode_vault_paths("invalid").is_empty());
 }
 
 /// Display name for a vault path.
@@ -1582,10 +1644,33 @@ fn render_frame_image(
     render_image_from_rgba(frame.width, frame.height, frame.pixels)
 }
 
-impl PhotosApp {
-    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+struct LaunchFolder {
+    path: Option<PathBuf>,
+    display: DisplayOptions,
+    inspector_preferences: inspector_preferences::InspectorPreferences,
+    preview: Option<gpui_kit::Task<FolderStartupPreview>>,
+}
+
+impl LaunchFolder {
+    fn prepare(cx: &App) -> Self {
         migrate_legacy_dirs();
+        let path = dirs::picture_dir().filter(|path| !path.as_os_str().is_empty());
         let display = DisplayOptions::load();
+        let inspector_preferences = inspector_preferences::InspectorPreferences::load();
+        // Start the bounded cache lookup before initializing components or
+        // opening a window. It need not wait for the full scan to get queued.
+        let preview = path.as_ref().filter(|_| !display.show_hidden).map(|path| {
+            folder_startup_preview(
+                cx.background_executor(), path.clone(), inspector_preferences.hidden_paths.clone(),
+            )
+        });
+        Self { path, display, inspector_preferences, preview }
+    }
+}
+
+impl PhotosApp {
+    fn new(window: &mut Window, cx: &mut Context<Self>, launch: LaunchFolder) -> Self {
+        let LaunchFolder { path, display, inspector_preferences, preview } = launch;
         let size_slider = cx.new(|_| {
             SliderState::new().min(MIN_SIZE).max(MAX_SIZE).step(1.).default_value(display.size)
         });
@@ -1663,12 +1748,7 @@ impl PhotosApp {
         })
         .detach();
         // Default to the user's Pictures folder so the panel has content on launch.
-        let default_folder = dirs::picture_dir().unwrap_or_default();
-        let folders = if default_folder.as_os_str().is_empty() {
-            Vec::new()
-        } else {
-            vec![default_folder]
-        };
+        let folders: Vec<_> = path.into_iter().collect();
         let people = people::PeopleState::new(window, cx);
         cx.subscribe(&people.rename_input, |this: &mut Self, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::PressEnter { .. }) {
@@ -1694,7 +1774,7 @@ impl PhotosApp {
             scroll_handle: VirtualListScrollHandle::new(),
             meta_scroll_handle: VirtualListScrollHandle::new(),
             settings_scroll_handle: VirtualListScrollHandle::new(),
-            inspector_preferences: inspector_preferences::InspectorPreferences::load(),
+            inspector_preferences,
             image_text_edit: None,
             command_palette,
             inspector_auto_opened: false,
@@ -1761,6 +1841,8 @@ impl PhotosApp {
             media_metadata_run: None,
             thumbnail_run: None,
             thumb_ready: HashMap::new(),
+            startup_preview: None,
+            startup_images: HashMap::new(),
             preview_pending: HashSet::new(),
             model_view: None,
             vaults: load_vault_paths()
@@ -1811,7 +1893,7 @@ impl PhotosApp {
             pending_people_rename: None,
         };
         if app.current_folder.is_some() {
-            app.load_current_folder(cx);
+            app.load_folder_with_preview(preview, cx);
         }
         app.rebuild_source_tree(cx);
         app.sync_dock_badge();
@@ -3220,25 +3302,44 @@ impl PhotosApp {
     /// result is applied on the main thread when it completes; a newer load
     /// supersedes an older in-flight scan (see `scan_generation`).
     fn load_current_folder(&mut self, cx: &mut Context<Self>) {
+        self.load_folder_with_preview(None, cx);
+    }
+
+    fn load_folder_with_preview(
+        &mut self, preview: Option<gpui_kit::Task<FolderStartupPreview>>, cx: &mut Context<Self>,
+    ) {
         self.clear_tags();
         self.people.filter = None;
         self.people.loaded_folder = None;
         self.people.pending_folder = None;
         self.people.summaries.clear();
         self.added_cache.clear();
+        self.startup_preview = None;
+        self.startup_images.clear();
         self.scan_generation = self.scan_generation.wrapping_add(1);
         let generation = self.scan_generation;
         let dir = self.current_folder.and_then(|i| self.folders.get(i).cloned());
         match dir {
             Some(dir) => {
                 self.scanning = true;
+                if self.can_show_startup_preview() {
+                    let task = preview.unwrap_or_else(|| folder_startup_preview(
+                        cx.background_executor(), dir.clone(), self.inspector_preferences.hidden_paths.clone(),
+                    ));
+                    self.load_startup_preview(task, generation, cx);
+                }
                 cx.notify();
                 let date_dir = dir.clone();
+                let hidden_paths = self.inspector_preferences.hidden_paths.clone();
                 let task = cx
                     .background_executor()
                     .spawn(async move {
                         let files = media::scan::scan_dir_shallow(&dir);
                         let summary = overview::Overview::from_items(files.iter().map(|f| (f.name(), f.size)));
+                        media::cache::save_startup_folder(&dir, &files, |path| {
+                            !hidden_paths.is_empty()
+                                && inspector_preferences::path_set_contains(&hidden_paths, path)
+                        });
                         (files, summary)
                     });
                 cx.spawn(async move |this, cx| {
@@ -3246,6 +3347,9 @@ impl PhotosApp {
                     this.update(cx, |app, cx| {
                         if app.scan_generation == generation {
                             app.all_files = files.clone();
+                            if let Some(preview) = app.startup_preview.take() {
+                                app.seed_startup_thumbnails(preview);
+                            }
                             app.folder_overview = summary;
                             app.scanning = false;
                             app.apply_filter();
@@ -3267,6 +3371,71 @@ impl PhotosApp {
                 cx.notify();
             }
         }
+    }
+
+    fn can_show_startup_preview(&self) -> bool {
+        self.scanning
+            && self.current_vault.is_none()
+            && self.files.is_empty()
+            && self.sort_key == SortKey::Name && self.sort_asc
+            && self.source_filter == SourceFilter::All && self.search_query.is_empty()
+            && !self.display.show_hidden
+    }
+
+    fn load_startup_preview(
+        &self, task: gpui_kit::Task<FolderStartupPreview>, generation: u64, cx: &mut Context<Self>,
+    ) {
+        cx.spawn(async move |this, cx| {
+            let preview = task.await;
+            this.update(cx, |app, cx| {
+                if app.scan_generation != generation || app.current_vault.is_some()
+                    || preview.tiles.is_empty()
+                    || preview.hidden_paths != app.inspector_preferences.hidden_paths
+                {
+                    return;
+                }
+                if app.can_show_startup_preview() {
+                    app.startup_preview = Some(preview);
+                    cx.notify();
+                } else if !app.scanning {
+                    // The full scan can win the race on fast storage. Still
+                    // hand the validated images to the live grid.
+                    app.seed_startup_thumbnails(preview);
+                    cx.notify();
+                }
+            }).ok();
+        }).detach();
+    }
+
+    fn seed_startup_thumbnails(&mut self, preview: FolderStartupPreview) {
+        for StartupTile { cached, image } in preview.tiles {
+            if media::scan::find_scanned_file(&self.all_files, &cached.file.path).is_some_and(|current| {
+                current.mtime == cached.file.mtime && current.size == cached.file.size
+            }) {
+                self.startup_images.insert(cached.file.path.clone(), image);
+                self.thumb_ready.insert(cached.file.path, cached.thumbnail);
+            }
+        }
+    }
+
+    fn render_startup_preview(
+        &self, cell: f32, cols: usize, inset: f32, cx: &Context<Self>,
+    ) -> Option<gpui_kit::AnyElement> {
+        let preview = self.startup_preview.as_ref()?;
+        if !self.can_show_startup_preview() || preview.hidden_paths != self.inspector_preferences.hidden_paths {
+            return None;
+        }
+        Some(v_flex().size_full().overflow_hidden().gap(px(GAP)).px(px(inset)).py_4()
+            .children(preview.tiles.chunks(cols).map(|row| {
+                h_flex().gap(px(GAP)).children(row.iter().map(|item| {
+                    v_flex().w(px(cell)).flex_shrink_0()
+                        .child(img(item.image.clone()).w_full().h(px(cell)).rounded(px(CARD_RADIUS))
+                            .object_fit(self.thumbnail_fit()))
+                        .children(self.display.filenames.then(|| div().h(px(self.label_height()))
+                            .text_center().text_xs().truncate()
+                            .text_color(cx.theme().foreground).child(item.cached.file.display_name())))
+                }))
+            })).into_any_element())
     }
 
     fn load_folder_added_times(&self, cx: &mut Context<Self>) {
@@ -5251,12 +5420,11 @@ impl PhotosApp {
                                                     .overflow_hidden()
                                                     .bg(cx.theme().secondary)
                                                     .child({
-                                                        let thumb = app
-                                                            .thumb_ready
-                                                            .get(file.path.as_path())
-                                                            .cloned();
+                                                        let thumb = app.startup_images.get(&file.path)
+                                                            .cloned().map(img)
+                                                            .or_else(|| app.thumb_ready.get(&file.path).cloned().map(img));
                                                         match thumb {
-                                                            Some(t) => img(t)
+                                                            Some(image) => image
                                                                 .id(("cell-thumb", index))
                                                                 .absolute()
                                                                 .inset_0()
@@ -6289,7 +6457,9 @@ impl PhotosApp {
                                         .into_any_element()
                                 } else {
                                     let grid_content: gpui_kit::AnyElement =
-                                        if self.files.is_empty() && !self.scanning && self.active_date_category().is_some() {
+                                        if let Some(preview) = self.render_startup_preview(cell, grid_cols, grid_inset, cx) {
+                                            preview
+                                        } else if self.files.is_empty() && !self.scanning && self.active_date_category().is_some() {
                                             self.render_date_empty_state(cx)
                                         } else if self.files.is_empty() && !self.scanning {
                                             let (icon, title, sub): (
