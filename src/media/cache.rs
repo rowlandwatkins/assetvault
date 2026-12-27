@@ -10,8 +10,11 @@ fn cache_dir() -> PathBuf {
 }
 
 fn hash_path(path: &Path) -> String {
-    let canonical = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    blake3::hash(canonical.to_string_lossy().as_bytes()).to_hex().to_string()
+    // `path_key` canonicalizes and, unlike a lossy conversion, keeps distinct
+    // non-UTF-8 names apart. Ordinary paths keep their existing cache entries.
+    blake3::hash(crate::fsutil::path_key(path).as_bytes())
+        .to_hex()
+        .to_string()
 }
 
 // ─── EXIF Cache ─────────────────────────────────────────────────────────────
@@ -285,6 +288,35 @@ pub fn remember_added(path: &Path) -> Option<SystemTime> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ordinary_paths_keep_their_existing_cache_entries() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("été.jpg");
+        fs::write(&path, b"photo").unwrap();
+        let canonical = fs::canonicalize(&path).unwrap();
+        assert_eq!(
+            hash_path(&path),
+            blake3::hash(canonical.to_str().unwrap().as_bytes())
+                .to_hex()
+                .to_string()
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn distinct_non_utf8_names_do_not_share_cache_entries() {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
+
+        // Nonexistent paths also cover filesystems that reject these names.
+        let folder = Path::new("/assetvault-missing");
+        let first = folder.join(OsStr::from_bytes(b"img\xfe.jpg"));
+        let second = folder.join(OsStr::from_bytes(b"img\xff.jpg"));
+        assert_eq!(first.to_string_lossy(), second.to_string_lossy());
+        assert_ne!(hash_path(&first), hash_path(&second));
+        assert_ne!(thumbnail_file(&first), thumbnail_file(&second));
+    }
 
     #[test]
     fn hdr_cache_reuses_known_and_unknown_results_until_source_changes() {

@@ -16,6 +16,12 @@ pub(crate) const DEFAULT_M_COST: u32 = 128 * 1024;
 pub(crate) const DEFAULT_T_COST: u32 = 3;
 pub(crate) const DEFAULT_P_COST: u32 = 1;
 
+// The header is unauthenticated until the key has been derived, so a crafted
+// file could otherwise demand terabytes of memory or years of work.
+pub(crate) const MAX_M_COST: u32 = 1024 * 1024; // 1 GiB, in KiB
+pub(crate) const MAX_T_COST: u32 = 16;
+pub(crate) const MAX_P_COST: u32 = 16;
+
 const BLOB_CONTEXT: &str = "pvlib v1 blob";
 const META_CONTEXT: &str = "pvlib v1 meta";
 const COMMIT_CONTEXT: &str = "pvlib v1 commit";
@@ -81,6 +87,11 @@ pub(crate) fn derive_kek(
 ) -> Result<SecretKey, LibraryError> {
     if params.algorithm != ARGON2ID {
         return Err(LibraryError::UnsupportedKdf(params.algorithm));
+    }
+    if params.m_cost > MAX_M_COST || params.t_cost > MAX_T_COST || params.p_cost > MAX_P_COST {
+        return Err(LibraryError::Kdf(
+            "the file asks for more memory or work than AssetVault allows".into(),
+        ));
     }
 
     let argon2 = Argon2::new(
