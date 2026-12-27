@@ -504,7 +504,7 @@ impl PhotosApp {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Open an PrismVault .pvlib vault".into()),
+            prompt: Some("Open a PrismVault .pvlib vault".into()),
         });
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(paths))) = rx.await {
@@ -518,7 +518,7 @@ impl PhotosApp {
                             app.command_palette.open = true;
                             app.command_palette.manage_folders_open = false;
                             app.command_palette.error =
-                                Some("Choose an PrismVault .pvlib vault.".into());
+                                Some("Choose a PrismVault .pvlib vault.".into());
                             app.command_palette.focus_pending = true;
                         }
                         cx.notify();

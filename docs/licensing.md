@@ -43,7 +43,7 @@ and the third-party licence texts with both installer and portable distributions
   WiX code. Those obligations do not make PrismVault's separate payload files
   MS-RL.
 - Setup's acceptance checkbox is for the Microsoft Visual C++ runtime, not
-  an PrismVault EULA. Microsoft [limits redistribution to licensed Visual
+  a PrismVault EULA. Microsoft [limits redistribution to licensed Visual
   Studio users](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist),
   and the [runtime's own terms](https://aka.ms/VCRedistLicense) do not allow
   distributing it. PrismVault is not built with Visual Studio, so Setup does not
