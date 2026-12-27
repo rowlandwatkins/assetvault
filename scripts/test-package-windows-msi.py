@@ -88,6 +88,9 @@ class PackageTests(unittest.TestCase):
         runtime, package = bundle.find('w:Chain', NS)
         self.assertEqual(runtime.tag, f'{{{msi.WIX_NS}}}ExePackage')
         self.assertEqual(package.tag, f'{{{msi.WIX_NS}}}MsiPackage')
+        # We have no right to redistribute Microsoft's file: Setup must download it.
+        self.assertEqual(runtime.get('Compressed'), 'no')
+        self.assertEqual(runtime.get('DownloadUrl'), '$(var.VcRedistUrl)')
         self.assertEqual(runtime.get('Permanent'), 'yes')
         self.assertEqual(runtime.get('Vital'), 'yes')
         self.assertEqual(runtime.get('DetectCondition'),
@@ -128,15 +131,14 @@ class PackageTests(unittest.TestCase):
         bundle = ET.parse(authoring).find('w:Bundle', NS)
         ba = bundle.find('.//{http://wixtoolset.org/schemas/v4/wxs/bal}WixStandardBootstrapperApplication')
         self.assertEqual(ba.get('Theme'), 'hyperlinkLicense')
-        self.assertEqual(ba.get('LicenseUrl'), 'https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/')
+        self.assertEqual(ba.get('LicenseUrl'), 'https://aka.ms/VCRedistLicense')
         self.assertEqual(ba.get('LocalizationFile'), '$(sys.SOURCEFILEDIR)windows-setup.en-us.wxl')
         localization = ET.parse(authoring.with_name('windows-setup.en-us.wxl'))
         values = {item.get('Id'): item.get('Value') for item in
                   localization.findall('{http://wixtoolset.org/schemas/v4/wxl}String')}
         note = values['InstallLicenseLinkText']
         self.assertIn('If needed', note)
-        self.assertIn('Microsoft Visual C++ x64 Redistributable', note)
-        self.assertIn('2015–2022', note)
+        self.assertIn('downloads and installs the Microsoft Visual C++ v14 x64 Redistributable', note)
         self.assertIn('must accept the <a href="#">Microsoft licence terms</a>', note)
         self.assertIn('Microsoft runtime licence', values['InstallAcceptCheckbox'])
 

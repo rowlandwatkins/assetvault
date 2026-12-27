@@ -43,10 +43,11 @@ rehearsal branch, pull requests, and manual dispatch:
 7. the separate installer job verifies and extracts that ZIP, builds an unsigned
    MSI with WiX 5.0.2, then checks install, file integrity, repair and uninstall on
    the disposable runner.
-8. the same job builds offline `Setup.exe` with pinned WiX Bal and Util
-   extensions, the MSI, and Microsoft's x64 Visual C++ redistributable, verified
-   by checksum and Authenticode. It runs a setup/uninstall rehearsal and checks
-   that the installed `onnxruntime.dll` loads.
+8. the same job builds `Setup.exe` from the MSI with pinned WiX Bal and Util
+   extensions. Microsoft's x64 Visual C++ redistributable is verified by checksum
+   and Authenticode to record its hash, but is not embedded. The rehearsal checks
+   that Setup downloads that exact file from Microsoft, installs and uninstalls,
+   and that the installed `onnxruntime.dll` loads.
 
 Only private repositories upload `AssetVault-windows-x86_64-msi-unsigned` and
 `AssetVault-windows-x86_64-setup-unsigned` with checksums (14 days). Public runs
@@ -68,8 +69,8 @@ and `libonnxruntime.dylib` in `Contents/Frameworks`; Linux archives carry
 `faces/` and `libonnxruntime.so` beside `assetvault`; the Windows zip carries
 `faces/` and `onnxruntime.dll` beside `assetvault.exe`. Windows also needs the
 Microsoft Visual C++ x64 Redistributable for the official ONNX Runtime DLL.
-The CI `Setup.exe` installs the required runtime when absent or older than the
-bundled build. The portable ZIP and standalone MSI do not change system
+The CI `Setup.exe` downloads and installs the required runtime when absent or
+older than the pinned build. The portable ZIP and standalone MSI do not change system
 runtimes; preinstall the redistributable separately for those packages.
 
 ## Semantic tag model

@@ -9,15 +9,17 @@
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" SuppressOptionsUI="yes"
           LogoFile="$(sys.SOURCEFILEDIR)../assets/icon-256.png"
           LocalizationFile="$(sys.SOURCEFILEDIR)windows-setup.en-us.wxl"
-          LicenseUrl="https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/" />
+          LicenseUrl="https://aka.ms/VCRedistLicense" />
     </BootstrapperApplication>
     <util:RegistrySearch Id="VcX64Installed" Root="HKLM" Bitness="always64" Result="value"
         Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Installed" Variable="VcInstalled" />
     <util:RegistrySearch Id="VcX64Version" Root="HKLM" Bitness="always64" Result="value"
         Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Version" Variable="VcVersion" />
     <Chain>
-      <!-- Don't remove this shared system runtime when removing or rolling back AssetVault. -->
-      <ExePackage Id="VcRuntimeX64" SourceFile="$(var.VcRedistPath)" PerMachine="yes" Permanent="yes" Vital="yes"
+      <!-- Setup downloads this from Microsoft; never embed or publish it. SourceFile only supplies the
+           size and hash that Burn checks. Don't remove the shared runtime when removing or rolling back AssetVault. -->
+      <ExePackage Id="VcRuntimeX64" Name="VC_redist.x64.exe" SourceFile="$(var.VcRedistPath)"
+          Compressed="no" DownloadUrl="$(var.VcRedistUrl)" PerMachine="yes" Permanent="yes" Vital="yes"
           DetectCondition="VcInstalled = 1 AND VcVersion &gt;= v$(var.VcRedistVersion)"
           InstallArguments="/install /quiet /norestart">
         <ExitCode Value="3010" Behavior="scheduleReboot" />

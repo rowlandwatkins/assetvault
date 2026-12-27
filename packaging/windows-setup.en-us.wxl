@@ -9,7 +9,7 @@
   <String Id="HelpHeader" Value="AssetVault Setup commands" />
   <String Id="HelpText" Value="/install (default), /repair, /uninstall, or /layout [directory].&#xA;/passive shows progress without prompts; /quiet runs without a window.&#xA;/norestart prevents an automatic restart.&#xA;/log &quot;path&quot; saves a setup log to the specified path." />
   <String Id="HelpCloseButton" Value="&amp;Close" />
-  <String Id="InstallLicenseLinkText" Value="If needed, Setup installs the Microsoft Visual C++ x64 Redistributable (v14, used by Visual C++ 2015–2022 apps).&#xA;You must accept the &lt;a href=&quot;#&quot;&gt;Microsoft licence terms&lt;/a&gt; to continue." />
+  <String Id="InstallLicenseLinkText" Value="If needed, Setup downloads and installs the Microsoft Visual C++ v14 x64 Redistributable.&#xA;You must accept the &lt;a href=&quot;#&quot;&gt;Microsoft licence terms&lt;/a&gt; to continue." />
   <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the Microsoft runtime licence" />
   <String Id="InstallOptionsButton" Value="&amp;Options" />
   <String Id="InstallInstallButton" Value="&amp;Install" />

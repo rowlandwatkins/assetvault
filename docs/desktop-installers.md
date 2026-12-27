@@ -4,14 +4,16 @@ These formats are not release downloads. The Windows installers are for CI valid
 
 | Platform | Installer | Who installs later updates? |
 | --- | --- | --- |
-| Windows x64 | WiX Setup.exe with the Visual C++ runtime and per-machine MSI; standalone MSI also available | A newer Setup.exe or MSI. The portable ZIP continues to use the in-app updater. |
+| Windows x64 | WiX Setup.exe with the per-machine MSI, which downloads the Visual C++ runtime if needed; standalone MSI also available | A newer Setup.exe or MSI. The portable ZIP continues to use the in-app updater. |
 | macOS Apple silicon | Read-only DMG containing `AssetVault.app` and an `Applications` shortcut | The existing updater can continue after the user copies the app to an eligible writable location. The DMG is not an updater archive. |
 
 ## Windows: WiX MSI
 
 The Windows CI installer job verifies the full portable ZIP checksum and builds an x64 per-machine MSI with WiX 5.0.2. The MSI installs to `Program Files\AssetVault`, adds a Start menu shortcut, and carries the whole ZIP payload, including models, DLLs and notices. Its only additional installed file is `assetvault-msi.txt`. The app recognizes that marker and directs users to a newer Setup.exe or MSI; a portable copy in a different folder keeps its in-app updater.
 
-Use **`AssetVault-windows-x86_64-setup.exe`** for a normal install. Keep the product-specific filename; WiX rejects the bare `Setup.exe` name. The bundle embeds Microsoft's signed [x64 Visual C++ Redistributable](windows-vc-redist-lock.json) and runs it before the MSI when the installed runtime is missing or older than the bundled version. Interactive Setup explains this and requires acceptance of the linked Microsoft runtime licence before enabling Install. The licence link needs a browser connection, but the payload itself is offline. Uninstall leaves the shared runtime in place. The standalone MSI and ZIP do not install the redistributable; deploy it separately for those formats.
+Use **`AssetVault-windows-x86_64-setup.exe`** for a normal install. Keep the product-specific filename; WiX rejects the bare `Setup.exe` name. When the installed runtime is missing or older than the pinned version, Setup downloads the exact [x64 Visual C++ Redistributable](windows-vc-redist-lock.json) from Microsoft, checks its hash, and runs it before the MSI. The redistributable is not inside Setup, because [only licensed Visual Studio users may redistribute it](licensing.md#windows-binary-and-installer). Interactive Setup explains the download and requires acceptance of the linked Microsoft runtime licence before enabling Install.
+
+Installing offline works if the PC already has the runtime. Otherwise install Microsoft's redistributable first, or run Setup with `/layout <folder>` on a connected PC and copy that folder across. Do not publish a layout folder: it contains Microsoft's file. Uninstall leaves the shared runtime in place. The standalone MSI and ZIP do not install the redistributable; deploy it separately for those formats.
 
 The standard WiX Setup window uses the [AssetVault logo](../assets/icon-256.png). The executable and standalone MSI's Installed apps entry use [`packaging/assetvault.ico`](../packaging/assetvault.ico), a multi-size icon derived from the same PNG. Regenerate the icon if the artwork changes:
 
@@ -31,9 +33,11 @@ wix build -arch x64 -out AssetVault-windows-x86_64.msi wix-build/AssetVault.wxs
 ./scripts/test-windows-msi.ps1 -Msi AssetVault-windows-x86_64.msi -Payload payload -LogDirectory msi-logs
 ```
 
-For a clean Setup rehearsal, run `scripts/test-windows-setup.ps1 -Setup <setup.exe> -LogDirectory msi-logs -RequireMissingRuntime`. Native Windows 11 KVM rehearsals using the published v0.6.0 ZIP verified install, file integrity, repair and uninstall, the logo and acceptance checkbox, and offline runtime installation and reuse. A separate clean KVM overlay rebuilt the bundle from the exact portable ZIP of [hosted run 52081894485](https://github.com/rowlandwatkins/assetvault/actions/runs/52081894485). It passed interactive install, Start menu launch, a synthetic photo check and uninstall/reinstall. The run verified that ONNX Runtime loads, not model inference.
+For a clean Setup rehearsal, run `scripts/test-windows-setup.ps1 -Setup <setup.exe> -LogDirectory msi-logs -RequireMissingRuntime`. Native Windows 11 KVM rehearsals using the published v0.6.0 ZIP verified install, file integrity, repair and uninstall, the logo and acceptance checkbox, and runtime installation and reuse. Those runs used an earlier Setup that embedded the runtime. A separate clean KVM overlay rebuilt the bundle from the exact portable ZIP of [hosted run 52081894485](https://github.com/rowlandwatkins/assetvault/actions/runs/52081894485). It passed interactive install, Start menu launch, a synthetic photo check and uninstall/reinstall. The run verified that ONNX Runtime loads, not model inference.
 
-Before release, verify a major upgrade and downgrade rejection, a locked app/DLL upgrade, rollback, standard-user launch, and side-by-side portable use with synthetic vaults and settings. Confirm the [Windows distribution terms](licensing.md#windows-binary-and-installer), sign and timestamp both installers, and test a browser download on a clean VM.
+In separate Windows 11 KVM rehearsals, quiet Setup upgraded while AssetVault was running and while a helper held `libmpv-2.dll` open. Windows Restart Manager closed the process holding the files in each case; both upgrades finished without a restart. A separate non-admin account launched the upgraded app through Start. Close AssetVault and save work before upgrading rather than relying on Restart Manager to close it. Interactive in-use prompts were not tested.
+
+Follow the [Windows installer release checklist](windows-installer-release.md) for redistribution, Authenticode signing and clean-VM browser-download acceptance. Repeat upgrade, downgrade rejection, rollback, in-use upgrade, standard-user launch and side-by-side portable tests on the exact signed release candidate.
 
 ## macOS: drag-and-drop DMG
 

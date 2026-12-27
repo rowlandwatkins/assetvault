@@ -1,4 +1,5 @@
-# Fetch the exact Microsoft x64 redistributable used by the offline Setup.exe.
+# Fetch and verify the Microsoft x64 redistributable that Setup.exe downloads.
+# Building Setup needs its hash. Do not embed or publish this file.
 param([Parameter(Mandatory)][string] $Output)
 
 $ErrorActionPreference = 'Stop'

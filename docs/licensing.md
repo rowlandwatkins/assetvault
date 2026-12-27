@@ -44,9 +44,11 @@ and the third-party licence texts with both installer and portable distributions
   MS-RL.
 - Setup's acceptance checkbox is for the Microsoft Visual C++ runtime, not
   an AssetVault EULA. Microsoft [limits redistribution to licensed Visual
-  Studio users under the applicable terms](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
-  Confirm the right to embed the pinned redistributable before publishing. If
-  it cannot be confirmed, do not bundle it; use Microsoft's official download.
+  Studio users](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist),
+  and the [runtime's own terms](https://aka.ms/VCRedistLicense) do not allow
+  distributing it. AssetVault is not built with Visual Studio, so Setup does not
+  include the redistributable: it downloads the pinned file from Microsoft and
+  checks its hash. Do not publish that file or a `/layout` folder containing it.
 
 Model-weight and dataset distribution rights are separate from the licence of
 the executable and remain release-review items.
