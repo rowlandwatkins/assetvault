@@ -86,13 +86,10 @@ pub fn default_index_path() -> PathBuf {
         .join("faces.sqlite")
 }
 
-/// Canonical string key for a photo path (best effort; falls back to the path
-/// as given when canonicalisation fails).
+/// Collision-free canonical string key for a photo path. Valid UTF-8 paths
+/// retain their historical keys; other paths use reversible OS-level bytes.
 pub fn path_key(path: &Path) -> String {
-    std::fs::canonicalize(path)
-        .unwrap_or_else(|_| path.to_path_buf())
-        .to_string_lossy()
-        .into_owned()
+    crate::fsutil::path_key(path)
 }
 
 fn unix_now() -> i64 {
@@ -706,6 +703,28 @@ impl FaceIndex {
             .query_map(params![person_id], |row| row.get::<_, String>(0))
             .map_err(map_err("query person photos"))?;
         Ok(rows.filter_map(Result::ok).collect())
+    }
+
+    /// Whether either face table contains records for this exact path key.
+    /// Used to detect ambiguous legacy keys without modifying a read-only index.
+    pub fn has_path(&self, path_key: &str) -> Result<bool, String> {
+        let faces = self
+            .conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM faces WHERE path = ?1)",
+                params![path_key],
+                |row| row.get::<_, bool>(0),
+            )
+            .map_err(|error| error.to_string())?;
+        let images = self
+            .conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM face_images WHERE path = ?1)",
+                params![path_key],
+                |row| row.get::<_, bool>(0),
+            )
+            .map_err(|error| error.to_string())?;
+        Ok(faces || images)
     }
 
     pub fn faces_for_path(&self, path_key: &str) -> Result<Vec<StoredFace>, String> {

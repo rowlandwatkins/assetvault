@@ -227,17 +227,26 @@ pub(super) fn image_card_menu(
 
 impl PhotosApp {
     pub(super) fn folder_image_hidden(&self, path: &Path) -> bool {
-        self.inspector_preferences
-            .hidden_paths
-            .contains(&inspector_preferences::path_key(path))
+        inspector_preferences::path_set_contains(&self.inspector_preferences.hidden_paths, path)
     }
 
     fn toggle_card_hidden(&mut self, target: ImageCardTarget, cx: &mut Context<Self>) {
         match target {
             ImageCardTarget::Folder { path, .. } => {
-                let key = inspector_preferences::path_key(&path);
-                if !self.inspector_preferences.hidden_paths.remove(&key) {
-                    self.inspector_preferences.hidden_paths.insert(key);
+                let hide = !inspector_preferences::path_set_contains(
+                    &self.inspector_preferences.hidden_paths,
+                    &path,
+                );
+                if hide {
+                    self
+                        .inspector_preferences
+                        .hidden_paths
+                        .insert(inspector_preferences::path_key(&path));
+                } else {
+                    inspector_preferences::path_set_remove(
+                        &mut self.inspector_preferences.hidden_paths,
+                        &path,
+                    );
                 }
                 self.inspector_preferences.save();
                 self.selected = None;

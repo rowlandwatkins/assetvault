@@ -2403,7 +2403,7 @@ impl PhotosApp {
     /// Select a grid cell (shows its metadata in the right panel).
     fn select(&mut self, index: usize, cx: &mut Context<Self>) {
         if let Some(file) = self.files.get(index) {
-            self.hovered_name = Some(file.name().to_owned());
+            self.hovered_name = Some(file.display_name());
         }
         if self.selected != Some(index) {
             self.selected = Some(index);
@@ -3654,16 +3654,16 @@ impl PhotosApp {
     fn apply_filter(&mut self) {
         let mut view: Vec<media::scan::MediaFile> = self.all_files.clone();
         match self.sort_key {
-            SortKey::Name => view.sort_by_cached_key(|file| file.name().to_lowercase()),
+            SortKey::Name => view.sort_by_cached_key(|file| file.display_name().to_lowercase()),
             SortKey::Date => view.sort_by_key(|file| file.mtime),
             SortKey::Size => view.sort_by_key(|file| file.size),
             SortKey::Type => view.sort_by(|a, b| {
                 let ea = a.extension().unwrap_or_default();
                 let eb = b.extension().unwrap_or_default();
                 ea.cmp(&eb).then_with(|| {
-                    a.name()
+                    a.display_name()
                         .to_lowercase()
-                        .cmp(&b.name().to_lowercase())
+                        .cmp(&b.display_name().to_lowercase())
                 })
             }),
         }
@@ -3672,20 +3672,22 @@ impl PhotosApp {
         }
         if !self.search_query.is_empty() {
             let q = self.search_query.clone();
-            view.retain(|f| f.name().to_lowercase().contains(&q));
+            view.retain(|f| f.display_name().to_lowercase().contains(&q));
         }
         let today = dates::today();
         match self.source_filter {
             SourceFilter::All => {}
             SourceFilter::Favorites => view.retain(|file| {
-                self.inspector_preferences
-                    .favorite_paths
-                    .contains(&inspector_preferences::path_key(&file.path))
+                inspector_preferences::path_set_contains(
+                    &self.inspector_preferences.favorite_paths,
+                    &file.path,
+                )
             }),
             SourceFilter::Hidden => view.retain(|file| {
-                self.inspector_preferences
-                    .hidden_paths
-                    .contains(&inspector_preferences::path_key(&file.path))
+                inspector_preferences::path_set_contains(
+                    &self.inspector_preferences.hidden_paths,
+                    &file.path,
+                )
             }),
             SourceFilter::Date(category) => view.retain(|file| {
                 if !media::scan::is_supported_image(&file.path) {
@@ -3703,10 +3705,10 @@ impl PhotosApp {
             && !self.inspector_preferences.hidden_paths.is_empty()
         {
             view.retain(|file| {
-                !self
-                    .inspector_preferences
-                    .hidden_paths
-                    .contains(&inspector_preferences::path_key(&file.path))
+                !inspector_preferences::path_set_contains(
+                    &self.inspector_preferences.hidden_paths,
+                    &file.path,
+                )
             });
         }
         if let Some(filter) = &self.people.filter {
@@ -4416,7 +4418,7 @@ impl PhotosApp {
             (_, _, Some((vault_path, item, lines))) => match self.meta_tab {
                 0 => {
                     entries = inspector::FileDetails {
-                        name: &item.name,
+                        name: item.name.clone(),
                         size: item.size,
                         dimensions: self.current_vault.and_then(|i| self.vaults.get(i)?.session.as_ref()?.dimensions),
                         lines: &lines,
@@ -4464,7 +4466,7 @@ impl PhotosApp {
             }
             (0, Some(file), None) => {
                 entries = inspector::FileDetails {
-                    name: file.name(),
+                    name: file.display_name(),
                     size: file.size,
                     dimensions: self.meta_dimensions,
                     lines: self.meta_cache.as_ref().map_or(&[], |(_, lines)| lines.as_slice()),
@@ -4477,7 +4479,10 @@ impl PhotosApp {
                         .or_else(|| media::cache::added_time(&file.path)),
                     created: self.meta_created,
                     modified: file.mtime,
-                    storage: ("Path", file.path.to_string_lossy().into_owned()),
+                    storage: (
+                        "Path",
+                        crate::fsutil::display_os_str(file.path.as_os_str()),
+                    ),
                 }.entries();
             }
             (2, Some(_), None) => {
@@ -5181,7 +5186,7 @@ impl PhotosApp {
                                 (0..cols).filter_map(|col| {
                                     let index = start + col;
                                     files.get(index).map(|file| {
-                                        let name = file.name().to_string();
+                                        let name = file.display_name();
                                         let hover_name = name.clone();
                                         let ext = file.extension().unwrap_or_default();
                                         let badge = if show_format_badge(cell, file.is_gif(), file.is_3d()) {

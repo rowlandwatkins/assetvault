@@ -226,9 +226,10 @@ impl super::PhotosApp {
                 .is_some_and(|entry| entry.starred);
         }
         file.is_some_and(|file| {
-            self.inspector_preferences
-                .favorite_paths
-                .contains(&super::inspector_preferences::path_key(&file.path))
+            super::inspector_preferences::path_set_contains(
+                &self.inspector_preferences.favorite_paths,
+                &file.path,
+            )
         })
     }
 
@@ -265,7 +266,10 @@ impl super::PhotosApp {
             if starred {
                 self.inspector_preferences.favorite_paths.insert(key);
             } else {
-                self.inspector_preferences.favorite_paths.remove(&key);
+                super::inspector_preferences::path_set_remove(
+                    &mut self.inspector_preferences.favorite_paths,
+                    &file.path,
+                );
             }
             self.inspector_preferences.save();
         } else {
@@ -299,7 +303,7 @@ fn metadata_copy_preserves_groups_multiline_values_and_duplicate_fields() {
 use std::{path::Path, time::SystemTime};
 
 pub(super) struct FileDetails<'a> {
-    pub name: &'a str,
+    pub name: String,
     pub size: u64,
     pub dimensions: Option<(u32, u32)>,
     pub lines: &'a [String],
@@ -336,13 +340,13 @@ fn recorded_size(lines: &[String]) -> Option<(u32, u32)> {
 impl FileDetails<'_> {
     pub fn entries(self) -> Vec<MetaEntry> {
         use MetaEntry::{Heading, Row};
-        let format = Path::new(self.name)
+        let format = Path::new(&self.name)
             .extension()
             .and_then(|e| e.to_str())
             .map(str::to_ascii_uppercase)
             .unwrap_or_else(|| "File".into());
         let mut rows = vec![
-            Row("Name".into(), self.name.into()),
+            Row("Name".into(), self.name),
             Row("Format".into(), format),
         ];
         if let Some((w, h)) = self
@@ -405,7 +409,7 @@ mod tests {
         use std::time::{Duration, UNIX_EPOCH};
         let now = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
         let entries = FileDetails {
-            name: "a.jpg",
+            name: "a.jpg".into(),
             size: 1,
             dimensions: Some((10, 10)),
             lines: &[],

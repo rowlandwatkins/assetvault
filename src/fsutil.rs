@@ -3,11 +3,176 @@
 //! equivalent symlink checks, file identity and MoveFileExW without replace.
 mod publication;
 pub(crate) use publication::Publication;
+use std::ffi::OsStr;
+use std::fmt::Write as _;
 use std::fs::{File, Metadata};
 use std::io;
 use std::path::Path;
 
 pub type FileId = (u64, u64);
+
+const PATH_KEY_PREFIX: &str = "~assetvault:";
+const DISPLAY_MARKER: char = '§';
+
+fn push_hex(bytes: &[u8], output: &mut String) {
+    for byte in bytes {
+        write!(output, "{byte:02x}").expect("writing to a String cannot fail");
+    }
+}
+
+fn valid_path_key(text: &str) -> String {
+    if text.starts_with(PATH_KEY_PREFIX) {
+        let mut key = String::from(PATH_KEY_PREFIX);
+        key.push_str("utf8:");
+        push_hex(text.as_bytes(), &mut key);
+        key
+    } else {
+        text.to_owned()
+    }
+}
+
+#[cfg(unix)]
+fn os_str_path_key(value: &OsStr) -> String {
+    use std::os::unix::ffi::OsStrExt;
+
+    if let Some(text) = value.to_str() {
+        return valid_path_key(text);
+    }
+    let mut key = String::from(PATH_KEY_PREFIX);
+    key.push_str("unix:");
+    push_hex(value.as_bytes(), &mut key);
+    key
+}
+
+#[cfg(windows)]
+fn os_str_path_key(value: &OsStr) -> String {
+    use std::os::windows::ffi::OsStrExt;
+
+    if let Some(text) = value.to_str() {
+        return valid_path_key(text);
+    }
+    let mut key = String::from(PATH_KEY_PREFIX);
+    key.push_str("utf16:");
+    for unit in value.encode_wide() {
+        write!(key, "{unit:04x}").expect("writing to a String cannot fail");
+    }
+    key
+}
+
+#[cfg(not(any(unix, windows)))]
+fn os_str_path_key(value: &OsStr) -> String {
+    if let Some(text) = value.to_str() {
+        return valid_path_key(text);
+    }
+    let mut key = String::from(PATH_KEY_PREFIX);
+    key.push_str("debug:");
+    push_hex(format!("{value:?}").as_bytes(), &mut key);
+    key
+}
+
+/// Collision-free, stable identity for a canonical path. Ordinary valid UTF-8
+/// paths retain their historical keys. Other paths use tagged, reversible
+/// bytes instead of a lossy Unicode replacement character.
+pub fn path_key(path: &Path) -> String {
+    let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    os_str_path_key(canonical.as_os_str())
+}
+
+/// The pre-raw-identity key, retained only to detect and migrate legacy data.
+pub fn legacy_path_key(path: &Path) -> String {
+    std::fs::canonicalize(path)
+        .unwrap_or_else(|_| path.to_path_buf())
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn push_valid_display(text: &str, output: &mut String) {
+    for character in text.chars() {
+        if character == DISPLAY_MARKER {
+            output.push(DISPLAY_MARKER);
+            output.push('_');
+        } else {
+            output.push(character);
+        }
+    }
+}
+
+#[cfg(unix)]
+fn display_os_str_into(value: &OsStr, output: &mut String) {
+    use std::os::unix::ffi::OsStrExt;
+
+    let mut remaining = value.as_bytes();
+    while !remaining.is_empty() {
+        match std::str::from_utf8(remaining) {
+            Ok(text) => {
+                push_valid_display(text, output);
+                break;
+            }
+            Err(error) => {
+                let valid = error.valid_up_to();
+                if valid > 0 {
+                    // `valid_up_to` guarantees this prefix is UTF-8.
+                    let text = unsafe { std::str::from_utf8_unchecked(&remaining[..valid]) };
+                    push_valid_display(text, output);
+                }
+                let invalid_end = error
+                    .error_len()
+                    .map(|length| valid + length)
+                    .unwrap_or(remaining.len());
+                for byte in &remaining[valid..invalid_end] {
+                    write!(output, "{DISPLAY_MARKER}x{byte:02X};")
+                        .expect("writing to a String cannot fail");
+                }
+                remaining = &remaining[invalid_end..];
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn display_os_str_into(value: &OsStr, output: &mut String) {
+    use std::os::windows::ffi::OsStrExt;
+
+    for result in char::decode_utf16(value.encode_wide()) {
+        match result {
+            Ok(character) => {
+                let mut buffer = [0; 4];
+                push_valid_display(character.encode_utf8(&mut buffer), output);
+            }
+            Err(error) => {
+                write!(
+                    output,
+                    "{DISPLAY_MARKER}u{:04X};",
+                    error.unpaired_surrogate()
+                )
+                .expect("writing to a String cannot fail");
+            }
+        }
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+fn display_os_str_into(value: &OsStr, output: &mut String) {
+    if let Some(text) = value.to_str() {
+        push_valid_display(text, output);
+    } else {
+        for byte in format!("{value:?}").as_bytes() {
+            write!(output, "{DISPLAY_MARKER}x{byte:02X};")
+                .expect("writing to a String cannot fail");
+        }
+    }
+}
+
+/// Valid Unicode for JSON and search without conflating distinct OS paths.
+/// Valid text is unchanged except that `§` becomes `§_`. Invalid Unix bytes
+/// become `§xNN;`; unpaired Windows UTF-16 units become `§uNNNN;`. The marker
+/// forms cannot occur in encoded valid text, so byte-exact searches do not
+/// also match a valid filename containing the same literal escape text.
+pub fn display_os_str(value: &OsStr) -> String {
+    let mut output = String::new();
+    display_os_str_into(value, &mut output);
+    output
+}
 
 /// Stable identity for an already-open file handle. Unix uses (device, inode);
 /// Windows uses (volume serial, file index) from GetFileInformationByHandle.
@@ -25,9 +190,7 @@ pub fn file_id_of_file(file: &File) -> io::Result<FileId> {
             BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle,
         };
         let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
-        let ok = unsafe {
-            GetFileInformationByHandle(file.as_raw_handle() as _, &mut info)
-        };
+        let ok = unsafe { GetFileInformationByHandle(file.as_raw_handle() as _, &mut info) };
         if ok == 0 {
             return Err(io::Error::last_os_error());
         }
@@ -55,9 +218,9 @@ pub fn file_id_of_path(path: &Path) -> io::Result<FileId> {
         use std::os::windows::ffi::OsStrExt;
         use windows_sys::Win32::Foundation::CloseHandle;
         use windows_sys::Win32::Storage::FileSystem::{
-            BY_HANDLE_FILE_INFORMATION, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
-            FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetFileInformationByHandle,
-            OPEN_EXISTING, CreateFileW,
+            BY_HANDLE_FILE_INFORMATION, CreateFileW, FILE_FLAG_BACKUP_SEMANTICS,
+            FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
+            GetFileInformationByHandle, OPEN_EXISTING,
         };
         let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
         let handle = unsafe {
@@ -76,7 +239,11 @@ pub fn file_id_of_path(path: &Path) -> io::Result<FileId> {
         }
         let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
         let ok = unsafe { GetFileInformationByHandle(handle, &mut info) };
-        let err = if ok == 0 { Some(io::Error::last_os_error()) } else { None };
+        let err = if ok == 0 {
+            Some(io::Error::last_os_error())
+        } else {
+            None
+        };
         unsafe {
             CloseHandle(handle);
         }
@@ -96,12 +263,7 @@ pub fn file_id_of_path(path: &Path) -> io::Result<FileId> {
 
 /// Whether two metadata + identity snapshots describe the same unchanged
 /// regular file.
-pub fn same_file_state(
-    old: &Metadata,
-    old_id: FileId,
-    now: &Metadata,
-    now_id: FileId,
-) -> bool {
+pub fn same_file_state(old: &Metadata, old_id: FileId, now: &Metadata, now_id: FileId) -> bool {
     if !now.is_file() || old.len() != now.len() || old_id != now_id {
         return false;
     }
@@ -150,9 +312,7 @@ pub fn open_nofollow_read(path: &Path) -> io::Result<File> {
         }
         let file = File::open(path)?;
         let opened = file.metadata()?;
-        if !opened.is_file()
-            || file_id_of_file(&file)? != file_id_of_path(path)?
-        {
+        if !opened.is_file() || file_id_of_file(&file)? != file_id_of_path(path)? {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "file changed while opening",
@@ -302,5 +462,92 @@ pub fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
             ));
         }
         std::fs::rename(from, to)
+    }
+}
+
+#[cfg(test)]
+mod path_identity_tests {
+    use super::*;
+
+    #[test]
+    fn valid_utf8_keys_and_display_remain_compatible() {
+        assert_eq!(valid_path_key("photos/a.jpg"), "photos/a.jpg");
+        assert_eq!(
+            display_os_str(OsStr::new("photos/\\xFF-�-§.jpg")),
+            "photos/\\xFF-�-§_.jpg"
+        );
+
+        let reserved = "~assetvault:unix:ff";
+        let mut expected = String::from("~assetvault:utf8:");
+        push_hex(reserved.as_bytes(), &mut expected);
+        assert_eq!(valid_path_key(reserved), expected);
+        assert_ne!(valid_path_key(reserved), reserved);
+    }
+
+    #[cfg(unix)]
+    fn decode_unix_display(text: &str) -> Vec<u8> {
+        let mut output = Vec::new();
+        let mut characters = text.chars().peekable();
+        while let Some(character) = characters.next() {
+            if character != DISPLAY_MARKER {
+                let mut buffer = [0; 4];
+                output.extend_from_slice(character.encode_utf8(&mut buffer).as_bytes());
+                continue;
+            }
+            match characters.next().expect("marker must have a suffix") {
+                '_' => output.extend_from_slice(DISPLAY_MARKER.encode_utf8(&mut [0; 4]).as_bytes()),
+                'x' => {
+                    let high = characters.next().expect("missing high hex digit");
+                    let low = characters.next().expect("missing low hex digit");
+                    assert_eq!(characters.next(), Some(';'));
+                    let digits = format!("{high}{low}");
+                    output.push(u8::from_str_radix(&digits, 16).unwrap());
+                }
+                suffix => panic!("unknown display suffix {suffix:?}"),
+            }
+        }
+        output
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_display_is_reversible_and_unambiguous() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+
+        let first = OsString::from_vec(b"nonutf8-\xff.jpg".to_vec());
+        let second = OsString::from_vec(b"nonutf8-\xfe.jpg".to_vec());
+        let literal = OsString::from("nonutf8-§xFF;.jpg");
+
+        assert_eq!(display_os_str(&first), "nonutf8-§xFF;.jpg");
+        assert_eq!(display_os_str(&second), "nonutf8-§xFE;.jpg");
+        assert_eq!(display_os_str(&literal), "nonutf8-§_xFF;.jpg");
+        assert!(!display_os_str(&literal).contains("§xFF;"));
+        assert_ne!(os_str_path_key(&first), os_str_path_key(&second));
+        assert_eq!(
+            legacy_path_key(Path::new(&first)),
+            legacy_path_key(Path::new(&second))
+        );
+
+        for value in [&first, &second, &literal] {
+            use std::os::unix::ffi::OsStrExt;
+            assert_eq!(
+                decode_unix_display(&display_os_str(value)),
+                value.as_bytes()
+            );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn unpaired_utf16_display_and_keys_are_unambiguous() {
+        use std::os::windows::ffi::OsStringExt;
+
+        let first = std::ffi::OsString::from_wide(&[b'n' as u16, 0xd800]);
+        let second = std::ffi::OsString::from_wide(&[b'n' as u16, 0xdfff]);
+        assert_eq!(display_os_str(&first), "n§uD800;");
+        assert_eq!(display_os_str(&second), "n§uDFFF;");
+        assert_ne!(os_str_path_key(&first), os_str_path_key(&second));
+        assert_eq!(display_os_str(OsStr::new("§xFF;")), "§_xFF;");
     }
 }

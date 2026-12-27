@@ -72,6 +72,7 @@ The same sample library on all three platforms. Select a preview for that platfo
 ## Automation and updates
 
 - [MCP automation](docs/mcp.md) runs as a separate local stdio server with explicitly allowed folder and vault roots. It excludes hidden items, requires opt-in for edits, and has no live-GUI or HTTP bridge.
+- **MCP non-UTF-8 warning and fix:** published 0.6.0 could assign the same opaque ID to distinct invalid-byte filenames, making metadata and mutations ambiguous. Do not use its MCP metadata or mutations on folders containing non-UTF-8 names. Current development now uses raw OS-level path identity and reversible display escapes (`§xNN;` on Unix, `§uNNNN;` for unpaired UTF-16 units), restoring distinct search, metadata, favorites, keywords, and hidden-state behavior. Ambiguous legacy state fails closed. No published release contains the fix. See [MCP capabilities and limits](docs/mcp-capabilities.md).
 - [In-app updates](docs/updates.md) verify the signed release manifest and archive before staging a replacement alongside the current install. A core update reuses matching tag models; a full update includes them. Settings can reveal the previous installation for manual recovery. On Linux and Windows, self-updates require a dedicated portable app folder; use the package manager for package-managed installs.
 
 ## Licensing and distribution

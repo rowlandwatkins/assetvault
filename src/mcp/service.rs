@@ -3,8 +3,9 @@
 //! This module deliberately has no MCP or GPUI dependencies. Every asset is
 //! resolved inside an explicitly configured root; clients never supply paths.
 
-use crate::faces::index::{FaceIndex, default_index_path, path_key};
+use crate::faces::index::{FaceIndex, default_index_path};
 use crate::faces::vault::VaultFaceIndex;
+use crate::fsutil::{display_os_str, legacy_path_key, path_key};
 use crate::image_text::{CAPTION_PREFIX, ImageText, concept_changes, load_folder, save_folder};
 use crate::inspector_preferences::InspectorPreferences;
 use crate::media::metadata::{
@@ -45,6 +46,12 @@ pub(crate) struct Source {
     pub(crate) name: String,
     pub(crate) root: PathBuf,
     pub(crate) kind: SourceKind,
+}
+
+struct FolderScan {
+    files: Vec<MediaFile>,
+    preferences: InspectorPreferences,
+    legacy_path_keys: HashMap<String, BTreeSet<String>>,
 }
 
 pub(crate) struct Service {
@@ -88,9 +95,8 @@ impl Service {
             };
             let name = root
                 .file_name()
-                .and_then(|value| value.to_str())
-                .unwrap_or("AssetVault")
-                .to_string();
+                .map(display_os_str)
+                .unwrap_or_else(|| "AssetVault".to_string());
             let id = source_id(kind, &root);
             sources.push(Source {
                 id,
@@ -253,9 +259,10 @@ impl Service {
         let mut items = match source.kind {
             SourceKind::Folder => {
                 let preferences = self.preferences()?;
-                self.folder_files(&source, &preferences)?
+                let scan = self.folder_files(&source, &preferences)?;
+                scan.files
                     .iter()
-                    .map(|file| folder_asset_json(&source, file, &preferences))
+                    .map(|file| folder_asset_json(&source, file, &scan.preferences))
                     .collect::<Vec<_>>()
             }
             SourceKind::Vault => self.with_vault(&source.id, |library, _| {
@@ -298,7 +305,8 @@ impl Service {
         let (asset, bytes, size) = match source.kind {
             SourceKind::Folder => {
                 let preferences = self.preferences()?;
-                let file = self.find_folder_asset(&source, asset_id, &preferences)?;
+                let (file, preferences) =
+                    self.find_folder_asset(&source, asset_id, &preferences)?;
                 let asset = folder_asset_json(&source, &file, &preferences);
                 let bytes = (file.size <= MAX_METADATA_BYTES)
                     .then(|| fs::read(&file.path).map_err(|error| error.to_string()))
@@ -331,16 +339,13 @@ impl Service {
         let source = self.source(source_id)?;
         let mut people = match source.kind {
             SourceKind::Folder => {
+                let preferences = self.preferences()?;
+                let scan = self.folder_files(&source, &preferences)?;
                 if !self.face_index_path.is_file() {
                     Vec::new()
                 } else {
-                    let preferences = self.preferences()?;
-                    let paths: HashSet<String> = self
-                        .folder_files(&source, &preferences)?
-                        .iter()
-                        .map(|file| path_key(&file.path))
-                        .collect();
                     let index = FaceIndex::open_read_only(&self.face_index_path)?;
+                    let paths = face_index_paths(&scan, &index)?;
                     index
                         .summaries(Some(&paths))?
                         .into_iter()
@@ -409,8 +414,9 @@ impl Service {
         let source = self.source(source_id)?;
         match source.kind {
             SourceKind::Folder => {
-                let mut preferences = self.preferences()?;
-                let file = self.find_folder_asset(&source, asset_id, &preferences)?;
+                let preferences = self.preferences()?;
+                let (file, mut preferences) =
+                    self.find_folder_asset(&source, asset_id, &preferences)?;
                 let key = path_key(&file.path);
                 if favorite {
                     preferences.favorite_paths.insert(key);
@@ -448,7 +454,7 @@ impl Service {
         match source.kind {
             SourceKind::Folder => {
                 let preferences = self.preferences()?;
-                let file = self.find_folder_asset(&source, asset_id, &preferences)?;
+                let (file, _) = self.find_folder_asset(&source, asset_id, &preferences)?;
                 let mut text = load_folder(&file.path)?;
                 text.keywords = keywords.clone();
                 save_folder(&file.path, &text)?;
@@ -482,15 +488,17 @@ impl Service {
         &self,
         source: &Source,
         preferences: &InspectorPreferences,
-    ) -> Result<Vec<MediaFile>, String> {
+    ) -> Result<FolderScan, String> {
         let mut files = Vec::new();
+        let mut legacy_path_keys: HashMap<String, BTreeSet<String>> = HashMap::new();
         for entry in fs::read_dir(&source.root)
             .map_err(|error| format!("Could not read source directory: {error}"))?
         {
             let entry = entry.map_err(|error| error.to_string())?;
             let file_type = entry.file_type().map_err(|error| error.to_string())?;
+            let file_name = entry.file_name();
             // Do not follow symlinks outside the explicitly allowlisted root.
-            if !file_type.is_file() || entry.file_name().to_string_lossy().starts_with('.') {
+            if !file_type.is_file() || display_os_str(&file_name).starts_with('.') {
                 continue;
             }
             let path = entry.path();
@@ -498,10 +506,16 @@ impl Service {
                 continue;
             }
             let path = fs::canonicalize(&path).map_err(|error| error.to_string())?;
-            if !path.starts_with(&source.root)
-                || preferences.hidden_paths.contains(&path_key(&path))
-            {
+            if !path.starts_with(&source.root) {
                 continue;
+            }
+            let current_key = path_key(&path);
+            let legacy_key = legacy_path_key(&path);
+            if current_key != legacy_key {
+                legacy_path_keys
+                    .entry(legacy_key)
+                    .or_default()
+                    .insert(current_key);
             }
             let metadata = fs::metadata(&path).map_err(|error| error.to_string())?;
             files.push(MediaFile {
@@ -511,7 +525,36 @@ impl Service {
             });
         }
         files.sort_by(|left, right| left.path.cmp(&right.path));
-        Ok(files)
+
+        let mut migrated = preferences.clone();
+        for (legacy_key, current_keys) in &legacy_path_keys {
+            let hidden = migrated.hidden_paths.contains(legacy_key);
+            let favorite = migrated.favorite_paths.contains(legacy_key);
+            if !hidden && !favorite {
+                continue;
+            }
+            if current_keys.len() != 1 {
+                return Err(
+                    "Ambiguous legacy path preferences require manual review before this source can be used."
+                        .into(),
+                );
+            }
+            let current_key = current_keys.iter().next().expect("one current key");
+            if hidden {
+                migrated.hidden_paths.remove(legacy_key);
+                migrated.hidden_paths.insert(current_key.clone());
+            }
+            if favorite {
+                migrated.favorite_paths.remove(legacy_key);
+                migrated.favorite_paths.insert(current_key.clone());
+            }
+        }
+        files.retain(|file| !migrated.hidden_paths.contains(&path_key(&file.path)));
+        Ok(FolderScan {
+            files,
+            preferences: migrated,
+            legacy_path_keys,
+        })
     }
 
     fn find_folder_asset(
@@ -519,12 +562,48 @@ impl Service {
         source: &Source,
         asset_id: &str,
         preferences: &InspectorPreferences,
-    ) -> Result<MediaFile, String> {
-        self.folder_files(source, preferences)?
+    ) -> Result<(MediaFile, InspectorPreferences), String> {
+        let FolderScan {
+            files, preferences, ..
+        } = self.folder_files(source, preferences)?;
+        let file = files
             .into_iter()
             .find(|file| folder_asset_id(&file.path) == asset_id)
-            .ok_or_else(|| "Asset was not found in this source.".to_string())
+            .ok_or_else(|| "Asset was not found in this source.".to_string())?;
+        Ok((file, preferences))
     }
+}
+
+fn face_index_paths(scan: &FolderScan, index: &FaceIndex) -> Result<HashSet<String>, String> {
+    let visible_keys: HashSet<String> =
+        scan.files.iter().map(|file| path_key(&file.path)).collect();
+    let mut paths = visible_keys.clone();
+    for (legacy_key, current_keys) in &scan.legacy_path_keys {
+        if !current_keys.iter().any(|key| visible_keys.contains(key)) {
+            continue;
+        }
+        let legacy_exists = index.has_path(legacy_key)?;
+        if current_keys.len() > 1 {
+            if legacy_exists {
+                return Err("Ambiguous legacy face-index path keys require manual review.".into());
+            }
+            continue;
+        }
+        let current_key = current_keys.iter().next().expect("one current key");
+        match (legacy_exists, index.has_path(current_key)?) {
+            (true, true) => {
+                return Err(
+                    "Conflicting legacy and current face-index path keys require manual review."
+                        .into(),
+                );
+            }
+            (true, false) => {
+                paths.insert(legacy_key.clone());
+            }
+            (false, _) => {}
+        }
+    }
+    Ok(paths)
 }
 
 fn source_id(kind: SourceKind, root: &Path) -> String {
@@ -592,16 +671,17 @@ fn folder_asset_json(
         Ok(text) => (text, None),
         Err(error) => (ImageText::default(), Some(error)),
     };
-    let relative = file
+    let relative_path = file.path.strip_prefix(&source.root).unwrap_or(&file.path);
+    let relative = display_os_str(relative_path.as_os_str());
+    let name = file
         .path
-        .strip_prefix(&source.root)
-        .unwrap_or(&file.path)
-        .to_string_lossy()
-        .into_owned();
+        .file_name()
+        .map(display_os_str)
+        .unwrap_or_else(|| "?".to_string());
     json!({
         "id": folder_asset_id(&file.path),
         "source_id": source.id,
-        "name": file.name(),
+        "name": name,
         "relative_path": relative,
         "kind": asset_kind(&file.path),
         "size": file.size,

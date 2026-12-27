@@ -202,7 +202,7 @@ impl PhotosApp {
         Some((
             index,
             self.files.len(),
-            self.files.get(index)?.name().to_string(),
+            self.files.get(index)?.display_name(),
         ))
     }
 

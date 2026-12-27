@@ -265,12 +265,14 @@ fn build_inputs(
             {
                 folder_signatures.insert(key.clone(), signature);
             }
+            let favorite = inspector_preferences::path_set_contains(&favorites, &path);
+            let hidden = inspector_preferences::path_set_contains(&hidden, &path);
             batch.items.push(InsightsItem::Folder {
                 path,
                 size: metadata.len(),
                 kind,
-                favorite: favorites.contains(&key),
-                hidden: hidden.contains(&key),
+                favorite,
+                hidden,
                 faces: if kind == ItemKind::Photo {
                     FaceData::Unscanned
                 } else {

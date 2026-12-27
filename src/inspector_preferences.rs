@@ -84,10 +84,30 @@ impl InspectorPreferences {
 }
 
 pub(crate) fn path_key(path: &Path) -> String {
-    fs::canonicalize(path)
-        .unwrap_or_else(|_| path.to_path_buf())
-        .to_string_lossy()
-        .into_owned()
+    crate::fsutil::path_key(path)
+}
+
+/// Match current raw-identity keys and legacy lossy keys. Legacy ambiguous
+/// entries can over-match in the GUI, but cannot make a previously hidden file
+/// visible merely because the identity encoding changed.
+pub(crate) fn path_set_contains(set: &BTreeSet<String>, path: &Path) -> bool {
+    let current = crate::fsutil::path_key(path);
+    if set.contains(&current) {
+        return true;
+    }
+    let legacy = crate::fsutil::legacy_path_key(path);
+    current != legacy && set.contains(&legacy)
+}
+
+/// Remove both current and legacy aliases when a user explicitly changes a
+/// preference. New writes always use the collision-free current key.
+pub(crate) fn path_set_remove(set: &mut BTreeSet<String>, path: &Path) {
+    let current = crate::fsutil::path_key(path);
+    set.remove(&current);
+    let legacy = crate::fsutil::legacy_path_key(path);
+    if current != legacy {
+        set.remove(&legacy);
+    }
 }
 
 #[cfg(test)]
@@ -112,5 +132,29 @@ mod tests {
         assert_eq!(InspectorPreferences::decode(&encoded), saved);
         let text = String::from_utf8(encoded).unwrap();
         assert!(text.find("favorite_paths").unwrap() < text.find("a.jpg").unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn legacy_aliases_are_safe_and_current_keys_are_distinct() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+        use std::path::PathBuf;
+
+        let first = PathBuf::from(OsString::from_vec(b"nonutf8-\xff.jpg".to_vec()));
+        let second = PathBuf::from(OsString::from_vec(b"nonutf8-\xfe.jpg".to_vec()));
+        let legacy = crate::fsutil::legacy_path_key(&first);
+        assert_eq!(legacy, crate::fsutil::legacy_path_key(&second));
+        assert_ne!(path_key(&first), path_key(&second));
+
+        let mut paths = BTreeSet::from([legacy]);
+        assert!(path_set_contains(&paths, &first));
+        assert!(path_set_contains(&paths, &second));
+        path_set_remove(&mut paths, &first);
+        assert!(paths.is_empty());
+
+        paths.insert(path_key(&first));
+        assert!(path_set_contains(&paths, &first));
+        assert!(!path_set_contains(&paths, &second));
     }
 }

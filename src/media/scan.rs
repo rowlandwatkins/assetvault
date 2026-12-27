@@ -17,6 +17,12 @@ impl MediaFile {
             .unwrap_or("?")
     }
 
+    /// Reversible display name for search and folder cards. Unlike `name`,
+    /// this never collapses distinct non-UTF-8 filenames to `?`.
+    pub fn display_name(&self) -> String {
+        crate::fsutil::display_os_str(self.path.file_name().unwrap_or_default())
+    }
+
     pub fn extension(&self) -> Option<String> {
         self.path
             .extension()
@@ -132,6 +138,31 @@ mod tests {
         let (first, rest) = prioritize_visible(&all, &visible, 2);
         assert_eq!(first.iter().map(MediaFile::name).collect::<Vec<_>>(), ["b.jpg", "a.jpg"]);
         assert_eq!(rest.iter().map(MediaFile::name).collect::<Vec<_>>(), ["z.jpg", "hidden.jpg"]);
+    }
+
+    #[test]
+    fn display_names_are_reversible_and_not_question_marks() {
+        let file = |name: &str| MediaFile {
+            path: PathBuf::from(name),
+            size: 0,
+            mtime: std::time::UNIX_EPOCH,
+        };
+        assert_eq!(file("ada.jpg").display_name(), "ada.jpg");
+        assert_eq!(file("§xFF;.jpg").display_name(), "§_xFF;.jpg");
+
+        #[cfg(unix)]
+        {
+            use std::ffi::OsString;
+            use std::os::unix::ffi::OsStringExt;
+
+            let raw = MediaFile {
+                path: PathBuf::from(OsString::from_vec(b"nonutf8-\xff.jpg".to_vec())),
+                size: 0,
+                mtime: std::time::UNIX_EPOCH,
+            };
+            assert_eq!(raw.display_name(), "nonutf8-§xFF;.jpg");
+            assert_ne!(raw.display_name(), raw.name());
+        }
     }
 
     #[test]
