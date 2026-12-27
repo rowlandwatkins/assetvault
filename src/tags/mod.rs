@@ -45,7 +45,21 @@ impl TagSource {
 #[derive(Clone, Debug)]
 pub(crate) struct PhotoTags {
     pub(crate) semantic: Result<Vec<(String, f32)>, String>,
-    pub(crate) danbooru: Result<danbooru::DanbooruTags, String>,
+    /// `None` in the Store edition, which does not include the Danbooru model.
+    pub(crate) danbooru: Option<Result<danbooru::DanbooruTags, String>>,
+}
+
+impl PhotoTags {
+    fn failed(error: String) -> Self {
+        Self {
+            semantic: Err(error.clone()),
+            danbooru: has_danbooru().then_some(Err(error)),
+        }
+    }
+}
+
+fn has_danbooru() -> bool {
+    !crate::edition::is_store()
 }
 
 #[derive(Default)]
@@ -166,15 +180,12 @@ pub(crate) fn describe_photo_encoded(bytes: &[u8]) -> PhotoTags {
         } else {
             "Could not decode image for tagging.".to_string()
         };
-        return PhotoTags {
-            semantic: Err(error.clone()),
-            danbooru: Err(error),
-        };
+        return PhotoTags::failed(error);
     };
     let rgb = decoded.to_rgb8();
     PhotoTags {
         semantic: describe_rgb(&rgb),
-        danbooru: danbooru::describe_rgb(&rgb),
+        danbooru: has_danbooru().then(|| danbooru::describe_rgb(&rgb)),
     }
 }
 
@@ -232,14 +243,19 @@ impl PhotosApp {
             // Activity history outlives an unlocked session.
             TagSource::Vault(_) => "Encrypted image".into(),
         };
+        let (models, status) = if has_danbooru() {
+            (2, "Computing SigLIP + Danbooru tags…")
+        } else {
+            (1, "Computing SigLIP tags…")
+        };
         let ml_job = self.ml_start(
             MlKind::Tags,
             format!("Tags · {item_label}"),
-            "Computing SigLIP + Danbooru tags…",
-            Some(2),
+            status,
+            Some(models),
             StageUnit::Operations,
         );
-        self.activity.ml_work_start(ml_job, 2);
+        self.activity.ml_work_start(ml_job, models);
         self.tags.ml_jobs.insert(key.clone(), ml_job);
         self.tags.loading.insert(key.clone());
         cx.notify();
@@ -269,28 +285,32 @@ impl PhotosApp {
                     let ml_job = app.tags.ml_jobs.remove(&key);
                     let photo_tags = match result {
                         Ok(tags) => tags,
-                        Err(error) => PhotoTags {
-                            semantic: Err(error.clone()),
-                            danbooru: Err(error),
-                        },
+                        Err(error) => PhotoTags::failed(error),
                     };
                     if let Some(job) = ml_job {
                         let processed = usize::from(photo_tags.semantic.is_ok())
-                            + usize::from(photo_tags.danbooru.is_ok());
-                        app.ml_progress(job, Some(2), processed as u64, (2 - processed) as u64, 0);
+                            + usize::from(matches!(photo_tags.danbooru, Some(Ok(_))));
+                        app.ml_progress(
+                            job,
+                            Some(models),
+                            processed as u64,
+                            models - processed as u64,
+                            0,
+                        );
                         let (state, detail) = match (&photo_tags.semantic, &photo_tags.danbooru) {
-                            (Ok(_), Ok(_)) => {
+                            (Ok(_), None) => (MlState::Completed, "SigLIP tags ready".into()),
+                            (Ok(_), Some(Ok(_))) => {
                                 (MlState::Completed, "SigLIP + Danbooru tags ready".into())
                             }
-                            (Ok(_), Err(_)) => (
+                            (Ok(_), Some(Err(_))) => (
                                 MlState::Completed,
                                 "SigLIP tags ready · Danbooru unavailable".into(),
                             ),
-                            (Err(_), Ok(_)) => (
+                            (Err(_), Some(Ok(_))) => (
                                 MlState::Completed,
                                 "Danbooru tags ready · SigLIP unavailable".into(),
                             ),
-                            (Err(error), Err(_)) => (MlState::Failed, error.clone()),
+                            (Err(error), _) => (MlState::Failed, error.clone()),
                         };
                         app.ml_finish(job, state, detail);
                     }
@@ -331,7 +351,8 @@ impl PhotosApp {
             Err(error) => entries.push(MetaEntry::Message(error.clone())),
         }
         match &photo.danbooru {
-            Ok(tags) => {
+            None => {}
+            Some(Ok(tags)) => {
                 entries.push(MetaEntry::Heading("Danbooru tags".into()));
                 entries.push(MetaEntry::Row(
                     "Rating".into(),
@@ -358,7 +379,7 @@ impl PhotosApp {
                         .into(),
                 ));
             }
-            Err(error) => {
+            Some(Err(error)) => {
                 entries.push(MetaEntry::Heading("Danbooru tags".into()));
                 entries.push(MetaEntry::Message(error.clone()));
             }
@@ -383,6 +404,19 @@ mod tests {
         let top = vocab.top(&[0.0, 1.0], 1);
         assert_eq!(top.len(), 1);
         assert_eq!(top[0].label, "a dog");
+    }
+
+    #[test]
+    fn the_store_edition_never_runs_the_danbooru_model() {
+        let mut png = std::io::Cursor::new(vec![]);
+        RgbImage::new(8, 8)
+            .write_to(&mut png, image::ImageFormat::Png)
+            .unwrap();
+        for bytes in [png.into_inner(), b"not an image".to_vec()] {
+            let store = crate::edition::as_store(|| describe_photo_encoded(&bytes));
+            assert!(store.danbooru.is_none());
+        }
+        assert!(describe_photo_encoded(b"not an image").danbooru.is_some());
     }
 
     #[test]

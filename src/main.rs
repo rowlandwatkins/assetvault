@@ -765,7 +765,7 @@ const STORE_GUIDE_TEXT: &[(&str, &str)] = &[
     ("includes an AI Browser for Civitai plus local People and tags", "includes local People, tags and a Model Library for saved model records"),
     ("Image Browser, AI Browser, People", "Image Browser, Model Library, People"),
     ("Image Browser and AI Browser Models/Images/Videos grids use", "Image Browser grids use"),
-    ("useful for Civitai JPGs", "useful for JPGs"),
+    (" and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF)", ""),
 ];
 
 /// The Store edition drops the catalogue and self-update sections.
@@ -7190,7 +7190,7 @@ mod guide_tests {
         let store = guide_sections_for(true);
         assert!(store.len() > 10);
         for section in store {
-            for word in ["AI Browser", "ivitai", "ivitAI", "NSFW", "GitHub", "Restart & Install"] {
+            for word in ["AI Browser", "ivitai", "ivitAI", "anbooru", "NSFW", "GitHub", "Restart & Install"] {
                 assert!(!section.title.contains(word), "{}: {word}", section.title);
                 assert!(!section.body.contains(word), "{}: {word}", section.title);
             }

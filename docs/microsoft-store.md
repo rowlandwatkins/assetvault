@@ -6,19 +6,22 @@ Every Windows download contains the same `assetvault.exe`. When the app finds it
 
 | | ZIP, MSI, Setup.exe | Store edition |
 | --- | --- | --- |
-| Photos, vaults, People, tags, MCP | Yes | Yes |
+| Photos, vaults, People, SigLIP 2 tags, MCP | Yes | Yes |
 | Civitai browsing and downloads | Yes | No |
+| Danbooru tags (WD ViT Tagger v3) | Yes | No |
 | Saved model records | AI Browser → Library | Model Library |
 | Updates | In-app updater, or a newer installer | Microsoft Store |
 | Command for MCP | `assetvault.exe mcp-stdio` | `prismvault mcp-stdio` |
 
 [Store policy 11.7](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) bans apps that contain or display sexually explicit content, and the AI Browser can show adult ratings. The Store edition hides it. The catalogue client, model downloads, media downloader and Civitai video player also refuse to run, so a missed button cannot reach Civitai.
 
+The Store edition also leaves out WD ViT Tagger v3 and its tag list. They can label photos with adult terms, and the [model review](siglip-onnx/review-2026-12-23.md) could not trace the rights to the Danbooru training images. The files are not in the package, and the app never loads them there.
+
 `src/edition.rs` makes the decision. To preview the Store edition from any build, set `ASSETVAULT_EDITION=store`; nothing turns it off in a packaged copy. `assetvault --edition` prints `store` or `standard`. A test fails if a new HTTP client is added without being reviewed for the Store edition.
 
 ## Build and test
 
-The `msix` job in the [Windows workflow](ci.md) packages the checksum-verified CI ZIP. [`scripts/test-windows-msix.ps1`](../scripts/test-windows-msix.ps1) then signs a copy with a throwaway certificate, installs it, compares every file with the ZIP, confirms which edition the packaged and portable copies report, waits for a window, and uninstalls it.
+The `msix` job in the [Windows workflow](ci.md) packages the checksum-verified CI ZIP. [`scripts/test-windows-msix.ps1`](../scripts/test-windows-msix.ps1) then signs a copy with a throwaway certificate, installs it, compares every file with the ZIP, checks that the Danbooru files are missing, confirms which edition the packaged and portable copies report, waits for a window, and uninstalls it.
 
 To repeat it on a clean, disposable Windows x64 VM with Python 3.13 and the Windows SDK, as an administrator:
 
@@ -39,5 +42,5 @@ makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
 1. Done: **PrismVault** is reserved in Partner Center. If the identity ever changes, set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
 2. Run the Windows App Certification Kit on that package. This has not been done.
 3. Complete the [listing draft](microsoft-store-listing.md), which includes the `runFullTrust` reason and the [privacy policy](../PRIVACY.md) link. Add the age rating and screenshots without the AI Browser.
-4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); they apply to this package too.
+4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); the SigLIP 2 one applies to this package. The Danbooru one does not, because the Store edition leaves that model out.
 5. Test video playback, a real vault, a face scan on real photos, and an update delivered by the Store.

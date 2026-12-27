@@ -39,8 +39,10 @@ class PackageTests(unittest.TestCase):
         pairs = [re.fullmatch(r'"([^"]+)" "([^"]+)"', line).groups() for line in lines[1:]]
         targets = {target.replace('\\', '/') for _, target in pairs}
         self.assertEqual(len(targets), len(pairs))
-        self.assertEqual(targets, msix.msi.REQUIRED | {'AppxManifest.xml'}
+        self.assertEqual(targets, (msix.msi.REQUIRED - msix.OMITTED) | {'AppxManifest.xml'}
                          | {f'Images/{image}' for image in msix.IMAGES})
+        self.assertTrue(msix.OMITTED < msix.msi.REQUIRED)
+        self.assertFalse([t for t in targets if 'danbooru' in t or 'wd-vit' in t])
         for source, _ in pairs:
             self.assertTrue(Path(source).is_file(), source)
 

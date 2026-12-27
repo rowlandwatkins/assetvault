@@ -55,9 +55,15 @@ try {
     $Package = Get-AppxPackage -Name $Name
     if ($Package.Status -ne 'Ok') { throw "Package status is $($Package.Status)." }
 
+    # Left out of the Store package; see OMITTED in package-windows-msix.py.
+    $Omitted = 'tags\wd-vit-tagger-v3.onnx', 'tags\danbooru_tags.csv', 'tags\licenses\wd-vit-tagger-v3-LICENSE.txt'
     foreach ($File in Get-ChildItem -LiteralPath $Payload -File -Recurse -Force) {
         $Relative = $File.FullName.Substring($Payload.Length + 1)
         $Installed = Join-Path $Package.InstallLocation $Relative
+        if ($Relative -in $Omitted) {
+            if (Test-Path -LiteralPath $Installed) { throw "The Store package must not contain $Relative" }
+            continue
+        }
         if ((Get-FileHash -LiteralPath $File.FullName).Hash -ne (Get-FileHash -LiteralPath $Installed).Hash) {
             throw "MSIX changed the contents of $Relative"
         }

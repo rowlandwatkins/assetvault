@@ -5,7 +5,7 @@
 - Show saved thumbnails while a folder is still being scanned.
 - Limit how much memory and work a vault file can demand when it is unlocked.
 - Stop a console window opening with the Windows app.
-- Add a Microsoft Store version without the AI Browser. The other downloads keep it.
+- Add a Microsoft Store version without the AI Browser or Danbooru tags. The other downloads keep both.
 
 ### AssetVault 0.6.0
 

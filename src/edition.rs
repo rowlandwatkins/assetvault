@@ -1,5 +1,6 @@
 //! One executable serves every download. A copy running from its own MSIX
-//! package is the Microsoft Store edition: no online catalogue, no self-update.
+//! package is the Microsoft Store edition: no online catalogue, no Danbooru
+//! tagger, no self-update.
 
 /// Shown if anything still asks for the catalogue in the Store edition.
 pub(crate) const OFFLINE: &str =

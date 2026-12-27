@@ -12,6 +12,9 @@ from xml.sax.saxutils import escape
 REPO = Path(__file__).resolve().parents[1]
 SOURCES = REPO / 'packaging/msix'
 IMAGES = ('StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png')
+# The Store edition never loads these. Keep test-windows-msix.ps1 in step.
+OMITTED = {'tags/wd-vit-tagger-v3.onnx', 'tags/danbooru_tags.csv',
+           'tags/licenses/wd-vit-tagger-v3-LICENSE.txt'}
 # Placeholders for tests. Partner Center assigns the real values.
 TEST_IDENTITY = ('PrismVault.Rehearsal', 'CN=PrismVault MSIX rehearsal', 'PrismVault rehearsal')
 
@@ -47,6 +50,8 @@ def generate(stage, version, output, identity=TEST_IDENTITY):
             raise ValueError(f'Not a regular payload file: {relative}')
     if missing := msi.REQUIRED - files.keys():
         raise ValueError(f'Full Windows payload is missing: {", ".join(sorted(missing))}')
+
+    files = {name: path for name, path in files.items() if name not in OMITTED}
 
     text = (SOURCES / 'AppxManifest.xml.in').read_text(encoding='utf-8')
     for key, value in (('IDENTITY_NAME', name), ('PUBLISHER', publisher),
