@@ -31,8 +31,28 @@ const LATEST_SIGNATURE: &str = "https://github.com/rowlandwatkins/assetvault/rel
 
 const LEGACY_APPIMAGE_MESSAGE: &str = "AppImage releases are discontinued. Install the portable Linux tarball, .deb, or pacman package from GitHub Releases and migrate this installation manually.";
 
-fn is_appimage() -> bool {
-    std::env::var_os("APPIMAGE").is_some()
+#[cfg(any(windows, all(test, target_os = "linux")))]
+const MSI_MARKER: &str = "assetvault-msi.txt";
+#[cfg(any(windows, all(test, target_os = "linux")))]
+const MSI_UPDATE_MESSAGE: &str = "This installation is managed by Windows Installer. Run a newer AssetVault Setup.exe or MSI to update it.";
+
+#[cfg(any(windows, all(test, target_os = "linux")))]
+fn is_msi_install(target: &std::path::Path) -> bool {
+    // Treat any entry at the marker path, even an unreadable one, as managed.
+    match target.join(MSI_MARKER).symlink_metadata() {
+        Ok(_) => true,
+        Err(error) => error.kind() != std::io::ErrorKind::NotFound,
+    }
+}
+
+fn manual_update() -> Option<(&'static str, &'static str)> {
+    #[cfg(windows)]
+    if current_install_target().is_ok_and(|target| is_msi_install(&target)) {
+        return Some((MSI_UPDATE_MESSAGE, "Open AssetVault releases"));
+    }
+    std::env::var_os("APPIMAGE")
+        .is_some()
+        .then_some((LEGACY_APPIMAGE_MESSAGE, "Open supported Linux downloads"))
 }
 const USER_AGENT: &str = concat!("AssetVault/", env!("CARGO_PKG_VERSION"));
 
@@ -496,6 +516,10 @@ fn download_and_stage(
 
 impl PhotosApp {
     pub(super) fn confirm_update(&mut self, cx: &mut Context<Self>) -> Option<String> {
+        #[cfg(windows)]
+        if current_install_target().is_ok_and(|target| is_msi_install(&target)) {
+            return None;
+        }
         let legacy = take_installed_marker();
         let Some(launch) = recovery::launch() else { return legacy };
         self.update.backup = Some(launch.current.clone());
@@ -509,15 +533,15 @@ impl PhotosApp {
     }
 
     pub(crate) fn check_for_updates(&mut self, cx: &mut Context<Self>) {
-        if is_appimage() {
+        if let Some((message, _)) = manual_update() {
             self.update.busy = false;
             self.update.phase = "manual".into();
-            self.update.message = LEGACY_APPIMAGE_MESSAGE.into();
+            self.update.message = message.into();
             self.update.manifest = None;
             self.update.prepared = None;
             cx.spawn(async move |this, cx| {
                 this.update_in(cx, |_, window, cx| {
-                    window.push_notification(Notification::info(LEGACY_APPIMAGE_MESSAGE.to_owned()), cx);
+                    window.push_notification(Notification::info(message.to_owned()), cx);
                 })
                 .ok();
             })
@@ -598,10 +622,10 @@ impl PhotosApp {
     }
 
     pub(crate) fn start_update_download(&mut self, cx: &mut Context<Self>) {
-        if is_appimage() {
+        if let Some((message, _)) = manual_update() {
             self.update.busy = false;
             self.update.phase = "manual".into();
-            self.update.message = LEGACY_APPIMAGE_MESSAGE.into();
+            self.update.message = message.into();
             cx.notify();
             return;
         }
@@ -741,9 +765,9 @@ impl PhotosApp {
     pub(super) fn update_settings_ui(&self, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
         let state = &self.update;
         let version = env!("CARGO_PKG_VERSION");
-        let appimage = is_appimage();
-        let introduction = if appimage {
-            LEGACY_APPIMAGE_MESSAGE.to_owned()
+        let manual = manual_update();
+        let introduction = if let Some((message, _)) = manual {
+            message.to_owned()
         } else {
             format!(
                 "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
@@ -808,12 +832,12 @@ impl PhotosApp {
             "downloading" | "extracting" | "preparing" => ("Downloading…", false, 0),
             _ => ("Check for Updates", !state.busy, 0),
         };
-        if appimage {
+        if let Some((_, label)) = manual {
             content = content.child(
                 Button::new("update-release-page")
                     .outline()
                     .small()
-                    .label("Open supported Linux downloads")
+                    .label(label)
                     .on_click(cx.listener(|_, _, _, cx| cx.open_url(RELEASE_BASE))),
             );
         } else {

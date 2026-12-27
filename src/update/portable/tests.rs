@@ -25,6 +25,26 @@ fn fixture(root: &Path, content: &str, platform: &[&str]) {
 }
 
 #[test]
+fn refuses_msi_owned_windows_folders_without_blocking_a_portable_copy() {
+    use super::super::{MSI_MARKER, MSI_UPDATE_MESSAGE};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let target = tmp.path().join("installed");
+    let portable = tmp.path().join("portable");
+    fixture(&target, "before", WINDOWS);
+    fixture(&portable, "before", WINDOWS);
+    let inspected = Package::inspect(&target, false, true).unwrap();
+    let marker = target.join(MSI_MARKER);
+    fs::write(&marker, "Windows Installer ownership").unwrap();
+    assert_eq!(
+        Package::inspect(&target, false, true).unwrap_err(),
+        MSI_UPDATE_MESSAGE
+    );
+    assert_eq!(inspected.check(&target).unwrap_err(), MSI_UPDATE_MESSAGE);
+    assert!(Package::inspect(&portable, false, true).is_ok());
+}
+
+#[test]
 fn upgrades_legacy_and_current_packages_but_requires_staged_notices() {
     let tmp = tempfile::tempdir().unwrap();
     let target = tmp.path().join("old");

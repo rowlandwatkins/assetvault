@@ -1,3 +1,6 @@
+// Explorer should not allocate a console for the normal Windows GUI launch.
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
+
 mod activity;
 mod activity_symbols;
 mod ai_browser;

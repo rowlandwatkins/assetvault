@@ -223,22 +223,7 @@ jobs:
           $line = Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
           $stage = "staging\AssetVault-windows-x86_64"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item target\x86_64-pc-windows-gnu\release\assetvault.exe $stage
-          Copy-Item playback/dlls/*.dll $stage
-          Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $stage
-          New-Item -ItemType Directory -Force -Path "$stage\faces" | Out-Null
-          Copy-Item assets\faces\*.onnx "$stage\faces"
-          Copy-Item assets\faces\README.md, assets\faces\NOTICES.md "$stage\faces"
-          New-Item -ItemType Directory -Force -Path "$stage\faces\licenses" | Out-Null
-          Copy-Item assets\faces\licenses\* "$stage\faces\licenses"
-          New-Item -ItemType Directory -Force -Path "$stage\tags" | Out-Null
-          Copy-Item assets\tags\vision_model_fp16.onnx, assets\tags\wd-vit-tagger-v3.onnx, assets\tags\labels.bin, assets\tags\labels.txt, assets\tags\danbooru_tags.csv, assets\tags\README.md "$stage\tags"
-          New-Item -ItemType Directory -Force -Path "$stage\tags\licenses" | Out-Null
-          Copy-Item assets\tags\licenses\* "$stage\tags\licenses"
-          Copy-Item README.md, LICENSE, SOURCE-OFFER.md $stage
-          python scripts/package-notices.py (Resolve-Path $stage).Path
-          if ($LASTEXITCODE -ne 0) { throw 'Notice generation failed' }
+          ./scripts/stage-windows-package.ps1 -Stage $stage
           $zip = "AssetVault-$version-windows-x86_64.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash
