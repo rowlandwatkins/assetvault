@@ -95,9 +95,12 @@ pub fn detect_heic_hdr(path: &Path) -> std::io::Result<Option<HdrInfo>> {
 fn find_meta_box(data: &[u8]) -> Option<usize> {
     let mut pos = 0;
     while pos + 8 <= data.len() {
-        let size = u32::from_be_bytes([data[pos], data[pos+1], data[pos+2], data[pos+3]]) as usize;
-        if size < 8 { return None; }
-        if &data[pos+4..pos+8] == b"meta" {
+        let size =
+            u32::from_be_bytes([data[pos], data[pos + 1], data[pos + 2], data[pos + 3]]) as usize;
+        if size < 8 {
+            return None;
+        }
+        if &data[pos + 4..pos + 8] == b"meta" {
             return Some(pos);
         }
         pos += size;
@@ -106,13 +109,18 @@ fn find_meta_box(data: &[u8]) -> Option<usize> {
 }
 
 fn walk_boxes(data: &[u8], start: usize, end: usize, info: &mut HdrInfo, depth: usize) {
-    if depth > 8 { return; }
+    if depth > 8 {
+        return;
+    }
     let end = end.min(data.len());
     let mut pos = start;
     while pos + 8 <= end {
-        let size = u32::from_be_bytes([data[pos], data[pos+1], data[pos+2], data[pos+3]]) as usize;
-        if size < 8 || pos + size > data.len() { break; }
-        let btype = &data[pos+4..pos+8];
+        let size =
+            u32::from_be_bytes([data[pos], data[pos + 1], data[pos + 2], data[pos + 3]]) as usize;
+        if size < 8 || pos + size > data.len() {
+            break;
+        }
+        let btype = &data[pos + 4..pos + 8];
 
         if btype == b"pixi" && size >= 13 {
             let bit_depth = data[pos + 12];
@@ -121,8 +129,8 @@ fn walk_boxes(data: &[u8], start: usize, end: usize, info: &mut HdrInfo, depth: 
             }
         }
 
-        if btype == b"colr" && size >= 19 && &data[pos+8..pos+12] == b"nclx" {
-            let transfer = u16::from_be_bytes([data[pos+14], data[pos+15]]);
+        if btype == b"colr" && size >= 19 && &data[pos + 8..pos + 12] == b"nclx" {
+            let transfer = u16::from_be_bytes([data[pos + 14], data[pos + 15]]);
             info.transfer = Some(transfer);
         }
 
@@ -144,9 +152,13 @@ mod tests {
         if let (Some(p), Some(t)) = (primaries, transfer) {
             let mut box_data = Vec::new();
             let nclx_payload = [
-                p.to_be_bytes()[0], p.to_be_bytes()[1],
-                t.to_be_bytes()[0], t.to_be_bytes()[1],
-                0, 0, 0,
+                p.to_be_bytes()[0],
+                p.to_be_bytes()[1],
+                t.to_be_bytes()[0],
+                t.to_be_bytes()[1],
+                0,
+                0,
+                0,
             ];
             let colr_size = 8 + 4 + nclx_payload.len();
             box_data.extend_from_slice(&(colr_size as u32).to_be_bytes());

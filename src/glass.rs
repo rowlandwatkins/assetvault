@@ -4,9 +4,9 @@
 //! accessibility-restricted native material keep the existing opaque UI.
 
 use super::*;
-use gpui_kit::{Bounds, Pixels, px, point, size};
 #[cfg(target_os = "macos")]
 use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::{Bounds, Pixels, point, px, size};
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -95,7 +95,11 @@ impl PhotosApp {
     }
 
     /// Width of the activity rail plus the currently visible Sources panel.
-    pub(super) fn navigation_glass_width(&self, window: &mut Window, cx: &mut Context<Self>) -> f32 {
+    pub(super) fn navigation_glass_width(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> f32 {
         if !self.display.glass_navigation
             || self.active_section != ai_browser::Section::Images
             || self.gallery_open()
@@ -128,9 +132,8 @@ impl PhotosApp {
         _cx: &mut Context<Self>,
         width: f32,
     ) -> bool {
-        let desired = width > 0.
-            && self.display.glass_navigation
-            && macos::system_glass_available(window);
+        let desired =
+            width > 0. && self.display.glass_navigation && macos::system_glass_available(window);
         if desired && self.navigation_glass.is_none() && self.navigation_glass_error.is_none() {
             match macos::NavigationGlass::new(window) {
                 Ok(host) => self.navigation_glass = Some(Rc::new(host)),
@@ -140,12 +143,9 @@ impl PhotosApp {
                 }
             }
         }
-        let active = desired
-            && self.navigation_glass.is_some()
-            && self.navigation_glass_error.is_none();
-        if !active
-            && let Some(host) = self.navigation_glass.take()
-        {
+        let active =
+            desired && self.navigation_glass.is_some() && self.navigation_glass_error.is_none();
+        if !active && let Some(host) = self.navigation_glass.take() {
             host.hide();
         }
         self.glass_pending_active = active;
@@ -253,8 +253,8 @@ mod tests {
 
     #[test]
     fn glass_region_clips_to_the_visible_strip() {
-        let region = glass_region(bounds(0., 0., 800., 600.), bounds(0., 0., 800., 600.), 240.)
-            .unwrap();
+        let region =
+            glass_region(bounds(0., 0., 800., 600.), bounds(0., 0., 800., 600.), 240.).unwrap();
         assert_eq!(region.size.width, px(240.));
         assert_eq!(region.size.height, px(600.));
         let clipped = glass_region(

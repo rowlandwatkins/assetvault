@@ -64,7 +64,10 @@ fn safe_move(src: &Path, dst: &Path) -> bool {
             Ok(()) => return true,
             Err(rename_err) => {
                 // Never fall back to a destructive copy/delete across volumes.
-                if matches!(rename_err.kind(), std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::CrossesDevices) {
+                if matches!(
+                    rename_err.kind(),
+                    std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::CrossesDevices
+                ) {
                     log::warn(format!("Leaving {src_basename} in place: {rename_err}"));
                     return false;
                 } else if attempt < max_retries {
@@ -157,7 +160,10 @@ impl Downloader {
 
         let invalid = || std::io::Error::other("Invalid metadata path");
         let directory = base_output_path_no_ext.parent().ok_or_else(invalid)?;
-        let base_filename = base_output_path_no_ext.file_name().ok_or_else(invalid)?.to_string_lossy();
+        let base_filename = base_output_path_no_ext
+            .file_name()
+            .ok_or_else(invalid)?
+            .to_string_lossy();
         let meta_filename = format!("{base_filename}{suffix}");
         let directory_len = directory.to_string_lossy().chars().count();
         let max_fname_len = self
@@ -175,10 +181,7 @@ impl Downloader {
 
     /// Sort downloaded media and sidecars into per-model subfolders.
     pub(crate) fn sort_images_by_model_name(&self, base_dir: &Path) {
-        log::info(format!(
-            "Starting sort process in: {}",
-            base_dir.display()
-        ));
+        log::info(format!("Starting sort process in: {}", base_dir.display()));
         if !base_dir.is_dir() {
             log::warn(format!(
                 "Sort directory does not exist: {}",
@@ -190,8 +193,12 @@ impl Downloader {
         let invalid_meta_dir = base_dir.join("invalid_metadata");
 
         // Never infer pairs from unrelated or conflicting files in the folder.
-        let pairs: BTreeMap<_, _> = self.sort_pairs.lock().unwrap()
-            .extract_if(|path, _| path.parent() == Some(base_dir)).collect();
+        let pairs: BTreeMap<_, _> = self
+            .sort_pairs
+            .lock()
+            .unwrap()
+            .extract_if(|path, _| path.parent() == Some(base_dir))
+            .collect();
         if pairs.is_empty() {
             log::info(format!(
                 "No metadata files found to process in {}",
@@ -208,8 +215,12 @@ impl Downloader {
         ));
 
         for (meta_path, media_path) in pairs {
-            let Some(meta_file) = meta_path.file_name().and_then(|n| n.to_str()) else { continue };
-            let Some(media_file) = media_path.file_name().and_then(|n| n.to_str()) else { continue };
+            let Some(meta_file) = meta_path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let Some(media_file) = media_path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
             if !meta_path.symlink_metadata().is_ok_and(|m| m.is_file())
                 || !media_path.symlink_metadata().is_ok_and(|m| m.is_file())
             {
@@ -282,10 +293,7 @@ impl Downloader {
             }
         }
 
-        log::info(format!(
-            "Finished sort process in: {}",
-            base_dir.display()
-        ));
+        log::info(format!("Finished sort process in: {}", base_dir.display()));
     }
 
     /// Write per-tag CSV summaries from the tracking database.
@@ -344,7 +352,12 @@ impl Downloader {
                         rel_path,
                         url.clone(),
                     ];
-                    csv_lines.push(row.iter().map(|f| csv_escape(f)).collect::<Vec<_>>().join(","));
+                    csv_lines.push(
+                        row.iter()
+                            .map(|f| csv_escape(f))
+                            .collect::<Vec<_>>()
+                            .join(","),
+                    );
                 } else {
                     for other in others {
                         let row = [
@@ -383,7 +396,8 @@ impl Downloader {
     }
 
     fn report_error(&self, tag: &str, error: impl std::fmt::Display) {
-        self.report_errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.report_errors
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         log::error(format!("Failed to write CSV for '{tag}': {error}"));
     }
 }

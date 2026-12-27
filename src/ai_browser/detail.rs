@@ -48,7 +48,12 @@ impl PhotosApp {
         let Some(index) = self.ai_browser.selected_result else {
             return;
         };
-        let Some(resource) = self.ai_browser.results.get(index).map(|r| r.resource.clone()) else {
+        let Some(resource) = self
+            .ai_browser
+            .results
+            .get(index)
+            .map(|r| r.resource.clone())
+        else {
             return;
         };
         match resource {
@@ -536,7 +541,11 @@ impl PhotosApp {
         }
 
         let play_icon = if paused { Glyph::Play } else { Glyph::Pause };
-        let play_tip = if paused { "Play (Space)" } else { "Pause (Space)" };
+        let play_tip = if paused {
+            "Play (Space)"
+        } else {
+            "Pause (Space)"
+        };
         let controls = h_flex()
             .w_full()
             .h(px(58.))
@@ -563,14 +572,11 @@ impl PhotosApp {
                     .on_click(cx.listener(|app, _, _, cx| app.seek_video(-5.0, cx))),
             )
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        gpui_kit::component::slider::Slider::new(&self.video_slider)
-                            .accessibility_label("Video position")
-                            .disabled(duration <= 0.0 || error.is_some()),
-                    ),
+                div().flex_1().min_w_0().child(
+                    gpui_kit::component::slider::Slider::new(&self.video_slider)
+                        .accessibility_label("Video position")
+                        .disabled(duration <= 0.0 || error.is_some()),
+                ),
             )
             .child(
                 Button::new("video-fwd-5")
@@ -602,16 +608,12 @@ impl PhotosApp {
         let page = v_flex()
             .size_full()
             .bg(cx.theme().background)
-            .on_drag_move::<crate::panels::Panel>(cx.listener(
-                |app, event, window, cx| app.drag_panel(event, window, cx),
-            ));
+            .on_drag_move::<crate::panels::Panel>(
+                cx.listener(|app, event, window, cx| app.drag_panel(event, window, cx)),
+            );
         #[cfg(target_os = "macos")]
         let page = page.child(self.app_title_bar(window, cx));
-        Some(self.render_shell(
-            page.child(header).child(stage).child(controls),
-            window,
-            cx,
-        ))
+        Some(self.render_shell(page.child(header).child(stage).child(controls), window, cx))
     }
 
     pub(crate) fn render_model_detail(

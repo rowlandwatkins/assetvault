@@ -49,7 +49,19 @@ pub fn is_ai_generated(path: &Path) -> bool {
         .map(|e| e.to_ascii_lowercase());
     if !matches!(
         ext.as_deref(),
-        Some("jpg" | "jpeg" | "png" | "webp" | "gif" | "bmp" | "tiff" | "tif" | "heic" | "heif" | "avif")
+        Some(
+            "jpg"
+                | "jpeg"
+                | "png"
+                | "webp"
+                | "gif"
+                | "bmp"
+                | "tiff"
+                | "tif"
+                | "heic"
+                | "heif"
+                | "avif"
+        )
     ) {
         return false;
     }
@@ -229,10 +241,7 @@ pub fn library_metadata_bytes(bytes: &[u8]) -> LibraryMetadata {
 /// missing EXIF value and metadata that could not be decoded.
 pub fn capture_date_status(path: &Path) -> Result<Option<NaiveDateTime>, String> {
     let lines = read_metadata(path);
-    if lines
-        .iter()
-        .any(|line| is_absent_exif_error(line))
-    {
+    if lines.iter().any(|line| is_absent_exif_error(line)) {
         return Ok(None);
     }
     if let Some(error) = lines
@@ -254,9 +263,7 @@ pub fn capture_date_status_bytes(bytes: &[u8]) -> Result<Option<NaiveDateTime>, 
 }
 
 pub(crate) fn is_absent_exif_error(error: &str) -> bool {
-    error
-        .to_ascii_lowercase()
-        .contains("no exif data found")
+    error.to_ascii_lowercase().contains("no exif data found")
 }
 
 pub(crate) fn metadata_from_lines(lines: &[String]) -> LibraryMetadata {
@@ -443,13 +450,21 @@ fn decode_user_comment(raw: &[u8]) -> String {
                 && let Some(t) = le_text
             {
                 let t = t.trim().to_string();
-                if t.chars().filter(|c| !c.is_whitespace() && *c != '\0').count() > 3 {
+                if t.chars()
+                    .filter(|c| !c.is_whitespace() && *c != '\0')
+                    .count()
+                    > 3
+                {
                     return t;
                 }
             }
             if let Some(t) = be_text {
                 let t = t.trim().to_string();
-                if t.chars().filter(|c| !c.is_whitespace() && *c != '\0').count() > 3 {
+                if t.chars()
+                    .filter(|c| !c.is_whitespace() && *c != '\0')
+                    .count()
+                    > 3
+                {
                     return t;
                 }
             }
@@ -495,14 +510,13 @@ fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
 }
 
 fn contains_utf16le(haystack: &[u8], needle: &str) -> bool {
-    let pattern: Vec<u8> = needle
-        .chars()
-        .flat_map(|c| vec![c as u8, 0])
-        .collect();
+    let pattern: Vec<u8> = needle.chars().flat_map(|c| vec![c as u8, 0]).collect();
     if pattern.len() > haystack.len() {
         return false;
     }
-    haystack.windows(pattern.len()).any(|w| w == pattern.as_slice())
+    haystack
+        .windows(pattern.len())
+        .any(|w| w == pattern.as_slice())
 }
 
 pub fn is_png(bytes: &[u8]) -> bool {

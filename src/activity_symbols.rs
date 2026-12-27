@@ -157,12 +157,8 @@ pub(crate) mod macos {
         autoreleasepool(|_| {
             let name = NSString::from_str(symbol.sf_name());
             let image = NSImage::imageWithSystemSymbolName_accessibilityDescription(&name, None)?;
-            let blue = NSColor::colorWithRed_green_blue_alpha(
-                37. / 255.,
-                99. / 255.,
-                235. / 255.,
-                1.,
-            );
+            let blue =
+                NSColor::colorWithRed_green_blue_alpha(37. / 255., 99. / 255., 235. / 255., 1.);
             let color = NSImageSymbolConfiguration::configurationWithHierarchicalColor(&blue);
             // SAFETY: this is an immutable AppKit font-weight constant.
             let weight = unsafe { NSFontWeightRegular };

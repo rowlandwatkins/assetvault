@@ -180,11 +180,7 @@ pub(crate) fn format_time(seconds: f64) -> String {
     }
 }
 
-fn run_player(
-    url: String,
-    commands: mpsc::Receiver<PlayerCommand>,
-    updates: mailbox::Sender,
-) {
+fn run_player(url: String, commands: mpsc::Receiver<PlayerCommand>, updates: mailbox::Sender) {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         player_loop(&url, commands, &updates);
     }));
@@ -201,11 +197,7 @@ fn option_accepted(name: &CStr, result: c_int) -> bool {
             && (name == c"load-scripts" || name == c"osc"))
 }
 
-fn player_loop(
-    url: &str,
-    commands: mpsc::Receiver<PlayerCommand>,
-    updates: &mailbox::Sender,
-) {
+fn player_loop(url: &str, commands: mpsc::Receiver<PlayerCommand>, updates: &mailbox::Sender) {
     unsafe {
         let mpv = mpv_create();
         if mpv.is_null() {
@@ -217,7 +209,13 @@ fn player_loop(
             ($name:literal, $value:literal) => {
                 let result = mpv_set_option_string(mpv, $name.as_ptr(), $value.as_ptr());
                 if !option_accepted($name, result) {
-                    send_error(updates, &format!("Could not configure the video player ({})", stringify!($name)));
+                    send_error(
+                        updates,
+                        &format!(
+                            "Could not configure the video player ({})",
+                            stringify!($name)
+                        ),
+                    );
                     mpv_terminate_destroy(mpv);
                     return;
                 }
@@ -266,7 +264,11 @@ fn player_loop(
         }
 
         let load = match CString::new(url) {
-            Ok(u) => vec![CString::new("loadfile").unwrap(), u, CString::new("replace").unwrap()],
+            Ok(u) => vec![
+                CString::new("loadfile").unwrap(),
+                u,
+                CString::new("replace").unwrap(),
+            ],
             Err(_) => {
                 send_error(updates, "Invalid video URL");
                 mpv_render_context_free(render);
@@ -334,7 +336,8 @@ fn player_loop(
                 }
                 // END_FILE may follow other queued events. Inspect its data
                 // before the next wait invalidates the pointer.
-                if (*event).event_id == mpv_event_id_MPV_EVENT_END_FILE && !(*event).data.is_null() {
+                if (*event).event_id == mpv_event_id_MPV_EVENT_END_FILE && !(*event).data.is_null()
+                {
                     let end = &*((*event).data as *const mpv_event_end_file);
                     if end.reason == mpv_end_file_reason_MPV_END_FILE_REASON_ERROR as c_int {
                         let message = error_text(end.error);
@@ -365,11 +368,8 @@ fn player_loop(
                 && target_w > 0
                 && target_h > 0
                 && let Some(pixels) = render_frame(render, target_w, target_h)
-                && let Some(buf) = image::RgbaImage::from_raw(
-                    target_w as u32,
-                    target_h as u32,
-                    pixels,
-                )
+                && let Some(buf) =
+                    image::RgbaImage::from_raw(target_w as u32, target_h as u32, pixels)
             {
                 image = Some(Arc::new(gpui_kit::RenderImage::new(vec![
                     image::Frame::new(buf),
@@ -682,9 +682,8 @@ mod tests {
         let (sender, mut updates) = mailbox::channel();
         let url = path.to_string_lossy().into_owned();
         let worker = thread::spawn(move || run_player(url, rx, sender));
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            exercise(&mut updates, &tx)
-        }));
+        let result =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| exercise(&mut updates, &tx)));
         let _ = tx.send(PlayerCommand::Stop);
         worker.join().unwrap();
         result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))

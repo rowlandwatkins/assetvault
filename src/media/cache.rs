@@ -69,9 +69,7 @@ pub fn load_location(path: &Path) -> Option<Option<crate::media::geo::GeoPoint>>
     let value: serde_json::Value = serde_json::from_str(&data).ok()?;
     match value.get("location") {
         Some(serde_json::Value::Null) | None => Some(None),
-        Some(point) => serde_json::from_value(point.clone())
-            .ok()
-            .map(Some),
+        Some(point) => serde_json::from_value(point.clone()).ok().map(Some),
     }
 }
 
@@ -135,7 +133,11 @@ pub fn save_hdr(file: &super::scan::MediaFile, hdr: Option<bool>) {
     let _ = save_hdr_in(&cache_dir(), file, hdr);
 }
 
-fn save_hdr_in(root: &Path, file: &super::scan::MediaFile, hdr: Option<bool>) -> std::io::Result<()> {
+fn save_hdr_in(
+    root: &Path,
+    file: &super::scan::MediaFile,
+    hdr: Option<bool>,
+) -> std::io::Result<()> {
     let entry = HdrEntry {
         source_mtime: file.mtime,
         source_size: file.size,
@@ -158,7 +160,11 @@ fn save_hdr_in(root: &Path, file: &super::scan::MediaFile, hdr: Option<bool>) ->
 // Rebuild those lazily, without reprocessing the unchanged sips / 3D caches.
 fn thumbnail_file(path: &Path) -> PathBuf {
     let hash = hash_path(path);
-    let suffix = if super::thumb::needs_preview(path) { "jpg" } else { "v2.jpg" };
+    let suffix = if super::thumb::needs_preview(path) {
+        "jpg"
+    } else {
+        "v2.jpg"
+    };
     cache_dir().join("thumbs").join(format!("{hash}.{suffix}"))
 }
 
@@ -247,7 +253,6 @@ pub fn save_preview(path: &Path, jpeg: &[u8]) {
     let _ = fs::write(&tmp, jpeg);
     let _ = fs::rename(&tmp, file);
 }
-
 
 // ─── Added-time Cache ───────────────────────────────────────────────────────
 

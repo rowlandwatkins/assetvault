@@ -1,9 +1,9 @@
-use crate::vault::crypto::{random_bytes, seal, Keys, NONCE_LEN, TAG_LEN};
-use crate::vault::format::{
-    advance_tail, padded_len, record_aad, record_header, Commit, LibraryId, RecordKind,
-    COMMIT_BLOCK_AT, MAX_PAYLOAD_LEN, RECORD_HEADER_LEN,
-};
 use crate::vault::LibraryError;
+use crate::vault::crypto::{Keys, NONCE_LEN, TAG_LEN, random_bytes, seal};
+use crate::vault::format::{
+    COMMIT_BLOCK_AT, Commit, LibraryId, MAX_PAYLOAD_LEN, RECORD_HEADER_LEN, RecordKind,
+    advance_tail, padded_len, record_aad, record_header,
+};
 use crate::vault::platform::write_all_at;
 use std::fs::File;
 

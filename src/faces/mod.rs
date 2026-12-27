@@ -103,10 +103,7 @@ fn coreml_cache_dir() -> Option<PathBuf> {
 /// the process on the WD ViT Tagger v3 graph (SIGABRT) and its partition
 /// overhead is high for these one-shot classifiers, so CPU is the reliable
 /// cross-platform path.
-pub(crate) fn build_auxiliary_session(
-    path: &Path,
-    threads: usize,
-) -> Result<Session, String> {
+pub(crate) fn build_auxiliary_session(path: &Path, threads: usize) -> Result<Session, String> {
     let environment = shared_environment(None)?;
     build_session(&environment, path, threads, EpKind::Cpu)
 }
@@ -483,10 +480,7 @@ fn overlap_iou(a: [f32; 4], b: [f32; 4]) -> f32 {
 
 /// Re-detects and embeds the face nearest to a user-adjusted rectangle. Used
 /// by the Gallery face-position editor to correct a misplaced/false capture.
-pub fn recognize_corrected_face(
-    image: &RgbImage,
-    edited_bbox: [f32; 4],
-) -> Result<Face, String> {
+pub fn recognize_corrected_face(image: &RgbImage, edited_bbox: [f32; 4]) -> Result<Face, String> {
     let mut engine = FaceEngine::load_default()?;
     let faces = engine.analyze(image)?;
     let center = [

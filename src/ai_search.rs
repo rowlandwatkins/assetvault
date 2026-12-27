@@ -735,9 +735,18 @@ mod tests {
         assert_eq!(
             pg,
             vec![
-                MediaTag { id: 531, name: "standing".into() },
-                MediaTag { id: 2641, name: "skull".into() },
-                MediaTag { id: 1000, name: "no-level".into() },
+                MediaTag {
+                    id: 531,
+                    name: "standing".into()
+                },
+                MediaTag {
+                    id: 2641,
+                    name: "skull".into()
+                },
+                MediaTag {
+                    id: 1000,
+                    name: "no-level".into()
+                },
             ]
         );
         let all = parse_image_tags(&data, Ratings::from(1 | 16)).unwrap();
@@ -759,8 +768,16 @@ mod tests {
         let url = scope.url(None);
         assert!(url.query_pairs().any(|(k, v)| k == "tags" && v == "531"));
         assert_eq!(url.path(), "/api/v1/images");
-        let videos = Discovery { tab: BrowseTab::Videos, ..scope.clone() }.url(None);
-        assert!(videos.query_pairs().any(|(k, v)| k == "type" && v == "video"));
+        let videos = Discovery {
+            tab: BrowseTab::Videos,
+            ..scope.clone()
+        }
+        .url(None);
+        assert!(
+            videos
+                .query_pairs()
+                .any(|(k, v)| k == "type" && v == "video")
+        );
     }
     #[test]
     fn ratings_apply_on_both_sites_and_each_page() {

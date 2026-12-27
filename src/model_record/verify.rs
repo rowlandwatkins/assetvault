@@ -55,8 +55,7 @@ impl ListedFile {
             .as_deref()
             .and_then(parse_sha256)
             .ok_or("Present · no valid SHA-256 in record")?;
-        let original_id = crate::fsutil::file_id_of_path(&path)
-            .map_err(|_| "Cannot check file")?;
+        let original_id = crate::fsutil::file_id_of_path(&path).map_err(|_| "Cannot check file")?;
         Ok(Check {
             path,
             original,

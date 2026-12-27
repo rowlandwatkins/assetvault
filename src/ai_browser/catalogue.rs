@@ -17,11 +17,7 @@ fn media_tags_key(site: Site, ratings: Ratings, result: &AiResult) -> Option<Str
 }
 
 impl PhotosApp {
-    pub(crate) fn request_ai_media_tags(
-        &mut self,
-        result: &AiResult,
-        cx: &mut Context<Self>,
-    ) {
+    pub(crate) fn request_ai_media_tags(&mut self, result: &AiResult, cx: &mut Context<Self>) {
         let site = self.display.ai_site;
         let ratings = self.display.ai_ratings;
         let Some(key) = media_tags_key(site, ratings, result) else {
@@ -160,15 +156,13 @@ impl AiResult {
         } else if let Some(tags) = media_tags {
             match tags {
                 MediaTags::Loading => rows.push(Row("Tags".into(), "Loading…".into())),
-                MediaTags::Ready(tags) if !tags.is_empty() => {
-                    rows.push(Row(
-                        "Tags".into(),
-                        tags.iter()
-                            .map(|tag| tag.name.as_str())
-                            .collect::<Vec<_>>()
-                            .join(", "),
-                    ))
-                }
+                MediaTags::Ready(tags) if !tags.is_empty() => rows.push(Row(
+                    "Tags".into(),
+                    tags.iter()
+                        .map(|tag| tag.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                )),
                 MediaTags::Ready(_) | MediaTags::Failed => {
                     rows.push(Row("Tags".into(), "Unavailable".into()))
                 }

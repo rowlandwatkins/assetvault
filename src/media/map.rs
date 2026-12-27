@@ -229,8 +229,10 @@ pub fn render_view(view: &MapView, width: u32, height: u32, dark: bool) -> MapFr
         while dlon < -180.0 {
             dlon += 360.0;
         }
-        let mx = (w as f32 / 2.0 + dlon * cos_lat * scale).clamp(2.0 * ss as f32, w as f32 - 2.0 * ss as f32);
-        let my = (h as f32 / 2.0 - (mlat as f32 - lat0) * scale).clamp(2.0 * ss as f32, h as f32 - 2.0 * ss as f32);
+        let mx = (w as f32 / 2.0 + dlon * cos_lat * scale)
+            .clamp(2.0 * ss as f32, w as f32 - 2.0 * ss as f32);
+        let my = (h as f32 / 2.0 - (mlat as f32 - lat0) * scale)
+            .clamp(2.0 * ss as f32, h as f32 - 2.0 * ss as f32);
         let outer = 7.0 * ss as f32;
         let inner = 4.2 * ss as f32;
         for y in 0..h {

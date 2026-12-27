@@ -5,14 +5,14 @@ use crate::civitai_download::downloader::{Downloader, ModeInfo};
 use crate::civitai_download::http::DownloadOutcome;
 use crate::civitai_download::log;
 use crate::civitai_download::util;
-use futures::future::join_all;
 use futures::Future;
+use futures::future::join_all;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 fn bang_line(ch: char) -> String {
@@ -242,8 +242,7 @@ impl Downloader {
                 }
                 tokio::time::sleep(Duration::from_secs(1)).await;
             } else {
-                let mut fetch_fail_reason =
-                    format!("Failed to fetch API page {page_count}");
+                let mut fetch_fail_reason = format!("Failed to fetch API page {page_count}");
                 if self.failed_urls.lock().unwrap().contains(&url) {
                     fetch_fail_reason.push_str(" (check logs for specific URL error)");
                 }
@@ -291,9 +290,7 @@ impl Downloader {
             }
         }
 
-        if !is_continuation_pass
-            && !self.cfg.no_sort
-            && identifier_status.starts_with("Completed")
+        if !is_continuation_pass && !self.cfg.no_sort && identifier_status.starts_with("Completed")
         {
             log::info(format!("Running sorting for: {}", target_dir.display()));
             self.sort_images_by_model_name(&target_dir);
@@ -347,8 +344,7 @@ impl Downloader {
                 break;
             }
             if self.cfg.deep_scan
-                && let Some(username) =
-                    parent_result_key.and_then(|k| k.strip_prefix("username:"))
+                && let Some(username) = parent_result_key.and_then(|k| k.strip_prefix("username:"))
             {
                 let mvids = util::json_i64_vec(item.get("modelVersionIds"));
                 if !mvids.is_empty() {
@@ -386,9 +382,12 @@ impl Downloader {
             }
             if !should_skip
                 && !self.cfg.allow_redownload
-                && self
-                    .db
-                    .is_downloaded(&image_id, self.cfg.quality.as_str(), parent_result_key, target_dir)
+                && self.db.is_downloaded(
+                    &image_id,
+                    self.cfg.quality.as_str(),
+                    parent_result_key,
+                    target_dir,
+                )
             {
                 should_skip = true;
                 skip_reason = Some("Already tracked".to_string());
@@ -542,9 +541,8 @@ impl Downloader {
                     }
                 }
 
-                let tags: Vec<String> = current_tag
-                    .map(|t| vec![t.to_string()])
-                    .unwrap_or_default();
+                let tags: Vec<String> =
+                    current_tag.map(|t| vec![t.to_string()]).unwrap_or_default();
                 let url = item.get("url").and_then(Value::as_str);
                 let path_str = final_path.to_string_lossy().to_string();
                 self.db.mark_downloaded(
@@ -557,7 +555,11 @@ impl Downloader {
                     parent_result_key,
                 );
                 self.db.remember_media(
-                    &image_id, self.cfg.quality.as_str(), parent_result_key, target_dir, &final_path,
+                    &image_id,
+                    self.cfg.quality.as_str(),
+                    parent_result_key,
+                    target_dir,
+                    &final_path,
                 );
                 let result = self.write_meta_data(
                     &meta,
@@ -717,9 +719,7 @@ impl Downloader {
             .unwrap_or(0);
         println!("\n{}", bang_line('#'));
         println!("DEEP SCAN: {username}");
-        println!(
-            "Initial pass returned {initial_api_items} API items (cap threshold: 49000)"
-        );
+        println!("Initial pass returned {initial_api_items} API items (cap threshold: 49000)");
         println!("Discovered {discovered_count} unique model versions so far");
         println!("{}", bang_line('#'));
 
@@ -855,10 +855,7 @@ impl Downloader {
                         mode_info.cloned(),
                         Some(parent_result_key.to_string()),
                         None,
-                        Some(format!(
-                            "mvid:{mvid} ({i}/{})",
-                            discovered_mvids.len()
-                        )),
+                        Some(format!("mvid:{mvid} ({i}/{})", discovered_mvids.len())),
                         None,
                     )
                     .await;

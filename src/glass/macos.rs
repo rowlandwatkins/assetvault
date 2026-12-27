@@ -2,9 +2,9 @@
 
 use super::{glass_region, native_y};
 use gpui_kit::{Bounds, Pixels, Window};
+use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::AnyClass;
-use objc2::MainThreadMarker;
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization as _, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
     NSAutoresizingMaskOptions, NSGlassEffectView, NSGlassEffectViewStyle, NSView,
@@ -121,7 +121,10 @@ impl NavigationGlass {
         let h = f64::from(region.size.height.as_f32());
         let renderer_height = self.renderer.bounds().size.height as f32;
         let rect = CGRect::new(
-            CGPoint::new(x, native_y(renderer_height, y, h as f32, self.renderer.isFlipped())),
+            CGPoint::new(
+                x,
+                native_y(renderer_height, y, h as f32, self.renderer.isFlipped()),
+            ),
             CGSize::new(w, h),
         );
         let frame = self.parent.convertRect_fromView(rect, Some(&self.renderer));

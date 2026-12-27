@@ -22,9 +22,9 @@ fn make_progress(total: u64, label: &str) -> ProgressBar {
         return ProgressBar::hidden();
     }
     let pb = ProgressBar::new(total);
-    if let Ok(style) = ProgressStyle::with_template(
-        "{msg} [{bar:30}] {bytes}/{total_bytes} ({bytes_per_sec})",
-    ) {
+    if let Ok(style) =
+        ProgressStyle::with_template("{msg} [{bar:30}] {bytes}/{total_bytes} ({bytes_per_sec})")
+    {
         pb.set_style(style.progress_chars("=>-"));
     }
     pb.set_message(label.to_string());
@@ -48,12 +48,8 @@ impl Downloader {
                 Ok(response) => response,
                 Err(e) => {
                     if attempt < attempts {
-                        self.wait_retry(
-                            attempt,
-                            None,
-                            &format!("API fetch error for {url}: {e}"),
-                        )
-                        .await;
+                        self.wait_retry(attempt, None, &format!("API fetch error for {url}: {e}"))
+                            .await;
                         continue;
                     }
                     log::error(format!("API fetch failed after retries {url}: {e}"));
@@ -64,7 +60,10 @@ impl Downloader {
             let status = response.status().as_u16();
 
             if (400..500).contains(&status) && !util::retryable_status(status) {
-                self.visited_api_urls.lock().unwrap().insert(url.to_string());
+                self.visited_api_urls
+                    .lock()
+                    .unwrap()
+                    .insert(url.to_string());
                 if status == 404 {
                     log::warn(format!("API request returned 404 Not Found for {url}"));
                     return None;
@@ -101,17 +100,16 @@ impl Downloader {
                     };
                     if let Some(kind) = kind {
                         log::warn(format!("API reported '{kind}' for {url} (Status 500)"));
-                        self.visited_api_urls.lock().unwrap().insert(url.to_string());
+                        self.visited_api_urls
+                            .lock()
+                            .unwrap()
+                            .insert(url.to_string());
                         return Some(data);
                     }
                 }
                 if attempt < attempts {
-                    self.wait_retry(
-                        attempt,
-                        None,
-                        &format!("API returned 500 for {url}"),
-                    )
-                    .await;
+                    self.wait_retry(attempt, None, &format!("API returned 500 for {url}"))
+                        .await;
                     continue;
                 }
                 log::error(format!("API fetch failed after retries {url}"));
@@ -151,13 +149,14 @@ impl Downloader {
 
             match response.json::<Value>().await {
                 Ok(data) => {
-                    self.visited_api_urls.lock().unwrap().insert(url.to_string());
+                    self.visited_api_urls
+                        .lock()
+                        .unwrap()
+                        .insert(url.to_string());
                     return Some(data);
                 }
                 Err(e) => {
-                    log::error(format!(
-                        "JSON decode error {url} (status {status}): {e}"
-                    ));
+                    log::error(format!("JSON decode error {url} (status {status}): {e}"));
                     self.failed_urls.lock().unwrap().push(url.to_string());
                     return None;
                 }
@@ -369,7 +368,9 @@ impl Downloader {
                 log::warn(format!(
                     "Tag search for '{tag_query}' reached maximum page limit ({MAX_SEARCH_PAGES}). Skipping tag."
                 ));
-                println!("\nWARNING: Tag search for '{tag_query}' reached maximum page limit ({MAX_SEARCH_PAGES}).");
+                println!(
+                    "\nWARNING: Tag search for '{tag_query}' reached maximum page limit ({MAX_SEARCH_PAGES})."
+                );
                 println!("         Skipping tag '{tag_query}' - likely invalid.");
                 return Vec::new();
             }
@@ -470,11 +471,7 @@ impl Downloader {
     }
 
     /// Download a single image or video, detecting its extension from content.
-    pub(crate) async fn download_image(
-        &self,
-        item: &Value,
-        target_dir: &Path,
-    ) -> DownloadOutcome {
+    pub(crate) async fn download_image(&self, item: &Value, target_dir: &Path) -> DownloadOutcome {
         let Some(image_url) = item.get("url").and_then(Value::as_str) else {
             return DownloadOutcome::Failed("Missing URL or ID in API data".to_string());
         };
@@ -621,11 +618,7 @@ impl Downloader {
                 let extension = match extension {
                     Some(ext) => ext,
                     None => {
-                        let url_lower = target_url
-                            .split('?')
-                            .next()
-                            .unwrap_or("")
-                            .to_lowercase();
+                        let url_lower = target_url.split('?').next().unwrap_or("").to_lowercase();
                         if url_lower.ends_with(".mp4") {
                             ".mp4".to_string()
                         } else if url_lower.ends_with(".webm") {
@@ -639,19 +632,15 @@ impl Downloader {
                         }
                     }
                 };
-                let filename_base =
-                    util::clean_path_component(&image_id, self.cfg.max_path_length);
-                let potential_final_path =
-                    target_dir.join(format!("{filename_base}{extension}"));
+                let filename_base = util::clean_path_component(&image_id, self.cfg.max_path_length);
+                let potential_final_path = target_dir.join(format!("{filename_base}{extension}"));
                 let final_path = if potential_final_path.to_string_lossy().chars().count()
                     > self.cfg.max_path_length
                 {
                     let base_len = target_dir.to_string_lossy().chars().count();
                     let allowed_len = self.cfg.max_path_length.saturating_sub(base_len + 1);
                     if allowed_len < 10 {
-                        return Err(StreamFailure::Fatal(
-                            "Path too long, cannot shorten".into(),
-                        ));
+                        return Err(StreamFailure::Fatal("Path too long, cannot shorten".into()));
                     }
                     let shortened = util::clean_path_component(
                         &format!("{filename_base}{extension}"),
@@ -682,7 +671,8 @@ impl Downloader {
                     if self.is_cancelled() {
                         return Err(StreamFailure::Fatal("Cancelled".into()));
                     }
-                    let chunk = chunk_res.map_err(|e| StreamFailure::Retryable(format!("Network error: {e}")))?;
+                    let chunk = chunk_res
+                        .map_err(|e| StreamFailure::Retryable(format!("Network error: {e}")))?;
                     file.write(&chunk).await.map_err(io_error)?;
                     downloaded += chunk.len() as u64;
                     progress.inc(chunk.len() as u64);
@@ -691,7 +681,9 @@ impl Downloader {
                 if total_size != 0 && downloaded != total_size {
                     return Err(StreamFailure::Fatal("Unexpected download size".into()));
                 }
-                file.publish(&final_path, || self.is_cancelled()).await.map_err(io_error)?;
+                file.publish(&final_path, || self.is_cancelled())
+                    .await
+                    .map_err(io_error)?;
                 Ok(final_path)
             }
             .await;

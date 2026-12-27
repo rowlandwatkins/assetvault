@@ -1,15 +1,15 @@
 //! Downloader state, run orchestration, reporting and statistics.
 
 use crate::civitai_download::cli::{Config, Mode};
-use crate::civitai_download::{Event, EventSink, ItemStatus, Summary};
 use crate::civitai_download::db::TrackingDb;
 use crate::civitai_download::log;
 use crate::civitai_download::util;
+use crate::civitai_download::{Event, EventSink, ItemStatus, Summary};
 use anyhow::{Context, Result};
-use futures::future::join_all;
 use futures::Future;
+use futures::future::join_all;
 use rand::RngExt;
-use reqwest::{header, Client};
+use reqwest::{Client, header};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -100,10 +100,7 @@ impl Downloader {
             .context("failed to build HTTP client")?;
         let semaphore = Arc::new(Semaphore::new(cfg.semaphore_limit));
 
-        log::info(format!(
-            "Output directory: {}",
-            cfg.output_dir.display()
-        ));
+        log::info(format!("Output directory: {}", cfg.output_dir.display()));
         log::info(format!("Tracking database: {}", cfg.db_path.display()));
         log::info(format!(
             "Semaphore limit: {}, timeout: {}s, download retries: {}, API retries: {}",
@@ -157,9 +154,21 @@ impl Downloader {
         for (key, data) in results.iter() {
             if key.starts_with("tag:") && !data.sub_details.is_empty() {
                 api += data.sub_details.values().map(|s| s.api_items).sum::<u64>();
-                downloaded += data.sub_details.values().map(|s| s.success_count).sum::<u64>();
-                skipped += data.sub_details.values().map(|s| s.skipped_count).sum::<u64>();
-                no_meta += data.sub_details.values().map(|s| s.no_meta_count).sum::<u64>();
+                downloaded += data
+                    .sub_details
+                    .values()
+                    .map(|s| s.success_count)
+                    .sum::<u64>();
+                skipped += data
+                    .sub_details
+                    .values()
+                    .map(|s| s.skipped_count)
+                    .sum::<u64>();
+                no_meta += data
+                    .sub_details
+                    .values()
+                    .map(|s| s.no_meta_count)
+                    .sum::<u64>();
             } else {
                 api += data.api_items;
                 downloaded += data.success_count;
@@ -208,12 +217,7 @@ impl Downloader {
         }
     }
 
-    pub(crate) async fn wait_retry(
-        &self,
-        attempt: u32,
-        retry_after: Option<f64>,
-        msg: &str,
-    ) {
+    pub(crate) async fn wait_retry(&self, attempt: u32, retry_after: Option<f64>, msg: &str) {
         let secs = match retry_after {
             Some(secs) => secs,
             None => {
@@ -221,9 +225,7 @@ impl Downloader {
                 rand::rng().random_range(0.0..cap)
             }
         };
-        log::warn(format!(
-            "{msg}; retrying in {secs:.1}s (attempt {attempt})"
-        ));
+        log::warn(format!("{msg}; retrying in {secs:.1}s (attempt {attempt})"));
         if self.is_cancelled() {
             return;
         }
@@ -298,10 +300,7 @@ impl Downloader {
     fn create_option_folder(&self, name: &str) -> PathBuf {
         let dir = self.cfg.output_dir.join(name);
         if let Err(e) = std::fs::create_dir_all(&dir) {
-            log::error(format!(
-                "Failed to create folder '{}': {e}",
-                dir.display()
-            ));
+            log::error(format!("Failed to create folder '{}': {e}", dir.display()));
             return self.cfg.output_dir.clone();
         }
         log::debug(format!("Ensured folder: {}", dir.display()));
@@ -385,23 +384,33 @@ impl Downloader {
             println!("\nWarning: Some identifiers had issues:");
             for (key, data) in &failed_items {
                 let reason = data.reason.as_deref().unwrap_or("N/A");
-                log::warn(format!(
-                    "- {key}: Status={}, Reason={reason}",
-                    data.status
-                ));
+                log::warn(format!("- {key}: Status={}, Reason={reason}", data.status));
                 println!("- {key}: {} (Reason: {reason})", data.status);
             }
         }
 
-        let failed_urls_count = self.failed_urls.lock().unwrap().iter().cloned().collect::<HashSet<_>>().len();
+        let failed_urls_count = self
+            .failed_urls
+            .lock()
+            .unwrap()
+            .iter()
+            .cloned()
+            .collect::<HashSet<_>>()
+            .len();
         if failed_urls_count > 0 {
-            let msg = format!(
-                "Failed to fetch {failed_urls_count} unique API page URLs after retries."
-            );
+            let msg =
+                format!("Failed to fetch {failed_urls_count} unique API page URLs after retries.");
             log::warn(format!("{msg} Check DEBUG logs for specific URLs."));
             println!("\nWarning: {msg} (see log for details).");
         }
-        let failed_search_count = self.failed_search_requests.lock().unwrap().iter().cloned().collect::<HashSet<_>>().len();
+        let failed_search_count = self
+            .failed_search_requests
+            .lock()
+            .unwrap()
+            .iter()
+            .cloned()
+            .collect::<HashSet<_>>()
+            .len();
         if failed_search_count > 0 {
             let msg = format!(
                 "Failed to fetch {failed_search_count} unique model search URLs after retries."
@@ -465,10 +474,8 @@ impl Downloader {
             let mut mode_info: Option<ModeInfo> = None;
             let target_dir = match mode {
                 Mode::Username => {
-                    let dir = option_folder.join(util::clean_path_component(
-                        ident,
-                        self.cfg.max_path_length,
-                    ));
+                    let dir = option_folder
+                        .join(util::clean_path_component(ident, self.cfg.max_path_length));
                     url = Some(util::image_api_url(&[
                         ("username", ident.clone()),
                         ("nsfw", "X".to_string()),
@@ -535,16 +542,8 @@ impl Downloader {
                 let info = mode_info.clone();
                 let this = Arc::clone(self);
                 tasks.push(Box::pin(async move {
-                    this.run_paginated_download(
-                        url,
-                        dir,
-                        info,
-                        Some(rk),
-                        None,
-                        None,
-                        None,
-                    )
-                    .await;
+                    this.run_paginated_download(url, dir, info, Some(rk), None, None, None)
+                        .await;
                 }));
             }
         }
@@ -563,9 +562,7 @@ impl Downloader {
         if mode == Mode::Username && !username_ctx.is_empty() {
             for (username, target_dir, mode_info, result_key) in username_ctx {
                 let (api_items, status) = self
-                    .with_result_entry(Some(&result_key), None, |e| {
-                        (e.api_items, e.status.clone())
-                    })
+                    .with_result_entry(Some(&result_key), None, |e| (e.api_items, e.status.clone()))
                     .unwrap_or((0, String::new()));
                 let fetch_error = status.starts_with("Completed (Fetch Error");
                 if api_items >= 49000 || fetch_error {
@@ -665,11 +662,7 @@ impl Downloader {
             {
                 let mut mapping = self.tag_model_mapping.lock().unwrap();
                 let entry = mapping.entry(tag.clone()).or_default();
-                entry.extend(
-                    found
-                        .iter()
-                        .map(|(mid, mname, _, _)| (*mid, mname.clone())),
-                );
+                entry.extend(found.iter().map(|(mid, mname, _, _)| (*mid, mname.clone())));
             }
 
             self.set_entry_status(Some(&result_key), None, "Processing Models");
@@ -781,8 +774,7 @@ impl Downloader {
     }
 
     pub(crate) fn run_verification(&self, username: &str, parent_result_key: &str) {
-        let Some(entry) = self
-            .with_result_entry(Some(parent_result_key), None, |e| e.clone())
+        let Some(entry) = self.with_result_entry(Some(parent_result_key), None, |e| e.clone())
         else {
             return;
         };
@@ -942,7 +934,9 @@ impl Downloader {
         }
 
         if !no_process.is_empty() {
-            println!("\nNOTE: The following identifiers resulted in zero models/images being processed:");
+            println!(
+                "\nNOTE: The following identifiers resulted in zero models/images being processed:"
+            );
             no_process.sort();
             for key in no_process {
                 if let Some(data) = results.get(&key) {
@@ -966,4 +960,3 @@ impl Default for ResultEntry {
         Self::new()
     }
 }
-
