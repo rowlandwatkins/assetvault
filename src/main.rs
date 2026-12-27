@@ -3109,19 +3109,12 @@ impl PhotosApp {
     }
 
     /// Open the coordinate in the system maps application.
-    fn open_location_in_maps(&self, point: media::geo::GeoPoint) {
+    fn open_location_in_maps(&self, point: media::geo::GeoPoint, cx: &App) {
         let url = format!(
             "https://maps.apple.com/?ll={:.6},{:.6}&q={:.6},{:.6}",
             point.lat, point.lon, point.lat, point.lon
         );
-        #[cfg(target_os = "macos")]
-        let _ = std::process::Command::new("open").arg(&url).spawn();
-        #[cfg(target_os = "windows")]
-        let _ = std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
-            .spawn();
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
+        cx.open_url(&url);
     }
 
     /// Open the enlarged, zoomable/pannable map overlay for `point`.
@@ -5007,7 +5000,7 @@ impl PhotosApp {
                                                         .accessibility_label("Open in system Maps")
                                                         .on_click(cx.listener(move |app, _, _, cx| {
                                                             cx.stop_propagation();
-                                                            app.open_location_in_maps(point);
+                                                            app.open_location_in_maps(point, cx);
                                                         })),
                                                 )
                                                 .child(
@@ -5285,7 +5278,7 @@ impl PhotosApp {
                                     .xsmall()
                                     .label("Open in Maps")
                                     .on_click(cx.listener(move |app, _, _, cx| {
-                                        app.open_location_in_maps(point);
+                                        app.open_location_in_maps(point, cx);
                                         cx.notify();
                                     })),
                             ),
@@ -7142,7 +7135,7 @@ impl PhotosApp {
                                 Button::new("map-overlay-open-maps")
                                     .label("Open in Maps")
                                     .on_click(cx.listener(move |app, _, _, cx| {
-                                        app.open_location_in_maps(point);
+                                        app.open_location_in_maps(point, cx);
                                         cx.notify();
                                     })),
                             )
