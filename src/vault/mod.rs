@@ -1146,6 +1146,31 @@ mod tests {
     }
 
     #[test]
+    fn excessive_kdf_costs_in_the_header_are_refused_before_derivation() {
+        use crate::vault::crypto::{MAX_M_COST, MAX_P_COST, MAX_T_COST};
+
+        let temp = TempLibrary::new();
+        drop(create(&temp));
+        let original = temp.bytes();
+
+        // One step over each limit, with the other costs left cheap.
+        for (field, value) in [
+            (4, MAX_M_COST + 1),
+            (8, MAX_T_COST + 1),
+            (12, MAX_P_COST + 1),
+        ] {
+            let mut crafted = original.clone();
+            crafted[KDF_AT + field..KDF_AT + field + 4].copy_from_slice(&value.to_le_bytes());
+            temp.overwrite(&crafted);
+            assert!(matches!(unlock(&temp), Err(LibraryError::Kdf(detail))
+                if detail.contains("more memory or work")));
+        }
+
+        temp.overwrite(&original);
+        assert!(unlock(&temp).is_ok());
+    }
+
+    #[test]
     fn a_file_that_is_not_a_library_is_refused() {
         let temp = TempLibrary::new();
         temp.overwrite(b"just some bytes that are not a library at all, honestly");
