@@ -140,6 +140,7 @@ jobs:
     env:
       # WiX 5 targets .NET 6; use the supported .NET 8 runtime.
       DOTNET_ROLL_FORWARD: Major
+      WIX_VERSION: '5.0.2'
     steps:
       - uses: actions/checkout@v7
 
@@ -167,7 +168,7 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($expected -cne "$hash  $name") { throw 'Windows ZIP checksum mismatch' }
           Expand-Archive -LiteralPath $zip -DestinationPath payload
-          dotnet tool install --tool-path ./wix-tools wix --version 5.0.2
+          dotnet tool install --tool-path ./wix-tools wix --version $env:WIX_VERSION
           if ($LASTEXITCODE -ne 0) { throw 'WiX tool installation failed' }
           python scripts/package-windows-msi.py payload wix-build/AssetVault.wxs
           if ($LASTEXITCODE -ne 0) { throw 'WiX source generation failed' }
@@ -200,12 +201,15 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/fetch-windows-vc-redist.ps1 -Output wix-build/VC_redist.x64.exe
-          ./wix-tools/wix.exe extension add WixToolset.Bal.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          ./wix-tools/wix.exe extension add "WixToolset.Bal.wixext/$env:WIX_VERSION" "WixToolset.Util.wixext/$env:WIX_VERSION"
           if ($LASTEXITCODE -ne 0) { throw 'WiX extension installation failed' }
+          # The Bal NuGet package's assembly does not match its package name.
+          $bal = (Resolve-Path -LiteralPath ".wix/extensions/WixToolset.Bal.wixext/$env:WIX_VERSION/wixext5/WixToolset.BootstrapperApplications.wixext.dll").Path
+          $util = (Resolve-Path -LiteralPath ".wix/extensions/WixToolset.Util.wixext/$env:WIX_VERSION/wixext5/WixToolset.Util.wixext.dll").Path
           $line = Select-String -Path Cargo.toml -Pattern '^version = "([0-9.]+)"$' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
           $redist = Get-Content -LiteralPath docs/windows-vc-redist-lock.json -Raw | ConvertFrom-Json
-          ./wix-tools/wix.exe build -arch x64 -ext WixToolset.Bal.wixext -ext WixToolset.Util.wixext `
+          ./wix-tools/wix.exe build -arch x64 -ext $bal -ext $util `
             -d "ProductVersion=$version" -d "VcRedistVersion=$($redist.version)" `
             -d "VcRedistPath=wix-build/VC_redist.x64.exe" -d "MsiPath=AssetVault-windows-x86_64.msi" `
             -out AssetVault-windows-x86_64-setup.exe packaging/windows-setup.wxs
