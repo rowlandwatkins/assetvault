@@ -4,7 +4,7 @@ mod artifacts;
 use crate::civitai_download::log;
 use anyhow::{Context, Result};
 use chrono::Local;
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Mutex;
@@ -137,10 +137,7 @@ impl TrackingDb {
                     target_value
                 ],
             )?;
-            tx.execute(
-                "DELETE FROM image_tags WHERE image_key = ?",
-                params![key],
-            )?;
+            tx.execute("DELETE FROM image_tags WHERE image_key = ?", params![key])?;
             for tag in &unique_tags {
                 tx.execute(
                     "INSERT INTO image_tags (image_key, tag) VALUES (?, ?)",
@@ -186,11 +183,11 @@ impl TrackingDb {
     }
 
     /// Rows `(path, url, checkpoint_name, other_tag)` for images carrying `tag`.
-    pub fn tag_summary_rows(
-        &self,
-        tag: &str,
-    ) -> Result<Vec<TagSummaryRow>> {
-        let conn = self.conn.lock().map_err(|_| anyhow::anyhow!("Tracking database unavailable"))?;
+    pub fn tag_summary_rows(&self, tag: &str) -> Result<Vec<TagSummaryRow>> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|_| anyhow::anyhow!("Tracking database unavailable"))?;
         let mut stmt = conn.prepare(
             "SELECT T1.path, T1.url, T1.checkpoint_name, T2_All.tag
              FROM tracked_images T1

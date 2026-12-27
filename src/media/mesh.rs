@@ -147,10 +147,11 @@ impl Mesh {
         // Check if it looks like ASCII STL
         let header = &data[..80.min(data.len())];
         let header_str = String::from_utf8_lossy(header);
-        if header_str.trim_start().to_ascii_lowercase().starts_with("solid")
-            && data
-                .windows(5)
-                .any(|w| w == b"facet")
+        if header_str
+            .trim_start()
+            .to_ascii_lowercase()
+            .starts_with("solid")
+            && data.windows(5).any(|w| w == b"facet")
         {
             return Self::from_stl_ascii(data);
         }
@@ -369,7 +370,11 @@ fn read_f32x3(data: &[u8]) -> Vec3 {
     fn read_f32(d: &[u8]) -> f32 {
         f32::from_le_bytes([d[0], d[1], d[2], d[3]])
     }
-    Vec3::new(read_f32(&data[0..4]), read_f32(&data[4..8]), read_f32(&data[8..12]))
+    Vec3::new(
+        read_f32(&data[0..4]),
+        read_f32(&data[4..8]),
+        read_f32(&data[8..12]),
+    )
 }
 
 /// Subtraction for Vec3.

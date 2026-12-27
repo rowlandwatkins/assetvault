@@ -40,10 +40,15 @@ impl Default for ImageText {
 impl ImageText {
     pub(crate) fn validate(&self) -> Result<(), String> {
         if self.version != schema_version() {
-            return Err(format!("Unsupported image-text sidecar version {}.", self.version));
+            return Err(format!(
+                "Unsupported image-text sidecar version {}.",
+                self.version
+            ));
         }
         if self.caption.len() > MAX_CAPTION_BYTES {
-            return Err(format!("Caption is limited to {MAX_CAPTION_BYTES} UTF-8 bytes."));
+            return Err(format!(
+                "Caption is limited to {MAX_CAPTION_BYTES} UTF-8 bytes."
+            ));
         }
         if self.keywords.len() > MAX_KEYWORDS {
             return Err(format!("Use at most {MAX_KEYWORDS} keywords."));
@@ -53,10 +58,14 @@ impl ImageText {
                 return Err("Keywords cannot be empty.".into());
             }
             if keyword.len() > MAX_KEYWORD_BYTES {
-                return Err(format!("Each keyword is limited to {MAX_KEYWORD_BYTES} UTF-8 bytes."));
+                return Err(format!(
+                    "Each keyword is limited to {MAX_KEYWORD_BYTES} UTF-8 bytes."
+                ));
             }
             if keyword.starts_with(CAPTION_PREFIX) {
-                return Err(format!("Keywords cannot use the reserved {CAPTION_PREFIX} prefix."));
+                return Err(format!(
+                    "Keywords cannot use the reserved {CAPTION_PREFIX} prefix."
+                ));
             }
         }
         Ok(())
@@ -87,7 +96,9 @@ impl ImageText {
                     .ok()
                     .and_then(|value| value.parse::<usize>().ok())
                     .ok_or_else(|| "Invalid caption index.".to_string())?;
-                let chunk = rest.get(5..).ok_or_else(|| "Invalid caption chunk.".to_string())?;
+                let chunk = rest
+                    .get(5..)
+                    .ok_or_else(|| "Invalid caption chunk.".to_string())?;
                 if chunks.insert(index, chunk.to_string()).is_some() {
                     return Err("Duplicate caption concept index.".into());
                 }
@@ -257,14 +268,17 @@ impl PhotosApp {
             }
         };
         let caption = cx.new(|cx| InputState::new(window, cx).placeholder("Caption (optional)"));
-        let keywords = cx.new(|cx| {
-            InputState::new(window, cx).placeholder("Keywords, separated by commas")
-        });
+        let keywords =
+            cx.new(|cx| InputState::new(window, cx).placeholder("Keywords, separated by commas"));
         caption.update(cx, |state, cx| {
             state.set_value(current.caption, window, cx);
         });
         keywords.update(cx, |state, cx| {
-            state.set_value(current.keywords.into_iter().collect::<Vec<_>>().join(", "), window, cx);
+            state.set_value(
+                current.keywords.into_iter().collect::<Vec<_>>().join(", "),
+                window,
+                cx,
+            );
         });
         caption.update(cx, |state, cx| state.focus(window, cx));
         self.image_text_edit = Some(ImageTextEdit {
@@ -380,7 +394,12 @@ impl PhotosApp {
                                             "Saved in a versioned sidecar next to the image."
                                         }),
                                 )
-                                .child(div().text_xs().text_color(cx.theme().muted_foreground).child("Caption"))
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child("Caption"),
+                                )
                                 .child(Input::new(&edit.caption))
                                 .child(
                                     div()
@@ -439,7 +458,11 @@ mod tests {
         };
         let concepts = text.concepts().unwrap();
         assert!(concepts.len() > 2);
-        assert!(concepts.iter().all(|concept| concept.len() <= MAX_KEYWORD_BYTES));
+        assert!(
+            concepts
+                .iter()
+                .all(|concept| concept.len() <= MAX_KEYWORD_BYTES)
+        );
         assert_eq!(ImageText::from_concepts(&concepts).unwrap(), text);
     }
 
@@ -468,7 +491,8 @@ mod tests {
         let text = ImageText::default();
         assert_eq!(text.version, 1);
         assert_eq!(serde_json::to_value(&text).unwrap()["version"], 1);
-        let legacy: ImageText = serde_json::from_str(r#"{"caption":"Legacy","keywords":[]}"#).unwrap();
+        let legacy: ImageText =
+            serde_json::from_str(r#"{"caption":"Legacy","keywords":[]}"#).unwrap();
         assert_eq!(legacy.version, 1);
         let unsupported: ImageText = serde_json::from_str(r#"{"version":2}"#).unwrap();
         assert!(unsupported.validate().is_err());

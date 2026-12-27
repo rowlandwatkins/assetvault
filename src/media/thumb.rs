@@ -23,7 +23,10 @@ fn nested_image_conversions_are_private_and_independently_cleaned_up() {
     let input = conversion_dir().unwrap();
     let output = conversion_dir().unwrap();
     assert_ne!(input.path(), output.path());
-    assert_eq!(input.path().metadata().unwrap().permissions().mode() & 0o077, 0);
+    assert_eq!(
+        input.path().metadata().unwrap().permissions().mode() & 0o077,
+        0
+    );
     let original = input.path().to_owned();
     drop(output);
     assert!(original.is_dir());
@@ -82,7 +85,8 @@ pub fn import_thumb(path: &Path, bytes: &[u8]) -> Option<Vec<u8>> {
         return render_mesh(mesh, THUMB_MAX);
     }
     ImageReader::new(Cursor::new(bytes))
-        .with_guessed_format().ok()
+        .with_guessed_format()
+        .ok()
         .and_then(|reader| reader.into_decoder().ok())
         .and_then(thumbnail_from_decoder)
         .or_else(|| sips_jpeg_bytes(bytes, image_extension_hint(bytes), THUMB_MAX))
@@ -193,7 +197,9 @@ pub fn oriented_dimensions(path: &Path) -> Option<(u32, u32)> {
 }
 
 pub fn memory_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
-    let reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?;
+    let reader = ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
     decoder_dimensions(reader.into_decoder().ok()?)
 }
 

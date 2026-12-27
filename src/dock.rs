@@ -40,8 +40,7 @@ fn macos_set_badge_label(label: Option<&str>) {
                 let Some(ns_cls) = AnyClass::get(c"NSString") else {
                     return;
                 };
-                let ns: *mut AnyObject =
-                    msg_send![ns_cls, stringWithUTF8String: c_text.as_ptr()];
+                let ns: *mut AnyObject = msg_send![ns_cls, stringWithUTF8String: c_text.as_ptr()];
                 if ns.is_null() {
                     return;
                 }

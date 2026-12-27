@@ -88,8 +88,16 @@ fn xmp_location(bytes: &[u8]) -> Option<GeoPoint> {
     if !matches!(lat_hemi, 'N' | 'S') || !matches!(lon_hemi, 'E' | 'W') {
         return None;
     }
-    let lat = if lat_hemi == 'S' { -lat_value } else { lat_value };
-    let lon = if lon_hemi == 'W' { -lon_value } else { lon_value };
+    let lat = if lat_hemi == 'S' {
+        -lat_value
+    } else {
+        lat_value
+    };
+    let lon = if lon_hemi == 'W' {
+        -lon_value
+    } else {
+        lon_value
+    };
     if !lat.is_finite() || !lon.is_finite() {
         return None;
     }
@@ -114,7 +122,9 @@ fn xmp_field(text: &str, name: &str) -> Option<String> {
         let first = after.chars().next()?;
         if first == '=' {
             let value_start = after[1..].trim_start();
-            let quoted = value_start.strip_prefix('"').or_else(|| value_start.strip_prefix('\''));
+            let quoted = value_start
+                .strip_prefix('"')
+                .or_else(|| value_start.strip_prefix('\''));
             if let Some(quoted) = quoted {
                 let quote = value_start.chars().next()?;
                 if let Some(end) = quoted.find(quote) {
@@ -245,7 +255,12 @@ mod tests {
     use super::*;
 
     /// Build a minimal little-endian TIFF with an Exif IFD and a GPS IFD.
-    fn build_tiff(lat: (u32, u32, u32), lat_ref: &str, lon: (u32, u32, u32), lon_ref: &str) -> Vec<u8> {
+    fn build_tiff(
+        lat: (u32, u32, u32),
+        lat_ref: &str,
+        lon: (u32, u32, u32),
+        lon_ref: &str,
+    ) -> Vec<u8> {
         // Layout (EXIF puts both pointers in IFD0):
         // 0   : header (8 bytes)
         // 8   : IFD0 (2 + 2*12 + 4 = 30 bytes) -> Exif IFD at 38, GPS IFD at 44

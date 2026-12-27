@@ -8,10 +8,10 @@
 //! the public key below.
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod exchange;
-mod recovery;
-mod routing;
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod portable;
+mod recovery;
+mod routing;
 use super::*;
 use base64::Engine as _;
 use ed25519_dalek::{Signature, Verifier as _, VerifyingKey};
@@ -26,8 +26,10 @@ use std::time::Duration;
 const UPDATE_PUBLIC_KEY_HEX: &str =
     "b72e8be4251125f2a998def31de806dbd9043e97971208652ce0213fe48c70fa";
 const RELEASE_BASE: &str = "https://github.com/rowlandwatkins/assetvault/releases";
-const LATEST_MANIFEST: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json";
-const LATEST_SIGNATURE: &str = "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json.sig";
+const LATEST_MANIFEST: &str =
+    "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json";
+const LATEST_SIGNATURE: &str =
+    "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json.sig";
 
 const LEGACY_APPIMAGE_MESSAGE: &str = "AppImage releases are discontinued. Install the portable Linux tarball, .deb, or pacman package from GitHub Releases and migrate this installation manually.";
 
@@ -150,8 +152,8 @@ fn verify_manifest(bytes: &[u8], signature_b64: &str) -> Result<(), String> {
     let sig_bytes = base64::engine::general_purpose::STANDARD
         .decode(signature_b64.trim())
         .map_err(|e| format!("Invalid update signature encoding: {e}"))?;
-    let signature = Signature::from_slice(&sig_bytes)
-        .map_err(|e| format!("Invalid update signature: {e}"))?;
+    let signature =
+        Signature::from_slice(&sig_bytes).map_err(|e| format!("Invalid update signature: {e}"))?;
     key.verify(bytes, &signature)
         .map_err(|_| "Update manifest signature verification failed".to_string())
 }
@@ -206,7 +208,11 @@ const INCOMPATIBLE_UPDATE: &str =
 
 impl Manifest {
     fn compatible_assets(&self) -> Option<&PlatformAssets> {
-        routing::select(&self.platforms, std::env::consts::OS, std::env::consts::ARCH)
+        routing::select(
+            &self.platforms,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        )
     }
 }
 
@@ -286,16 +292,15 @@ fn take_installed_marker() -> Option<String> {
 
 fn confirmed_version(data: &str) -> Option<String> {
     let value: serde_json::Value = serde_json::from_str(data).ok()?;
-    let expected = value.get("version")?.as_str()?.trim().trim_start_matches('v');
+    let expected = value
+        .get("version")?
+        .as_str()?
+        .trim()
+        .trim_start_matches('v');
     (expected == env!("CARGO_PKG_VERSION")).then(|| expected.to_owned())
 }
 
-fn set_progress(
-    shared: &Arc<Mutex<SharedProgress>>,
-    phase: &str,
-    downloaded: u64,
-    total: u64,
-) {
+fn set_progress(shared: &Arc<Mutex<SharedProgress>>, phase: &str, downloaded: u64, total: u64) {
     if let Ok(mut p) = shared.lock() {
         p.phase = phase.to_string();
         p.downloaded = downloaded;
@@ -351,7 +356,11 @@ fn download_file(
     Ok(())
 }
 
-fn copy_existing_tag_models(from_root: &std::path::Path, to_root: &std::path::Path, manifest: &Manifest) -> Result<(), String> {
+fn copy_existing_tag_models(
+    from_root: &std::path::Path,
+    to_root: &std::path::Path,
+    manifest: &Manifest,
+) -> Result<(), String> {
     std::fs::create_dir_all(to_root).map_err(|e| format!("Cannot stage tag models: {e}"))?;
     for model in &manifest.tag_models {
         let src = from_root.join(&model.file);
@@ -360,7 +369,10 @@ fn copy_existing_tag_models(from_root: &std::path::Path, to_root: &std::path::Pa
             std::fs::copy(&src, &dst).map_err(|e| format!("Cannot copy {}: {e}", model.file))?;
         }
         if !sha256_file(&dst)?.eq_ignore_ascii_case(&model.sha256) {
-            return Err(format!("Staged model differs from the manifest: {}", model.file));
+            return Err(format!(
+                "Staged model differs from the manifest: {}",
+                model.file
+            ));
         }
     }
     Ok(())
@@ -401,7 +413,8 @@ fn stage_download(
         use std::os::unix::fs::PermissionsExt;
         builder.permissions(std::fs::Permissions::from_mode(0o700));
     }
-    let staging = builder.tempdir_in(target.parent().ok_or("Invalid app location")?)
+    let staging = builder
+        .tempdir_in(target.parent().ok_or("Invalid app location")?)
         .map_err(|e| format!("Cannot stage beside the installed app: {e}"))?;
     #[cfg(not(target_os = "macos"))]
     let extract = staging.path().join("candidate");
@@ -500,17 +513,20 @@ fn download_and_stage(
     };
     let cache = cache_dir();
     std::fs::create_dir_all(&cache).map_err(|e| format!("Cannot create update cache: {e}"))?;
-    let download = tempfile::tempdir_in(cache).map_err(|e| format!("Cannot stage download: {e}"))?;
+    let download =
+        tempfile::tempdir_in(cache).map_err(|e| format!("Cannot stage download: {e}"))?;
     let archive = download.path().join("release.archive");
     let url = format!("{RELEASE_BASE}/download/v{}/{file}", manifest.version);
     set_progress(&shared, "downloading", 0, size);
     download_file(&url, &archive, sha, &shared)?;
     set_progress(&shared, "extracting", size, size);
     stage_download(
-        &manifest, &archive,
+        &manifest,
+        &archive,
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         installed,
-        &target, use_core,
+        &target,
+        use_core,
     )
 }
 
@@ -521,14 +537,23 @@ impl PhotosApp {
             return None;
         }
         let legacy = take_installed_marker();
-        let Some(launch) = recovery::launch() else { return legacy };
+        let Some(launch) = recovery::launch() else {
+            return legacy;
+        };
         self.update.backup = Some(launch.current.clone());
-        if !launch.updated { return legacy; }
+        if !launch.updated {
+            return legacy;
+        }
         // Let the UI settle. Exiting early conservatively leaves older copies alone.
         cx.spawn(async move |_, cx| {
-            cx.background_executor().timer(Duration::from_secs(30)).await;
-            cx.background_executor().spawn(async move { launch.retire() }).await;
-        }).detach();
+            cx.background_executor()
+                .timer(Duration::from_secs(30))
+                .await;
+            cx.background_executor()
+                .spawn(async move { launch.retire() })
+                .await;
+        })
+        .detach();
         Some(env!("CARGO_PKG_VERSION").into())
     }
 
@@ -593,10 +618,8 @@ impl PhotosApp {
                             app.update.manifest = Some(manifest);
                         } else {
                             app.update.phase = "uptodate".into();
-                            app.update.message = format!(
-                                "AssetVault {} is up to date.",
-                                env!("CARGO_PKG_VERSION")
-                            );
+                            app.update.message =
+                                format!("AssetVault {} is up to date.", env!("CARGO_PKG_VERSION"));
                             window.push_notification(
                                 Notification::success(format!(
                                     "AssetVault {} is up to date",
@@ -773,15 +796,12 @@ impl PhotosApp {
                 "Current version v{version}. Updates are downloaded from GitHub Releases and verified with SHA-256 and a signed manifest."
             )
         };
-        let mut content = v_flex()
-            .w_full()
-            .gap_2()
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(introduction),
-            );
+        let mut content = v_flex().w_full().gap_2().child(
+            div()
+                .text_xs()
+                .text_color(cx.theme().muted_foreground)
+                .child(introduction),
+        );
         if let Some(backup) = &state.backup {
             let backup = backup.clone();
             content = content
@@ -807,7 +827,8 @@ impl PhotosApp {
                     .child(state.message.clone()),
             );
         }
-        if state.phase == "downloading" || state.phase == "extracting" || state.phase == "preparing" {
+        if state.phase == "downloading" || state.phase == "extracting" || state.phase == "preparing"
+        {
             let progress = if state.total > 0 {
                 format!(
                     "{} / {} ({:.0}%)",
@@ -872,8 +893,12 @@ fn spawn_install_helper(prepared: &PreparedUpdate) -> Result<(), String> {
 "#;
         exchange::install(target, staged, || {
             std::process::Command::new("/bin/sh")
-                .arg("-c").arg(script).arg("sh")
-                .arg(pid.to_string()).arg(target).arg(staged)
+                .arg("-c")
+                .arg(script)
+                .arg("sh")
+                .arg(pid.to_string())
+                .arg(target)
+                .arg(staged)
                 .stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
@@ -917,8 +942,12 @@ mod tests {
         let file = temp.path().join("model.onnx");
         std::fs::write(&file, b"test").unwrap();
         let manifest = Manifest {
-            version: "1".into(), platforms: HashMap::new(),
-            tag_models: vec![ModelHash { file: "model.onnx".into(), sha256: sha256_file(&file).unwrap() }],
+            version: "1".into(),
+            platforms: HashMap::new(),
+            tag_models: vec![ModelHash {
+                file: "model.onnx".into(),
+                sha256: sha256_file(&file).unwrap(),
+            }],
         };
         assert!(!installed_tag_models_match(&manifest, &target));
         #[cfg(target_os = "macos")]
@@ -931,7 +960,9 @@ mod tests {
         std::fs::write(target.join("model.onnx"), b"bad").unwrap();
         assert!(copy_existing_tag_models(temp.path(), &target, &manifest).is_err());
         std::fs::remove_file(file).unwrap();
-        assert!(copy_existing_tag_models(temp.path(), &temp.path().join("empty"), &manifest).is_err());
+        assert!(
+            copy_existing_tag_models(temp.path(), &temp.path().join("empty"), &manifest).is_err()
+        );
     }
 
     #[test]

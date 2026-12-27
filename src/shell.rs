@@ -3,8 +3,8 @@ use std::time::Duration;
 
 use super::{OpenSettings, PhotosApp, ToggleActivityBar, ToggleMetadata, ToggleSidebar, UserGuide};
 use crate::panels;
-use gpui_kit::component::animation::ease_in_out_cubic;
 use gpui_kit::assets::IconName;
+use gpui_kit::component::animation::ease_in_out_cubic;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, Sizable as _,
     button::{Button, ButtonVariants as _},
@@ -106,9 +106,12 @@ impl PhotosApp {
     pub(super) fn rail_progress(&self, window: &mut Window, cx: &mut Context<Self>) -> f32 {
         gpui_kit::base::transition(
             "activity-rail-progress",
-            if self.display.panels.hide_activity { 0_f32 } else { 1_f32 },
-            gpui_kit::base::Transition::new(Duration::from_millis(180))
-                .ease(ease_in_out_cubic),
+            if self.display.panels.hide_activity {
+                0_f32
+            } else {
+                1_f32
+            },
+            gpui_kit::base::Transition::new(Duration::from_millis(180)).ease(ease_in_out_cubic),
             window,
             cx,
         )
@@ -279,10 +282,8 @@ impl PhotosApp {
                     .into_any_element();
             }
             if !self.activity_symbols.contains_key(&symbol) {
-                self.activity_symbols.insert(
-                    symbol,
-                    super::activity_symbols::CachedSymbol::Pending,
-                );
+                self.activity_symbols
+                    .insert(symbol, super::activity_symbols::CachedSymbol::Pending);
                 if let Some((width, height, rgba)) =
                     super::activity_symbols::macos::rasterize(symbol)
                 {
@@ -304,10 +305,8 @@ impl PhotosApp {
                     })
                     .detach();
                 } else {
-                    self.activity_symbols.insert(
-                        symbol,
-                        super::activity_symbols::CachedSymbol::Ready(None),
-                    );
+                    self.activity_symbols
+                        .insert(symbol, super::activity_symbols::CachedSymbol::Ready(None));
                 }
             }
         }
@@ -337,29 +336,24 @@ impl PhotosApp {
             .accessibility_label(name);
         if labeled {
             button = button.w_full().h(px(36.)).child(
-                h_flex()
-                    .w_full()
-                    .items_center()
-                    .gap_2()
-                    .child(icon)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .text_sm()
-                            .font_weight(if selected {
-                                gpui_kit::FontWeight::SEMIBOLD
-                            } else {
-                                gpui_kit::FontWeight::NORMAL
-                            })
-                            .text_color(if selected {
-                                cx.theme().blue
-                            } else {
-                                cx.theme().foreground
-                            })
-                            .child(name),
-                    ),
+                h_flex().w_full().items_center().gap_2().child(icon).child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .text_sm()
+                        .font_weight(if selected {
+                            gpui_kit::FontWeight::SEMIBOLD
+                        } else {
+                            gpui_kit::FontWeight::NORMAL
+                        })
+                        .text_color(if selected {
+                            cx.theme().blue
+                        } else {
+                            cx.theme().foreground
+                        })
+                        .child(name),
+                ),
             );
         } else {
             button = button.w(px(36.)).h(px(36.)).child(icon);
@@ -367,11 +361,7 @@ impl PhotosApp {
         button
     }
 
-    fn activity_row(
-        button: Button,
-        selected: bool,
-        cx: &Context<Self>,
-    ) -> gpui_kit::AnyElement {
+    fn activity_row(button: Button, selected: bool, cx: &Context<Self>) -> gpui_kit::AnyElement {
         h_flex()
             .w_full()
             .justify_center()
@@ -392,22 +382,24 @@ impl PhotosApp {
     ) -> Button {
         let dark = cx.theme().mode.is_dark();
         let (symbol, name, tooltip) = if dark {
-            (super::activity_symbols::Symbol::Sun, "Light mode", "Switch to light mode")
+            (
+                super::activity_symbols::Symbol::Sun,
+                "Light mode",
+                "Switch to light mode",
+            )
         } else {
-            (super::activity_symbols::Symbol::Moon, "Dark mode", "Switch to dark mode")
+            (
+                super::activity_symbols::Symbol::Moon,
+                "Dark mode",
+                "Switch to dark mode",
+            )
         };
         self.activity_nav_button("toggle-appearance", symbol, name, false, viewport_width, cx)
             .tooltip_with_action(tooltip, &super::ToggleAppearance, None)
-            .on_click(|_, window, cx| {
-                window.dispatch_action(Box::new(super::ToggleAppearance), cx)
-            })
+            .on_click(|_, window, cx| window.dispatch_action(Box::new(super::ToggleAppearance), cx))
     }
 
-    fn activity_bar(
-        &mut self,
-        viewport_width: f32,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
+    fn activity_bar(&mut self, viewport_width: f32, cx: &mut Context<Self>) -> impl IntoElement {
         #[cfg(target_os = "macos")]
         let glass_active = self.navigation_glass_is_active();
         #[cfg(not(target_os = "macos"))]
@@ -429,7 +421,11 @@ impl PhotosApp {
             .pt(px(TITLE_HEIGHT + 2.))
             .pb_2()
             .gap_1()
-            .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
+            .bg(if glass_active {
+                cx.theme().transparent
+            } else {
+                cx.theme().background
+            })
             .child(Self::activity_row(
                 self.activity_nav_button(
                     "workspace-images",
@@ -534,7 +530,11 @@ impl PhotosApp {
                     .h_full()
                     .flex_shrink_0()
                     .overflow_hidden()
-                    .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
+                    .bg(if glass_active {
+                        cx.theme().transparent
+                    } else {
+                        cx.theme().background
+                    })
                     .border_r_1()
                     .border_color(cx.theme().border)
                     .child(

@@ -1,14 +1,14 @@
+use crate::vault::LibraryError;
 use crate::vault::catalogue::{Embedding, Entry};
-use crate::vault::format::{PersonDetails, PersonDetailsRecord};
 use crate::vault::crypto::Keys;
 use crate::vault::format::{
-    Commit, ConceptRecord, EmbedEntryRecord, EntryRecord, LibraryId, RecordKind, StarRecord,
-    ThumbEntryRecord, CONCEPT_PLAIN_LEN, EMBED_ENTRY_LEN, HEADER_LEN,
+    CONCEPT_PLAIN_LEN, Commit, ConceptRecord, EMBED_ENTRY_LEN, EmbedEntryRecord, EntryRecord,
+    HEADER_LEN, LibraryId, RecordKind, StarRecord, ThumbEntryRecord,
 };
-use crate::vault::reader::{read_blob, read_embed, read_thumb};
-use crate::vault::writer::{append_group, write_commit, PendingRecord};
-use crate::vault::LibraryError;
+use crate::vault::format::{PersonDetails, PersonDetailsRecord};
 use crate::vault::platform::write_all_at;
+use crate::vault::reader::{read_blob, read_embed, read_thumb};
+use crate::vault::writer::{PendingRecord, append_group, write_commit};
 use std::collections::HashMap;
 use std::fs::File;
 #[cfg(test)]

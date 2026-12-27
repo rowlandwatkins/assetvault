@@ -21,7 +21,9 @@ impl Progress {
     ) {
         self.skipped += report.errors;
         for item in report.items {
-            match index.commit_scan_report(item.id, &item.faces, |records| persist(item.id, records)) {
+            match index
+                .commit_scan_report(item.id, &item.faces, |records| persist(item.id, records))
+            {
                 Ok(assignment) => {
                     self.saved += 1;
                     self.faces += assignment.faces;

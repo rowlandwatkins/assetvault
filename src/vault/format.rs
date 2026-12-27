@@ -1,5 +1,5 @@
-use crate::vault::crypto::{KdfParams, KEY_LEN, NONCE_LEN, SALT_LEN, TAG_LEN};
 use crate::vault::LibraryError;
+use crate::vault::crypto::{KEY_LEN, KdfParams, NONCE_LEN, SALT_LEN, TAG_LEN};
 use chrono::NaiveDate;
 
 pub(crate) const MAGIC: [u8; 6] = *b"PVLIB\x1f";
@@ -381,7 +381,9 @@ impl PersonDetailsRecord {
         let person_id = reader.u64()?;
         if !has_details {
             if reader.at != bytes.len() {
-                return Err(LibraryError::Corrupt("person details tombstone has trailing bytes"));
+                return Err(LibraryError::Corrupt(
+                    "person details tombstone has trailing bytes",
+                ));
             }
             return Ok(Self {
                 person_id,

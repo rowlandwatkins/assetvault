@@ -303,7 +303,12 @@ impl PhotosApp {
             })
     }
 
-    fn source_section_factor(&self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> f32 {
+    fn source_section_factor(
+        &self,
+        title: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> f32 {
         let target = self.source_section_target(title);
         gpui_kit::base::transition(
             ("source-section-reveal", title.to_string()),
@@ -333,9 +338,7 @@ impl PhotosApp {
             .insert(title.to_string(), (target, generation));
         self.source_selection = title.to_string();
         if target {
-            self.inspector_preferences
-                .collapsed_sections
-                .remove(title);
+            self.inspector_preferences.collapsed_sections.remove(title);
             self.inspector_preferences.save();
             self.rebuild_source_tree(cx);
         } else {
@@ -377,7 +380,8 @@ impl PhotosApp {
     ) {
         let id = item.id.to_string();
         let generation = self.next_source_animation_generation();
-        self.source_removal_generations.insert(id.clone(), generation);
+        self.source_removal_generations
+            .insert(id.clone(), generation);
         self.pending_source_removals
             .retain(|pending| pending.item.id != item.id);
         self.pending_source_removals.push(PendingSourceRemoval {
@@ -427,8 +431,8 @@ impl PhotosApp {
         let Some(slot) = self.vaults.get(index) else {
             return;
         };
-        let item = TreeItem::new(vault_tree_id(index, &slot.path), slot.name.clone())
-            .disabled(true);
+        let item =
+            TreeItem::new(vault_tree_id(index, &slot.path), slot.name.clone()).disabled(true);
         self.stage_source_removal(item, index, true, cx);
     }
 
@@ -490,9 +494,7 @@ impl PhotosApp {
             for (tree, items, selected) in updates {
                 tree.update(cx, |state, cx| {
                     state.set_items(items, cx);
-                    let selected = selected
-                        .as_ref()
-                        .and_then(|id| state.index_of(id));
+                    let selected = selected.as_ref().and_then(|id| state.index_of(id));
                     state.set_selected_index(selected, cx);
                 });
             }
@@ -501,15 +503,17 @@ impl PhotosApp {
 
     fn animated_source_count(&self, window: &mut Window, cx: &mut Context<Self>) -> f32 {
         let vault_mode = self.active_section == ai_browser::Section::AiBrowser;
-        let target_count = (if vault_mode { 0 } else { self.folders.len() }
-            + self.vaults.len()) as f32;
-        self.source_count_transition.sample(
-            target_count,
-            gpui_kit::base::Transition::new(Duration::from_millis(SOURCE_TREE_ANIMATION_MS))
-                .ease(ease_in_out_cubic),
-            window,
-            cx,
-        ).value
+        let target_count =
+            (if vault_mode { 0 } else { self.folders.len() } + self.vaults.len()) as f32;
+        self.source_count_transition
+            .sample(
+                target_count,
+                gpui_kit::base::Transition::new(Duration::from_millis(SOURCE_TREE_ANIMATION_MS))
+                    .ease(ease_in_out_cubic),
+                window,
+                cx,
+            )
+            .value
     }
 
     pub(super) fn render_selected_source_progress(
@@ -575,16 +579,18 @@ impl PhotosApp {
                 cx.stop_propagation();
                 app.animate_source_section(title, None, cx);
             }))
-            .on_key_down(cx.listener(move |app, event: &gpui_kit::KeyDownEvent, _, cx| {
-                let target = match event.keystroke.key.as_str() {
-                    "left" => Some(false),
-                    "right" => Some(true),
-                    "enter" | " " => None,
-                    _ => return,
-                };
-                cx.stop_propagation();
-                app.animate_source_section(title, target, cx);
-            }))
+            .on_key_down(
+                cx.listener(move |app, event: &gpui_kit::KeyDownEvent, _, cx| {
+                    let target = match event.keystroke.key.as_str() {
+                        "left" => Some(false),
+                        "right" => Some(true),
+                        "enter" | " " => None,
+                        _ => return,
+                    };
+                    cx.stop_propagation();
+                    app.animate_source_section(title, target, cx);
+                }),
+            )
             .child(
                 h_flex()
                     .w_full()
@@ -623,14 +629,16 @@ impl PhotosApp {
         if let Some(tree) = self.source_trees.get(title) {
             let tree = tree.clone();
             let tree_app = cx.entity().downgrade();
-            body = body.child(tree::tree(&tree, move |ix, entry, selected, window, cx| {
-                match tree_app.update(cx, |app, cx| {
-                    app.render_source_tree_row(title, ix, entry, selected, window, cx)
-                }) {
-                    Ok(row) => row,
-                    Err(_) => ListItem::new(ix),
-                }
-            }));
+            body =
+                body.child(tree::tree(
+                    &tree,
+                    move |ix, entry, selected, window, cx| match tree_app.update(cx, |app, cx| {
+                        app.render_source_tree_row(title, ix, entry, selected, window, cx)
+                    }) {
+                        Ok(row) => row,
+                        Err(_) => ListItem::new(ix),
+                    },
+                ));
         }
         v_flex()
             .w_full()
@@ -712,9 +720,7 @@ impl PhotosApp {
         }
 
         if id == insights::TREE_ID {
-            row = row.on_click(cx.listener(|app, _, window, cx| {
-                app.select_insights(window, cx)
-            }));
+            row = row.on_click(cx.listener(|app, _, window, cx| app.select_insights(window, cx)));
         } else if id.starts_with("filter:") {
             let filter = match id.as_str() {
                 "filter:Favorites" => SourceFilter::Favorites,
@@ -723,9 +729,10 @@ impl PhotosApp {
                     .map(SourceFilter::Date)
                     .unwrap_or(SourceFilter::All),
             };
-            row = row.on_click(cx.listener(move |app, _, window, cx| {
-                app.select_source_filter(filter, window, cx)
-            }));
+            row =
+                row.on_click(cx.listener(move |app, _, window, cx| {
+                    app.select_source_filter(filter, window, cx)
+                }));
         } else if let Some(key) = parse_person_id(&id) {
             let label = self
                 .people
@@ -738,9 +745,7 @@ impl PhotosApp {
                 app.open_person_filter(key, label.clone(), cx);
             }));
         } else if let Some((index, _)) = parse_indexed_id(&id, "folder:") {
-            row = row.on_click(cx.listener(move |app, _, _, cx| {
-                app.select_folder(index, cx)
-            }));
+            row = row.on_click(cx.listener(move |app, _, _, cx| app.select_folder(index, cx)));
             let weak_remove = weak.clone();
             row = row.suffix(move |_, _cx| {
                 let weak_remove = weak_remove.clone();
@@ -760,9 +765,7 @@ impl PhotosApp {
                     .into_any_element()
             });
         } else if let Some((index, _)) = parse_indexed_id(&id, "vault:") {
-            row = row.on_click(cx.listener(move |app, _, _, cx| {
-                app.select_vault(index, cx)
-            }));
+            row = row.on_click(cx.listener(move |app, _, _, cx| app.select_vault(index, cx)));
             let weak_close = weak.clone();
             row = row.suffix(move |_window, _cx| {
                 let weak_close = weak_close.clone();
@@ -897,16 +900,26 @@ mod tests {
         }
         let folder_person = person_tree_id(people::PersonKey::Folder(42));
         assert_eq!(folder_person, "person:folder:42");
-        assert_eq!(parse_person_id(&folder_person), Some(people::PersonKey::Folder(42)));
+        assert_eq!(
+            parse_person_id(&folder_person),
+            Some(people::PersonKey::Folder(42))
+        );
         let vault_person = person_tree_id(people::PersonKey::Vault(99));
         assert_eq!(vault_person, "person:vault:99");
-        assert_eq!(parse_person_id(&vault_person), Some(people::PersonKey::Vault(99)));
+        assert_eq!(
+            parse_person_id(&vault_person),
+            Some(people::PersonKey::Vault(99))
+        );
         assert_eq!(parse_person_id("people:empty"), None);
         let id = vault_tree_id(12, Path::new("C:\\photos\\demo.pvlib"));
-        assert_eq!(parse_indexed_id(&id, "vault:"), Some((12, "C:\\photos\\demo.pvlib")));
+        assert_eq!(
+            parse_indexed_id(&id, "vault:"),
+            Some((12, "C:\\photos\\demo.pvlib"))
+        );
         let id = folder_tree_id(3, Path::new("/tmp/photo.jpg"));
-        assert!(parse_indexed_id(&id, "folder:").is_some_and(|(index, path)| {
-            index == 3 && path.ends_with("/tmp/photo.jpg")
-        }));
+        assert!(
+            parse_indexed_id(&id, "folder:")
+                .is_some_and(|(index, path)| { index == 3 && path.ends_with("/tmp/photo.jpg") })
+        );
     }
 }

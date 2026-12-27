@@ -1,10 +1,7 @@
 use super::*;
 
 #[cfg(windows)]
-fn helper_output(
-    command: &mut std::process::Command,
-    scenario: &str,
-) -> std::process::Output {
+fn helper_output(command: &mut std::process::Command, scenario: &str) -> std::process::Output {
     use std::os::windows::process::CommandExt;
     let mut child = command
         .creation_flags(WINDOWS_HELPER_CREATION_FLAGS)
@@ -185,8 +182,19 @@ impl Drop for AclGuard {
 fn helper_rechecks_and_recovers_windows_packages() {
     let shell = std::env::var_os("AV_TEST_PWSH").unwrap_or_else(|| "powershell.exe".into());
     for scenario in [
-        "legacy", "upgrade", "repeat", "missing", "extra", "nested", "blocked", "second", "launch",
-        "locked", "junction", "restricted", "running",
+        "legacy",
+        "upgrade",
+        "repeat",
+        "missing",
+        "extra",
+        "nested",
+        "blocked",
+        "second",
+        "launch",
+        "locked",
+        "junction",
+        "restricted",
+        "running",
     ] {
         #[cfg(not(windows))]
         if matches!(scenario, "locked" | "junction" | "restricted" | "running") {

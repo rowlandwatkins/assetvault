@@ -1,11 +1,11 @@
-use crate::vault::catalogue::{Catalogue, Embedding};
-use crate::vault::crypto::{open, Keys, TAG_LEN};
-use crate::vault::format::{
-    advance_tail, decode_remove, parse_record_header, record_aad, Commit, ConceptRecord,
-    EmbedEntryRecord, EntryRecord, ItemId, LibraryId, PersonDetailsRecord, RecordKind, StarRecord, ThumbEntryRecord,
-    HASH_LEN, HEADER_LEN, RECORD_HEADER_LEN,
-};
 use crate::vault::LibraryError;
+use crate::vault::catalogue::{Catalogue, Embedding};
+use crate::vault::crypto::{Keys, TAG_LEN, open};
+use crate::vault::format::{
+    Commit, ConceptRecord, EmbedEntryRecord, EntryRecord, HASH_LEN, HEADER_LEN, ItemId, LibraryId,
+    PersonDetailsRecord, RECORD_HEADER_LEN, RecordKind, StarRecord, ThumbEntryRecord, advance_tail,
+    decode_remove, parse_record_header, record_aad,
+};
 use crate::vault::platform::read_exact_at;
 use std::collections::HashMap;
 use std::fs::File;
@@ -241,7 +241,10 @@ impl LibraryReader {
     }
 
     pub(super) fn remember_blob(&self, id: ItemId, offset: u64, len: u64) {
-        self.blobs.lock().unwrap_or_else(|e| e.into_inner()).insert(id, (offset, len));
+        self.blobs
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id, (offset, len));
     }
 
     pub(crate) fn remember_embeddings(&self, entries: &[super::StoredEmbedding]) {
@@ -284,8 +287,12 @@ impl LibraryReader {
     }
 
     pub(crate) fn bytes(&self, id: &ItemId) -> Result<Vec<u8>, LibraryError> {
-        let (offset, len) = *self.blobs.lock().unwrap_or_else(|e| e.into_inner())
-            .get(id).ok_or(LibraryError::NoSuchItem)?;
+        let (offset, len) = *self
+            .blobs
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(id)
+            .ok_or(LibraryError::NoSuchItem)?;
 
         read_blob(&self.file, &self.library_id, &self.keys, offset, len)
     }

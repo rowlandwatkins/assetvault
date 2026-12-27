@@ -19,9 +19,8 @@ const ALLOWED_API_HOSTS: [&str; 4] = [
 
 pub static WIDTH_PARAM_RE: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"width=\d{3,4}").expect("valid regex"));
-pub static MODEL_LINE_RE: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r"(?im)^Model:\s*(.+?)\s*$").expect("valid regex")
-});
+pub static MODEL_LINE_RE: LazyLock<regex::Regex> =
+    LazyLock::new(|| regex::Regex::new(r"(?im)^Model:\s*(.+?)\s*$").expect("valid regex"));
 
 /// Detect a file extension from the first bytes of a response.
 pub fn detect_extension(data: &[u8]) -> Option<&'static str> {
@@ -111,9 +110,7 @@ pub fn clean_path_component(path_part: &str, max_length: usize) -> String {
             Some(idx) if cleaned[idx + 1..].chars().count() < 10 => {
                 let base = &cleaned[..idx];
                 let ext = &cleaned[idx + 1..];
-                let allowed = max_length
-                    .saturating_sub(1 + ext.chars().count())
-                    .max(1);
+                let allowed = max_length.saturating_sub(1 + ext.chars().count()).max(1);
                 let new_base: String = base.chars().take(allowed).collect();
                 let new_base = new_base.trim_end_matches('_');
                 format!("{new_base}.{ext}")

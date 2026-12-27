@@ -5,14 +5,15 @@ use gpui_kit::StatefulInteractiveElement as _;
 
 pub(super) fn current_count(activity: &Activity) -> usize {
     match activity.active_tab {
-        ActivityTab::Tasks => activity.stages.active_run_count_for_tab(ActivityTab::Tasks, None),
+        ActivityTab::Tasks => activity
+            .stages
+            .active_run_count_for_tab(ActivityTab::Tasks, None),
         ActivityTab::Downloads => {
             activity.queued.len()
                 + usize::from(activity.current.is_some())
-                + activity.stages.active_run_count_for_tab(
-                    ActivityTab::Downloads,
-                    activity.current_stage_run,
-                )
+                + activity
+                    .stages
+                    .active_run_count_for_tab(ActivityTab::Downloads, activity.current_stage_run)
         }
     }
 }
@@ -55,7 +56,11 @@ pub(super) fn empty_message(tab: ActivityTab) -> &'static str {
     }
 }
 
-pub(super) fn section_header(title: &str, count: usize, cx: &Context<PhotosApp>) -> gpui_kit::AnyElement {
+pub(super) fn section_header(
+    title: &str,
+    count: usize,
+    cx: &Context<PhotosApp>,
+) -> gpui_kit::AnyElement {
     h_flex()
         .w_full()
         .items_center()
@@ -241,31 +246,23 @@ fn stage_row(
                 .gap_2()
                 .items_center()
                 .text_xs()
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .child(row.stage.label()),
-                )
+                .child(div().flex_1().min_w_0().truncate().child(row.stage.label()))
                 .child(
                     div()
                         .w(px(status_width))
                         .text_color(color)
                         .child(row.state.label()),
                 )
-                .child(
-                    div()
-                        .w(px(value_width))
-                        .text_right()
-                        .child(stage_value(row.pending, row.unit, true)),
-                )
-                .child(
-                    div()
-                        .w(px(value_width))
-                        .text_right()
-                        .child(stage_value(Some(row.processed), row.unit, false)),
-                ),
+                .child(div().w(px(value_width)).text_right().child(stage_value(
+                    row.pending,
+                    row.unit,
+                    true,
+                )))
+                .child(div().w(px(value_width)).text_right().child(stage_value(
+                    Some(row.processed),
+                    row.unit,
+                    false,
+                ))),
         )
         .child(progress_bar(row.fraction, row.state, cx))
         .children(row.last_error.clone().map(|error| {

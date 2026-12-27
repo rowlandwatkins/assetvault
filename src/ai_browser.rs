@@ -380,12 +380,7 @@ impl PhotosApp {
         }
     }
 
-    fn open_feed_view(
-        &mut self,
-        view: FeedView,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn open_feed_view(&mut self, view: FeedView, window: &mut Window, cx: &mut Context<Self>) {
         self.stop_video();
         if self.ai_browser.feed_view.is_none() {
             self.ai_browser.feed_return = Some(FeedReturn {
@@ -857,7 +852,10 @@ impl PhotosApp {
                         .join()
                         .unwrap_or_else(|_| Err("Download worker stopped unexpectedly".into()));
                     this.update(cx, |app, cx| {
-                        let warning = outcome.as_ref().map(|s| s.output_warning()).unwrap_or_default();
+                        let warning = outcome
+                            .as_ref()
+                            .map(|s| s.output_warning())
+                            .unwrap_or_default();
                         let state = match &outcome {
                             _ if app
                                 .ai_browser
@@ -870,20 +868,22 @@ impl PhotosApp {
                             Ok(summary) if summary.success => activity::Outcome::Completed,
                             _ => activity::Outcome::Failed,
                         };
-                        app.ai_browser.finished_status = Some(match outcome {
-                            Err(error) => format!("Download failed: {error}"),
-                            Ok(_)
-                                if app
-                                    .ai_browser
-                                    .cancel
-                                    .as_ref()
-                                    .is_some_and(|c| c.load(Ordering::Relaxed)) =>
-                            {
-                                "Cancelled".into()
-                            }
-                            Ok(summary) if summary.success => "Completed".into(),
-                            Ok(_) => "Finished with errors".into(),
-                        } + &warning);
+                        app.ai_browser.finished_status = Some(
+                            match outcome {
+                                Err(error) => format!("Download failed: {error}"),
+                                Ok(_)
+                                    if app
+                                        .ai_browser
+                                        .cancel
+                                        .as_ref()
+                                        .is_some_and(|c| c.load(Ordering::Relaxed)) =>
+                                {
+                                    "Cancelled".into()
+                                }
+                                Ok(summary) if summary.success => "Completed".into(),
+                                Ok(_) => "Finished with errors".into(),
+                            } + &warning,
+                        );
                         app.finish_ai_worker(cx);
                         app.finish_download(state, &warning, cx);
                     })

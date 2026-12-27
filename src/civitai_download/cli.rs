@@ -287,7 +287,8 @@ fn prompt_redownload(interactive: bool, cli_redownload: u8) -> Result<bool> {
     }
     if interactive {
         loop {
-            let input = read_line("Allow re-downloading tracked items? (1=Yes, 2=No) [default: 2]: ")?;
+            let input =
+                read_line("Allow re-downloading tracked items? (1=Yes, 2=No) [default: 2]: ")?;
             match input.as_str() {
                 "1" => return Ok(true),
                 "2" | "" => return Ok(false),
@@ -341,9 +342,8 @@ fn prompt_max_images(interactive: bool, cli_max: Option<u64>) -> Result<Option<u
     }
     if interactive {
         loop {
-            let input = read_line(
-                "Limit number of images? (Enter number or press Enter for unlimited): ",
-            )?;
+            let input =
+                read_line("Limit number of images? (Enter number or press Enter for unlimited): ")?;
             if input.is_empty() {
                 return Ok(None);
             }
@@ -428,13 +428,10 @@ fn resolve_tags(cli_tags: Option<String>, interactive: bool) -> Result<Vec<Strin
 
 fn resolve_filter_tags(cli_tags: Option<String>, interactive: bool) -> Result<Option<Vec<String>>> {
     let raw = if let Some(t) = cli_tags {
-        if !t.trim().is_empty() {
-            Some(t)
-        } else {
-            None
-        }
+        if !t.trim().is_empty() { Some(t) } else { None }
     } else if interactive {
-        let input = read_line("Enter filter tag(s) (comma-separated, optional, press Enter to skip): ")?;
+        let input =
+            read_line("Enter filter tag(s) (comma-separated, optional, press Enter to skip): ")?;
         if input.is_empty() {
             return Ok(None);
         }
@@ -451,11 +448,7 @@ fn resolve_filter_tags(cli_tags: Option<String>, interactive: bool) -> Result<Op
     }
 }
 
-fn resolve_disable_prompt_check(
-    cli_value: &str,
-    interactive: bool,
-    ask: bool,
-) -> Result<bool> {
+fn resolve_disable_prompt_check(cli_value: &str, interactive: bool, ask: bool) -> Result<bool> {
     if cli_value.eq_ignore_ascii_case("y") {
         return Ok(true);
     }
@@ -538,7 +531,10 @@ pub fn resolve(cli: Cli) -> Result<Config> {
         resolve_disable_prompt_check(&cli.disable_prompt_check, interactive, ask_disable_check)?;
 
     let output_dir = absolute(cli.output_dir)?;
-    let db_path = absolute(cli.db_path.unwrap_or_else(|| PathBuf::from("tracking_database.sqlite")))?;
+    let db_path = absolute(
+        cli.db_path
+            .unwrap_or_else(|| PathBuf::from("tracking_database.sqlite")),
+    )?;
 
     let mut provided_args = Vec::new();
     if cli.username.is_some() {
@@ -587,4 +583,3 @@ pub fn resolve(cli: Cli) -> Result<Config> {
         provided_args,
     })
 }
-

@@ -1,11 +1,11 @@
 //! Session-only activity. The downloader has a shared observer and database,
 //! so run one immutable transfer at a time, even across workspaces.
-mod stages;
 mod panel;
-pub use stages::*;
+mod stages;
 use super::*;
 use crate::civitai_download::Config;
 use crate::model_record::{Check, archive::Archive};
+pub use stages::*;
 use std::collections::VecDeque;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Instant;
@@ -64,7 +64,10 @@ impl MlState {
 #[derive(Clone, Debug)]
 pub struct MlJob {
     pub id: usize,
-    #[allow(dead_code, reason = "intentionally retained for Activity job-type filtering")]
+    #[allow(
+        dead_code,
+        reason = "intentionally retained for Activity job-type filtering"
+    )]
     pub kind: MlKind,
     pub stage: TaskStage,
     pub stage_run: Option<u64>,
@@ -278,9 +281,7 @@ impl Activity {
     pub(crate) fn pending_count(&self) -> usize {
         self.queued.len()
             + usize::from(self.current.is_some())
-            + self
-                .stages
-                .active_run_count_except(self.current_stage_run)
+            + self.stages.active_run_count_except(self.current_stage_run)
     }
 
     pub(crate) fn list_scroll(&self) -> &VirtualListScrollHandle {
@@ -300,9 +301,7 @@ impl Activity {
     pub(crate) fn toggle_finished(&mut self) {
         match self.active_tab {
             ActivityTab::Tasks => self.show_finished_tasks = !self.show_finished_tasks,
-            ActivityTab::Downloads => {
-                self.show_finished_downloads = !self.show_finished_downloads
-            }
+            ActivityTab::Downloads => self.show_finished_downloads = !self.show_finished_downloads,
         }
     }
 
@@ -343,7 +342,12 @@ impl Activity {
     }
 
     pub(crate) fn ml_work_start(&mut self, id: usize, amount: u64) {
-        if let Some(run) = self.ml_jobs.iter().find(|job| job.id == id).and_then(|job| job.stage_run) {
+        if let Some(run) = self
+            .ml_jobs
+            .iter()
+            .find(|job| job.id == id)
+            .and_then(|job| job.stage_run)
+        {
             self.stages.start(run, amount);
         }
     }
@@ -356,7 +360,12 @@ impl Activity {
         failed: u64,
         skipped: u64,
     ) {
-        if let Some(run) = self.ml_jobs.iter().find(|job| job.id == id).and_then(|job| job.stage_run) {
+        if let Some(run) = self
+            .ml_jobs
+            .iter()
+            .find(|job| job.id == id)
+            .and_then(|job| job.stage_run)
+        {
             if let Some(total) = total {
                 self.stages.set_total(run, total);
             }
@@ -552,12 +561,8 @@ impl PhotosApp {
             _ => None,
         };
         let (stage, total) = match &job {
-            FileTask::Download(download) => {
-                (TaskStage::Downloads, Some(download.source.bytes))
-            }
-            FileTask::Verify(_) | FileTask::Archive(_) => {
-                (TaskStage::Hashing, Some(job.bytes()))
-            }
+            FileTask::Download(download) => (TaskStage::Downloads, Some(download.source.bytes)),
+            FileTask::Verify(_) | FileTask::Archive(_) => (TaskStage::Hashing, Some(job.bytes())),
         };
         self.activity
             .begin_transfer_stage(stage, total, StageUnit::Bytes);
@@ -623,7 +628,12 @@ impl PhotosApp {
         })
         .detach();
     }
-    pub(crate) fn finish_download(&mut self, state: Outcome, warning: &str, cx: &mut Context<Self>) {
+    pub(crate) fn finish_download(
+        &mut self,
+        state: Outcome,
+        warning: &str,
+        cx: &mut Context<Self>,
+    ) {
         self.activity.finish_transfer_stage(state);
         if let Some((job, _)) = self.activity.current.take() {
             self.activity.record(
@@ -672,8 +682,7 @@ impl PhotosApp {
         let progress = gpui_kit::base::transition(
             "activity-panel-progress",
             if a.open { 1_f32 } else { 0_f32 },
-            gpui_kit::base::Transition::new(Duration::from_millis(180))
-                .ease(ease_in_out_cubic),
+            gpui_kit::base::Transition::new(Duration::from_millis(180)).ease(ease_in_out_cubic),
             window,
             cx,
         );
@@ -711,9 +720,7 @@ impl PhotosApp {
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child({
-                        format!("{current_count} active · {finished_work_count} finished")
-                    }),
+                    .child({ format!("{current_count} active · {finished_work_count} finished") }),
             )
             .child(div().flex_1())
             .children(has_finished.then(|| {
@@ -760,7 +767,11 @@ impl PhotosApp {
         rows = rows.child(panel::tabs_and_summary(a, &snapshot, compact, cx));
         if show_current_section {
             rows = rows.child(panel::section_header(
-                if tab == ActivityTab::Tasks { "Local tasks" } else { "Current downloads" },
+                if tab == ActivityTab::Tasks {
+                    "Local tasks"
+                } else {
+                    "Current downloads"
+                },
                 current_count,
                 cx,
             ));
@@ -775,125 +786,125 @@ impl PhotosApp {
             );
         }
         if tab == ActivityTab::Downloads {
-        if let Some((job, started)) = &a.current {
-            let elapsed = started.elapsed().as_secs_f64();
-            if let (Transfer::File(task), Some(progress)) = (&job.config, &a.file_progress) {
-                let stopping = progress.cancel.load(Relaxed);
-                let saved = progress.previews_done.load(Relaxed);
-                let status = match task {
-                    FileTask::Archive(_)
-                        if !stopping && progress.checking_existing.load(Relaxed) =>
-                    {
+            if let Some((job, started)) = &a.current {
+                let elapsed = started.elapsed().as_secs_f64();
+                if let (Transfer::File(task), Some(progress)) = (&job.config, &a.file_progress) {
+                    let stopping = progress.cancel.load(Relaxed);
+                    let saved = progress.previews_done.load(Relaxed);
+                    let status = match task {
+                        FileTask::Archive(_)
+                            if !stopping && progress.checking_existing.load(Relaxed) =>
+                        {
+                            format!(
+                                "Checking existing files · {}",
+                                file_progress(task.bytes(), progress, elapsed)
+                            )
+                        }
+                        FileTask::Archive(archive) if !stopping && saved < archive.previews() => {
+                            format!("Saving preview {} of {}", saved + 1, archive.previews())
+                        }
+                        FileTask::Archive(_) if !stopping && task.bytes() == 0 => {
+                            "Saving record…".into()
+                        }
+                        _ => file_progress(task.bytes(), progress, elapsed),
+                    };
+                    let progress = progress.clone();
+                    rows = rows.child(row(
+                        job,
+                        status,
+                        Some(
+                            Button::new(("stop-weights", job.id))
+                                .small()
+                                .outline()
+                                .label("Cancel")
+                                .disabled(stopping)
+                                .on_click(cx.listener(move |_, _, _, cx| {
+                                    progress.cancel.store(true, Relaxed);
+                                    cx.notify();
+                                })),
+                        ),
+                    ));
+                } else {
+                    let rate = if elapsed >= 1. && ai.downloaded > 0 {
+                        format!(" · {:.1} files/s", ai.downloaded as f64 / elapsed)
+                    } else {
+                        String::new()
+                    };
+                    let cancelling = ai
+                        .cancel
+                        .as_ref()
+                        .is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Relaxed));
+                    let status = if cancelling {
+                        "Cancelling…"
+                    } else {
+                        "Running"
+                    };
+                    rows = rows.child(row(
+                        job,
                         format!(
-                            "Checking existing files · {}",
-                            file_progress(task.bytes(), progress, elapsed)
-                        )
-                    }
-                    FileTask::Archive(archive) if !stopping && saved < archive.previews() => {
-                        format!("Saving preview {} of {}", saved + 1, archive.previews())
-                    }
-                    FileTask::Archive(_) if !stopping && task.bytes() == 0 => {
-                        "Saving record…".into()
-                    }
-                    _ => file_progress(task.bytes(), progress, elapsed),
-                };
-                let progress = progress.clone();
+                            "{status} · {} downloaded · {} skipped{rate} · {}",
+                            ai.downloaded, ai.skipped, ai.current_status
+                        ),
+                        Some(
+                            Button::new(("stop-transfer", job.id))
+                                .small()
+                                .outline()
+                                .label("Cancel")
+                                .disabled(cancelling)
+                                .on_click(cx.listener(|app, _, _, cx| app.cancel_ai_download(cx))),
+                        ),
+                    ));
+                }
+            }
+            for job in &a.queued {
+                let id = job.id;
                 rows = rows.child(row(
                     job,
-                    status,
+                    "Queued".into(),
                     Some(
-                        Button::new(("stop-weights", job.id))
+                        Button::new(("remove-transfer", id))
                             .small()
                             .outline()
                             .label("Cancel")
-                            .disabled(stopping)
-                            .on_click(cx.listener(move |_, _, _, cx| {
-                                progress.cancel.store(true, Relaxed);
+                            .on_click(cx.listener(move |app, _, _, cx| {
+                                app.activity.remove(id);
+                                app.sync_dock_badge();
                                 cx.notify();
                             })),
                     ),
                 ));
-            } else {
-                let rate = if elapsed >= 1. && ai.downloaded > 0 {
-                    format!(" · {:.1} files/s", ai.downloaded as f64 / elapsed)
-                } else {
-                    String::new()
-                };
-                let cancelling = ai
-                    .cancel
-                    .as_ref()
-                    .is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Relaxed));
-                let status = if cancelling {
-                    "Cancelling…"
-                } else {
-                    "Running"
-                };
-                rows = rows.child(row(
-                    job,
-                    format!(
-                        "{status} · {} downloaded · {} skipped{rate} · {}",
-                        ai.downloaded, ai.skipped, ai.current_status
-                    ),
-                    Some(
-                        Button::new(("stop-transfer", job.id))
-                            .small()
-                            .outline()
-                            .label("Cancel")
-                            .disabled(cancelling)
-                            .on_click(cx.listener(|app, _, _, cx| app.cancel_ai_download(cx))),
-                    ),
-                ));
             }
-        }
-        for job in &a.queued {
-            let id = job.id;
-            rows = rows.child(row(
-                job,
-                "Queued".into(),
-                Some(
-                    Button::new(("remove-transfer", id))
-                        .small()
-                        .outline()
-                        .label("Cancel")
-                        .on_click(cx.listener(move |app, _, _, cx| {
-                            app.activity.remove(id);
-                            app.sync_dock_badge();
-                            cx.notify();
-                        })),
-                ),
-            ));
-        }
-        if !a.history.is_empty() {
-            rows = rows.child(panel::finished_toggle(a, a.history.len(), cx));
-            if a.show_finished() {
-        for item in &a.history {
-            let id = item.job.id;
-            let action = (item.state != Outcome::Completed).then(|| {
-                Button::new(("retry-transfer", id))
-                    .small()
-                    .outline()
-                    .label("Retry")
-                    .on_click(cx.listener(move |app, _, _, cx| {
-                        if let Some(i) = app
-                            .activity
-                            .history
-                            .iter()
-                            .position(|entry| entry.job.id == id)
-                            && let Some(entry) = app.activity.history.remove(i)
-                        {
-                            app.activity.enqueue(entry.job.config);
-                            app.start_next_download(cx);
-                        }
-                    }))
-            });
-            rows = rows.child(row(
-                &item.job,
-                format!("{:?} · {}", item.state, item.message),
-                action,
-            ));
-        }
-        }
-        }
+            if !a.history.is_empty() {
+                rows = rows.child(panel::finished_toggle(a, a.history.len(), cx));
+                if a.show_finished() {
+                    for item in &a.history {
+                        let id = item.job.id;
+                        let action = (item.state != Outcome::Completed).then(|| {
+                            Button::new(("retry-transfer", id))
+                                .small()
+                                .outline()
+                                .label("Retry")
+                                .on_click(cx.listener(move |app, _, _, cx| {
+                                    if let Some(i) = app
+                                        .activity
+                                        .history
+                                        .iter()
+                                        .position(|entry| entry.job.id == id)
+                                        && let Some(entry) = app.activity.history.remove(i)
+                                    {
+                                        app.activity.enqueue(entry.job.config);
+                                        app.start_next_download(cx);
+                                    }
+                                }))
+                        });
+                        rows = rows.child(row(
+                            &item.job,
+                            format!("{:?} · {}", item.state, item.message),
+                            action,
+                        ));
+                    }
+                }
+            }
         }
         if tab == ActivityTab::Tasks {
             let ml_row = |job: &MlJob| {
@@ -905,12 +916,11 @@ impl PhotosApp {
                     .border_t_1()
                     .border_color(cx.theme().border)
                     .text_xs()
-                    .child(
-                        div()
-                            .w(px(170.))
-                            .truncate()
-                            .child(format!("{} · {}", job.stage.label(), job.label)),
-                    )
+                    .child(div().w(px(170.)).truncate().child(format!(
+                        "{} · {}",
+                        job.stage.label(),
+                        job.label
+                    )))
                     .child(
                         div()
                             .flex_1()
@@ -924,7 +934,9 @@ impl PhotosApp {
                     )
                     .children(job.cancel.clone().map(|flag| {
                         let stopping = flag.load(Relaxed);
-                        Button::new(("cancel-import", job.id)).xsmall().outline()
+                        Button::new(("cancel-import", job.id))
+                            .xsmall()
+                            .outline()
                             .label(if stopping { "Stopping…" } else { "Cancel" })
                             .disabled(stopping)
                             .on_click(cx.listener(move |_, _, _, cx| {
@@ -936,7 +948,11 @@ impl PhotosApp {
             for job in a.ml_jobs.iter().filter(|job| job.state == MlState::Running) {
                 rows = rows.child(ml_row(job));
             }
-            let finished = a.ml_jobs.iter().filter(|job| job.state != MlState::Running).count();
+            let finished = a
+                .ml_jobs
+                .iter()
+                .filter(|job| job.state != MlState::Running)
+                .count();
             if finished > 0 {
                 rows = rows.child(panel::finished_toggle(a, finished, cx));
                 if a.show_finished() {
@@ -960,7 +976,11 @@ impl PhotosApp {
                         .flex_shrink_0()
                         .h(px(target_h))
                         .overflow_hidden()
-                        .bg(if glass_active { cx.theme().transparent } else { cx.theme().background })
+                        .bg(if glass_active {
+                            cx.theme().transparent
+                        } else {
+                            cx.theme().background
+                        })
                         .border_t_1()
                         .border_color(cx.theme().border)
                         .child(header)
@@ -975,9 +995,10 @@ impl PhotosApp {
                                 .scrollbar(a.list_scroll(), ScrollbarAxis::Vertical)
                                 .child(rows),
                         )
-                        .children(a.open.then(|| {
-                            self.resize_handle(panels::Panel::Activity, cx)
-                        })),
+                        .children(
+                            a.open
+                                .then(|| self.resize_handle(panels::Panel::Activity, cx)),
+                        ),
                 )
                 .into_any_element(),
         )
@@ -1055,11 +1076,8 @@ mod tests {
     #[test]
     fn transfer_stages_track_bytes_and_outcomes() {
         let mut activity = Activity::default();
-        let download = activity.begin_transfer_stage(
-            TaskStage::Downloads,
-            Some(100),
-            StageUnit::Bytes,
-        );
+        let download =
+            activity.begin_transfer_stage(TaskStage::Downloads, Some(100), StageUnit::Bytes);
         assert_eq!(activity.current_stage_run, Some(download));
         activity.update_transfer_progress(40, 0, 5);
         let snapshot = activity.stages.snapshot();
@@ -1127,7 +1145,12 @@ mod tests {
         activity.active_tab = ActivityTab::Downloads;
         activity.clear_finished();
         let snapshot = activity.stages.snapshot();
-        assert!(!snapshot.rows.iter().any(|row| row.stage == TaskStage::Downloads));
+        assert!(
+            !snapshot
+                .rows
+                .iter()
+                .any(|row| row.stage == TaskStage::Downloads)
+        );
         assert_eq!(snapshot.rows.len(), 1);
         assert_eq!(snapshot.rows[0].total, Some(3));
 

@@ -123,7 +123,11 @@ pub fn encode_bundle(records: &[VaultFaceRecord]) -> Result<Vec<u8>, String> {
     out.push(BUNDLE_VERSION);
     push_u16(&mut out, records.len());
     for record in records {
-        if record.label.as_ref().is_some_and(|s| s.len() > u16::MAX as usize) {
+        if record
+            .label
+            .as_ref()
+            .is_some_and(|s| s.len() > u16::MAX as usize)
+        {
             return Err("Face name is too long to save in the vault.".into());
         }
         if record.embedding.len() != sface::EMBEDDING_DIM {
@@ -374,10 +378,7 @@ impl VaultFaceIndex {
                         .get(&record.person_id)
                         .is_none_or(|(score, _)| record.score > *score);
                     if better {
-                        covers.insert(
-                            record.person_id,
-                            (record.score, record.crop_jpeg.clone()),
-                        );
+                        covers.insert(record.person_id, (record.score, record.crop_jpeg.clone()));
                     }
                 }
             }
@@ -483,7 +484,10 @@ impl VaultFaceIndex {
 
             // Later faces from this photo must see earlier provisional matches.
             let mut best: Option<(u64, f32)> = None;
-            let untouched = self.people.values().filter(|p| !changes.contains_key(&p.id));
+            let untouched = self
+                .people
+                .values()
+                .filter(|p| !changes.contains_key(&p.id));
             for person in changes.values().chain(untouched) {
                 if person.centroid.len() != embedding.len() {
                     continue;
@@ -498,7 +502,9 @@ impl VaultFaceIndex {
 
             let (person_id, label) = match best {
                 Some((id, _)) => {
-                    let person = changes.entry(id).or_insert_with(|| self.people[&id].clone());
+                    let person = changes
+                        .entry(id)
+                        .or_insert_with(|| self.people[&id].clone());
                     let count = person.face_count.max(1) as f32;
                     for (c, e) in person.centroid.iter_mut().zip(&embedding) {
                         *c = *c * count + e;
@@ -550,7 +556,11 @@ impl VaultFaceIndex {
     }
 
     #[cfg(test)]
-    fn apply_scanned_item(&mut self, id: ItemId, faces: &[VaultScannedFace]) -> Vec<VaultFaceRecord> {
+    fn apply_scanned_item(
+        &mut self,
+        id: ItemId,
+        faces: &[VaultScannedFace],
+    ) -> Vec<VaultFaceRecord> {
         self.commit_scan(id, faces, |_| Ok(())).unwrap();
         self.records_for_item(&id).to_vec()
     }
@@ -567,7 +577,10 @@ impl VaultFaceIndex {
         }
         let mut affected = Vec::new();
         for (item_id, records) in self.faces.iter_mut() {
-            if records.iter().any(|r| r.person_id == person_id && r.label != label) {
+            if records
+                .iter()
+                .any(|r| r.person_id == person_id && r.label != label)
+            {
                 for record in Arc::make_mut(records) {
                     if record.person_id == person_id {
                         record.label = label.clone();
@@ -595,8 +608,9 @@ impl VaultFaceIndex {
         for (item_id, records) in self.faces.iter_mut() {
             // If the destination inherits a name, save it on its original
             // captures too, so removing the source captures cannot lose it.
-            if records.iter().any(|r| r.person_id == from
-                || (r.person_id == into && r.label != into_label))
+            if records
+                .iter()
+                .any(|r| r.person_id == from || (r.person_id == into && r.label != into_label))
             {
                 for record in Arc::make_mut(records) {
                     if record.person_id == from || record.person_id == into {
@@ -663,10 +677,7 @@ impl VaultFaceIndex {
                 if let Some(person) = self.people.get_mut(&id) {
                     let count = person.face_count.max(1) as f32;
                     let mut sum = vec![0.0f32; embedding.len()];
-                    for (s, (c, e)) in sum
-                        .iter_mut()
-                        .zip(person.centroid.iter().zip(&embedding))
-                    {
+                    for (s, (c, e)) in sum.iter_mut().zip(person.centroid.iter().zip(&embedding)) {
                         *s = c * count + e;
                     }
                     normalise(&mut sum);
@@ -740,10 +751,7 @@ impl VaultFaceIndex {
                 if let Some(person) = self.people.get_mut(&id) {
                     let count = person.face_count.max(1) as f32;
                     let mut sum = vec![0.0f32; embedding.len()];
-                    for (s, (c, e)) in sum
-                        .iter_mut()
-                        .zip(person.centroid.iter().zip(&embedding))
-                    {
+                    for (s, (c, e)) in sum.iter_mut().zip(person.centroid.iter().zip(&embedding)) {
                         *s = c * count + e;
                     }
                     normalise(&mut sum);
@@ -835,7 +843,11 @@ impl VaultFaceIndex {
 
     /// Removes one selected face record from an item while retaining its
     /// scanned marker, returning the affected item id for encrypted persistence.
-    pub fn remove_face(&mut self, item_id: ItemId, face_index: usize) -> Result<Vec<ItemId>, String> {
+    pub fn remove_face(
+        &mut self,
+        item_id: ItemId,
+        face_index: usize,
+    ) -> Result<Vec<ItemId>, String> {
         let Some(records) = self.faces.get_mut(&item_id) else {
             return Err("That vault item has no face index.".into());
         };
@@ -863,7 +875,8 @@ impl VaultFaceIndex {
                 let replace = match best {
                     None => true,
                     Some((_, _, best_score, best_crop)) => {
-                        (has_crop && !best_crop) || (has_crop == best_crop && record.score > best_score)
+                        (has_crop && !best_crop)
+                            || (has_crop == best_crop && record.score > best_score)
                     }
                 };
                 if replace {
@@ -910,7 +923,9 @@ impl VaultFaceIndex {
     }
 
     pub fn records_for_item(&self, item_id: &ItemId) -> &[VaultFaceRecord] {
-        self.faces.get(item_id).map_or(&[], |records| records.as_slice())
+        self.faces
+            .get(item_id)
+            .map_or(&[], |records| records.as_slice())
     }
 }
 
@@ -949,7 +964,10 @@ pub fn scan_vault_chunk(
                 continue;
             }
         };
-        let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(&bytes, crate::media::thumb::PREVIEW_MAX) else {
+        let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(
+            &bytes,
+            crate::media::thumb::PREVIEW_MAX,
+        ) else {
             report.errors += 1;
             continue;
         };
@@ -1001,8 +1019,8 @@ pub fn entry_has_current_face_bundle(entry: &Entry) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
     use crate::vault::Library;
+    use std::path::PathBuf;
 
     fn record(person: u64, x: f32) -> VaultFaceRecord {
         let mut embedding = vec![0.0f32; sface::EMBEDDING_DIM];
@@ -1119,7 +1137,11 @@ mod tests {
         let mut invalid = scanned(0, 10., 1.);
         invalid.face.embedding.clear();
         let id = [3; 16];
-        assert!(index.commit_scan(id, &[scanned(0, 0., 1.), invalid], |_| panic!()).is_err());
+        assert!(
+            index
+                .commit_scan(id, &[scanned(0, 0., 1.), invalid], |_| panic!())
+                .is_err()
+        );
         assert!(index.people.is_empty());
         assert!(index.scanned.is_empty());
         assert!(index.faces.is_empty());
@@ -1169,10 +1191,8 @@ mod tests {
         let mut index = VaultFaceIndex::default();
         let item_a = [1u8; 16];
         let item_b = [2u8; 16];
-        let records = index.apply_scanned_item(
-            item_a,
-            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)],
-        );
+        let records =
+            index.apply_scanned_item(item_a, &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)]);
         let person = records[0].person_id;
         index.apply_scanned_item(item_b, &[scanned(0, 0.0, -1.0)]);
 
@@ -1332,10 +1352,8 @@ mod tests {
         let mut index = VaultFaceIndex::default();
         let item_a = [1u8; 16];
         let item_b = [2u8; 16];
-        let records = index.apply_scanned_item(
-            item_a,
-            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)],
-        );
+        let records =
+            index.apply_scanned_item(item_a, &[scanned(0, 0.0, 1.0), scanned(0, 20.0, 1.0)]);
         let person = records[0].person_id;
         assert_eq!(records.len(), 2);
         assert_eq!(index.people.get(&person).unwrap().face_count, 2);
@@ -1374,10 +1392,8 @@ mod tests {
     fn vault_moves_a_face_between_people_and_creates_new_person() {
         let mut index = VaultFaceIndex::default();
         let item = [1u8; 16];
-        let records = index.apply_scanned_item(
-            item,
-            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)],
-        );
+        let records =
+            index.apply_scanned_item(item, &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)]);
         let first = records[0].person_id;
         let second = records[1].person_id;
         assert_ne!(first, second);
@@ -1394,10 +1410,8 @@ mod tests {
     fn vault_replaces_one_face_and_reclusters() {
         let mut index = VaultFaceIndex::default();
         let item = [1u8; 16];
-        let records = index.apply_scanned_item(
-            item,
-            &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)],
-        );
+        let records =
+            index.apply_scanned_item(item, &[scanned(0, 0.0, 1.0), scanned(0, 20.0, -1.0)]);
         let old_person = records[0].person_id;
         let face = Face {
             bbox: [5.0, 6.0, 12.0, 14.0],
@@ -1408,9 +1422,7 @@ mod tests {
                 .chain(std::iter::repeat_n(0.0, sface::EMBEDDING_DIM - 4))
                 .collect(),
         };
-        let affected = index
-            .replace_face(item, 1, &face, vec![7, 8, 9])
-            .unwrap();
+        let affected = index.replace_face(item, 1, &face, vec![7, 8, 9]).unwrap();
         assert_eq!(affected, vec![item]);
         let overlay = index.overlay_for_item(&item);
         assert_eq!(overlay.len(), 2);
@@ -1437,9 +1449,11 @@ mod tests {
         });
         assert!(rejected.is_err());
         assert!(!index.scanned.contains(&blank));
-        index.commit_scan(blank, &[], |rows| {
-            persist_item(&mut library, &reader, blank, rows)
-        }).unwrap();
+        index
+            .commit_scan(blank, &[], |rows| {
+                persist_item(&mut library, &reader, blank, rows)
+            })
+            .unwrap();
         assert!(index.scanned.contains(&blank));
         drop(reader);
         library.compact().unwrap();
@@ -1460,8 +1474,10 @@ mod tests {
         assert_eq!(index.overlay_for_item(&id).len(), 1);
     }
 
-    const REMOVE_CAMERA: &[u8] = include_bytes!("../../assets/guide/provenance/examples/06-camera-exif.jpg");
-    const REMOVE_LONDON: &[u8] = include_bytes!("../../assets/guide/provenance/examples/01-london.jpg");
+    const REMOVE_CAMERA: &[u8] =
+        include_bytes!("../../assets/guide/provenance/examples/06-camera-exif.jpg");
+    const REMOVE_LONDON: &[u8] =
+        include_bytes!("../../assets/guide/provenance/examples/01-london.jpg");
 
     fn remove_ui_record(person_id: u64, x: f32, label: Option<&str>) -> VaultFaceRecord {
         let mut embedding = vec![0.0; sface::EMBEDDING_DIM];
@@ -1585,7 +1601,10 @@ mod tests {
         assert_eq!(index.records_for_item(&second).len(), 1);
         assert!(index.records_for_item(&stray).is_empty());
         for item in [first, second, stray] {
-            assert!(index.scanned.contains(&item), "scan marker was lost for {item:?}");
+            assert!(
+                index.scanned.contains(&item),
+                "scan marker was lost for {item:?}"
+            );
         }
         assert!(!index.people.contains_key(&42));
         assert!(!index.people.contains_key(&99));

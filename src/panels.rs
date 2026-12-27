@@ -97,7 +97,8 @@ impl PanelPreferences {
 
     pub fn activity_names_hidden(self, viewport: f32) -> bool {
         self.hide_activity_names
-            || (self.auto_compact_activity_names && viewport < AUTO_COMPACT_ACTIVITY_NAMES_MAX_WIDTH)
+            || (self.auto_compact_activity_names
+                && viewport < AUTO_COMPACT_ACTIVITY_NAMES_MAX_WIDTH)
     }
 
     /// Selected width used by the animated shell, including while hiding.
@@ -127,8 +128,7 @@ impl PanelPreferences {
         let budget = width - GRID_PADDING - MIN_GRID;
         let inspector = self.show_inspector
             && (self.inspector_overlay
-                || (viewport >= AUTO_INSPECTOR_MAX_WIDTH
-                    && budget >= MIN_SOURCES + MIN_INSPECTOR));
+                || (viewport >= AUTO_INSPECTOR_MAX_WIDTH && budget >= MIN_SOURCES + MIN_INSPECTOR));
         let reserve = if inspector { MIN_INSPECTOR } else { 0. };
         let source_width = self.sources.min((budget - reserve).max(MIN_SOURCES));
         let occupied = if self.collapsed { 0. } else { source_width };
@@ -275,7 +275,10 @@ impl PhotosApp {
         };
         let weak = cx.entity().downgrade();
         let reveal_grid = matches!(panel, Panel::Grid(_) | Panel::Gallery | Panel::Filmstrip);
-        let axis = if matches!(panel, Panel::Filmstrip | Panel::ModelStrip | Panel::Activity) {
+        let axis = if matches!(
+            panel,
+            Panel::Filmstrip | Panel::ModelStrip | Panel::Activity
+        ) {
             Axis::Vertical
         } else {
             Axis::Horizontal
@@ -284,18 +287,26 @@ impl PhotosApp {
             .inside(edge)
             .on_double_click(cx.listener(move |app, _, _, cx| {
                 match panel {
-                    Panel::Activity => app.display.activity_height = crate::activity::DEFAULT_HEIGHT,
+                    Panel::Activity => {
+                        app.display.activity_height = crate::activity::DEFAULT_HEIGHT
+                    }
                     Panel::Grid(Side::Sources) => app.display.panels.sources = SIDEBAR_WIDTH,
                     Panel::Grid(Side::Inspector) => app.display.panels.inspector = META_PANEL_WIDTH,
-                    Panel::ModelDetails => app.display.model_detail_size.inspector = META_PANEL_WIDTH,
-                    Panel::ModelStrip => app.display.model_detail_size.thumbnail = GallerySize::default().thumbnail,
+                    Panel::ModelDetails => {
+                        app.display.model_detail_size.inspector = META_PANEL_WIDTH
+                    }
+                    Panel::ModelStrip => {
+                        app.display.model_detail_size.thumbnail = GallerySize::default().thumbnail
+                    }
                     Panel::Gallery => app.display.gallery_size.inspector = META_PANEL_WIDTH,
                     Panel::Filmstrip => {
                         app.display.gallery_size.thumbnail = GallerySize::default().thumbnail
                     }
                 }
                 app.display.save();
-                if reveal_grid { app.reveal_selection = true; }
+                if reveal_grid {
+                    app.reveal_selection = true;
+                }
                 cx.notify();
             }))
             .on_drag(panel, move |drag, _, _, cx| {
@@ -305,7 +316,9 @@ impl PhotosApp {
                     cx.on_release(move |_, cx| {
                         weak.update(cx, |app, cx| {
                             app.display.save();
-                            if reveal_grid { app.reveal_selection = true; }
+                            if reveal_grid {
+                                app.reveal_selection = true;
+                            }
                             cx.notify();
                         })
                         .ok();
@@ -338,8 +351,15 @@ impl PhotosApp {
         };
         match panel {
             Panel::Activity => {
-                let offset = if self.ai_browser.show_downloads && self.active_section == crate::ai_browser::Section::AiBrowser {0.} else {32.};
-                self.display.activity_height = crate::activity::height(h - p.y.as_f32() - offset, h);
+                let offset = if self.ai_browser.show_downloads
+                    && self.active_section == crate::ai_browser::Section::AiBrowser
+                {
+                    0.
+                } else {
+                    32.
+                };
+                self.display.activity_height =
+                    crate::activity::height(h - p.y.as_f32() - offset, h);
             }
             Panel::Grid(side) => self.display.panels.drag(side, w, p.x.as_f32()),
             Panel::Gallery | Panel::ModelDetails => {

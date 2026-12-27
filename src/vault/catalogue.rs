@@ -1,4 +1,4 @@
-use crate::vault::format::{EntryRecord, ItemId, PersonDetails, HASH_LEN, REVISION_LEN};
+use crate::vault::format::{EntryRecord, HASH_LEN, ItemId, PersonDetails, REVISION_LEN};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +68,9 @@ impl Catalogue {
     }
 
     /// Allow a grouped write to resolve all affected catalogue slots in one pass.
-    pub(super) fn embedding_slots(&mut self) -> impl Iterator<Item = (ItemId, &mut Option<Embedding>)> {
+    pub(super) fn embedding_slots(
+        &mut self,
+    ) -> impl Iterator<Item = (ItemId, &mut Option<Embedding>)> {
         self.entries.iter_mut().map(|e| (e.id, &mut e.embed))
     }
 

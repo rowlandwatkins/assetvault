@@ -298,7 +298,10 @@ impl PhotosApp {
                                 job,
                                 Some(total as u64),
                                 counts.added as u64,
-                                (counts.unreadable + counts.oversized + usize::from(counts.write_error)) as u64,
+                                (counts.unreadable
+                                    + counts.oversized
+                                    + usize::from(counts.write_error))
+                                    as u64,
                                 counts.duplicates as u64,
                             );
                             app.ml_update(job, counts.detail(total));
@@ -310,7 +313,8 @@ impl PhotosApp {
                             job,
                             Some(total as u64),
                             counts.added as u64,
-                            (counts.unreadable + counts.oversized + usize::from(counts.write_error)) as u64,
+                            (counts.unreadable + counts.oversized + usize::from(counts.write_error))
+                                as u64,
                             counts.duplicates as u64,
                         );
                         let state = counts.state(stopping);

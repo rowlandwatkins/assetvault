@@ -52,10 +52,7 @@ impl VaultView {
             .map(|item| item.id)
             .collect()
     }
-    pub fn set_capture_dates(
-        &mut self,
-        dates: HashMap<vault::ItemId, dates::CaptureDate>,
-    ) {
+    pub fn set_capture_dates(&mut self, dates: HashMap<vault::ItemId, dates::CaptureDate>) {
         Rc::make_mut(&mut self.capture_dates).extend(dates);
         self.filter();
     }
@@ -142,8 +139,7 @@ impl VaultView {
                                     dates::matches(category, *capture, today)
                                 })
                         }
-                    })
-                        && (self.query.is_empty() || item.folded.contains(&self.query))
+                    }) && (self.query.is_empty() || item.folded.contains(&self.query))
                         && self
                             .person
                             .as_ref()
@@ -444,7 +440,11 @@ mod tests {
         assert_eq!(view.capture_date_unreadable(), 1);
 
         view.set_source_filter(SourceFilter::Date(dates::DateCategory::NoDate));
-        assert_eq!(ids(&view), [1], "unknown and non-image items are not No Date");
+        assert_eq!(
+            ids(&view),
+            [1],
+            "unknown and non-image items are not No Date"
+        );
         view.set_source_filter(SourceFilter::Date(dates::DateCategory::OnThisDay));
         assert!(ids(&view).is_empty(), "hidden anniversaries stay hidden");
         view.set_show_hidden(true);

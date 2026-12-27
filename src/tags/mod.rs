@@ -94,9 +94,9 @@ pub(crate) fn tag_models_dir() -> Option<PathBuf> {
     }
     candidates.push(PathBuf::from("assets/tags"));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tags"));
-    candidates.into_iter().find(|dir| {
-        dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file()
-    })
+    candidates
+        .into_iter()
+        .find(|dir| dir.join(VISION_MODEL_FILE).is_file() && dir.join(LABELS_FILE).is_file())
 }
 
 fn load_engine() -> Result<TagEngine, String> {
@@ -134,11 +134,8 @@ pub(crate) fn describe_rgb(image: &RgbImage) -> Result<Vec<(String, f32)>, Strin
         .map_err(|e| e.clone())?;
 
     let input = preprocess(image);
-    let tensor = Tensor::from_array((
-        [1usize, 3, IMAGE_SIZE as usize, IMAGE_SIZE as usize],
-        input,
-    ))
-    .map_err(|e| format!("SigLIP input tensor: {e}"))?;
+    let tensor = Tensor::from_array(([1usize, 3, IMAGE_SIZE as usize, IMAGE_SIZE as usize], input))
+        .map_err(|e| format!("SigLIP input tensor: {e}"))?;
     let outputs = engine
         .session
         .run(ort::inputs![tensor])

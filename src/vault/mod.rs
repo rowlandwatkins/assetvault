@@ -6,33 +6,34 @@
 
 #![allow(dead_code)]
 
-pub mod platform;
 pub(crate) mod catalogue;
 pub(crate) mod compact;
 mod compaction_stage;
 pub(crate) mod crypto;
 pub(crate) mod format;
 mod import;
+pub mod platform;
 pub(crate) use import::{ImportWriter, Imported};
 pub(crate) mod reader;
 pub(crate) mod writer;
 
 use catalogue::{Catalogue, Embedding, Entry};
 use crypto::{
-    derive_kek, open, random_bytes, random_master_key, seal, KdfParams, Keys, SecretKey, KEY_LEN,
-    NONCE_LEN, SALT_LEN,
+    KEY_LEN, KdfParams, Keys, NONCE_LEN, SALT_LEN, SecretKey, derive_kek, open, random_bytes,
+    random_master_key, seal,
 };
 pub(crate) use format::ItemId;
 use format::{
-    blank_header, decode_kdf_params, encode_kdf_params, read_flags, Commit, ConceptRecord,
-    EmbedEntryRecord, EntryRecord, LibraryId, PersonDetails, PersonDetailsRecord, RecordKind, StarRecord, ThumbEntryRecord,
-    COMMIT_BLOCK_AT, COMMIT_BLOCK_LEN, FLAG_PAD_BLOBS, FORMAT_VERSION, HEADER_AAD_LEN, HEADER_LEN,
-    KDF_AT, LIBRARY_ID_AT, LIBRARY_ID_LEN, MAGIC, MIN_READABLE_VERSION, REVISION_LEN, SALT_AT,
-    VERSION_AT, WRAPPED_KEY_AT, WRAPPED_KEY_LEN, WRAP_NONCE_AT,
+    COMMIT_BLOCK_AT, COMMIT_BLOCK_LEN, Commit, ConceptRecord, EmbedEntryRecord, EntryRecord,
+    FLAG_PAD_BLOBS, FORMAT_VERSION, HEADER_AAD_LEN, HEADER_LEN, KDF_AT, LIBRARY_ID_AT,
+    LIBRARY_ID_LEN, LibraryId, MAGIC, MIN_READABLE_VERSION, PersonDetails, PersonDetailsRecord,
+    REVISION_LEN, RecordKind, SALT_AT, StarRecord, ThumbEntryRecord, VERSION_AT, WRAP_NONCE_AT,
+    WRAPPED_KEY_AT, WRAPPED_KEY_LEN, blank_header, decode_kdf_params, encode_kdf_params,
+    read_flags,
 };
 pub(crate) use reader::LibraryReader;
 use reader::{content_hash, new_item_id, read_blob, replay};
-use writer::{append_group, PendingRecord};
+use writer::{PendingRecord, append_group};
 
 use crate::vault::platform::{read_exact_at, write_all_at};
 use std::fs::{File, OpenOptions};
@@ -183,8 +184,12 @@ impl std::fmt::Debug for Library {
 fn open_writer(path: &Path, create: bool) -> Result<File, LibraryError> {
     let mut options = OpenOptions::new();
     options.read(true).write(true).create_new(create);
-    let busy = || std::io::Error::new(std::io::ErrorKind::WouldBlock,
-        "This vault is already open for writing. Close it in the other window or application first.");
+    let busy = || {
+        std::io::Error::new(
+            std::io::ErrorKind::WouldBlock,
+            "This vault is already open for writing. Close it in the other window or application first.",
+        )
+    };
     // Windows byte-range locks also block reads via separate decoder handles.
     #[cfg(windows)]
     {
@@ -213,7 +218,9 @@ fn open_writer(path: &Path, create: bool) -> Result<File, LibraryError> {
     #[cfg(windows)]
     {
         Ok(options.open(path).map_err(|error| {
-            if error.raw_os_error() == Some(32) { return busy(); } // ERROR_SHARING_VIOLATION
+            if error.raw_os_error() == Some(32) {
+                return busy();
+            } // ERROR_SHARING_VIOLATION
             error
         })?)
     }
@@ -539,13 +546,13 @@ impl Library {
         &mut self,
         write: EmbeddingWrite,
     ) -> Result<(u64, u64), LibraryError> {
-        let stored = self
-            .set_embeddings(vec![write])?
-            .into_iter()
-            .next()
-            .ok_or(LibraryError::Corrupt(
-                "embedding write returned no location",
-            ))?;
+        let stored =
+            self.set_embeddings(vec![write])?
+                .into_iter()
+                .next()
+                .ok_or(LibraryError::Corrupt(
+                    "embedding write returned no location",
+                ))?;
 
         Ok((stored.embedding.offset, stored.embedding.len))
     }
@@ -566,8 +573,11 @@ impl Library {
             return Ok(stored);
         }
         // Avoid scanning the entire catalogue for each photo in a large merge.
-        let mut pending: std::collections::HashMap<_, _> = writes.iter().enumerate()
-            .map(|(i, write)| (write.id, i)).collect();
+        let mut pending: std::collections::HashMap<_, _> = writes
+            .iter()
+            .enumerate()
+            .map(|(i, write)| (write.id, i))
+            .collect();
         let mut slots = Vec::with_capacity(writes.len());
         for (id, slot) in self.catalogue.embedding_slots() {
             if let Some(i) = pending.remove(&id) {
@@ -663,7 +673,11 @@ impl Library {
         }
 
         let imported = self.thumbnail_writer()?.append_item(
-            name.to_owned(), original_mtime, bytes.to_vec(), hash, None,
+            name.to_owned(),
+            original_mtime,
+            bytes.to_vec(),
+            hash,
+            None,
         )?;
         let id = imported.entry.id;
         self.catalogue.insert(imported.entry);
@@ -1110,8 +1124,10 @@ mod tests {
         let mut library = create(&temp);
         let id = library.add("test", 1, b"file").unwrap();
         let reader = library.reader().unwrap();
-        let busy = |path: &Path| assert!(matches!(Library::unlock(path, "correct horse"),
-            Err(LibraryError::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock));
+        let busy = |path: &Path| {
+            assert!(matches!(Library::unlock(path, "correct horse"),
+            Err(LibraryError::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock))
+        };
         busy(temp.path());
         let alias = TempLibrary::new();
         std::fs::hard_link(temp.path(), alias.path()).unwrap();
@@ -1673,9 +1689,11 @@ mod tests {
 
         assert_eq!(temp.len(), HEADER_LEN as u64);
         drop(library);
-        assert!(Library::unlock(temp.path(), "correct horse")
-            .unwrap()
-            .is_empty());
+        assert!(
+            Library::unlock(temp.path(), "correct horse")
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]

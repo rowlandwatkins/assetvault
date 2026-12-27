@@ -246,11 +246,7 @@ impl Renderer {
 
                     // Perspective-correct depth
                     let inv_z = w0 * inv_za + w1 * inv_zb + w2 * inv_zc;
-                    let z = if inv_z > 1e-8 {
-                        1.0 / inv_z
-                    } else {
-                        f32::MAX
-                    };
+                    let z = if inv_z > 1e-8 { 1.0 / inv_z } else { f32::MAX };
 
                     let idx = (py * w + px) as usize;
                     if z < depth_buf[idx] {
@@ -369,11 +365,7 @@ fn pack_rgba(r: f32, g: f32, b: f32, a: f32) -> u32 {
 
 /// Look-at matrix (column-major).
 fn look_at(eye: &[f32; 3], center: &[f32; 3], up: &[f32; 3]) -> [f32; 16] {
-    let f = normalize3(&[
-        center[0] - eye[0],
-        center[1] - eye[1],
-        center[2] - eye[2],
-    ]);
+    let f = normalize3(&[center[0] - eye[0], center[1] - eye[1], center[2] - eye[2]]);
     let s = normalize3(&[
         f[1] * up[2] - f[2] * up[1],
         f[2] * up[0] - f[0] * up[2],
@@ -386,9 +378,18 @@ fn look_at(eye: &[f32; 3], center: &[f32; 3], up: &[f32; 3]) -> [f32; 16] {
     ];
 
     [
-        s[0], u[0], -f[0], 0.0,
-        s[1], u[1], -f[1], 0.0,
-        s[2], u[2], -f[2], 0.0,
+        s[0],
+        u[0],
+        -f[0],
+        0.0,
+        s[1],
+        u[1],
+        -f[1],
+        0.0,
+        s[2],
+        u[2],
+        -f[2],
+        0.0,
         -(s[0] * eye[0] + s[1] * eye[1] + s[2] * eye[2]),
         -(u[0] * eye[0] + u[1] * eye[1] + u[2] * eye[2]),
         f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2],
@@ -402,10 +403,22 @@ fn perspective(fov_y: f32, aspect: f32, near: f32, far: f32) -> [f32; 16] {
     let nf = 1.0 / (near - far);
 
     [
-        f / aspect, 0.0, 0.0, 0.0,
-        0.0, f, 0.0, 0.0,
-        0.0, 0.0, (far + near) * nf, -1.0,
-        0.0, 0.0, 2.0 * far * near * nf, 0.0,
+        f / aspect,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        f,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        (far + near) * nf,
+        -1.0,
+        0.0,
+        0.0,
+        2.0 * far * near * nf,
+        0.0,
     ]
 }
 

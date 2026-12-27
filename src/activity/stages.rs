@@ -142,9 +142,8 @@ struct RunState {
 
 impl RunState {
     fn pending(&self) -> Option<u64> {
-        self.total.map(|total| {
-            total.saturating_sub(self.processed + self.failed + self.skipped)
-        })
+        self.total
+            .map(|total| total.saturating_sub(self.processed + self.failed + self.skipped))
     }
 
     fn queued(&self) -> Option<u64> {
@@ -168,7 +167,11 @@ impl RunState {
             processed: self.processed,
         });
         let cutoff = now - Duration::from_secs(10);
-        while self.samples.front().is_some_and(|sample| sample.at < cutoff) {
+        while self
+            .samples
+            .front()
+            .is_some_and(|sample| sample.at < cutoff)
+        {
             self.samples.pop_front();
         }
     }
@@ -188,7 +191,6 @@ impl RunState {
         let completed = last.processed.saturating_sub(first.processed);
         (completed > 0).then_some(completed as f64 / elapsed)
     }
-
 }
 
 #[derive(Debug, Default)]
@@ -365,9 +367,11 @@ impl StageRegistry {
     }
 
     pub fn clear_finished_for_tab(&self, tab: ActivityTab) {
-        self.inner.lock().unwrap().runs.retain(|_, run| {
-            run.state == StageState::Active || run.stage.tab() != tab
-        });
+        self.inner
+            .lock()
+            .unwrap()
+            .runs
+            .retain(|_, run| run.state == StageState::Active || run.stage.tab() != tab);
     }
 
     pub fn active_run_count_except(&self, except: Option<u64>) -> usize {
@@ -377,8 +381,7 @@ impl StageRegistry {
             .runs
             .iter()
             .filter(|(id, run)| {
-                except.is_none_or(|except_id| **id != except_id)
-                    && run.state == StageState::Active
+                except.is_none_or(|except_id| **id != except_id) && run.state == StageState::Active
             })
             .count()
     }
@@ -393,11 +396,7 @@ impl StageRegistry {
             .count()
     }
 
-    pub fn active_run_count_for_tab(
-        &self,
-        tab: ActivityTab,
-        except: Option<u64>,
-    ) -> usize {
+    pub fn active_run_count_for_tab(&self, tab: ActivityTab, except: Option<u64>) -> usize {
         self.inner
             .lock()
             .unwrap()
@@ -593,7 +592,6 @@ impl StageRunGuard {
     pub fn fail(&self, amount: u64, error: Option<String>) {
         self.registry.add_failed(self.id, amount, error);
     }
-
 }
 
 impl Drop for StageRunGuard {

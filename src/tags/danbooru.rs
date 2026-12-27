@@ -15,25 +15,8 @@ const MAX_GENERAL: usize = 40;
 const MAX_CHARACTERS: usize = 12;
 
 const KAOMOJIS: &[&str] = &[
-    "0_0",
-    "(o)_(o)",
-    "+_+",
-    "+_-",
-    "._.",
-    "<o>_<o>",
-    "<|>_<|>",
-    "=_=",
-    ">_<",
-    "3_3",
-    "6_9",
-    ">_o",
-    "@_@",
-    "^_^",
-    "o_o",
-    "u_u",
-    "x_x",
-    "|_|",
-    "||_||",
+    "0_0", "(o)_(o)", "+_+", "+_-", "._.", "<o>_<o>", "<|>_<|>", "=_=", ">_<", "3_3", "6_9", ">_o",
+    "@_@", "^_^", "o_o", "u_u", "x_x", "|_|", "||_||",
 ];
 
 #[derive(Debug, Clone)]
@@ -281,10 +264,7 @@ mod tests {
         let fields = parse_csv_line(r#"612924,"don't_say_""lazy""",0,1062"#);
         assert_eq!(fields.len(), 4);
         assert_eq!(fields[1], "don't_say_\"lazy\"");
-        let tmp = std::env::temp_dir().join(format!(
-            "danbooru-tags-{}.csv",
-            std::process::id()
-        ));
+        let tmp = std::env::temp_dir().join(format!("danbooru-tags-{}.csv", std::process::id()));
         std::fs::write(
             &tmp,
             "tag_id,name,category,count\n1,long_hair,0,10\n2,^_^,0,5\n3,hatsune_miku,4,7\n4,general,9,1\n",
