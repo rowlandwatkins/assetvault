@@ -48,6 +48,10 @@ rehearsal branch, pull requests, and manual dispatch:
    and Authenticode to record its hash, but is not embedded. The rehearsal checks
    that Setup downloads that exact file from Microsoft, installs and uninstalls,
    and that the installed `onnxruntime.dll` loads.
+9. a separate job packages the same ZIP as an MSIX, installs a copy signed with a
+   throwaway certificate, and checks that it opens as the Store edition. It uploads
+   the package only when the Partner Center identity variables are set. See
+   [Microsoft Store package](microsoft-store.md).
 
 Only private repositories upload `AssetVault-windows-x86_64-msi-unsigned` and
 `AssetVault-windows-x86_64-setup-unsigned` with checksums (14 days). Public runs
@@ -100,6 +104,7 @@ python3 scripts/test-update-manifest.py
 python3 scripts/test-update-migration.py
 python3 scripts/test-windows-toolchain.py
 python3 scripts/test-package-windows-msi.py    # Python 3.12+; source-generation checks, not a native install
+python3 scripts/test-package-windows-msix.py   # MSIX manifest and file mapping
 python3 scripts/test-package-candidate.py
 actionlint .github/workflows/*.yml
 ```

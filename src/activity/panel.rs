@@ -50,6 +50,9 @@ pub(super) fn empty_message(tab: ActivityTab) -> &'static str {
         ActivityTab::Tasks => {
             "No local tasks yet. Process photos, scan faces, compute tags, or import into a vault. History lasts for this session only."
         }
+        ActivityTab::Downloads if crate::edition::is_store() => {
+            "No file checks yet. Verify a file from a saved model record. History lasts for this session only."
+        }
         ActivityTab::Downloads => {
             "No downloads yet. Start a download, verify a file, or archive a model. History lasts for this session only."
         }

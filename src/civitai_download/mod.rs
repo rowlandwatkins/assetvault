@@ -94,6 +94,7 @@ pub async fn run_with_observer(
     observer: EventSink,
     cancel: Arc<AtomicBool>,
 ) -> Result<Summary> {
+    anyhow::ensure!(!crate::edition::is_store(), crate::edition::OFFLINE);
     let log_observer = Arc::clone(&observer);
     log::set_listener(Some(Arc::new(move |level, message| {
         log_observer(Event::Log {

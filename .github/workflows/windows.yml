@@ -246,3 +246,61 @@ jobs:
           name: AssetVault-windows-installer-logs
           path: msi-logs/
           retention-days: 14
+
+  msix:
+    name: MSIX for Microsoft Store (windows-x86_64)
+    needs: build
+    runs-on: windows-latest
+    env:
+      # Partner Center assigns these. Without them the package is only a test.
+      MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: AssetVault-windows-x86_64
+          path: portable
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Build unsigned MSIX from the full Windows ZIP
+        shell: pwsh
+        run: |
+          python scripts/test-package-windows-msix.py
+          if ($LASTEXITCODE -ne 0) { throw 'MSIX source tests failed' }
+          $name = 'AssetVault-windows-x86_64.zip'
+          $zip = Join-Path portable $name
+          $expected = (Get-Content -LiteralPath "$zip.sha256" -Raw).Trim()
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -cne "$hash  $name") { throw 'Windows ZIP checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath payload
+          $identity = @()
+          if ($env:MSIX_IDENTITY_NAME) {
+            $identity = '--identity', $env:MSIX_IDENTITY_NAME, $env:MSIX_PUBLISHER, $env:MSIX_PUBLISHER_NAME
+          }
+          python scripts/package-windows-msix.py payload msix-build @identity
+          if ($LASTEXITCODE -ne 0) { throw 'MSIX source generation failed' }
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (!$sdk) { throw 'The Windows SDK is missing from this runner.' }
+          "WINDOWS_SDK_BIN=$($sdk.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $sdk.FullName pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix | Select-Object -Last 3
+          if ($LASTEXITCODE -ne 0) { throw 'MakeAppx failed' }
+
+      - name: Test the packaged Store edition with a throwaway signature
+        shell: powershell
+        run: ./scripts/test-windows-msix.ps1 -Msix AssetVault-windows-x86_64.msix -Payload payload -SignTool "$env:WINDOWS_SDK_BIN\signtool.exe"
+
+      # The Store signs the package. Upload only one carrying the real identity.
+      - uses: actions/upload-artifact@v7
+        if: env.MSIX_IDENTITY_NAME != ''
+        with:
+          name: AssetVault-windows-x86_64-msix-store-upload
+          path: AssetVault-windows-x86_64.msix
+          retention-days: 14
+          if-no-files-found: error

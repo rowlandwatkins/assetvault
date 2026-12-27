@@ -46,7 +46,8 @@ impl PhotosApp {
         if self.vault_prompt.is_some() {
             return;
         }
-        self.settings_ai = self.active_section == ai_browser::Section::AiBrowser;
+        self.settings_ai =
+            !edition::is_store() && self.active_section == ai_browser::Section::AiBrowser;
         self.settings_open = true;
         self.focus_handle.focus(window, cx);
         cx.notify();
@@ -295,7 +296,7 @@ impl PhotosApp {
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                     .child("Settings"),
             )
-            .child(
+            .children((!edition::is_store()).then(|| {
                 TabBar::new("settings-workspace")
                     .segmented()
                     .selected_index(usize::from(self.settings_ai))
@@ -304,8 +305,8 @@ impl PhotosApp {
                         cx.notify();
                     }))
                     .child(Tab::new().label("Image Browser"))
-                    .child(Tab::new().label("AI Browser")),
-            )
+                    .child(Tab::new().label("AI Browser"))
+            }))
             .child(
                 div()
                     .text_xs()

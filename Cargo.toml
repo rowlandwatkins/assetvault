@@ -58,4 +58,4 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["NSS
 vtracer = "1.0.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Storage_Packaging_Appx", "Win32_System_Console"] }

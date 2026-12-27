@@ -198,6 +198,9 @@ fn parse_retry_after(headers: &reqwest::header::HeaderMap) -> Option<u64> {
         .then(|| seconds.ceil().clamp(1., 300.) as u64)
 }
 fn client() -> Option<&'static Client> {
+    if crate::edition::is_store() {
+        return None;
+    }
     static CLIENT: std::sync::OnceLock<Option<Client>> = std::sync::OnceLock::new();
     CLIENT
         .get_or_init(|| {
@@ -587,6 +590,11 @@ pub(super) fn fetch_thumbnail_bytes(raw: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn store_edition_has_no_catalogue_client() {
+        assert!(crate::edition::as_store(client).is_none());
+        assert!(client().is_some());
+    }
     use reqwest::header::{HeaderMap, HeaderValue};
     use serde_json::json;
     fn header(raw: &'static str) -> HeaderMap {

@@ -35,7 +35,8 @@ impl Library {
         })
         .detach();
         Self {
-            active: false,
+            // The Store edition only ever shows the local half.
+            active: edition::is_store(),
             search,
             root: None,
             cancel: Arc::default(),
@@ -107,6 +108,13 @@ impl Drop for Library {
 }
 impl PhotosApp {
     pub(crate) fn ai_mode_tabs(&self, cx: &Context<Self>) -> gpui_kit::AnyElement {
+        if edition::is_store() {
+            return h_flex()
+                .flex_1()
+                .justify_center()
+                .child("Model Library")
+                .into_any_element();
+        }
         let active = self.ai_browser.library.active;
         h_flex()
             .flex_1()
@@ -390,10 +398,26 @@ impl PhotosApp {
             } else {
                 "No records match these filters"
             };
-            return v_flex().size_full().items_center().justify_center().gap_3()
+            return v_flex()
+                .size_full()
+                .items_center()
+                .justify_center()
+                .gap_3()
                 .child(div().text_lg().child(label))
-                .child(div().text_sm().text_color(cx.theme().muted_foreground).child("Library searches this folder and its subfolders without contacting Civitai."))
-                .children((lib.root.is_none()).then(||Button::new("start-library").primary().label("Choose folder…").on_click(cx.listener(|app,_,_,cx|app.choose_library(cx)))))
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(
+                            "Library searches this folder and its subfolders without going online.",
+                        ),
+                )
+                .children((lib.root.is_none()).then(|| {
+                    Button::new("start-library")
+                        .primary()
+                        .label("Choose folder…")
+                        .on_click(cx.listener(|app, _, _, cx| app.choose_library(cx)))
+                }))
                 .into_any_element();
         }
         let cell = self.display.model_size.min((width - 24.).max(120.));

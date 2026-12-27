@@ -1,0 +1,42 @@
+# Microsoft Store package (MSIX)
+
+**Status: builds and tests in CI; not submitted or published.**
+
+Every Windows download contains the same `assetvault.exe`. When the app finds it is running from its own MSIX package it becomes the **Store edition**. The ZIP, MSI and `Setup.exe` copies are unaffected.
+
+| | ZIP, MSI, Setup.exe | Store edition |
+| --- | --- | --- |
+| Photos, vaults, People, tags, MCP | Yes | Yes |
+| Civitai browsing and downloads | Yes | No |
+| Saved model records | AI Browser → Library | Model Library |
+| Updates | In-app updater, or a newer installer | Microsoft Store |
+
+[Store policy 11.7](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) bans apps that contain or display sexually explicit content, and the AI Browser can show adult ratings. The Store edition hides it. The catalogue client, model downloads, media downloader and Civitai video player also refuse to run, so a missed button cannot reach Civitai.
+
+`src/edition.rs` makes the decision. To preview the Store edition from any build, set `ASSETVAULT_EDITION=store`; nothing turns it off in a packaged copy. `assetvault --edition` prints `store` or `standard`. A test fails if a new HTTP client is added without being reviewed for the Store edition.
+
+## Build and test
+
+The `msix` job in the [Windows workflow](ci.md) packages the checksum-verified CI ZIP. [`scripts/test-windows-msix.ps1`](../scripts/test-windows-msix.ps1) then signs a copy with a throwaway certificate, installs it, compares every file with the ZIP, confirms which edition the packaged and portable copies report, waits for a window, and uninstalls it.
+
+To repeat it on a clean, disposable Windows x64 VM with Python 3.13 and the Windows SDK, as an administrator:
+
+```powershell
+python scripts/package-windows-msix.py payload msix-build
+makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
+./scripts/test-windows-msix.ps1 -Msix AssetVault-windows-x86_64.msix -Payload payload -SignTool <path to signtool.exe>
+```
+
+## Behaviour to know about
+
+- **Settings:** if `%APPDATA%\assetvault` or `%LOCALAPPDATA%\assetvault` already exists, the Store edition shares it with the ZIP version. Otherwise Windows keeps settings, favourites and the face index inside the package, and uninstalling deletes them. Photos and vault files in ordinary folders stay.
+- **Visual C++ runtime:** the package requires Microsoft's `VCLibs.140.00.UWPDesktop` 14.0.33728 or later. The bundled ONNX Runtime was built with toolset 14.44, and runtimes before 14.40 are known to break such code. Tagging and face-scan start-up worked with 14.0.33728. Microsoft's direct download is still 14.0.33321, so sideloading on a PC without the newer runtime fails.
+- **Guide screenshots** still show the AI Browser button.
+
+## Before submitting
+
+1. Create a Partner Center developer account and reserve the name. Set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
+2. Run the Windows App Certification Kit on that package. This has not been done.
+3. Justify the `runFullTrust` capability, and provide a privacy policy, age rating and Store screenshots without the AI Browser.
+4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); they apply to this package too.
+5. Test video playback, a real vault, a face scan on real photos, and an update delivered by the Store.

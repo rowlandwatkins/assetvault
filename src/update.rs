@@ -47,14 +47,19 @@ fn is_msi_install(target: &std::path::Path) -> bool {
     }
 }
 
-fn manual_update() -> Option<(&'static str, &'static str)> {
+/// Message and optional release-page button for copies that cannot self-update.
+fn manual_update() -> Option<(&'static str, Option<&'static str>)> {
+    if crate::edition::is_store() {
+        return Some((crate::edition::STORE_UPDATES, None));
+    }
     #[cfg(windows)]
     if current_install_target().is_ok_and(|target| is_msi_install(&target)) {
-        return Some((MSI_UPDATE_MESSAGE, "Open AssetVault releases"));
+        return Some((MSI_UPDATE_MESSAGE, Some("Open AssetVault releases")));
     }
-    std::env::var_os("APPIMAGE")
-        .is_some()
-        .then_some((LEGACY_APPIMAGE_MESSAGE, "Open supported Linux downloads"))
+    std::env::var_os("APPIMAGE").is_some().then_some((
+        LEGACY_APPIMAGE_MESSAGE,
+        Some("Open supported Linux downloads"),
+    ))
 }
 const USER_AGENT: &str = concat!("AssetVault/", env!("CARGO_PKG_VERSION"));
 
@@ -532,6 +537,10 @@ fn download_and_stage(
 
 impl PhotosApp {
     pub(super) fn confirm_update(&mut self, cx: &mut Context<Self>) -> Option<String> {
+        // The ZIP version may share this folder; leave its update records alone.
+        if crate::edition::is_store() {
+            return None;
+        }
         #[cfg(windows)]
         if current_install_target().is_ok_and(|target| is_msi_install(&target)) {
             return None;
@@ -854,13 +863,13 @@ impl PhotosApp {
             _ => ("Check for Updates", !state.busy, 0),
         };
         if let Some((_, label)) = manual {
-            content = content.child(
+            content = content.children(label.map(|label| {
                 Button::new("update-release-page")
                     .outline()
                     .small()
                     .label(label)
-                    .on_click(cx.listener(|_, _, _, cx| cx.open_url(RELEASE_BASE))),
-            );
+                    .on_click(cx.listener(|_, _, _, cx| cx.open_url(RELEASE_BASE)))
+            }));
         } else {
             content = content.child(
                 Button::new("update-action")
@@ -925,6 +934,14 @@ fn spawn_install_helper(prepared: &PreparedUpdate) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn store_edition_never_offers_a_download() {
+        assert_eq!(
+            crate::edition::as_store(manual_update),
+            Some((crate::edition::STORE_UPDATES, None))
+        );
+    }
 
     #[test]
     fn notification_requires_the_running_version() {

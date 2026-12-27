@@ -5,6 +5,7 @@ These formats are not release downloads. The Windows installers are for CI valid
 | Platform | Installer | Who installs later updates? |
 | --- | --- | --- |
 | Windows x64 | WiX Setup.exe with the per-machine MSI, which downloads the Visual C++ runtime if needed; standalone MSI also available | A newer Setup.exe or MSI. The portable ZIP continues to use the in-app updater. |
+| Windows x64 | [Microsoft Store MSIX](microsoft-store.md), without the AI Browser | Microsoft Store. |
 | macOS Apple silicon | Read-only DMG containing `AssetVault.app` and an `Applications` shortcut | The existing updater can continue after the user copies the app to an eligible writable location. The DMG is not an updater archive. |
 
 ## Windows: WiX MSI

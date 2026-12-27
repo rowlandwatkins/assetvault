@@ -304,6 +304,7 @@ impl PhotosApp {
         self.rebuild_source_tree(cx);
         self.ai_browser.show_downloads = false;
         self.hovered_name = None;
+        self.ai_browser.library.active |= edition::is_store();
         if self.ai_browser.library.active {
             cx.notify();
             return;
@@ -381,6 +382,9 @@ impl PhotosApp {
     }
 
     fn open_feed_view(&mut self, view: FeedView, window: &mut Window, cx: &mut Context<Self>) {
+        if edition::is_store() {
+            return;
+        }
         self.stop_video();
         if self.ai_browser.feed_view.is_none() {
             self.ai_browser.feed_return = Some(FeedReturn {

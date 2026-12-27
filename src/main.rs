@@ -10,6 +10,7 @@ mod command_palette;
 mod dates;
 mod display;
 mod dock;
+mod edition;
 mod gallery;
 mod glass;
 mod image_text;
@@ -294,12 +295,20 @@ const CARD_RADIUS: f32 = 7.0;
 fn main() {
     let mut arguments = std::env::args();
     let _ = arguments.next();
-    if matches!(arguments.next().as_deref(), Some("mcp-stdio" | "--mcp-stdio")) {
-        if let Err(error) = mcp::run_stdio(arguments.collect()) {
-            eprintln!("AssetVault MCP: {error}");
-            std::process::exit(2);
+    match arguments.next().as_deref() {
+        Some("mcp-stdio" | "--mcp-stdio") => {
+            if let Err(error) = mcp::run_stdio(arguments.collect()) {
+                eprintln!("AssetVault MCP: {error}");
+                std::process::exit(2);
+            }
+            return;
         }
-        return;
+        // Lets package tests confirm which edition an installed copy runs as.
+        Some("--edition") => {
+            println!("{}", if edition::is_store() { "store" } else { "standard" });
+            return;
+        }
+        _ => {}
     }
 
     // The default component subset omits the activity and Display Options icons.
@@ -619,6 +628,7 @@ struct PhotosApp {
 }
 
 /// One section of the in-app User Guide.
+#[derive(Clone, Copy)]
 struct GuideSection {
     title: &'static str,
     body: &'static str,
@@ -750,12 +760,48 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
 ];
 
+/// Guide wording that differs in the Store edition. A test keeps it matched.
+const STORE_GUIDE_TEXT: &[(&str, &str)] = &[
+    ("includes an AI Browser for Civitai plus local People and tags", "includes local People, tags and a Model Library for saved model records"),
+    ("Image Browser, AI Browser, People", "Image Browser, Model Library, People"),
+    ("Image Browser and AI Browser Models/Images/Videos grids use", "Image Browser grids use"),
+    ("useful for Civitai JPGs", "useful for JPGs"),
+];
+
+/// The Store edition drops the catalogue and self-update sections.
+fn guide_sections_for(store: bool) -> Vec<GuideSection> {
+    if !store {
+        return GUIDE_SECTIONS.to_vec();
+    }
+    GUIDE_SECTIONS
+        .iter()
+        .filter(|s| !s.title.starts_with("AI Browser") && s.title != "Updates & recovery")
+        .map(|s| {
+            let mut body = s.body.to_owned();
+            for (from, to) in STORE_GUIDE_TEXT {
+                body = body.replace(from, to);
+            }
+            if let Some(start) = body.find("AssetVault → Check for Updates")
+                && let Some(end) = body.find("portable-folder rules.")
+            {
+                body.replace_range(start..end + "portable-folder rules.".len(), edition::STORE_UPDATES);
+            }
+            GuideSection { body: body.leak(), ..*s }
+        })
+        .collect()
+}
+
+fn guide_sections() -> &'static [GuideSection] {
+    static SECTIONS: std::sync::OnceLock<Vec<GuideSection>> = std::sync::OnceLock::new();
+    SECTIONS.get_or_init(|| guide_sections_for(edition::is_store()))
+}
+
 /// Lazily decoded screenshots for the User Guide.
 fn guide_images() -> &'static [Option<Arc<gpui_kit::RenderImage>>] {
     static IMAGES: std::sync::OnceLock<Vec<Option<Arc<gpui_kit::RenderImage>>>> =
         std::sync::OnceLock::new();
     IMAGES.get_or_init(|| {
-        GUIDE_SECTIONS
+        guide_sections()
             .iter()
             .map(|section| decode_image(section.image))
             .collect()
@@ -2016,12 +2062,12 @@ impl PhotosApp {
             return None;
         }
         let images = guide_images();
-        let count = GUIDE_SECTIONS.len();
+        let count = guide_sections().len();
         let current = self.guide_section.min(count.saturating_sub(1));
-        let section = &GUIDE_SECTIONS[current];
+        let section = &guide_sections()[current];
 
         // Left: table of contents.
-        let nav: Vec<gpui_kit::AnyElement> = GUIDE_SECTIONS
+        let nav: Vec<gpui_kit::AnyElement> = guide_sections()
             .iter()
             .enumerate()
             .map(|(ix, s)| {
@@ -2238,7 +2284,7 @@ impl PhotosApp {
                                                                         app.guide_section =
                                                                             (app.guide_section + 1)
                                                                                 .min(
-                                                                                    GUIDE_SECTIONS
+                                                                                    guide_sections()
                                                                                         .len()
                                                                                         - 1,
                                                                                 );
@@ -7128,5 +7174,26 @@ impl PhotosApp {
                     ),
             )
             .into_any_element()
+    }
+}
+
+#[cfg(test)]
+mod guide_tests {
+    use super::*;
+
+    #[test]
+    fn store_guide_describes_only_what_the_store_edition_has() {
+        assert_eq!(guide_sections_for(false).len(), GUIDE_SECTIONS.len());
+        for (from, _) in STORE_GUIDE_TEXT {
+            assert!(GUIDE_SECTIONS.iter().any(|s| s.body.contains(from)), "{from}");
+        }
+        let store = guide_sections_for(true);
+        assert!(store.len() > 10);
+        for section in store {
+            for word in ["AI Browser", "ivitai", "ivitAI", "NSFW", "GitHub", "Restart & Install"] {
+                assert!(!section.title.contains(word), "{}: {word}", section.title);
+                assert!(!section.body.contains(word), "{}: {word}", section.title);
+            }
+        }
     }
 }

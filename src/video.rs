@@ -148,6 +148,9 @@ impl Drop for VideoPlayer {
 /// provider listing; this guard keeps the player from being pointed at local
 /// files or arbitrary origins.
 pub(crate) fn validate_video_url(raw: &str) -> Result<(), String> {
+    if crate::edition::is_store() {
+        return Err(crate::edition::OFFLINE.into());
+    }
     let url = Url::parse(raw).map_err(|_| "Invalid video URL".to_string())?;
     let host = url.host_str().unwrap_or("");
     let trusted = url.scheme() == "https"
@@ -556,6 +559,10 @@ mod tests {
     #[test]
     fn only_civitai_https_urls_are_allowed() {
         assert!(validate_video_url("https://image.civitai.com/a/b.mp4").is_ok());
+        assert!(
+            crate::edition::as_store(|| validate_video_url("https://image.civitai.com/a/b.mp4"))
+                .is_err()
+        );
         assert!(validate_video_url("https://civitai.com/api/download/models/1").is_ok());
         assert!(validate_video_url("https://image.civitai.red/a/b.mp4").is_ok());
         assert!(validate_video_url("http://image.civitai.com/a/b.mp4").is_err());

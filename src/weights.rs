@@ -111,6 +111,9 @@ impl Progress {
 
 impl Download {
     pub fn run(&self, progress: &Progress) -> Result<(), Failure> {
+        if crate::edition::is_store() {
+            return Err(Failure::error(crate::edition::OFFLINE));
+        }
         self.preflight()?;
         progress.check()?;
         let client = Client::builder()
@@ -300,6 +303,13 @@ mod tests {
             dir.path().join(job.source.name).metadata().unwrap().len(),
             job.source.bytes
         );
+    }
+    #[test]
+    fn store_edition_refuses_downloads() {
+        let folder = tempfile::tempdir().unwrap();
+        let result = crate::edition::as_store(|| download(folder.path()).run(&Progress::default()));
+        assert!(matches!(result, Err(Failure::Error(m)) if m == crate::edition::OFFLINE));
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 0);
     }
     #[test]
     fn refuses_insufficient_space_before_requesting_data() {
