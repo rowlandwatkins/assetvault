@@ -36,8 +36,8 @@ makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
 
 ## Before submitting
 
-1. Create a Partner Center developer account and reserve **PrismVault**. Set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
+1. Done: **PrismVault** is reserved in Partner Center. If the identity ever changes, set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
 2. Run the Windows App Certification Kit on that package. This has not been done.
-3. Justify the `runFullTrust` capability, and provide a privacy policy, age rating and Store screenshots without the AI Browser.
+3. Complete the [listing draft](microsoft-store-listing.md), which includes the `runFullTrust` reason and the [privacy policy](../PRIVACY.md) link. Add the age rating and screenshots without the AI Browser.
 4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); they apply to this package too.
 5. Test video playback, a real vault, a face scan on real photos, and an update delivered by the Store.

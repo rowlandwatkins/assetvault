@@ -1,3 +1,12 @@
+### PrismVault 0.7.0 (not released yet)
+
+- **AssetVault is now PrismVault.** Settings, vaults and in-app updates carry over. Download and program file names still say `assetvault`.
+- Fix MCP mixing up files whose names contain invalid characters. Version 0.6.0 is affected.
+- Show saved thumbnails while a folder is still being scanned.
+- Limit how much memory and work a vault file can demand when it is unlocked.
+- Stop a console window opening with the Windows app.
+- Add a Microsoft Store version without the AI Browser. The other downloads keep it.
+
 ### AssetVault 0.6.0
 
 - Add a headless **MCP 2025-11-25 stdio server** using `rust-mcp-sdk` 1.1.1 LTS. Eight tools cover allowlisted source listing, asset search, EXIF/asset metadata, People listing, favorites, keywords, and vault unlock/lock. Roots are explicit, IDs are opaque, hidden items and symlinks are excluded, mutations require `--allow-mutations`, and vault passwords use client elicitation rather than tool arguments. The server does not expose a live-GUI or HTTP bridge.
