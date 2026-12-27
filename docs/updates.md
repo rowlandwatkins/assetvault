@@ -29,7 +29,9 @@ preventing the portable updater from replacing read-only squashfs. This does
 not retroactively change v0.5.3 binaries; existing AppImage users should stop
 using their built-in updater and migrate manually to the portable tarball,
 `.deb`, or pacman package. The v2 updater manifest covers only the portable
-tarball/zip installations.
+tarball/zip installations. The [Windows CI MSI](desktop-installers.md#windows-wix-msi)
+uses Windows Installer for updates; current builds with an MSI ownership marker
+show manual update instructions instead of downloading an updater archive.
 
 ## Manifest schema
 

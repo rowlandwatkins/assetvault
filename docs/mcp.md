@@ -29,6 +29,14 @@ On macOS, replace `assetvault` with the bundle executable path:
 /path/to/AssetVault.app/Contents/MacOS/assetvault mcp-stdio --root /path/to/Photos
 ```
 
+On Windows, the same `assetvault.exe` serves MCP over redirected stdio without
+opening a console. Point your MCP client directly at the executable. To see
+help in PowerShell and wait for output, use:
+
+```powershell
+& 'C:\Program Files\AssetVault\assetvault.exe' mcp-stdio --help | Out-Host
+```
+
 `--root` may be repeated. A root must be a directory or a `.pvlib` file (the extension is case-insensitive). Roots are canonicalized and deduplicated. Starting with no roots is valid and returns an empty source list. `--help` prints command help without starting the protocol.
 
 A generic MCP client configuration looks like:

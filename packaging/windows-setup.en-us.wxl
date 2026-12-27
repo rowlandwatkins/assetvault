@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="en-us" Language="1033">
+  <String Id="Caption" Value="[WixBundleName] Setup" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Looking for a newer installer…" />
+  <String Id="UpdateButton" Value="Get version [WixStdBAUpdateAvailable]" />
+  <String Id="ConfirmCancelMessage" Value="Exit AssetVault Setup?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Earlier AssetVault installation" />
+  <String Id="HelpHeader" Value="AssetVault Setup commands" />
+  <String Id="HelpText" Value="/install (default), /repair, /uninstall, or /layout [directory].&#xA;/passive shows progress without prompts; /quiet runs without a window.&#xA;/norestart prevents an automatic restart.&#xA;/log &quot;path&quot; saves a setup log to the specified path." />
+  <String Id="HelpCloseButton" Value="&amp;Close" />
+  <String Id="InstallLicenseLinkText" Value="If needed, Setup installs the Microsoft Visual C++ x64 Redistributable (v14, used by Visual C++ 2015–2022 apps).&#xA;You must accept the &lt;a href=&quot;#&quot;&gt;Microsoft licence terms&lt;/a&gt; to continue." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the Microsoft runtime licence" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Install" />
+  <String Id="InstallCancelButton" Value="&amp;Cancel" />
+  <String Id="OptionsHeader" Value="Installation options" />
+  <String Id="OptionsLocationLabel" Value="Destination folder:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+  <String Id="ProgressHeader" Value="Applying changes" />
+  <String Id="ProgressLabel" Value="Working on:" />
+  <String Id="OverallProgressPackageText" Value="Preparing packages…" />
+  <String Id="ProgressCancelButton" Value="&amp;Cancel" />
+  <String Id="ModifyHeader" Value="Manage AssetVault" />
+  <String Id="ModifyRepairButton" Value="&amp;Repair" />
+  <String Id="ModifyUninstallButton" Value="&amp;Uninstall" />
+  <String Id="ModifyCancelButton" Value="&amp;Cancel" />
+  <String Id="SuccessHeader" Value="Setup finished" />
+  <String Id="SuccessCacheHeader" Value="Installer files are ready" />
+  <String Id="SuccessInstallHeader" Value="AssetVault is installed" />
+  <String Id="SuccessLayoutHeader" Value="Offline installer files are ready" />
+  <String Id="SuccessModifyHeader" Value="Your changes were applied" />
+  <String Id="SuccessRepairHeader" Value="AssetVault was repaired" />
+  <String Id="SuccessUninstallHeader" Value="AssetVault was removed" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="AssetVault was removed" />
+  <String Id="SuccessLaunchButton" Value="&amp;Open AssetVault" />
+  <String Id="SuccessRestartText" Value="Restart Windows to finish applying these changes." />
+  <String Id="SuccessUninstallRestartText" Value="Restart Windows to finish removing AssetVault." />
+  <String Id="SuccessRestartButton" Value="&amp;Restart" />
+  <String Id="SuccessCloseButton" Value="&amp;Close" />
+  <String Id="FailureHeader" Value="Setup could not finish" />
+  <String Id="FailureCacheHeader" Value="Installer files could not be cached" />
+  <String Id="FailureInstallHeader" Value="AssetVault could not be installed" />
+  <String Id="FailureLayoutHeader" Value="Offline installer files could not be prepared" />
+  <String Id="FailureModifyHeader" Value="The requested changes were not applied" />
+  <String Id="FailureRepairHeader" Value="AssetVault could not be repaired" />
+  <String Id="FailureUninstallHeader" Value="AssetVault could not be removed" />
+  <String Id="FailureUnsafeUninstallHeader" Value="AssetVault could not be removed" />
+  <String Id="FailureHyperlinkLogText" Value="See the &lt;a href=&quot;#&quot;&gt;setup log&lt;/a&gt; for details." />
+  <String Id="FailureRestartText" Value="Restart Windows to finish undoing the changes." />
+  <String Id="FailureRestartButton" Value="&amp;Restart" />
+  <String Id="FailureCloseButton" Value="&amp;Close" />
+  <String Id="FilesInUseTitle" Value="Some files are open" />
+  <String Id="FilesInUseLabel" Value="Close the apps listed below so Setup can replace their files." />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="&amp;Close these apps." />
+  <String Id="FilesInUseCloseRadioButton" Value="&amp;Close these apps and try to reopen them afterwards." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Leave these apps open and restart Windows later." />
+  <String Id="FilesInUseRetryButton" Value="Try &amp;again" />
+  <String Id="FilesInUseIgnoreButton" Value="&amp;Ignore" />
+  <String Id="FilesInUseExitButton" Value="E&amp;xit" />
+</WixLocalization>

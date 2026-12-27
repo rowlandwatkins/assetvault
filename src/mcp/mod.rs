@@ -64,7 +64,35 @@ fn parse_args(args: &[String]) -> Result<Config, String> {
     Ok(config)
 }
 
+#[cfg(windows)]
+fn attach_parent_console_if_unredirected() {
+    use windows_sys::Win32::{
+        Foundation::INVALID_HANDLE_VALUE,
+        System::Console::{
+            ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE,
+            STD_OUTPUT_HANDLE,
+        },
+    };
+
+    // SAFETY: These calls only query this process's standard handles or try
+    // to attach to its parent's existing console. Never allocate a console,
+    // and never replace any handles supplied by a client or shell redirection.
+    unsafe {
+        if [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE]
+            .into_iter()
+            .all(|stream| {
+                let handle = GetStdHandle(stream);
+                handle.is_null() || handle == INVALID_HANDLE_VALUE
+            })
+        {
+            AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
+}
+
 pub(crate) fn run_stdio(args: Vec<String>) -> Result<(), String> {
+    #[cfg(windows)]
+    attach_parent_console_if_unredirected();
     let config = parse_args(&args)?;
     if config.help {
         print!("{USAGE}");

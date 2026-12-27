@@ -18,6 +18,39 @@ are GPL-licensed independently of AssetVault's MIT licence. See
 No licence granted by AssetVault is a patent licence for H.264, H.265, MP3,
 AAC, other codecs, model datasets, or third-party images.
 
+## Windows binary and installer
+
+Recommended description: **AssetVault is MIT-licensed. This distribution
+contains third-party components licensed under separate terms.** There is no
+single licence for the entire Setup.exe payload. Keep AssetVault's MIT notice
+and the third-party licence texts with both installer and portable distributions.
+
+- Windows uses the pinned [playback build](playback-windows.md) with GPL
+  options disabled. Review LGPL obligations against the exact linked and
+  shipped files, including the `libmpv-sys` Rust bindings as well as the DLLs.
+  Check corresponding library source, notices, and how recipients can replace
+  or relink the covered components. This configuration is not evidence about
+  the licences of playback binaries for other platforms.
+- The Windows Rust dependency graph includes MPL-2.0 `option-ext`; provide
+  the source of covered files (and modifications, if any) and tell recipients
+  where to obtain it. Keep permissive dependency notices too. Use the
+  [notice inventory](rust-notice-inventory.json) and exact final binary build,
+  not package-level counts alone, to review what is distributed.
+- `Setup.exe` embeds the WiX Burn engine and standard bootstrapper, so WiX
+  is not merely a build tool for that executable. Review the exact
+  [WiX 5.0.2 MS-RL terms](https://github.com/wixtoolset/wix/blob/v5.0.2/LICENSE.TXT)
+  and meet the corresponding source and notice obligations for the included
+  WiX code. Those obligations do not make AssetVault's separate payload files
+  MS-RL.
+- Setup's acceptance checkbox is for the Microsoft Visual C++ runtime, not
+  an AssetVault EULA. Microsoft [limits redistribution to licensed Visual
+  Studio users under the applicable terms](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+  Confirm the right to embed the pinned redistributable before publishing. If
+  it cannot be confirmed, do not bundle it; use Microsoft's official download.
+
+Model-weight and dataset distribution rights are separate from the licence of
+the executable and remain release-review items.
+
 ## Source and release status
 
 Project source: <https://github.com/rowlandwatkins/assetvault>
