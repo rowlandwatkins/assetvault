@@ -41,11 +41,13 @@ fn main() {
                 println!("cargo:rustc-link-arg-bins=-Wl,-rpath,{dir}");
             }
         }
-    } else if target_os == "windows"
-        && let Ok(dir) = std::env::var("LIBMPV_LIB_DIR")
-        && !dir.trim().is_empty()
-    {
-        println!("cargo:rustc-link-search=native={}", dir.trim());
+    } else if target_os == "windows" {
+        if let Ok(dir) = std::env::var("LIBMPV_LIB_DIR")
+            && !dir.trim().is_empty()
+        {
+            println!("cargo:rustc-link-search=native={}", dir.trim());
+        }
+        embed_windows_icon();
     }
 
     let hash = std::env::var("ASSETVAULT_BUILD_HASH")
@@ -61,6 +63,28 @@ fn main() {
         .unwrap_or_else(|| "unknown".to_string());
 
     println!("cargo:rustc-env=ASSETVAULT_BUILD_HASH={}", hash.trim());
+}
+
+/// GPUI uses icon resource 1 for the title bar; Explorer uses it for the file.
+fn embed_windows_icon() {
+    const ICON: &str = "packaging/assetvault.ico";
+    println!("cargo:rerun-if-changed={ICON}");
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+    let (script, object) = (out.join("icon.rc"), out.join("icon.o"));
+    std::fs::write(&script, format!("1 ICON \"{ICON}\"\n")).expect("write icon script");
+    let built = ["x86_64-w64-mingw32-windres", "windres"]
+        .iter()
+        .any(|tool| {
+            Command::new(tool)
+                .args(["--target=pe-x86-64", "-O", "coff", "-i"])
+                .arg(&script)
+                .arg("-o")
+                .arg(&object)
+                .status()
+                .is_ok_and(|status| status.success())
+        });
+    assert!(built, "windres from MinGW-w64 is needed to embed {ICON}");
+    println!("cargo:rustc-link-arg-bins={}", object.display());
 }
 
 fn git_short_hash() -> Option<String> {

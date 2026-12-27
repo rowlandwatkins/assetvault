@@ -510,9 +510,7 @@ impl PhotosApp {
             if let Ok(Ok(Some(paths))) = rx.await {
                 this.update(cx, |app, cx| {
                     if let Some(path) = paths.into_iter().next() {
-                        if path.extension().and_then(|extension| extension.to_str()).is_some_and(
-                            |extension| extension.eq_ignore_ascii_case("pvlib"),
-                        ) {
+                        if super::vault::is_vault_file(&path) {
                             app.open_vault(path, cx);
                         } else {
                             app.command_palette.open = true;

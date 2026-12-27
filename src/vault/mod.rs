@@ -181,6 +181,33 @@ impl std::fmt::Debug for Library {
 
 /// Keep the writer lease on the physical file, including through cloned writer handles.
 /// Read-only LibraryReader snapshots use independent handles and never take a lease.
+fn has_extension(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("pvlib"))
+}
+
+/// The Windows save dialog can return a name without its extension.
+pub(crate) fn with_extension(path: PathBuf) -> PathBuf {
+    if has_extension(&path) {
+        return path;
+    }
+    let mut name = path.into_os_string();
+    name.push(".pvlib");
+    name.into()
+}
+
+/// A vault by name, or by content if it was saved without the extension.
+pub(crate) fn is_vault_file(path: &Path) -> bool {
+    has_extension(path) || {
+        let mut magic = [0u8; MAGIC.len()];
+        path.is_file()
+            && File::open(path)
+                .and_then(|file| read_exact_at(&file, &mut magic, 0))
+                .is_ok()
+            && magic == MAGIC
+    }
+}
+
 fn open_writer(path: &Path, create: bool) -> Result<File, LibraryError> {
     let mut options = OpenOptions::new();
     options.read(true).write(true).create_new(create);
@@ -1048,6 +1075,31 @@ mod tests {
     use crate::vault::catalogue::Entry;
     use crate::vault::crypto::TAG_LEN;
     use crate::vault::format::{HASH_LEN, MAX_CONCEPT_NAME, RECORD_HEADER_LEN};
+
+    #[test]
+    fn vaults_get_an_extension_and_open_without_one() {
+        for (name, expected) in [
+            ("Private", "Private.pvlib"),
+            ("Trip 2.5", "Trip 2.5.pvlib"),
+            ("Private.PVLIB", "Private.PVLIB"),
+        ] {
+            assert_eq!(with_extension(name.into()), Path::new(expected));
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let vault = dir.path().join("Private");
+        let params = KdfParams {
+            m_cost: 8,
+            t_cost: 1,
+            p_cost: 1,
+            ..KdfParams::default()
+        };
+        Library::create_with(&vault, "password", params, false).unwrap();
+        assert!(is_vault_file(&vault));
+        let other = dir.path().join("notes");
+        std::fs::write(&other, "not a vault").unwrap();
+        assert!(!is_vault_file(&other));
+        assert!(!is_vault_file(dir.path()));
+    }
 
     struct TempLibrary(PathBuf);
 

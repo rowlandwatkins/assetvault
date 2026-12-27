@@ -2641,11 +2641,7 @@ impl PhotosApp {
                     for path in paths {
                         if path.is_dir() {
                             app.add_folder_path(path, cx);
-                        } else if path
-                            .extension()
-                            .and_then(|e| e.to_str())
-                            .is_some_and(|e| e.eq_ignore_ascii_case("pvlib"))
-                        {
+                        } else if vault::is_vault_file(&path) {
                             app.open_vault(path, cx);
                         } else if model_record::is_record(&path) {
                             app.open_model_record(path, cx);
@@ -2734,7 +2730,7 @@ impl PhotosApp {
                 this.update(cx, |app, cx| {
                     app.vault_prompt = Some(VaultPrompt {
                         request: None,
-                        path,
+                        path: vault::with_extension(path),
                         mode: VaultPromptMode::Create,
                         error: None,
                     });

@@ -40,7 +40,13 @@ pub fn window_options() -> gpui_kit::WindowOptions {
 
 #[cfg(not(target_os = "macos"))]
 pub fn window_options() -> gpui_kit::WindowOptions {
-    gpui_kit::WindowOptions::default()
+    gpui_kit::WindowOptions {
+        titlebar: Some(gpui_kit::TitlebarOptions {
+            title: Some(super::APP_NAME.into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    }
 }
 
 impl PhotosApp {

@@ -16,6 +16,8 @@ Face recognition and image tagging run on your own PC, so your photos stay with 
 
 PrismVault is free and open source.
 
+Please note: HEIC and AVIF photos, including many iPhone photos, can be listed but not previewed on Windows yet.
+
 ## Product features
 
 - Browse the folders you already have, with no importing
@@ -38,6 +40,9 @@ photo viewer; photo organizer; encrypted photos; photo vault; face recognition; 
 | Field | Suggested value |
 | --- | --- |
 | Category | Photo & video |
+| Secondary category | Utilities & tools |
+| Age rating | IARC questionnaire answered as "All Other App Types", "No" to every question |
+| Memory | 4 GB minimum, 8 GB recommended (peak 685 MB while tagging on a 4 GB Windows 11 PC) |
 | Price | Free |
 | Privacy policy | `https://github.com/rowlandwatkins/assetvault/blob/master/PRIVACY.md` |
 | Website | `https://github.com/rowlandwatkins/assetvault` |

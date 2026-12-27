@@ -5,6 +5,8 @@
 - Show saved thumbnails while a folder is still being scanned.
 - Limit how much memory and work a vault file can demand when it is unlocked.
 - Stop a console window opening with the Windows app.
+- Fix new vaults on Windows being saved without the `.pvlib` ending, which stopped **Open** from accepting them. Existing vaults without it now open too.
+- Show the app name and icon in the Windows title bar.
 - Fix **Open in Maps** on Windows losing part of the map link.
 - Add a Microsoft Store version without the AI Browser or Danbooru tags. The other downloads keep both.
 
