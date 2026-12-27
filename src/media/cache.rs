@@ -195,6 +195,129 @@ fn thumb_path_at(path: &Path, source_mtime: SystemTime) -> Option<PathBuf> {
     (cache_mtime >= source_mtime).then_some(file)
 }
 
+// ─── First-screen Folder Snapshot ────────────────────────────────────────────
+
+const STARTUP_SNAPSHOT_LIMIT: usize = 12;
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct StartupFile {
+    name: String,
+    mtime: SystemTime,
+    size: u64,
+}
+
+pub struct StartupThumbnail {
+    pub file: super::scan::MediaFile,
+    pub thumbnail: PathBuf,
+}
+
+fn startup_file(root: &Path, folder: &Path) -> PathBuf {
+    root.join(format!("{}.startup.v1.json", hash_path(folder)))
+}
+
+pub fn save_startup_folder(
+    folder: &Path,
+    files: &[super::scan::MediaFile],
+    is_hidden: impl Fn(&Path) -> bool,
+) {
+    let _ = save_startup_in(&cache_dir(), folder, files, is_hidden);
+}
+
+fn save_startup_in(
+    root: &Path,
+    folder: &Path,
+    files: &[super::scan::MediaFile],
+    is_hidden: impl Fn(&Path) -> bool,
+) -> std::io::Result<()> {
+    let mut sorted: Vec<_> = files.iter().collect();
+    sorted.sort_by_cached_key(|file| file.name().to_lowercase());
+    let entries: Vec<_> = sorted
+        .into_iter()
+        // Hidden files are never previewed, so don't let them use up the slots.
+        .filter(|file| !is_hidden(&file.path))
+        .take(STARTUP_SNAPSHOT_LIMIT)
+        .filter_map(|file| {
+            let name = file.path.file_name()?.to_str()?.to_owned();
+            Some(StartupFile {
+                name,
+                mtime: file.mtime,
+                size: file.size,
+            })
+        })
+        .collect();
+    let path = startup_file(root, folder);
+    let bytes = serde_json::to_vec(&entries)?;
+    if fs::read(&path).ok().as_deref() == Some(bytes.as_slice()) {
+        return Ok(());
+    }
+    fs::create_dir_all(root)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(root)?;
+    std::io::Write::write_all(&mut tmp, &bytes)?;
+    tmp.persist(path)?;
+    Ok(())
+}
+
+pub fn startup_thumbnails(
+    folder: &Path,
+    is_hidden: impl Fn(&Path) -> bool,
+) -> Vec<StartupThumbnail> {
+    load_startup_in(&cache_dir(), folder, is_hidden, scanned_thumb_path).unwrap_or_default()
+}
+
+fn load_startup_in(
+    root: &Path,
+    folder: &Path,
+    is_hidden: impl Fn(&Path) -> bool,
+    thumb_path: impl Fn(&super::scan::MediaFile) -> Option<PathBuf>,
+) -> Option<Vec<StartupThumbnail>> {
+    use std::io::Read as _;
+
+    let mut bytes = Vec::new();
+    fs::File::open(startup_file(root, folder))
+        .ok()?
+        .take(64 * 1024)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    let entries: Vec<StartupFile> = serde_json::from_slice(&bytes).ok()?;
+    if entries.is_empty() {
+        return Some(Vec::new());
+    }
+    // Require access to the folder without enumerating its contents.
+    fs::read_dir(folder).ok()?;
+    Some(
+        entries
+            .into_iter()
+            .take(STARTUP_SNAPSHOT_LIMIT)
+            .filter_map(|entry| {
+                let name = Path::new(&entry.name);
+                if name.file_name() != Some(name.as_os_str())
+                    || !super::scan::is_supported_media(name)
+                {
+                    return None;
+                }
+                let path = folder.join(name);
+                // The snapshot is only a hint. Don't show deleted, edited or linked
+                // entries, or any path excluded by the current hidden-item settings.
+                let meta = fs::symlink_metadata(&path).ok()?;
+                if !meta.is_file()
+                    || meta.modified().ok()? != entry.mtime
+                    || meta.len() != entry.size
+                    || is_hidden(&path)
+                {
+                    return None;
+                }
+                let file = super::scan::MediaFile {
+                    path,
+                    mtime: entry.mtime,
+                    size: entry.size,
+                };
+                let thumbnail = thumb_path(&file)?;
+                Some(StartupThumbnail { file, thumbnail })
+            })
+            .collect(),
+    )
+}
+
 // ─── AI Detection Cache ─────────────────────────────────────────────────────
 
 pub fn load_ai_flag(path: &Path) -> Option<bool> {
@@ -321,6 +444,95 @@ mod tests {
         assert_eq!(first.to_string_lossy(), second.to_string_lossy());
         assert_ne!(hash_path(&first), hash_path(&second));
         assert_ne!(thumbnail_file(&first), thumbnail_file(&second));
+    }
+
+    #[test]
+    fn startup_snapshot_returns_only_unchanged_visible_files_in_name_order() {
+        let temp = tempfile::tempdir().unwrap();
+        let folder = temp.path().join("pictures");
+        let cache = temp.path().join("cache");
+        fs::create_dir(&folder).unwrap();
+        for name in ["z.jpg", "a.jpg", "hidden.jpg", "edited.jpg", "deleted.jpg"] {
+            fs::write(folder.join(name), b"original").unwrap();
+        }
+        let files = super::super::scan::scan_dir_shallow(&folder);
+        save_startup_in(&cache, &folder, &files, |_| false).unwrap();
+
+        let edited = files
+            .iter()
+            .find(|file| file.name() == "edited.jpg")
+            .unwrap();
+        fs::write(&edited.path, b"different length").unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&edited.path)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(edited.mtime))
+            .unwrap();
+        fs::remove_file(folder.join("deleted.jpg")).unwrap();
+        let result = load_startup_in(
+            &cache,
+            &folder,
+            |path| path.ends_with("hidden.jpg"),
+            |file| Some(file.path.with_extension("thumb.jpg")),
+        )
+        .unwrap();
+        assert_eq!(
+            result
+                .iter()
+                .map(|item| item.file.name())
+                .collect::<Vec<_>>(),
+            ["a.jpg", "z.jpg"]
+        );
+        assert_eq!(result[0].thumbnail, folder.join("a.thumb.jpg"));
+    }
+
+    #[test]
+    fn hidden_files_do_not_use_up_startup_preview_slots() {
+        let temp = tempfile::tempdir().unwrap();
+        let folder = temp.path().join("pictures");
+        let cache = temp.path().join("cache");
+        fs::create_dir(&folder).unwrap();
+        for index in 0..STARTUP_SNAPSHOT_LIMIT {
+            fs::write(folder.join(format!("a-hidden-{index:02}.jpg")), b"x").unwrap();
+        }
+        fs::write(folder.join("visible.jpg"), b"x").unwrap();
+        let files = super::super::scan::scan_dir_shallow(&folder);
+        let hidden = |path: &Path| path.to_string_lossy().contains("a-hidden-");
+        save_startup_in(&cache, &folder, &files, hidden).unwrap();
+        let result =
+            load_startup_in(&cache, &folder, hidden, |file| Some(file.path.clone())).unwrap();
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].file.name(), "visible.jpg");
+    }
+
+    #[test]
+    fn startup_snapshot_rejects_paths_outside_the_folder() {
+        let temp = tempfile::tempdir().unwrap();
+        let folder = temp.path().join("pictures");
+        let cache = temp.path().join("cache");
+        fs::create_dir(&folder).unwrap();
+        fs::create_dir(&cache).unwrap();
+        let outside = temp.path().join("outside.jpg");
+        fs::write(&outside, b"outside").unwrap();
+        let meta = fs::metadata(&outside).unwrap();
+        let forged = StartupFile {
+            name: "../outside.jpg".into(),
+            mtime: meta.modified().unwrap(),
+            size: meta.len(),
+        };
+        fs::write(
+            startup_file(&cache, &folder),
+            serde_json::to_vec(&[forged]).unwrap(),
+        )
+        .unwrap();
+        let result = load_startup_in(
+            &cache,
+            &folder,
+            |_| false,
+            |_| panic!("must not probe a thumbnail"),
+        );
+        assert!(result.unwrap().is_empty());
     }
 
     #[test]

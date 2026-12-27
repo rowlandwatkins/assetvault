@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs::{File, Metadata};
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub type FileId = (u64, u64);
 
@@ -76,6 +76,45 @@ fn os_str_path_key(value: &OsStr) -> String {
 pub fn path_key(path: &Path) -> String {
     let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     os_str_path_key(canonical.as_os_str())
+}
+
+/// Reversible text form of a path for settings files. Unlike `path_key` this
+/// never touches the filesystem, so paths on offline volumes keep their spelling.
+pub fn encode_path(path: &Path) -> String {
+    os_str_path_key(path.as_os_str())
+}
+
+/// Reverse `encode_path`. `None` means a damaged entry or another platform's.
+pub fn decode_path(text: &str) -> Option<PathBuf> {
+    let Some(tagged) = text.strip_prefix(PATH_KEY_PREFIX) else {
+        return Some(PathBuf::from(text));
+    };
+    let (kind, hex) = tagged.split_once(':')?;
+    if !hex.is_ascii() || !hex.len().is_multiple_of(2) {
+        return None;
+    }
+    let bytes = (0..hex.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).ok())
+        .collect::<Option<Vec<u8>>>()?;
+    match kind {
+        "utf8" => String::from_utf8(bytes).ok().map(PathBuf::from),
+        #[cfg(unix)]
+        "unix" => {
+            use std::os::unix::ffi::OsStringExt;
+            Some(std::ffi::OsString::from_vec(bytes).into())
+        }
+        #[cfg(windows)]
+        "utf16" if bytes.len().is_multiple_of(2) => {
+            use std::os::windows::ffi::OsStringExt;
+            let units: Vec<u16> = bytes
+                .chunks_exact(2)
+                .map(|pair| u16::from_be_bytes([pair[0], pair[1]]))
+                .collect();
+            Some(std::ffi::OsString::from_wide(&units).into())
+        }
+        _ => None,
+    }
 }
 
 /// The pre-raw-identity key, retained only to detect and migrate legacy data.
@@ -482,6 +521,32 @@ mod path_identity_tests {
         push_hex(reserved.as_bytes(), &mut expected);
         assert_eq!(valid_path_key(reserved), expected);
         assert_ne!(valid_path_key(reserved), reserved);
+    }
+
+    #[test]
+    fn encoded_paths_round_trip_and_damaged_entries_are_refused() {
+        let mut paths = vec![
+            PathBuf::from("photos/été.pvlib"),
+            PathBuf::from("~assetvault:unix:ff"),
+        ];
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            paths.push(OsStr::from_bytes(b"/offline/v\xff.pvlib").into());
+            paths.push(OsStr::from_bytes(b"/offline/v\xfe.pvlib").into());
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStringExt;
+            paths.push(std::ffi::OsString::from_wide(&[0x43, 0x3a, 0x5c, 0xd800, 0x61]).into());
+        }
+        for path in paths {
+            assert_eq!(decode_path(&encode_path(&path)), Some(path));
+        }
+        assert_eq!(encode_path(Path::new("a/b.pvlib")), "a/b.pvlib");
+        for damaged in ["", "unix", "unix:f", "unix:zz", "unix:é", "other:ff"] {
+            assert_eq!(decode_path(&format!("{PATH_KEY_PREFIX}{damaged}")), None);
+        }
     }
 
     #[cfg(unix)]
