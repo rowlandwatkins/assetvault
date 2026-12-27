@@ -383,7 +383,7 @@ fn added_cache_file(path: &Path) -> PathBuf {
     cache_dir().join(format!("{}.added.json", hash_path(path)))
 }
 
-/// First time AssetVault encountered this file during a folder scan.
+/// First time PrismVault encountered this file during a folder scan.
 pub fn added_time(path: &Path) -> Option<SystemTime> {
     let data = fs::read_to_string(added_cache_file(path)).ok()?;
     let value: serde_json::Value = serde_json::from_str(&data).ok()?;

@@ -1,12 +1,12 @@
-# AssetVault — User Guide
+# PrismVault — User Guide
 
-AssetVault is a native desktop digital asset manager for macOS, Windows and
+PrismVault is a native desktop digital asset manager for macOS, Windows and
 Linux. It browses image folders, 3D models and encrypted `.pvlib` vaults, with
 metadata, AI-generation detection, GPS location and offline maps, local face
 recognition and tags, plus an AI Browser, tag/user viewers and download Activity
 for Civitai. This guide covers the current feature set.
 
-> The same guide is available inside the app: **Help → AssetVault User Guide**
+> The same guide is available inside the app: **Help → PrismVault User Guide**
 > (or ⌘? on Mac, Ctrl+? on Linux/Windows). The Image Browser screenshots use a
 > set of 20 synthetic sample files in `~/Documents/Examples` and a synthetic
 > demo vault (no personal data). AI Browser captures use a fictional loopback
@@ -24,9 +24,9 @@ Linux releases are available as a portable `.tar.gz` (with the in-app updater), 
 
 ## Overview
 
-![AssetVault main window](../assets/guide/01-overview.jpg)
+![PrismVault main window](../assets/guide/01-overview.jpg)
 
-- **Activity rail** (far left) — activity names are shown by default beside blue icons. macOS supplies runtime SF Symbols, vectorized into scalable SVG paths for HiDPI with padded viewBoxes to protect the icon edges; unavailable symbols and other platforms use the existing Lucide SVG icons, with no symbol artwork bundled. Drag the AssetVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux) to hide the whole rail; this is remembered across launches and animates smoothly. **Settings → Layout → Hide activity names** switches between the labeled rail and the compact icon-only rail, and is also remembered. Restore Default Layout shows names again. The **AI Browser** and **People** rows open those workspaces. On macOS, **⌘1–⌘6** follow Activity-rail order: **1 Image Browser, 2 AI Browser, 3 People, 4 Settings, 5 User Guide, 6 light/dark appearance**. ⌘1 also toggles Sources when Image Browser is already active, matching the icon; **⌥⌘S** remains the direct Sources shortcut. These navigation shortcuts stay out of Gallery so its number-key zoom controls are preserved. Click the highlighted Image Browser row or icon to show or hide the source list (⌘1 / Ctrl+1), or switch from another workspace back to Image Browser. **Settings**, **User Guide** and the light/dark **appearance** action stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser row or icon to bring it back. The labeled rail gives the grid less room, so compact mode provides more columns and toolbar space. **Automatically hide names on narrow windows** is enabled by default below 1000 px; disable it to keep labels at any width, or use **Hide activity names** to force compact mode everywhere.
+- **Activity rail** (far left) — activity names are shown by default beside blue icons. macOS supplies runtime SF Symbols, vectorized into scalable SVG paths for HiDPI with padded viewBoxes to protect the icon edges; unavailable symbols and other platforms use the existing Lucide SVG icons, with no symbol artwork bundled. Drag the PrismVault title or empty space on the top row to move the window. Click the icon beside the window buttons or choose **View → Toggle Activity Bar** (⌥⌘A, Ctrl+Alt+A on Linux) to hide the whole rail; this is remembered across launches and animates smoothly. **Settings → Layout → Hide activity names** switches between the labeled rail and the compact icon-only rail, and is also remembered. Restore Default Layout shows names again. The **AI Browser** and **People** rows open those workspaces. On macOS, **⌘1–⌘6** follow Activity-rail order: **1 Image Browser, 2 AI Browser, 3 People, 4 Settings, 5 User Guide, 6 light/dark appearance**. ⌘1 also toggles Sources when Image Browser is already active, matching the icon; **⌥⌘S** remains the direct Sources shortcut. These navigation shortcuts stay out of Gallery so its number-key zoom controls are preserved. Click the highlighted Image Browser row or icon to show or hide the source list (⌘1 / Ctrl+1), or switch from another workspace back to Image Browser. **Settings**, **User Guide** and the light/dark **appearance** action stay at the bottom. On narrow windows, opening the inspector can collapse the source list; use the Image Browser row or icon to bring it back. The labeled rail gives the grid less room, so compact mode provides more columns and toolbar space. **Automatically hide names on narrow windows** is enabled by default below 1000 px; disable it to keep labels at any width, or use **Hide activity names** to force compact mode everywhere.
 - **Title bar** — on macOS the 51-point top bar carries the activity-bar toggle at the left, the app title, and the properties-pane toggle at the far right. Their 22-point glyphs retain 36×36-point hit targets. Double-clicking either toggle does not zoom the window; double-clicking empty title/text space does. Windows and Linux use their system title bar and place the activity toggle in the toolbar.
 - **Toolbar** — **Open** (⌘O / Ctrl+O) opens a folder, a `.pvlib` vault or a model record.
   On Windows and Linux, choose **Open Folder…** or **Open Vault or Model Record…** first.
@@ -74,7 +74,7 @@ Drag the right edge of Sources or the left edge of the inspector, above or below
 
 ## Image Browser settings and grid badges
 
-Open **AssetVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.
+Open **PrismVault → Settings…** (⌘, on Mac, Ctrl+, on Linux) or choose **Settings…** from the toolbar’s sliders icon. Enable **Put search and sort on a second bar** to try a separate row without changing the current query or sort. Changes save immediately. Close with **Done** or Escape.
 
 **Restore Defaults** turns on filenames, extensions, format badges, AI and location indicators, turns off uncropped fitting and returns search to the main toolbar. Earlier saved choices are preserved until you change or reset them. Image Browser columns respond automatically to available space, so there is no Image Browser thumbnail-size slider; use the slider in the offline Model Library to change its model cards.
 
@@ -139,11 +139,11 @@ Later scans skip unchanged folder files and saved vault results. In a vault, pro
 - Click the **…** button on a person card to open **Person details**. Edit the name, **Date of birth** and optional **Date died** using `YYYY-MM-DD`, then choose **Save details**. A death date cannot precede the birth date. **Choose image…** center-crops the selected picture to a square, resizes it to 256×256 and stores a JPEG; **Remove** deletes the profile image and restores the representative face cover. The same dialog merges into another person. Folder details are columns in `faces.sqlite`; vault details are encrypted inside `.pvlib` and remain unavailable while locked.
 - **Right-click a person card** to remove a false detection: **Remove this face capture** removes the cover face shown on the card (the person disappears when no faces remain), and for multi-face clusters **Remove all N faces in this person** removes the whole person from People. Original photos and vault items are untouched; folder scans skip unchanged files and vault scans skip scanned items, so removed false positives stay removed until the image changes or is rescanned. Person details are preserved while any of that person's faces remain and are removed with the person after the last capture is deleted.
 - In the Gallery, detected faces are outlined with native GPUI boxes and names appear on hover. Toggle face boxes on/off with **B**, the eye button in the gallery bar, or **Settings → Image Browser → Show face boxes in the gallery**. Zoom and pan keep the boxes aligned with the image.
-- **Correct a face position:** click a face box to enter edit mode; drag the box to move it, or drag its corner handles to resize; then click **Confirm position** (or **Cancel** / Esc). AssetVault re-detects and re-embeds the face inside the chosen rectangle, updates the folder SQLite index or encrypted vault face bundle, and re-clusters it while carrying over the old name if the previous cluster had only that face. A standard landmark fallback is used if the detector misses an atypical/profile face.
+- **Correct a face position:** click a face box to enter edit mode; drag the box to move it, or drag its corner handles to resize; then click **Confirm position** (or **Cancel** / Esc). PrismVault re-detects and re-embeds the face inside the chosen rectangle, updates the folder SQLite index or encrypted vault face bundle, and re-clusters it while carrying over the old name if the previous cluster had only that face. A standard landmark fallback is used if the detector misses an atypical/profile face.
 - **Correct a face label:** right-click a face box and choose **Rename person…** to rename that person cluster (the existing rename/merge dialog opens, with other people in a scrollable dropdown list to merge into), or **Move face to another person…** to move only that face to an existing person from a scrollable list or a new unnamed person. The rectangle's label updates immediately and the folder SQLite index or encrypted vault face bundle is rewritten.
 - **Remove a false detection:** right-click a face box and choose **Remove face from image**. Only the selected detection is deleted; the original folder photo or encrypted vault item is never modified. Other faces and people remain, scan markers are retained so an unchanged false positive is not immediately recreated, and overlays, crops, editors, and People summaries refresh. A confirmation toast states **“Removed face from image. The original photo is unchanged.”** Person details are preserved while any of that person's faces remain and are removed with the person after the last capture is deleted.
 - Scanning is opt-in per folder/vault. The CPU backend works everywhere. On macOS the Auto backend uses CoreML (MLProgram) for YuNet detection while keeping the tiny SFace embedder on CPU (measured faster); set `ASSETVAULT_FACE_BACKEND=gpu` for CoreML on both or `ane` for Core ML CPU + Neural Engine, or `cpu` to force CPU. Native sessions fall back to CPU if they cannot initialize. Windows DirectML and Linux OpenVINO are detected when the bundled/loaded ONNX Runtime includes them; the current Windows/Linux bundles ship the CPU runtime, so they run CPU until an EP-enabled runtime is bundled.
-- **Settings → Image Browser → Face recognition** shows the current `ASSETVAULT_FACE_BACKEND` value, requested mode, effective Detector and Embedder backends, and the loaded ONNX Runtime library. The environment variable is read at startup, so restart AssetVault after changing it.
+- **Settings → Image Browser → Face recognition** shows the current `ASSETVAULT_FACE_BACKEND` value, requested mode, effective Detector and Embedder backends, and the loaded ONNX Runtime library. The environment variable is read at startup, so restart PrismVault after changing it.
 
 
 ## Image text and keywords
@@ -195,13 +195,13 @@ Open **All records** to filter by what is available beside each saved snapshot:
 - **Preview only** means an embedded preview but no matching local weights. **Metadata only** means neither. Unlisted files, links, unsafe names and wrong-size files do not count. Check the record for individual file details.
 - **With preview** can narrow local weights to records with a still. Filters apply to individual snapshots before grouping. Another snapshot of the same version in a different folder may have different files.
 
-The footer’s **Library** total covers listed SafeTensors across the scan, even while you filter. It counts hard links and shared files once, but separate copies individually. It excludes the JSON records themselves and reports file lengths, not disk blocks. Use **Refresh** after changing files outside AssetVault.
+The footer’s **Library** total covers listed SafeTensors across the scan, even while you filter. It counts hard links and shared files once, but separate copies individually. It excludes the JSON records themselves and reports file lengths, not disk blocks. Use **Refresh** after changing files outside PrismVault.
 
 Choose **File → Model Library** (⇧⌘L on macOS, Ctrl+Shift+L on Linux) to enter Library directly, or switch from **Discover** to **Library** in AI Browser. Click **Choose folder…** and select a folder containing saved `.assetvault.json` records. Subfolders are included. Hidden entries and symbolic links are skipped. Weights alone do not create cards. The status bar counts matching versions and records, and warns about unreadable records or scan limits.
 
 - **One card per model version.** If several records describe the same version, the newest matching preview appears first. Use the numbered arrow at the bottom of the card to cycle through the other snapshots, including metadata-only records. Click the card to open the displayed record. Esc returns to the grid.
 - **Find locally** with ⌘F or Ctrl+F. Enter words from a title, creator, version, model type, base model, ID, tag, trigger word or listed filename. All words must match a single record, in any order. Narrow by base model, local availability or **With preview**, and toggle **Name A–Z** / **Newest**. The Model Library’s size slider (160–340 px) controls its model-card size; Discover’s Models, Images and Videos grids adapt their column count to available space.
-- **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by AssetVault.
+- **Refresh** rescans after adding, moving or editing records. **Close folder** forgets the folder and drops the in-memory catalogue without deleting files. Switching modes retains the library until you close it or quit. No library path, query or thumbnail index is saved by PrismVault.
 
 Library does not send queries or paths to the provider. Switching modes does not cancel transfers you already started or recall requests already sent. Discover retains its own separate search and filters.
 
@@ -221,9 +221,9 @@ The Library automatically rescans after success if the destination is still open
 
 Open **Archive model…** for the same version, choose the original **library folder** (not the `civitai-…` subfolder), and enable **Add missing items to an existing archive**. Select the files and stills you want, then click **Start update**.
 
-AssetVault checks selected existing files against the current listing before downloading anything missing. A mismatch stops the update. Previews already present by image ID are skipped, even if you now request prompts. Existing records and personal files stay untouched. A preview without a stable ID cannot be matched reliably; a filename conflict stops publication rather than replacing it.
+PrismVault checks selected existing files against the current listing before downloading anything missing. A mismatch stops the update. Previews already present by image ID are skipped, even if you now request prompts. Existing records and personal files stay untouched. A preview without a stable ID cannot be matched reliably; a filename conflict stops publication rather than replacing it.
 
-Activity reports additions or **Already up to date**. Updates stage all transfers first, then add complete files individually. Keep the library and archive folders in place until Activity finishes. If AssetVault reports that the archive folder changed, check the original folder and reselect the correct library before retrying. If publication is interrupted, refresh Library and retry to check what is already there and complete missing items. This is not a way to replace damaged files or refresh existing metadata.
+Activity reports additions or **Already up to date**. Updates stage all transfers first, then add complete files individually. Keep the library and archive folders in place until Activity finishes. If PrismVault reports that the archive folder changed, check the original folder and reselect the correct library before retrying. If publication is interrupted, refresh Library and retry to check what is already there and complete missing items. This is not a way to replace damaged files or refresh existing metadata.
 
 ### Save and open a model record
 
@@ -249,7 +249,7 @@ The record and **Activity** show progress, bytes and average speed. Cancel from 
 
 Select a model and version. For eligible `.safetensors` weights, **Download model file…** lists filenames and sizes. Choose one, then confirm a destination folder to start or queue the download. Cancel the picker to do nothing. The folder is **not encrypted**. Starting from the gallery returns to the grid and opens Activity.
 
-Activity shows bytes transferred, percentage and average speed. AssetVault checks space and refuses to replace existing files. It publishes the file only if its size and SHA-256 match the listing. This checks integrity, not safety or licensing. **Retry** starts over in the same folder. If a file already exists, choose a different folder from the model menu instead. This saves just the file, not an offline archive.
+Activity shows bytes transferred, percentage and average speed. PrismVault checks space and refuses to replace existing files. It publishes the file only if its size and SHA-256 match the listing. This checks integrity, not safety or licensing. **Retry** starts over in the same folder. If a file already exists, choose a different folder from the model menu instead. This saves just the file, not an offline archive.
 
 Media downloads use temporary files and refuse to overwrite existing media or metadata sidecars. A failed transfer can be retried; choose a separate empty destination if filenames conflict. Sorting leaves conflicts and cross-volume moves in place. Interrupted transfers can leave hidden `.assetvault-media-*.part` files.
 
@@ -297,27 +297,27 @@ For face scans, **new** means the face joined an identity created for that photo
 
 ## MCP — local automation
 
-AssetVault 0.6.0 can run as a **headless MCP 2025-11-25 stdio server** for local clients and scripts. Start it with explicit roots, for example `assetvault mcp-stdio --root /path/to/Photos`, or add `--allow-mutations` to permit favorites, keyword edits, and vault unlocking. See [the MCP guide](mcp.md) for client configuration, all eight tools, and examples, and the **[capability matrix](mcp-capabilities.md)** for a direct explanation of supported and unsupported operations.
+PrismVault 0.6.0 can run as a **headless MCP 2025-11-25 stdio server** for local clients and scripts. Start it with explicit roots, for example `assetvault mcp-stdio --root /path/to/Photos`, or add `--allow-mutations` to permit favorites, keyword edits, and vault unlocking. See [the MCP guide](mcp.md) for client configuration, all eight tools, and examples, and the **[capability matrix](mcp-capabilities.md)** for a direct explanation of supported and unsupported operations.
 
 Clients receive opaque source/asset IDs rather than supplying paths. Dotfiles, symlinks, and hidden items are always excluded in this release. Mutations are disabled unless explicitly enabled at process launch. Vault passwords are requested through MCP elicitation, never tool arguments; clients must mask them and avoid logging them. An unlocked MCP vault holds the normal writer lease until `lock_vault` or process exit, so do not open it in the GUI or another writer at the same time.
 
-The published 0.6.0 `list_sources` response also includes absolute root paths; current development builds omit that field for a stricter opaque-source boundary. Pi 1.11.0's built-in MCP extension currently has no password-elicitation UI, so vault unlocking requires a client that supports elicitation; AssetVault will not accept a password as a tool argument instead.
+The published 0.6.0 `list_sources` response also includes absolute root paths; current development builds omit that field for a stricter opaque-source boundary. Pi 1.11.0's built-in MCP extension currently has no password-elicitation UI, so vault unlocking requires a client that supports elicitation; PrismVault will not accept a password as a tool argument instead.
 
 This first MCP release does not drive a running GUI or share its unlocked sessions. It does not expose arbitrary filesystem access, hidden items, full-image resources, imports, person renaming/merging, deletion, compaction, or password changes. External edits are not pushed into a running GUI; close the GUI before mutating the same roots or preferences.
 
 ## Updates
 
-**AssetVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and staged, **Restart & Install** closes AssetVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to AssetVault X.Y.Z” notification appears after the restarted app launches.
+**PrismVault → Check for Updates…** (or **Settings → Image Browser → Updates**) checks the latest GitHub Release. The app verifies the signed manifest. If a newer version exists, choose **Download update**; once verified and staged, **Restart & Install** closes PrismVault and relaunches the new version. Native toast notifications appear when an update is available, ready to install, up to date or fails, and a one-time “Updated to PrismVault X.Y.Z” notification appears after the restarted app launches.
 
 Updates normally download a small core archive and preserve the installed tag models (after checking their hashes against the manifest); a model change falls back to the full archive. Checksums and the Ed25519 manifest signature are verified before installation, and core models are rechecked after copying. On Linux and Windows, keep the portable app in its own dedicated folder, separate from personal files, downloads and vaults. The updater refuses mixed-use folders, unknown files and incomplete replacement packages. It needs write permission and free space to stage the complete replacement beside the installation. On macOS the staged app bundle is checked with `codesign --verify --deep --strict` before the old and new bundles are exchanged atomically.
 
 ![Settings — Updates and recovery](../assets/guide/26-settings-updates.jpg)
 
-After a confirmed update, **Show previous installation** in Updates reveals the retained backup; quit AssetVault before restoring it. Do not modify `.assetvault-update-*` staging folders while an update is pending. The latest previous installation is kept; on macOS and Linux, an older unchanged updater-managed copy may be moved to the system Trash after three tracked successful launches (never permanently emptied; Windows cleanup remains manual). See [update recovery and retention](updates.md#recovery-and-retention) before restoring or deleting a backup.
+After a confirmed update, **Show previous installation** in Updates reveals the retained backup; quit PrismVault before restoring it. Do not modify `.assetvault-update-*` staging folders while an update is pending. The latest previous installation is kept; on macOS and Linux, an older unchanged updater-managed copy may be moved to the system Trash after three tracked successful launches (never permanently emptied; Windows cleanup remains manual). See [update recovery and retention](updates.md#recovery-and-retention) before restoring or deleting a backup.
 
-> **Upgrading from AssetVault 0.5.0–0.5.2:** those versions shipped an older installer that cannot safely replace itself. Do not use **Restart & Install** in the old app. Quit it, back up vaults separately, download the **full** archive for your system, verify its SHA-256, and install it in a **new, separate folder** (or separate Mac app location). Open the new copy, check its version and location, then update shortcuts; keep the old copy until satisfied and never open the same vault in both versions at once. This one-time installation does not create an automatic backup. Subsequent compatible releases can use the in-app updater. See the [upgrade note](update-release-note.md).
+> **Upgrading from PrismVault 0.5.0–0.5.2:** those versions shipped an older installer that cannot safely replace itself. Do not use **Restart & Install** in the old app. Quit it, back up vaults separately, download the **full** archive for your system, verify its SHA-256, and install it in a **new, separate folder** (or separate Mac app location). Open the new copy, check its version and location, then update shortcuts; keep the old copy until satisfied and never open the same vault in both versions at once. This one-time installation does not create an automatic backup. Subsequent compatible releases can use the in-app updater. See the [upgrade note](update-release-note.md).
 >
-> **SigLIP model-pin transition:** v0.5.4 changes `vision_model_fp16.onnx`, so **AssetVault 0.5.3 and earlier also need one full archive once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest; the WD model pin is unchanged.
+> **SigLIP model-pin transition:** v0.5.4 changes `vision_model_fp16.onnx`, so **PrismVault 0.5.3 and earlier also need one full archive once** before later core updates. Core updates preserve tag models only when their hashes exactly match the new manifest; the WD model pin is unchanged.
 
 ## Grid
 
@@ -425,7 +425,7 @@ when present) and, for files without an EXIF block, from XMP
 
 Right-click an Image Browser folder or vault image card (or press **Shift+F10**) for **Open**, **Hide/Unhide**, **Reveal** (folder cards), **Copy Path** or **Copy Item Name**, **Command…**, **Add Folder…**, **Manage folders**, **New Vault…**, **Open Vault…**, and **Fullscreen**. The grid background and AI Browser cards do not use this menu. **Command…** also opens with **⌘C** on macOS or **Ctrl+Shift+P** on Linux and Windows; Copy and Paste inside text fields keep their normal behavior.
 
-The command palette filters commands live as you type, including case-insensitive and fuzzy label matches. Use **↑/↓** to change the selection, **Enter** to run it, and **Esc** to close it. **Add Folder…** adds an existing directory to Sources; **Open Vault…** accepts an AssetVault `.pvlib` file. **Manage folders** lists current Sources with **Open** and **Remove** actions. Remove only detaches the folder from Sources—it never deletes files from disk.
+The command palette filters commands live as you type, including case-insensitive and fuzzy label matches. Use **↑/↓** to change the selection, **Enter** to run it, and **Esc** to close it. **Add Folder…** adds an existing directory to Sources; **Open Vault…** accepts an PrismVault `.pvlib` file. **Manage folders** lists current Sources with **Open** and **Remove** actions. Remove only detaches the folder from Sources—it never deletes files from disk.
 
 **Hide** removes an image from the current grid without deleting the original. Enable **Settings → Show hidden images** to display hidden cards and choose **Unhide** to restore one. The **Library → Hidden** row is a dedicated smart filter that shows only hidden items even when that setting is off. Folder hides are remembered as canonical paths in `inspector.json`; vault hides are stored as encrypted concepts inside the `.pvlib`, with no plaintext filenames or hidden markers written to preferences.
 
@@ -495,27 +495,27 @@ palette in dark mode). The choice applies for the current session.
 | Zoom image | Scroll, + / − |
 | Fit / actual pixels | 0 / 1 (also ⌘0 / ⌘1 in Gallery) |
 | Return to grid | Esc / Space |
-| Hide AssetVault / Hide Others | ⌘H / ⌥⌘H |
+| Hide PrismVault / Hide Others | ⌘H / ⌥⌘H |
 | Minimize / Zoom | ⌘M / Window menu |
-| Quit AssetVault | ⌘Q |
-| AssetVault User Guide | ⌘? |
+| Quit PrismVault | ⌘Q |
+| PrismVault User Guide | ⌘? |
 | Close overlay / dialog | Esc |
 
 The User Guide dialog has a table of contents on the left and Previous / Next
 buttons at the bottom.
 
-The macOS menu bar contains **AssetVault** (About, Services, Hide/Hide Others/Show
+The macOS menu bar contains **PrismVault** (About, Services, Hide/Hide Others/Show
 All, Quit), **File**, **Edit** (Undo/Redo/Cut/Copy/Paste/Delete/Select All),
 **View**, **Window** and **Help**.
 
 ![About dialog](../assets/guide/12-about.jpg)
 
-**Help → About AssetVault** shows the app icon, version, current build short hash
+**Help → About PrismVault** shows the app icon, version, current build short hash
 and author (`Rowland Watkins`).
 
 ## Licensing and third-party notices
 
-AssetVault’s own code is MIT licensed (see `LICENSE`). Bundled libraries, models and
+PrismVault’s own code is MIT licensed (see `LICENSE`). Bundled libraries, models and
 other assets retain separate terms. Release packages may include optional `SOURCE-OFFER.md` source information
 and an offline `THIRD_PARTY_NOTICES.txt` for icons, models and ONNX Runtime
 (inside `Contents/Resources` on macOS; at the package root on Windows and

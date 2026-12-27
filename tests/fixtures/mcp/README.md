@@ -1,6 +1,6 @@
 # Synthetic MCP client fixture
 
-`demo.pvlib` is a disposable encrypted AssetVault used by `scripts/test-mcp-client.py`, `scripts/test-mcp-pi-client.py`, and the MCP service tests. It contains no personal data.
+`demo.pvlib` is a disposable encrypted PrismVault used by `scripts/test-mcp-client.py`, `scripts/test-mcp-pi-client.py`, and the MCP service tests. It contains no personal data.
 
 - Password: `guide` (intentionally public and only for this synthetic fixture)
 - `ada.jpg`: project synthetic camera-EXIF image, one Ada face, caption `Existing`, internal concept `assetvault:custom`

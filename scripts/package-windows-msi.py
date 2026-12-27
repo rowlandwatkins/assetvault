@@ -64,21 +64,21 @@ def generate(stage, version, output):
 
     output.parent.mkdir(parents=True, exist_ok=True)
     marker = output.with_suffix('.msi-marker.txt')
-    marker.write_text('Managed by Windows Installer. Update AssetVault using a newer MSI.\n', encoding='utf-8')
+    marker.write_text('Managed by Windows Installer. Update PrismVault using a newer MSI.\n', encoding='utf-8')
     files[MARKER] = marker
 
     wix = ET.Element('Wix', xmlns=WIX_NS)
-    package = ET.SubElement(wix, 'Package', Name='AssetVault', Manufacturer='AssetVault',
+    package = ET.SubElement(wix, 'Package', Name='PrismVault', Manufacturer='PrismVault',
                             Version=version, Scope='perMachine', UpgradeCode=str(UPGRADE_CODE))
     ET.SubElement(package, 'Icon', Id='AssetVault.ico', SourceFile=str(APP_ICON))
     ET.SubElement(package, 'Property', Id='ARPPRODUCTICON', Value='AssetVault.ico')
     ET.SubElement(package, 'MajorUpgrade', Schedule='afterInstallInitialize',
-                  DowngradeErrorMessage='A newer version of AssetVault is already installed.')
+                  DowngradeErrorMessage='A newer version of PrismVault is already installed.')
     ET.SubElement(package, 'MediaTemplate', EmbedCab='yes')
     program_files = ET.SubElement(package, 'StandardDirectory', Id='ProgramFiles64Folder')
-    directories = {'': ET.SubElement(program_files, 'Directory', Id='INSTALLFOLDER', Name='AssetVault')}
+    directories = {'': ET.SubElement(program_files, 'Directory', Id='INSTALLFOLDER', Name='PrismVault')}
     ET.SubElement(package, 'StandardDirectory', Id='ProgramMenuFolder')
-    feature = ET.SubElement(package, 'Feature', Id='AssetVault', Title='AssetVault', Level='1')
+    feature = ET.SubElement(package, 'Feature', Id='AssetVault', Title='PrismVault', Level='1')
 
     def directory(parts):
         key = '/'.join(parts)
@@ -99,7 +99,7 @@ def generate(stage, version, output):
         file = ET.SubElement(component(directory(parts), f'file/{relative}'), 'File',
                              Id=file_id, Name=filename, Source=str(source), KeyPath='yes')
         if relative == 'assetvault.exe':
-            ET.SubElement(file, 'Shortcut', Id='StartMenuShortcut', Name='AssetVault',
+            ET.SubElement(file, 'Shortcut', Id='StartMenuShortcut', Name='PrismVault',
                           Directory='ProgramMenuFolder', Advertise='yes', WorkingDirectory='INSTALLFOLDER')
     ET.indent(wix)
     ET.ElementTree(wix).write(output, encoding='utf-8', xml_declaration=True)

@@ -44,7 +44,7 @@ pub(super) fn system_glass_available(window: &Window) -> bool {
     renderer_view(window).is_some_and(|view| parent_view(&view).is_some())
 }
 
-/// One retained native underlay per AssetVault window. There is no global frame
+/// One retained native underlay per PrismVault window. There is no global frame
 /// list: GPUI owns this value and drops it with the window's view hierarchy.
 pub(crate) struct NavigationGlass {
     renderer: Retained<NSView>,

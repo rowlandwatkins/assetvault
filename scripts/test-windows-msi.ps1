@@ -9,11 +9,11 @@ $ErrorActionPreference = 'Stop'
 $Msi = (Resolve-Path -LiteralPath $Msi).Path
 $Payload = (Resolve-Path -LiteralPath $Payload).Path
 $Logs = (New-Item -ItemType Directory -Force -Path $LogDirectory).FullName
-$Install = Join-Path $env:ProgramFiles 'AssetVault'
-$Shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'AssetVault.lnk'
+$Install = Join-Path $env:ProgramFiles 'PrismVault'
+$Shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'PrismVault.lnk'
 $Marker = 'assetvault-msi.txt'
 if ((Test-Path -LiteralPath $Install) -or (Test-Path -LiteralPath $Shortcut)) {
-    throw 'MSI rehearsal needs a clean runner with no existing AssetVault installation.'
+    throw 'MSI rehearsal needs a clean runner with no existing PrismVault installation.'
 }
 
 function Invoke-Installer([string] $Operation, [string] $LogName) {

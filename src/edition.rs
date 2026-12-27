@@ -3,9 +3,9 @@
 
 /// Shown if anything still asks for the catalogue in the Store edition.
 pub(crate) const OFFLINE: &str =
-    "The online catalogue is not part of the Microsoft Store version of AssetVault.";
+    "The online catalogue is not part of the Microsoft Store version of PrismVault.";
 pub(crate) const STORE_UPDATES: &str =
-    "This version of AssetVault is updated through the Microsoft Store.";
+    "This version of PrismVault is updated through the Microsoft Store.";
 
 /// `ASSETVAULT_EDITION=store` previews the Store edition from any build. No
 /// value turns the restrictions off in a packaged copy.

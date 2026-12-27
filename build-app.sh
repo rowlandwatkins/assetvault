@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build AssetVault as a macOS .app bundle.
+# Build PrismVault as a macOS .app bundle.
 #
 # Usage:
 #   ./build-app.sh              # debug build
@@ -14,6 +14,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# The bundle file name stays AssetVault.app: installed updaters look for it.
 APP_NAME="AssetVault"
 BUNDLE_ID="com.cydeas.assetvault"
 VERSION="${ASSETVAULT_VERSION:-$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
@@ -69,9 +70,9 @@ cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>${APP_NAME}</string>
+    <string>PrismVault</string>
     <key>CFBundleDisplayName</key>
-    <string>AssetVault</string>
+    <string>PrismVault</string>
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleVersion</key>
@@ -93,7 +94,7 @@ cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.photography</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>AssetVault reads images from folders you select.</string>
+    <string>PrismVault reads images from folders you select.</string>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
     <key>CFBundleDocumentTypes</key>

@@ -28,7 +28,7 @@ SOURCE_OFFER = 'SOURCE-OFFER.md'
 
 
 def notices():
-    parts = ['AssetVault — third-party attributions and licence texts\n']
+    parts = ['PrismVault — third-party attributions and licence texts\n']
     rust_report = json.loads((ASSETS.parent / 'docs/rust-notice-inventory.json').read_text())
     for title, source in SECTIONS:
         if source == 'notices/rust-dependencies.txt':

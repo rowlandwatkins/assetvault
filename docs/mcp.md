@@ -1,6 +1,6 @@
-# AssetVault MCP (0.6.0)
+# PrismVault MCP (0.6.0)
 
-AssetVault 0.6.0 includes a **headless, local Model Context Protocol server** for scripted access to explicitly allowlisted folders and encrypted vaults. It uses `rust-mcp-sdk` **1.1.1 LTS**, MCP **2025-11-25**, and newline-delimited JSON-RPC over **stdio**. It does not open a window, start an HTTP listener, or contact a remote service.
+PrismVault 0.6.0 includes a **headless, local Model Context Protocol server** for scripted access to explicitly allowlisted folders and encrypted vaults. It uses `rust-mcp-sdk` **1.1.1 LTS**, MCP **2025-11-25**, and newline-delimited JSON-RPC over **stdio**. It does not open a window, start an HTTP listener, or contact a remote service.
 
 **Development-status note:** the published 0.6.0 `list_sources` response also contains an absolute `root` field. The current development build removes that field to enforce the opaque-source boundary below; no newer tag or release has been created.
 
@@ -34,7 +34,7 @@ opening a console. Point your MCP client directly at the executable. To see
 help in PowerShell and wait for output, use:
 
 ```powershell
-& 'C:\Program Files\AssetVault\assetvault.exe' mcp-stdio --help | Out-Host
+& 'C:\Program Files\PrismVault\assetvault.exe' mcp-stdio --help | Out-Host
 ```
 
 `--root` may be repeated. A root must be a directory or a `.pvlib` file (the extension is case-insensitive). Roots are canonicalized and deduplicated. Starting with no roots is valid and returns an empty source list. `--help` prints command help without starting the protocol.
@@ -57,7 +57,7 @@ A generic MCP client configuration looks like:
 }
 ```
 
-Omit `--allow-mutations` for a read-only configuration. The client launches a **new headless process**; this is not a connection to an already-running AssetVault GUI.
+Omit `--allow-mutations` for a read-only configuration. The client launches a **new headless process**; this is not a connection to an already-running PrismVault GUI.
 
 ## Tools
 
@@ -82,7 +82,7 @@ All successful tools return both text JSON and `structuredContent`. Expected fai
 
 `unlock_vault` accepts **no password argument**. The server sends an `elicitation/create` form request with one required string field named `password`.
 
-Clients **must mask this input and must not log it**. The 2025-11-25 schema has no password-specific format, so the request also describes the field as sensitive. AssetVault does not log tool arguments or elicitation responses and configures no message observer. Passwords are zeroized after the unlock attempt and are never written to preferences, the vault list, or tool results.
+Clients **must mask this input and must not log it**. The 2025-11-25 schema has no password-specific format, so the request also describes the field as sensitive. PrismVault does not log tool arguments or elicitation responses and configures no message observer. Passwords are zeroized after the unlock attempt and are never written to preferences, the vault list, or tool results.
 
 Unlocking holds the vault's normal **writer lease** until `lock_vault` or process exit. Do not open that vault in the GUI or another writer while the MCP session is unlocked. `lock_vault` is idempotent and releases the lease. Vault favorites, keywords, captions, and face indexes persist through the existing encrypted storage format; locking and unlocking again reads the saved state back from disk.
 
@@ -122,9 +122,9 @@ The service tests use temporary folders, SQLite indexes, sidecars, and encrypted
 
 `scripts/test-mcp-client.py` is an **independent Python JSON-RPC client** and does not import `rust-mcp-sdk`. It launches the real binary in read-only and mutation-enabled modes and checks initialization, tool schemas/annotations, typical operations, ping, concurrent requests, elicitation, cancellation, wrong passwords, lock/reunlock persistence, clean EOF, and password redaction. Its evidence is written to `/tmp/assetvault-mcp-client-evidence.json` by default.
 
-`scripts/test-mcp-pi-client.py` uses the **real Pi CLI, Pi SDK extension, and `@earendil-works/pi-mcp` low-level client**, not AssetVault's Rust SDK and not a model prompt. It checks CLI discovery, annotations, text/structured-result preservation, folder mutations, read-only enforcement, concurrent calls, vault elicitation, cancellation, wrong passwords, lock/reopen persistence, process-exit writer-lease release, and disconnect during elicitation. Evidence is written to `/tmp/assetvault-pi-mcp-client-evidence.json` by default. Pi **1.11.0's built-in extension does not register an elicitation handler**, so its `unlock_vault` call fails cleanly and leaves the vault locked. The low-level Pi client passes when the test supplies an explicit masked elicitation handler. This is a client-capability limitation; AssetVault deliberately does not add a password tool argument as a fallback. Final local runs passed **637 Pi assertions on Linux and 637 on macOS**, with zero unexpected client errors. Acceptance with other third-party clients remains separate.
+`scripts/test-mcp-pi-client.py` uses the **real Pi CLI, Pi SDK extension, and `@earendil-works/pi-mcp` low-level client**, not PrismVault's Rust SDK and not a model prompt. It checks CLI discovery, annotations, text/structured-result preservation, folder mutations, read-only enforcement, concurrent calls, vault elicitation, cancellation, wrong passwords, lock/reopen persistence, process-exit writer-lease release, and disconnect during elicitation. Evidence is written to `/tmp/assetvault-pi-mcp-client-evidence.json` by default. Pi **1.11.0's built-in extension does not register an elicitation handler**, so its `unlock_vault` call fails cleanly and leaves the vault locked. The low-level Pi client passes when the test supplies an explicit masked elicitation handler. This is a client-capability limitation; PrismVault deliberately does not add a password tool argument as a fallback. Final local runs passed **637 Pi assertions on Linux and 637 on macOS**, with zero unexpected client errors. Acceptance with other third-party clients remains separate.
 
-`scripts/test-mcp-official-client.py` uses the **official Python MCP SDK 1.30.0**, not AssetVault's Rust SDK. Its default mode asserts the current-development omission of absolute `list_sources.root` fields; `--published-0_6-root` separately requires and checks the absolute root field returned by published 0.6.0. This keeps the released/current-development discrepancy explicit rather than weakening either expectation. Root checks compare canonical paths on both sides and check both raw and resolved spellings for leaks, covering macOS `/var` versus `/private/var` without substring false positives.
+`scripts/test-mcp-official-client.py` uses the **official Python MCP SDK 1.30.0**, not PrismVault's Rust SDK. Its default mode asserts the current-development omission of absolute `list_sources.root` fields; `--published-0_6-root` separately requires and checks the absolute root field returned by published 0.6.0. This keeps the released/current-development discrepancy explicit rather than weakening either expectation. Root checks compare canonical paths on both sides and check both raw and resolved spellings for leaks, covering macOS `/var` versus `/private/var` without substring false positives.
 
 Against the **published v0.6.0 release 497301849**, the official client passed **283 assertions on Linux and 283 on macOS**. Both core archives matched their GitHub API digest, SHA-256 sidecar, signed `latest.json` route, size, and archive hash; the manifest Ed25519 signature and expected manifest SHA-256 `1765403bb4e89920c127232a24f5b8dfb34eabb03e820dee3295396c7eaa866f` were verified before extraction.
 

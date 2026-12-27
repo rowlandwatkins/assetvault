@@ -33,7 +33,7 @@ Arch/Manjaro or inside an `archlinux:base-devel` container.
 
 ## AppImage discontinued
 
-AppImage is no longer a supported or published AssetVault format. The former
+AppImage is no longer a supported or published PrismVault format. The former
 `scripts/package-appimage.sh` and AppImage-only `packaging/AppRun` have been
 removed, and release CI rejects AppImage artifacts. New builds run with
 `$APPIMAGE` set show a migration message in Settings and disable update checks

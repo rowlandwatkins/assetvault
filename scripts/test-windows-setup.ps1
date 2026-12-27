@@ -9,10 +9,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $Setup = (Resolve-Path -LiteralPath $Setup).Path
 $Logs = (New-Item -ItemType Directory -Force -Path $LogDirectory).FullName
-$Install = Join-Path $env:ProgramFiles 'AssetVault'
+$Install = Join-Path $env:ProgramFiles 'PrismVault'
 $Lock = Get-Content -LiteralPath "$PSScriptRoot/../docs/windows-vc-redist-lock.json" -Raw | ConvertFrom-Json
 $VCRuntimeKey = 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64'
-if (Test-Path -LiteralPath $Install) { throw 'Setup rehearsal needs a clean AssetVault install path.' }
+if (Test-Path -LiteralPath $Install) { throw 'Setup rehearsal needs a clean PrismVault install path.' }
 if ($VerifyCachedSignature) {
     $SetupSignature = Get-AuthenticodeSignature -LiteralPath $Setup
     if ($SetupSignature.Status -ne 'Valid' -or !$SetupSignature.TimeStamperCertificate) {
@@ -51,7 +51,7 @@ function Invoke-Setup([string] $Operation, [string] $Log) {
     $Process = Start-Process -FilePath $Setup -ArgumentList "$Operation -quiet -norestart -log `"$Log`"" -Wait -PassThru
     if ($Process.ExitCode -ne 0) {
         Get-Content -LiteralPath $Log -Tail 40 -ErrorAction SilentlyContinue | Write-Host
-        throw "AssetVault Setup $Operation failed with exit code $($Process.ExitCode)."
+        throw "PrismVault Setup $Operation failed with exit code $($Process.ExitCode)."
     }
 }
 

@@ -1178,7 +1178,7 @@ impl PhotosApp {
                     .children((!running && output_exists).then(|| {
                         Button::new("ai-open-output").small().outline()
                             .icon(Icon::new(gpui_kit::assets::IconName::FolderOpen))
-                            .label("Open in AssetVault")
+                            .label("Open in PrismVault")
                             .on_click(cx.listener(|app, _, _, cx| app.open_ai_output(cx)))
                     }))
             )

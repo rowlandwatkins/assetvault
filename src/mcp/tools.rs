@@ -9,7 +9,7 @@ use rust_mcp_sdk::{macros, tool_box};
 
 #[macros::mcp_tool(
     name = "list_sources",
-    description = "List explicitly allowlisted AssetVault folder and vault roots. Hidden items are never included.",
+    description = "List explicitly allowlisted PrismVault folder and vault roots. Hidden items are never included.",
     read_only_hint = true,
     destructive_hint = false,
     idempotent_hint = true,

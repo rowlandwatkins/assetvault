@@ -29,7 +29,7 @@ RESOURCES = [*MODELS, 'faces/README.md', 'faces/NOTICES.md', 'faces/licenses/yun
              'tags/danbooru_tags.csv', 'tags/licenses/wd-vit-tagger-v3-LICENSE.txt']
 DESKTOP = b'''[Desktop Entry]
 Type=Application
-Name=AssetVault
+Name=PrismVault
 Exec=assetvault
 Icon=assetvault
 Terminal=false

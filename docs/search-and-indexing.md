@@ -2,7 +2,7 @@
 
 ## Folder metadata cache
 
-On launch, AssetVault still enumerates the open folder to find new, removed, or changed files. On a warm launch in the default name-sorted **All Items** view, it starts validating and decoding up to 12 cached thumbnails before opening the window, without waiting for the full listing. These cards are a noninteractive preview until the scan completes. AssetVault checks folder access, each file's size and modification time, current hidden-item settings, and thumbnail freshness. Missing, changed, or symlinked preview entries are not shown. A first visit or cleared cache still needs the ordinary folder scan. Saved vault shortcuts remain visible but locked when their storage is offline; AssetVault does not check their volumes on the startup path.
+On launch, PrismVault still enumerates the open folder to find new, removed, or changed files. On a warm launch in the default name-sorted **All Items** view, it starts validating and decoding up to 12 cached thumbnails before opening the window, without waiting for the full listing. These cards are a noninteractive preview until the scan completes. PrismVault checks folder access, each file's size and modification time, current hidden-item settings, and thumbnail freshness. Missing, changed, or symlinked preview entries are not shown. A first visit or cleared cache still needs the ordinary folder scan. Saved vault shortcuts remain visible but locked when their storage is offline; PrismVault does not check their volumes on the startup path.
 
 ### Measuring first images
 
@@ -23,7 +23,7 @@ On an M1 Max with a warm cache, five launches showed a first thumbnail in
 files and do not establish the timing of large user libraries, network volumes,
 cloud-backed files, or a first launch without a snapshot.
 
-The folder listing does not wait for first-seen timestamps or the People index. On that path, AssetVault checks cached thumbnails for the first 32 cards in display order before planning the rest. Cache checks and the initial folder People lookup run off the UI thread. Only files with missing or stale results appear in the **Media metadata** task; a cache-only pass does not show a processing bar.
+The folder listing does not wait for first-seen timestamps or the People index. On that path, PrismVault checks cached thumbnails for the first 32 cards in display order before planning the rest. Cache checks and the initial folder People lookup run off the UI thread. Only files with missing or stale results appear in the **Media metadata** task; a cache-only pass does not show a processing bar.
 
 HEIC and HEIF HDR results are cached for folders, including an unknown result when a readable file has no usable HDR data. The cache compares the source modification time and file size, not when the cache was written. Existing HEIC/HEIF files need one pass to populate the new cache. EXIF display and capture-date lookups reuse cached results even when a readable file has no metadata. Filesystem read failures in HDR and EXIF can be retried. Vault metadata still stays in the unlocked session; it is not sent to the folder cache.
 

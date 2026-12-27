@@ -90,7 +90,7 @@ pub(crate) fn derive_kek(
     }
     if params.m_cost > MAX_M_COST || params.t_cost > MAX_T_COST || params.p_cost > MAX_P_COST {
         return Err(LibraryError::Kdf(
-            "the file asks for more memory or work than AssetVault allows".into(),
+            "the file asks for more memory or work than PrismVault allows".into(),
         ));
     }
 

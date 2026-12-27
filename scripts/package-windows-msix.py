@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parents[1]
 SOURCES = REPO / 'packaging/msix'
 IMAGES = ('StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png')
 # Placeholders for tests. Partner Center assigns the real values.
-TEST_IDENTITY = ('AssetVault.Rehearsal', 'CN=AssetVault MSIX rehearsal', 'AssetVault rehearsal')
+TEST_IDENTITY = ('PrismVault.Rehearsal', 'CN=PrismVault MSIX rehearsal', 'PrismVault rehearsal')
 
 _spec = importlib.util.spec_from_file_location('package_msi', Path(__file__).with_name('package-windows-msi.py'))
 msi = importlib.util.module_from_spec(_spec)

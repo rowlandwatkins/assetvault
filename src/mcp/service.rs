@@ -96,7 +96,7 @@ impl Service {
             let name = root
                 .file_name()
                 .map(display_os_str)
-                .unwrap_or_else(|| "AssetVault".to_string());
+                .unwrap_or_else(|| "PrismVault".to_string());
             let id = source_id(kind, &root);
             sources.push(Source {
                 id,
@@ -790,7 +790,7 @@ fn validate_keywords(keywords: &[String]) -> Result<BTreeSet<String>, String> {
             return Err("Each keyword is limited to 64 UTF-8 bytes.".into());
         }
         if keyword.starts_with(CAPTION_PREFIX) || is_internal_concept(keyword) {
-            return Err("Keywords cannot use reserved AssetVault prefixes.".into());
+            return Err("Keywords cannot use reserved PrismVault prefixes.".into());
         }
     }
     Ok(keywords)

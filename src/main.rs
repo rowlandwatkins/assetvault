@@ -136,7 +136,7 @@ fn set_appearance(mode: gpui_kit::component::ThemeMode, cx: &mut App) {
 }
 
 /// Name shown in the About dialog and app menu.
-const APP_NAME: &str = "AssetVault";
+const APP_NAME: &str = "PrismVault";
 /// Author shown in the About dialog.
 const APP_AUTHOR: &str = "Rowland Watkins";
 /// Short git hash of this build (set by `build.rs`).
@@ -298,7 +298,7 @@ fn main() {
     match arguments.next().as_deref() {
         Some("mcp-stdio" | "--mcp-stdio") => {
             if let Err(error) = mcp::run_stdio(arguments.collect()) {
-                eprintln!("AssetVault MCP: {error}");
+                eprintln!("PrismVault MCP: {error}");
                 std::process::exit(2);
             }
             return;
@@ -317,7 +317,7 @@ fn main() {
     app.run(move |cx| {
         let launch = LaunchFolder::prepare(cx);
         gpui_kit::init(cx);
-        cx.set_app_identity("com.cydeas.assetvault", "AssetVault");
+        cx.set_app_identity("com.cydeas.assetvault", "PrismVault");
         cx.activate(true);
 
         cx.bind_keys([
@@ -431,7 +431,7 @@ fn main() {
                 window.on_next_frame(move |window, cx| {
                     if let Ok(Some(version)) = startup.update(cx, |app, cx| app.confirm_update(cx)) {
                         window.push_notification(
-                            Notification::success(format!("Updated to AssetVault {version}")),
+                            Notification::success(format!("Updated to PrismVault {version}")),
                             cx,
                         );
                     }
@@ -640,12 +640,12 @@ struct GuideSection {
 const GUIDE_SECTIONS: &[GuideSection] = &[
     GuideSection {
         title: "Overview",
-        body: "AssetVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES provides No Date, On This Day, 2000s, 2010s and 2020s filters using EXIF capture dates in the current folder or unlocked vault, never filesystem timestamps. No Date means valid images with no EXIF capture date; unreadable and not-yet-loaded items are not misclassified. On This Day uses the current month/day over the current year and previous four years. PLACES remains an empty collapsible placeholder for later categorisation. PEOPLE lists indexed people, or No People when the current source has none. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Insights, directly beneath All Items, aggregates every open folder and unlocked vault into total/photo/video/favorite cards, EXIF capture-date coverage, photo-only capture charts, and an On This Day five-year anniversary list. Hovering a bar shows exactly one rounded bubble with its period and photo count while sibling bars in that chart fade to 25%. Photography Style ranks EXIF aperture, ISO and focal-length buckets; Cameras Used ranks camera models; Faces reports current scan coverage, items with and without faces, the maximum face count and common face counts. Missing EXIF, unscanned or stale face data are reported rather than estimated; locked vaults are excluded and hidden items are included. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
+        body: "PrismVault browses image folders, 3D models and encrypted vaults, and includes an AI Browser for Civitai plus local People and tags. Toggle the activity bar with the button beside the window controls (⌥⌘A), with a smooth collapse animation. The rail shows blue symbols and activity names by default; Settings → Layout → Hide activity names switches to the compact icon-only rail. Use ⌘1–⌘6 for Image Browser, AI Browser, People, Settings, User Guide and light/dark appearance. ⌘1 also toggles Sources when already in Image Browser; ⌥⌘S remains the direct Sources shortcut. Gallery number-key zoom controls are preserved. Settings, User Guide and the light/dark toggle are at the bottom. Drag a side panel divider to resize it, or double-click to reset; hiding or showing sources/properties animates while the grid resizes smoothly. The left pane uses app-owned collapsible Library and Sources headers with right-aligned hover-only disclosure arrows, plus a GPUI-kit Tree for each section’s depth-indented children. Folder and vault rows use FolderOpen and LockKeyhole icons respectively. When no folders or vaults are open, SOURCES has no child rows and the main empty state says Add a Source to Get Started with an Open Source button. An existing but empty folder keeps This folder has no images and Open Folder. DATES provides No Date, On This Day, 2000s, 2010s and 2020s filters using EXIF capture dates in the current folder or unlocked vault, never filesystem timestamps. No Date means valid images with no EXIF capture date; unreadable and not-yet-loaded items are not misclassified. On This Day uses the current month/day over the current year and previous four years. PLACES remains an empty collapsible placeholder for later categorisation. PEOPLE lists indexed people, or No People when the current source has none. All Items clears search and People restrictions, Favorites uses existing stars, and Hidden shows only hidden items. Insights, directly beneath All Items, aggregates every open folder and unlocked vault into total/photo/video/favorite cards, EXIF capture-date coverage, photo-only capture charts, and an On This Day five-year anniversary list. Hovering a bar shows exactly one rounded bubble with its period and photo count while sibling bars in that chart fade to 25%. Photography Style ranks EXIF aperture, ISO and focal-length buckets; Cameras Used ranks camera models; Faces reports current scan coverage, items with and without faces, the maximum face count and common face counts. Missing EXIF, unscanned or stale face data are reported rather than estimated; locked vaults are excluded and hidden items are included. Use ↑/↓ to move through rows and ←/→ or click a header to collapse or expand it with animated height and opacity. Opening or adding a folder or vault returns to Image Browser and expands Sources with the same animation, cancelling temporary inspector displacement; new rows grow and removed rows shrink. Launching alone preserves a collapsed preference, and Reduced Motion is respected. A bottom + button opens New Chapter…, New Person…, New Group…, New Location… and New Source… with dividers; only New Source… is enabled and picks an existing folder, while the other items are disabled placeholders. Opposite the + button, a circular percentage indicator shows active processing for the selected source and hides when idle. The middle grid shows a responsive two-to-five-column thumbnail grid, the right pane shows the overview or metadata (File / EXIF / Tags / People, including detected face thumbnails) and a location mini-map, and the status bar shows the item count, processing progress and Activity for transfers and local tasks. Hovering a card shows its full name and expands the pin badge; single-click selects, double-click opens. Use the arrow keys to move the selection and Enter or Space to open.",
         image: include_bytes!("../assets/guide/01-overview.jpg"),
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images show SDR at the top-left after background analysis, with AI stacked below it when both are present; HDR stays below the format badge at the top-right. Unreadable or unsupported files show no dynamic-range badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open AssetVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images show SDR at the top-left after background analysis, with AI stacked below it when both are present; HDR stays below the format badge at the top-right. Unreadable or unsupported files show no dynamic-range badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open PrismVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
@@ -690,7 +690,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "AI Browser: downloads & Activity",
-        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; AssetVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Downloads refuse to overwrite media or sidecars; tracking is per destination, and tag downloads number same-day CSV reports rather than overwriting earlier ones. Activity reports sidecar conflicts separately. Activity in the status bar or toolbar has Tasks and Downloads tabs with stage summaries, progress bars and guarded ETAs, plus Cancel and Retry controls. On macOS the Dock tile shows a count badge while transfers are active or queued. Queue history and 30 outcomes live in memory for the session only.",
+        body: "Archive model… saves a version to your Library. Select optional files, previews and generation fields, choose a library folder and click Start archive. Existing folders are not replaced. Select Add missing items to an existing archive to reuse matching files and add new previews. Download model file… queues an individual SafeTensor; PrismVault checks free space and verifies size and SHA-256 before publishing. Download version media… opens the media download review for images and videos. Start Download writes unencrypted files, metadata sidecars and a local tracking database — never a vault. Downloads refuse to overwrite media or sidecars; tracking is per destination, and tag downloads number same-day CSV reports rather than overwriting earlier ones. Activity reports sidecar conflicts separately. Activity in the status bar or toolbar has Tasks and Downloads tabs with stage summaries, progress bars and guarded ETAs, plus Cancel and Retry controls. On macOS the Dock tile shows a count badge while transfers are active or queued. Queue history and 30 outcomes live in memory for the session only.",
         image: include_bytes!("../assets/guide/19-ai-downloads.jpg"),
     },
     GuideSection {
@@ -750,12 +750,12 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Updates & recovery",
-        body: "AssetVault → Check for Updates or Settings → Updates verifies the signed GitHub Release manifest, downloads a core archive (preserving tag models after hash checks) or full archive, verifies checksums and stages a complete replacement beside the installation. Restart & Install exchanges the installation and relaunches; toasts announce availability, readiness, errors and the one-time updated notification. After a confirmed update, Show previous installation reveals the retained backup—quit before restoring it. macOS/Linux may move an older unchanged managed copy to Trash after three tracked launches; Windows backups are manual. Linux/Windows self-update requires a dedicated portable app folder separate from personal files. If upgrading from AssetVault 0.5.0–0.5.2, do not use the old Restart & Install: download the full package and install it once in a separate location, then update shortcuts. The SigLIP vision-pin transition also requires AssetVault 0.5.3 and earlier to install one full archive once before later core updates. Never open the same vault in both versions at once.",
+        body: "PrismVault → Check for Updates or Settings → Updates verifies the signed GitHub Release manifest, downloads a core archive (preserving tag models after hash checks) or full archive, verifies checksums and stages a complete replacement beside the installation. Restart & Install exchanges the installation and relaunches; toasts announce availability, readiness, errors and the one-time updated notification. After a confirmed update, Show previous installation reveals the retained backup—quit before restoring it. macOS/Linux may move an older unchanged managed copy to Trash after three tracked launches; Windows backups are manual. Linux/Windows self-update requires a dedicated portable app folder separate from personal files. If upgrading from PrismVault 0.5.0–0.5.2, do not use the old Restart & Install: download the full package and install it once in a separate location, then update shortcuts. The SigLIP vision-pin transition also requires PrismVault 0.5.3 and earlier to install one full archive once before later core updates. Never open the same vault in both versions at once.",
         image: include_bytes!("../assets/guide/26-settings-updates.jpg"),
     },
     GuideSection {
         title: "Menus & About",
-        body: "The AssetVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. AssetVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, stages a complete replacement and offers Restart & Install; see Updates & recovery for backup, migration and portable-folder rules. Help → About AssetVault shows the app icon, version, build hash and author. Help → AssetVault User Guide (⌘?) opens this guide. Packages include LICENSE and THIRD_PARTY_NOTICES.txt for bundled libraries and models.",
+        body: "The PrismVault, File, Edit, View (Toggle Sidebar ⌥⌘S, Toggle Metadata Panel ⌥⌘I), Window and Help menus provide the usual macOS commands. PrismVault → Check for Updates… or Settings → Updates checks the signed GitHub Release manifest, stages a complete replacement and offers Restart & Install; see Updates & recovery for backup, migration and portable-folder rules. Help → About PrismVault shows the app icon, version, build hash and author. Help → PrismVault User Guide (⌘?) opens this guide. Packages include LICENSE and THIRD_PARTY_NOTICES.txt for bundled libraries and models.",
         image: include_bytes!("../assets/guide/12-about.jpg"),
     },
 ];
@@ -781,7 +781,7 @@ fn guide_sections_for(store: bool) -> Vec<GuideSection> {
             for (from, to) in STORE_GUIDE_TEXT {
                 body = body.replace(from, to);
             }
-            if let Some(start) = body.find("AssetVault → Check for Updates")
+            if let Some(start) = body.find("PrismVault → Check for Updates")
                 && let Some(end) = body.find("portable-folder rules.")
             {
                 body.replace_range(start..end + "portable-folder rules.".len(), edition::STORE_UPDATES);
@@ -2191,7 +2191,7 @@ impl PhotosApp {
                                                 .font_weight(gpui_kit::FontWeight::BOLD)
                                                 .text_color(cx.theme().foreground)
                                                 .child(format!(
-                                                    "AssetVault User Guide  ·  {} of {}",
+                                                    "PrismVault User Guide  ·  {} of {}",
                                                     current + 1,
                                                     count
                                                 )),
@@ -4249,7 +4249,7 @@ impl PhotosApp {
             self.current_folder
                 .and_then(|i| self.folders.get(i))
                 .map(|path| path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned())
-                .unwrap_or_else(|| "AssetVault".into())
+                .unwrap_or_else(|| "PrismVault".into())
         };
         let search_width = if self.display.separate_search { SEARCH_W.min(layout.width - 128.) } else {
             (window_w.as_f32() - 520.).clamp(100., SEARCH_W)

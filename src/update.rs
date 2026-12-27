@@ -36,7 +36,7 @@ const LEGACY_APPIMAGE_MESSAGE: &str = "AppImage releases are discontinued. Insta
 #[cfg(any(windows, all(test, target_os = "linux")))]
 const MSI_MARKER: &str = "assetvault-msi.txt";
 #[cfg(any(windows, all(test, target_os = "linux")))]
-const MSI_UPDATE_MESSAGE: &str = "This installation is managed by Windows Installer. Run a newer AssetVault Setup.exe or MSI to update it.";
+const MSI_UPDATE_MESSAGE: &str = "This installation is managed by Windows Installer. Run a newer PrismVault Setup.exe or MSI to update it.";
 
 #[cfg(any(windows, all(test, target_os = "linux")))]
 fn is_msi_install(target: &std::path::Path) -> bool {
@@ -54,7 +54,7 @@ fn manual_update() -> Option<(&'static str, Option<&'static str>)> {
     }
     #[cfg(windows)]
     if current_install_target().is_ok_and(|target| is_msi_install(&target)) {
-        return Some((MSI_UPDATE_MESSAGE, Some("Open AssetVault releases")));
+        return Some((MSI_UPDATE_MESSAGE, Some("Open PrismVault releases")));
     }
     std::env::var_os("APPIMAGE").is_some().then_some((
         LEGACY_APPIMAGE_MESSAGE,
@@ -613,13 +613,13 @@ impl PhotosApp {
                         if newer_version(&manifest.version, env!("CARGO_PKG_VERSION")) {
                             app.update.phase = "available".into();
                             app.update.message = format!(
-                                "AssetVault {} is available (current {}).",
+                                "PrismVault {} is available (current {}).",
                                 manifest.version,
                                 env!("CARGO_PKG_VERSION")
                             );
                             window.push_notification(
                                 Notification::info(format!(
-                                    "Update available: AssetVault {}",
+                                    "Update available: PrismVault {}",
                                     manifest.version
                                 )),
                                 cx,
@@ -628,10 +628,10 @@ impl PhotosApp {
                         } else {
                             app.update.phase = "uptodate".into();
                             app.update.message =
-                                format!("AssetVault {} is up to date.", env!("CARGO_PKG_VERSION"));
+                                format!("PrismVault {} is up to date.", env!("CARGO_PKG_VERSION"));
                             window.push_notification(
                                 Notification::success(format!(
-                                    "AssetVault {} is up to date",
+                                    "PrismVault {} is up to date",
                                     env!("CARGO_PKG_VERSION")
                                 )),
                                 cx,
@@ -731,12 +731,12 @@ impl PhotosApp {
                                 Ok(prepared) => {
                                     app.update.phase = "ready".into();
                                     app.update.message = format!(
-                                        "AssetVault {} downloaded and verified. Restart to install.",
+                                        "PrismVault {} downloaded and verified. Restart to install.",
                                         prepared.version
                                     );
                                     window.push_notification(
                                         Notification::success(format!(
-                                            "Update ready: AssetVault {} — restart to install",
+                                            "Update ready: PrismVault {} — restart to install",
                                             prepared.version
                                         )),
                                         cx,
@@ -815,7 +815,7 @@ impl PhotosApp {
             let backup = backup.clone();
             content = content
                 .child(div().text_xs().text_color(cx.theme().muted_foreground)
-                    .child(format!("Recovery · v{} retained. Quit AssetVault before restoring the previous installation.", backup.previous)))
+                    .child(format!("Recovery · v{} retained. Quit PrismVault before restoring the previous installation.", backup.previous)))
                 .child(Button::new("reveal-update-backup").small().outline()
                     .label("Show previous installation")
                     .on_click(cx.listener(move |app, _, _, cx| {

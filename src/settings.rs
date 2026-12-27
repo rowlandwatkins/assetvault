@@ -262,7 +262,7 @@ impl PhotosApp {
                             div()
                                 .text_xs()
                                 .text_color(cx.theme().muted_foreground)
-                                .child("Read at startup. Set ASSETVAULT_FACE_BACKEND to auto, cpu, gpu or ane before launching AssetVault; restart to apply changes."),
+                                .child("Read at startup. Set ASSETVAULT_FACE_BACKEND to auto, cpu, gpu or ane before launching PrismVault; restart to apply changes."),
                         ),
                 )
                 .child(

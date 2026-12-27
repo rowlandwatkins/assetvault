@@ -1,6 +1,6 @@
-# AssetVault
+# PrismVault
 
-AssetVault is a **local-first photo browser for macOS, Windows, and Linux**.
+PrismVault is a **local-first photo browser for macOS, Windows, and Linux**.
 Open the folders you already have, explore your photos by date, people, or
 metadata, and keep private originals in encrypted `.pvlib` vaults. Face
 recognition and image tagging run on your device, and the GPS map works offline.
@@ -8,10 +8,14 @@ recognition and image tagging run on your device, and the GPS map works offline.
 The separate **AI Browser** is for discovering Civitai media and saving model
 versions, previews, and metadata to an offline library.
 
-[Download AssetVault](https://github.com/rowlandwatkins/assetvault/releases/latest) ·
+[Download PrismVault](https://github.com/rowlandwatkins/assetvault/releases/latest) ·
 [User guide](docs/user-guide.md)
 
-> **Project status — parked 2026-12-27:** AssetVault is paused.
+> **PrismVault was called AssetVault until 2026-12-27.** Download and program file
+> names, settings folders and Linux package names still say `assetvault`, so existing
+> installations keep updating and nobody loses settings.
+
+> **Project status — parked 2026-12-27:** PrismVault is paused.
 > See the [parking and restart checklist](docs/parked-2026-12-27.md).
 > Published 0.6.0 retains the documented non-UTF-8 MCP limitation; the fix is on
 > `master` but not yet released.
@@ -82,7 +86,7 @@ The same sample library on all three platforms. Select a preview for that platfo
 
 ## Licensing and distribution
 
-AssetVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets retain separate terms. Packages include `LICENSE`, optional `SOURCE-OFFER.md` source information and an offline `THIRD_PARTY_NOTICES.txt` for icons, models, guide media, Natural Earth, ONNX Runtime, Rust dependencies and native playback components (inside `Contents/Resources` on macOS). Packaging requires Python 3. See [licensing](docs/licensing.md), [guide provenance](assets/guide/provenance/README.md) and the [current distribution review](docs/distribution-review-2026-12-23.md) for source-delivery status and outstanding redistribution questions, including qualified WebLI/Danbooru derived-model review. The SigLIP ONNX converter is now reproduced from Google's canonical checkpoint; see [export and dataset evidence](docs/siglip-onnx/README.md). **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb` and pacman package.
+PrismVault's own code is [MIT licensed](LICENSE). Bundled libraries, models and other assets retain separate terms. Packages include `LICENSE`, optional `SOURCE-OFFER.md` source information and an offline `THIRD_PARTY_NOTICES.txt` for icons, models, guide media, Natural Earth, ONNX Runtime, Rust dependencies and native playback components (inside `Contents/Resources` on macOS). Packaging requires Python 3. See [licensing](docs/licensing.md), [guide provenance](assets/guide/provenance/README.md) and the [current distribution review](docs/distribution-review-2026-12-23.md) for source-delivery status and outstanding redistribution questions, including qualified WebLI/Danbooru derived-model review. The SigLIP ONNX converter is now reproduced from Google's canonical checkpoint; see [export and dataset evidence](docs/siglip-onnx/README.md). **AppImage is discontinued**; supported Linux formats are the portable tarball, `.deb` and pacman package.
 
 ## Building
 

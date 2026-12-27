@@ -64,14 +64,14 @@ try {
     }
 
     # The same executable must hide the online catalogue only when packaged.
-    $Alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\assetvault.exe'
+    $Alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\prismvault.exe'
     $Edition = Get-Edition $Alias
     if ($Edition -ne 'store') { throw "Packaged copy reports the '$Edition' edition." }
     $Edition = Get-Edition (Join-Path $Payload 'assetvault.exe')
     if ($Edition -ne 'standard') { throw "Portable copy reports the '$Edition' edition." }
 
     # A live process is not enough: wait until the app shows a window.
-    Start-Process "shell:AppsFolder\$($Package.PackageFamilyName)!AssetVault"
+    Start-Process "shell:AppsFolder\$($Package.PackageFamilyName)!PrismVault"
     $Window = $false
     for ($Attempt = 0; $Attempt -lt 60 -and !$Window; $Attempt++) {
         Start-Sleep -Seconds 1
@@ -88,6 +88,6 @@ try {
     if ($Certificate) { Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($Certificate.Thumbprint)" -DeleteKey }
     Remove-Item -LiteralPath $Work -Recurse -Force
 }
-if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\assetvault.exe')) {
+if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\prismvault.exe')) {
     throw 'MSIX uninstall left the command alias behind.'
 }

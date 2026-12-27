@@ -10,6 +10,7 @@ Every Windows download contains the same `assetvault.exe`. When the app finds it
 | Civitai browsing and downloads | Yes | No |
 | Saved model records | AI Browser → Library | Model Library |
 | Updates | In-app updater, or a newer installer | Microsoft Store |
+| Command for MCP | `assetvault.exe mcp-stdio` | `prismvault mcp-stdio` |
 
 [Store policy 11.7](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) bans apps that contain or display sexually explicit content, and the AI Browser can show adult ratings. The Store edition hides it. The catalogue client, model downloads, media downloader and Civitai video player also refuse to run, so a missed button cannot reach Civitai.
 
@@ -35,7 +36,7 @@ makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
 
 ## Before submitting
 
-1. Create a Partner Center developer account and reserve the name. Set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
+1. Create a Partner Center developer account and reserve **PrismVault**. Set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
 2. Run the Windows App Certification Kit on that package. This has not been done.
 3. Justify the `runFullTrust` capability, and provide a privacy policy, age rating and Store screenshots without the AI Browser.
 4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); they apply to this package too.

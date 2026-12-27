@@ -10,13 +10,13 @@ These formats are not release downloads. The Windows installers are for CI valid
 
 ## Windows: WiX MSI
 
-The Windows CI installer job verifies the full portable ZIP checksum and builds an x64 per-machine MSI with WiX 5.0.2. The MSI installs to `Program Files\AssetVault`, adds a Start menu shortcut, and carries the whole ZIP payload, including models, DLLs and notices. Its only additional installed file is `assetvault-msi.txt`. The app recognizes that marker and directs users to a newer Setup.exe or MSI; a portable copy in a different folder keeps its in-app updater.
+The Windows CI installer job verifies the full portable ZIP checksum and builds an x64 per-machine MSI with WiX 5.0.2. The MSI installs to `Program Files\PrismVault`, adds a Start menu shortcut, and carries the whole ZIP payload, including models, DLLs and notices. Its only additional installed file is `assetvault-msi.txt`. The app recognizes that marker and directs users to a newer Setup.exe or MSI; a portable copy in a different folder keeps its in-app updater.
 
 Use **`AssetVault-windows-x86_64-setup.exe`** for a normal install. Keep the product-specific filename; WiX rejects the bare `Setup.exe` name. When the installed runtime is missing or older than the pinned version, Setup downloads the exact [x64 Visual C++ Redistributable](windows-vc-redist-lock.json) from Microsoft, checks its hash, and runs it before the MSI. The redistributable is not inside Setup, because [only licensed Visual Studio users may redistribute it](licensing.md#windows-binary-and-installer). Interactive Setup explains the download and requires acceptance of the linked Microsoft runtime licence before enabling Install.
 
 Installing offline works if the PC already has the runtime. Otherwise install Microsoft's redistributable first, or run Setup with `/layout <folder>` on a connected PC and copy that folder across. Do not publish a layout folder: it contains Microsoft's file. Uninstall leaves the shared runtime in place. The standalone MSI and ZIP do not install the redistributable; deploy it separately for those formats.
 
-The standard WiX Setup window uses the [AssetVault logo](../assets/icon-256.png). The executable and standalone MSI's Installed apps entry use [`packaging/assetvault.ico`](../packaging/assetvault.ico), a multi-size icon derived from the same PNG. Regenerate the icon if the artwork changes:
+The standard WiX Setup window uses the [PrismVault logo](../assets/icon-256.png). The executable and standalone MSI's Installed apps entry use [`packaging/assetvault.ico`](../packaging/assetvault.ico), a multi-size icon derived from the same PNG. Regenerate the icon if the artwork changes:
 
 ```sh
 python -c "from PIL import Image; Image.open('assets/icon-256.png').save('packaging/assetvault.ico', sizes=[(n,n) for n in (16,24,32,48,64,128,256)])"
@@ -36,7 +36,7 @@ wix build -arch x64 -out AssetVault-windows-x86_64.msi wix-build/AssetVault.wxs
 
 For a clean Setup rehearsal, run `scripts/test-windows-setup.ps1 -Setup <setup.exe> -LogDirectory msi-logs -RequireMissingRuntime`. Native Windows 11 KVM rehearsals using the published v0.6.0 ZIP verified install, file integrity, repair and uninstall, the logo and acceptance checkbox, and runtime installation and reuse. Those runs used an earlier Setup that embedded the runtime. A separate clean KVM overlay rebuilt the bundle from the exact portable ZIP of [hosted run 52081894485](https://github.com/rowlandwatkins/assetvault/actions/runs/52081894485). It passed interactive install, Start menu launch, a synthetic photo check and uninstall/reinstall. The run verified that ONNX Runtime loads, not model inference.
 
-In separate Windows 11 KVM rehearsals, quiet Setup upgraded while AssetVault was running and while a helper held `libmpv-2.dll` open. Windows Restart Manager closed the process holding the files in each case; both upgrades finished without a restart. A separate non-admin account launched the upgraded app through Start. Close AssetVault and save work before upgrading rather than relying on Restart Manager to close it. Interactive in-use prompts were not tested.
+In separate Windows 11 KVM rehearsals, quiet Setup upgraded while PrismVault was running and while a helper held `libmpv-2.dll` open. Windows Restart Manager closed the process holding the files in each case; both upgrades finished without a restart. A separate non-admin account launched the upgraded app through Start. Close PrismVault and save work before upgrading rather than relying on Restart Manager to close it. Interactive in-use prompts were not tested.
 
 Follow the [Windows installer release checklist](windows-installer-release.md) for redistribution, Authenticode signing and clean-VM browser-download acceptance. Repeat upgrade, downgrade rejection, rollback, in-use upgrade, standard-user launch and side-by-side portable tests on the exact signed release candidate.
 

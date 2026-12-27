@@ -37,7 +37,7 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/payload"
 /usr/bin/ditto "$app" "$work/payload/AssetVault.app"
 ln -s /Applications "$work/payload/Applications"
-/usr/bin/hdiutil create -volname AssetVault -fs HFS+ -format UDZO \
+/usr/bin/hdiutil create -volname PrismVault -fs HFS+ -format UDZO \
     -srcfolder "$work/payload" "$work/AssetVault.dmg"
 /usr/bin/hdiutil verify "$work/AssetVault.dmg"
 python3 - "$work/AssetVault.dmg" "$output" <<'PY'

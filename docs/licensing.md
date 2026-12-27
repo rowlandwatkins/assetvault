@@ -1,8 +1,8 @@
-# AssetVault licensing
+# PrismVault licensing
 
 ## Project code
 
-AssetVault's own code is released under the **MIT licence**. Copyright © 2026
+PrismVault's own code is released under the **MIT licence**. Copyright © 2026
 Rowland Watkins. See `LICENSE` for the complete permission and warranty terms.
 
 
@@ -12,17 +12,17 @@ MIT does not relicense gpui-kit, Rust crates, libmpv, FFmpeg, ONNX Runtime,
 models, icons, fonts, images, or other third-party material. Their copyright
 and licence notices remain in force, including Apache-2.0, MIT, BSD, ISC,
 LGPL, GPL, MPL, CDLA and model/asset terms. Some bundled playback libraries
-are GPL-licensed independently of AssetVault's MIT licence. See
+are GPL-licensed independently of PrismVault's MIT licence. See
 `THIRD_PARTY_NOTICES.txt` and the platform source archives.
 
-No licence granted by AssetVault is a patent licence for H.264, H.265, MP3,
+No licence granted by PrismVault is a patent licence for H.264, H.265, MP3,
 AAC, other codecs, model datasets, or third-party images.
 
 ## Windows binary and installer
 
-Recommended description: **AssetVault is MIT-licensed. This distribution
+Recommended description: **PrismVault is MIT-licensed. This distribution
 contains third-party components licensed under separate terms.** There is no
-single licence for the entire Setup.exe payload. Keep AssetVault's MIT notice
+single licence for the entire Setup.exe payload. Keep PrismVault's MIT notice
 and the third-party licence texts with both installer and portable distributions.
 
 - Windows uses the pinned [playback build](playback-windows.md) with GPL
@@ -40,13 +40,13 @@ and the third-party licence texts with both installer and portable distributions
   is not merely a build tool for that executable. Review the exact
   [WiX 5.0.2 MS-RL terms](https://github.com/wixtoolset/wix/blob/v5.0.2/LICENSE.TXT)
   and meet the corresponding source and notice obligations for the included
-  WiX code. Those obligations do not make AssetVault's separate payload files
+  WiX code. Those obligations do not make PrismVault's separate payload files
   MS-RL.
 - Setup's acceptance checkbox is for the Microsoft Visual C++ runtime, not
-  an AssetVault EULA. Microsoft [limits redistribution to licensed Visual
+  an PrismVault EULA. Microsoft [limits redistribution to licensed Visual
   Studio users](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist),
   and the [runtime's own terms](https://aka.ms/VCRedistLicense) do not allow
-  distributing it. AssetVault is not built with Visual Studio, so Setup does not
+  distributing it. PrismVault is not built with Visual Studio, so Setup does not
   include the redistributable: it downloads the pinned file from Microsoft and
   checks its hash. Do not publish that file or a `/layout` folder containing it.
 

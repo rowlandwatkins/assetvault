@@ -1,6 +1,6 @@
 # Semantic & Danbooru tags — design notes
 
-AssetVault runs two local tag models in the **Tags** inspector tab:
+PrismVault runs two local tag models in the **Tags** inspector tab:
 
 | Model | Purpose | Files |
 |---|---|---|
@@ -24,7 +24,7 @@ Face clusters/embeddings ARE persisted encrypted inside `.pvlib` using existing 
 
 ## Custom vocabularies
 
-`assets/tags/labels.txt` is replaceable; regenerate `labels.bin` with `scripts/make-tag-labels.py` (needs the SigLIP 2 text tower; fetch with `scripts/fetch-tag-models.sh --with-builder`) and Python `onnxruntime`, `numpy`, `tokenizers<1.0`. Danbooru tags come from the dedicated WD14 model rather than SigLIP labels. The committed list is now an original 140-label AssetVault vocabulary; its text and deterministic embedding hashes are recorded in `assets/tags/README.md`.
+`assets/tags/labels.txt` is replaceable; regenerate `labels.bin` with `scripts/make-tag-labels.py` (needs the SigLIP 2 text tower; fetch with `scripts/fetch-tag-models.sh --with-builder`) and Python `onnxruntime`, `numpy`, `tokenizers<1.0`. Danbooru tags come from the dedicated WD14 model rather than SigLIP labels. The committed list is now an original 140-label PrismVault vocabulary; its text and deterministic embedding hashes are recorded in `assets/tags/README.md`.
 
 ## Model and distribution status
 

@@ -52,7 +52,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(identity.attrib['Version'], '0.6.0.0')
         self.assertEqual(tree.findtext('f:Properties/f:PublisherDisplayName', namespaces=NS), 'A <B>')
         self.assertNotIn('@', (self.output / 'AppxManifest.xml').read_text(encoding='utf-8'))
-        self.assertEqual(tree.find('.//d:ExecutionAlias', NS).attrib['Alias'], 'assetvault.exe')
+        self.assertEqual(tree.find('.//d:ExecutionAlias', NS).attrib['Alias'], 'prismvault.exe')
         # ONNX Runtime needs a 14.40 or newer Visual C++ runtime.
         runtime = tree.find('.//f:PackageDependency', NS).attrib
         self.assertGreaterEqual(tuple(map(int, runtime['MinVersion'].split('.'))), (14, 0, 33728, 0))

@@ -11,7 +11,7 @@ pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
 4. upload the zip as a workflow artifact (14-day retention)
 
-`actions/checkout@v7` is required: AssetVault uses **SHA-256 Git object format**,
+`actions/checkout@v7` is required: PrismVault uses **SHA-256 Git object format**,
 which `actions/checkout@v4` cannot fetch (it initialises a SHA-1 repository and
 fails seeing a 64-character commit id). `actions/upload-artifact@v7` is used for
 the same Node runtime generation. `macos-14` is no longer available; use
@@ -89,7 +89,7 @@ onnx-community conversion is downloaded. Releases bundle both ONNX models,
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
 committed under `assets/tags/`. Export evidence and dataset terms are in
 `docs/siglip-onnx/`. The current vocabulary is an original
-140-label AssetVault list; ONNX conversion/dataset rights remain explicit
+140-label PrismVault list; ONNX conversion/dataset rights remain explicit
 distribution holds, not cleared by the model cards.
 
 ## Offline provenance and package checks
@@ -160,7 +160,7 @@ git commit -m "Release vX.Y.Z"
 git push origin master
 
 # 2. Tag and push — this triggers the release workflow.
-git tag -a vX.Y.Z -m "AssetVault vX.Y.Z"
+git tag -a vX.Y.Z -m "PrismVault vX.Y.Z"
 git push origin vX.Y.Z
 ```
 

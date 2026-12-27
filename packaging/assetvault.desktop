@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=AssetVault
+Name=PrismVault
 Comment=Browse image folders, 3D models and encrypted vaults
 Exec=assetvault %F
 Icon=assetvault

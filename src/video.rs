@@ -241,7 +241,7 @@ fn player_loop(url: &str, commands: mpsc::Receiver<PlayerCommand>, updates: &mai
         option!(c"msg-level", c"all=error");
         option!(c"resume-playback", c"no");
         option!(c"save-position-on-quit", c"no");
-        option!(c"audio-client-name", c"AssetVault");
+        option!(c"audio-client-name", c"PrismVault");
 
         if mpv_initialize(mpv) < 0 {
             send_error(updates, "Could not initialise the video player");

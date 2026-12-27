@@ -334,7 +334,7 @@ jobs:
           printf '%s\n' \
             '[Desktop Entry]' \
             'Type=Application' \
-            'Name=AssetVault' \
+            'Name=PrismVault' \
             'Exec=assetvault' \
             'Icon=assetvault' \
             'Terminal=false' \
@@ -464,7 +464,7 @@ jobs:
             gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
           else
             gh release create "${GITHUB_REF_NAME}" "${assets[@]}" \
-              --title "AssetVault ${VERSION}" \
+              --title "PrismVault ${VERSION}" \
               --notes-file docs/update-release-note.md \
               --generate-notes
           fi

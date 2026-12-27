@@ -8,7 +8,7 @@ use std::{
     time::SystemTime,
 };
 
-const UNSAFE: &str = "Self-update requires a dedicated, unmodified AssetVault portable folder. Install the full release in a separate folder.";
+const UNSAFE: &str = "Self-update requires a dedicated, unmodified PrismVault portable folder. Install the full release in a separate folder.";
 const CHANGED: &str = "The installation or staged update changed. Download the update again.";
 const WINDOWS: &[&str] = &["assetvault.exe", "libmpv-2.dll", "onnxruntime.dll"];
 const PLAYBACK: &str = include_str!("windows-playback.txt");

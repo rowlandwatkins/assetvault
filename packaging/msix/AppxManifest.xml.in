@@ -7,7 +7,7 @@
   IgnorableNamespaces="uap uap3 desktop rescap">
   <Identity Name="@IDENTITY_NAME@" Publisher="@PUBLISHER@" Version="@VERSION@.0" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>AssetVault</DisplayName>
+    <DisplayName>PrismVault</DisplayName>
     <PublisherDisplayName>@PUBLISHER_NAME@</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
   </Properties>
@@ -19,11 +19,11 @@
   </Dependencies>
   <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
   <Applications>
-    <Application Id="AssetVault" Executable="assetvault.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="AssetVault" Description="Local photo browser with encrypted vaults" BackgroundColor="transparent" Square150x150Logo="Images\Square150x150Logo.png" Square44x44Logo="Images\Square44x44Logo.png" />
+    <Application Id="PrismVault" Executable="assetvault.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="PrismVault" Description="Local photo browser with encrypted vaults" BackgroundColor="transparent" Square150x150Logo="Images\Square150x150Logo.png" Square44x44Logo="Images\Square44x44Logo.png" />
       <Extensions>
         <uap3:Extension Category="windows.appExecutionAlias" Executable="assetvault.exe" EntryPoint="Windows.FullTrustApplication">
-          <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="assetvault.exe" /></uap3:AppExecutionAlias>
+          <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="prismvault.exe" /></uap3:AppExecutionAlias>
         </uap3:Extension>
       </Extensions>
     </Application>

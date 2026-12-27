@@ -1,10 +1,10 @@
-# AssetVault MCP capabilities and limits
+# PrismVault MCP capabilities and limits
 
 ## Short answer
 
-AssetVault's MCP server can **inspect explicitly allowlisted folders and existing encrypted vaults, list assets, read selected EXIF metadata, list People, and change favorites or keywords**. It can unlock and lock an existing vault when the client supports secure password elicitation.
+PrismVault's MCP server can **inspect explicitly allowlisted folders and existing encrypted vaults, list assets, read selected EXIF metadata, list People, and change favorites or keywords**. It can unlock and lock an existing vault when the client supports secure password elicitation.
 
-It **cannot currently add a folder to the running AssetVault GUI, create a vault, import images, return full images or previews, or provide a complete EXIF dump**. It is a headless, local automation interface, not a remote control for the application window.
+It **cannot currently add a folder to the running PrismVault GUI, create a vault, import images, return full images or previews, or provide a complete EXIF dump**. It is a headless, local automation interface, not a remote control for the application window.
 
 This document describes published **0.6.0** and clearly marks current-development differences. A capability marked as future work is not available yet. See [the MCP guide](mcp.md) for configuration and protocol details and [TASKS.md](../TASKS.md) for the roadmap.
 
@@ -14,7 +14,7 @@ This document describes published **0.6.0** and clearly marks current-developmen
 |---|---|---|
 | List allowlisted sources | **Yes** | `list_sources` returns source names, opaque IDs, folder/vault kind, and locked/ready status. Current development omits absolute root paths; published 0.6.0 also returns a `root` field. |
 | Add a folder to the MCP server | **At launch only** | Start a new server with `--root /path/to/existing-folder`. There is no tool that adds a root to an already-running server. |
-| Add a folder to the running AssetVault GUI | **No** | MCP does not connect to or manipulate GUI state. Use the application's existing **New Source…** workflow. |
+| Add a folder to the running PrismVault GUI | **No** | MCP does not connect to or manipulate GUI state. Use the application's existing **New Source…** workflow. |
 | Create a new vault | **No** | Only an existing `.pvlib` explicitly supplied with `--root` can be opened. Vault creation remains a GUI operation. |
 | List images and other assets | **Yes** | `search_assets` searches visible items by name, relative path, caption, and keywords, with optional favorites-only filtering and result limits. Folder scanning is non-recursive. |
 | Read basic asset metadata | **Yes** | Results include opaque asset ID, name, source-relative path, kind, size, favorite state, caption, and keywords. |
@@ -74,7 +74,7 @@ External edits are **not pushed into a running GUI**. Close the GUI before mutat
 - **Legacy collision handling:** unambiguous legacy preference and face-index keys are resolved in memory without writes during read-only operations. Ambiguous or conflicting legacy state fails closed rather than risking cross-file disclosure or mutation. GUI preference lookups retain legacy aliases so old hidden entries cannot become visible after the identity change; ambiguous legacy GUI entries can over-match and require review.
 - **Hidden content stays excluded:** dotfiles, symlinks, folder-preference-hidden files, and vault items marked `assetvault:hidden` are not exposed. There is no `include_hidden` option.
 - **Fail closed:** malformed or unreadable folder preferences produce an error rather than risking disclosure of hidden paths.
-- **Passwords use elicitation:** clients must mask password input and avoid logging it. AssetVault zeroizes the password after the unlock attempt and does not return or persist it in preferences or tool results.
+- **Passwords use elicitation:** clients must mask password input and avoid logging it. PrismVault zeroizes the password after the unlock attempt and does not return or persist it in preferences or tool results.
 - **Local stdio only:** the server opens no HTTP listener and contacts no remote service. It does not embed itself in the GUI process.
 - **Metadata size limit:** metadata decoding is capped at 64 MiB per item; larger items report `too_large` instead of being loaded without a bound.
 

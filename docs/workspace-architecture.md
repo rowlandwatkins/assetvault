@@ -1,8 +1,8 @@
-# AssetVault workspace architecture
+# PrismVault workspace architecture
 
 **Decision:** use a hideable vertical activity bar, separate from the active workspace’s source list. Image Browser and AI Browser are the current workspaces. Keep working features available throughout the migration; do not ship placeholders for future modules.
 
-This record extends the [design review](design-review.md). The [Longbridge desktop reference](https://github.com/user-attachments/assets/e1ecb9c3-2dd3-431e-bd97-5a819c30e551) illustrates the hierarchy, not proof of specific docking behaviours. Borrow the separation of tools from Longbridge, asset workflows from Lightroom and ACDSee, and navigation conventions from Finder and Photos. Retain AssetVault’s light/dark appearance, generous image area and local-first behaviour rather than the density of a trading terminal.
+This record extends the [design review](design-review.md). The [Longbridge desktop reference](https://github.com/user-attachments/assets/e1ecb9c3-2dd3-431e-bd97-5a819c30e551) illustrates the hierarchy, not proof of specific docking behaviours. Borrow the separation of tools from Longbridge, asset workflows from Lightroom and ACDSee, and navigation conventions from Finder and Photos. Retain PrismVault’s light/dark appearance, generous image area and local-first behaviour rather than the density of a trading terminal.
 
 ## Application shell
 

@@ -45,7 +45,7 @@ install -m644 "$SRC/THIRD_PARTY_NOTICES.txt" "$PKG/usr/share/doc/assetvault/THIR
 install -m644 "$SRC/SOURCE-OFFER.md" "$PKG/usr/share/doc/assetvault/SOURCE-OFFER.md"
 {
   printf 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n'
-  printf 'Upstream-Name: AssetVault\nSource: https://github.com/rowlandwatkins/assetvault\n\n'
+  printf 'Upstream-Name: PrismVault\nSource: https://github.com/rowlandwatkins/assetvault\n\n'
   printf 'Files: usr/bin/assetvault usr/lib/assetvault/assetvault usr/share/applications/assetvault.desktop usr/share/metainfo/assetvault.metainfo.xml usr/share/doc/assetvault/README.md usr/share/doc/assetvault/SOURCE-OFFER.md usr/share/doc/assetvault/changelog.gz usr/share/icons/hicolor/256x256/apps/assetvault.png\n'
   printf 'Copyright: Rowland Watkins\nLicense: MIT\n'
   sed 's/^/ /; s/^ $/ ./' "$SRC/LICENSE"
@@ -85,7 +85,7 @@ Installed-Size: ${INSTALLED_SIZE}
 Depends: ${DEPS}
 Homepage: https://github.com/rowlandwatkins/assetvault
 Description: Local-first desktop asset manager for image folders, 3D models and encrypted vaults
- AssetVault browses image folders, 3D models and encrypted .pvlib vaults with
+ PrismVault browses image folders, 3D models and encrypted .pvlib vaults with
  metadata, local face recognition, semantic tags, GPS maps, an AI Browser for
  Civitai, and native video playback. This package includes the bundled models
  and ONNX Runtime; libmpv and the system graphics stack are separate packages.

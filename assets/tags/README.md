@@ -1,6 +1,6 @@
 # Semantic tag models
 
-AssetVault's **Tags** inspector tab scores a photo against a local text-label
+PrismVault's **Tags** inspector tab scores a photo against a local text-label
 vocabulary using **SigLIP 2 base patch16-256**, and also predicts Danbooru tags
 with **WD ViT Tagger v3** (SmilingWolf). This is especially useful for Civitai
 JPGs that have no EXIF metadata. Model and source provenance is not fully
@@ -13,7 +13,7 @@ version of Google's canonical SigLIP 2 vision tower, converted from the pinned
 Safetensors checkpoint to ONNX FP16. `text_model_int8.onnx` is a builder-only
 modified version of the canonical text tower, converted and quantized to ONNX
 INT8. `tokenizer.json` is copied unchanged. `labels.bin` is derived from the
-original AssetVault `labels.txt` (maintainer authorship attestation, not
+original PrismVault `labels.txt` (maintainer authorship attestation, not
 independent verification), not from a canonical Google label file. The
 canonical Safetensors checkpoint is not included in the application package;
 the reproduction script retrieves it and verifies its hash.
@@ -43,7 +43,7 @@ files inside the application bundle.
 
 Committed here:
 
-- `labels.txt` — original AssetVault semantic vocabulary (140 labels), authored
+- `labels.txt` — original PrismVault semantic vocabulary (140 labels), authored
   2026-12-22; no third-party list imported.
 - `labels.bin` — precomputed text embeddings (`VLBL` format, 140 entries at
   dimension 768) for `labels.txt`.
@@ -91,7 +91,7 @@ The real inference test passed; its output is retained at
 - **Google SigLIP 2 base patch16-256**, Apache-2.0, commit
   `3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab`. Its card identifies WebLI as the
   pretraining dataset.
-- **ONNX export by AssetVault**, using `scripts/export-siglip-onnx.py` and the
+- **ONNX export by PrismVault**, using `scripts/export-siglip-onnx.py` and the
   canonical Google checkpoint above. No third-party ONNX conversion is
   downloaded. Repeated Linux and Apple Silicon model exports are byte-identical;
   regenerated labels are deterministic per platform and match within numerical
@@ -103,7 +103,7 @@ The real inference test passed; its output is retained at
   `298633d94d0031d2081c0893f29c82eab7f0df00b08483ba8f29d1e979441217`).
   The card identifies Danbooru training images with IDs modulo 0000–0899 and
   validation images modulo 0950–0999.
-- **Vocabulary:** original AssetVault text (140 labels), authored by the
+- **Vocabulary:** original PrismVault text (140 labels), authored by the
   maintainer on 2026-12-22; no third-party list is imported.
 
 The Apache-2.0 text and these provenance notes are packaged in

@@ -1,9 +1,9 @@
-# AssetVault source information
+# PrismVault source information
 
-AssetVault's own code is released under the **MIT licence**. Third-party
+PrismVault's own code is released under the **MIT licence**. Third-party
 components retain their own licences; see `THIRD_PARTY_NOTICES.txt`.
 
-The corresponding AssetVault source is the exact commit identified by the
+The corresponding PrismVault source is the exact commit identified by the
 application's About panel and the release tag at:
 
 <https://github.com/rowlandwatkins/assetvault>
@@ -35,7 +35,7 @@ independent.
 These archives are provided for convenience and reproducibility. MIT does not
 impose GPL corresponding-source obligations; third-party components may have
 their own source and notice requirements, which remain independent of
-AssetVault's MIT licence.
+PrismVault's MIT licence.
 
 **Release status: v0.5.4 published.** Platform source archives and evidence
 accompany the release at <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4>.

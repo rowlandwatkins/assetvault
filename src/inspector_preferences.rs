@@ -61,7 +61,7 @@ impl InspectorPreferences {
 
     pub(crate) fn try_save(&self) -> Result<(), String> {
         let Some(dir) = dirs::config_dir() else {
-            return Err("Could not determine the AssetVault configuration directory.".into());
+            return Err("Could not determine the PrismVault configuration directory.".into());
         };
         self.try_save_to(&dir.join("assetvault/inspector.json"))
     }

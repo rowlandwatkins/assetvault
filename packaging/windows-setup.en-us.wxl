@@ -4,9 +4,9 @@
   <String Id="Title" Value="[WixBundleName]" />
   <String Id="CheckingForUpdatesLabel" Value="Looking for a newer installer…" />
   <String Id="UpdateButton" Value="Get version [WixStdBAUpdateAvailable]" />
-  <String Id="ConfirmCancelMessage" Value="Exit AssetVault Setup?" />
-  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Earlier AssetVault installation" />
-  <String Id="HelpHeader" Value="AssetVault Setup commands" />
+  <String Id="ConfirmCancelMessage" Value="Exit PrismVault Setup?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Earlier PrismVault installation" />
+  <String Id="HelpHeader" Value="PrismVault Setup commands" />
   <String Id="HelpText" Value="/install (default), /repair, /uninstall, or /layout [directory].&#xA;/passive shows progress without prompts; /quiet runs without a window.&#xA;/norestart prevents an automatic restart.&#xA;/log &quot;path&quot; saves a setup log to the specified path." />
   <String Id="HelpCloseButton" Value="&amp;Close" />
   <String Id="InstallLicenseLinkText" Value="If needed, Setup downloads and installs the Microsoft Visual C++ v14 x64 Redistributable.&#xA;You must accept the &lt;a href=&quot;#&quot;&gt;Microsoft licence terms&lt;/a&gt; to continue." />
@@ -23,31 +23,31 @@
   <String Id="ProgressLabel" Value="Working on:" />
   <String Id="OverallProgressPackageText" Value="Preparing packages…" />
   <String Id="ProgressCancelButton" Value="&amp;Cancel" />
-  <String Id="ModifyHeader" Value="Manage AssetVault" />
+  <String Id="ModifyHeader" Value="Manage PrismVault" />
   <String Id="ModifyRepairButton" Value="&amp;Repair" />
   <String Id="ModifyUninstallButton" Value="&amp;Uninstall" />
   <String Id="ModifyCancelButton" Value="&amp;Cancel" />
   <String Id="SuccessHeader" Value="Setup finished" />
   <String Id="SuccessCacheHeader" Value="Installer files are ready" />
-  <String Id="SuccessInstallHeader" Value="AssetVault is installed" />
+  <String Id="SuccessInstallHeader" Value="PrismVault is installed" />
   <String Id="SuccessLayoutHeader" Value="Offline installer files are ready" />
   <String Id="SuccessModifyHeader" Value="Your changes were applied" />
-  <String Id="SuccessRepairHeader" Value="AssetVault was repaired" />
-  <String Id="SuccessUninstallHeader" Value="AssetVault was removed" />
-  <String Id="SuccessUnsafeUninstallHeader" Value="AssetVault was removed" />
-  <String Id="SuccessLaunchButton" Value="&amp;Open AssetVault" />
+  <String Id="SuccessRepairHeader" Value="PrismVault was repaired" />
+  <String Id="SuccessUninstallHeader" Value="PrismVault was removed" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="PrismVault was removed" />
+  <String Id="SuccessLaunchButton" Value="&amp;Open PrismVault" />
   <String Id="SuccessRestartText" Value="Restart Windows to finish applying these changes." />
-  <String Id="SuccessUninstallRestartText" Value="Restart Windows to finish removing AssetVault." />
+  <String Id="SuccessUninstallRestartText" Value="Restart Windows to finish removing PrismVault." />
   <String Id="SuccessRestartButton" Value="&amp;Restart" />
   <String Id="SuccessCloseButton" Value="&amp;Close" />
   <String Id="FailureHeader" Value="Setup could not finish" />
   <String Id="FailureCacheHeader" Value="Installer files could not be cached" />
-  <String Id="FailureInstallHeader" Value="AssetVault could not be installed" />
+  <String Id="FailureInstallHeader" Value="PrismVault could not be installed" />
   <String Id="FailureLayoutHeader" Value="Offline installer files could not be prepared" />
   <String Id="FailureModifyHeader" Value="The requested changes were not applied" />
-  <String Id="FailureRepairHeader" Value="AssetVault could not be repaired" />
-  <String Id="FailureUninstallHeader" Value="AssetVault could not be removed" />
-  <String Id="FailureUnsafeUninstallHeader" Value="AssetVault could not be removed" />
+  <String Id="FailureRepairHeader" Value="PrismVault could not be repaired" />
+  <String Id="FailureUninstallHeader" Value="PrismVault could not be removed" />
+  <String Id="FailureUnsafeUninstallHeader" Value="PrismVault could not be removed" />
   <String Id="FailureHyperlinkLogText" Value="See the &lt;a href=&quot;#&quot;&gt;setup log&lt;/a&gt; for details." />
   <String Id="FailureRestartText" Value="Restart Windows to finish undoing the changes." />
   <String Id="FailureRestartButton" Value="&amp;Restart" />

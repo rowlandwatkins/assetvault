@@ -1,4 +1,4 @@
-//! Headless Model Context Protocol server for AssetVault.
+//! Headless Model Context Protocol server for PrismVault.
 //!
 //! The GUI is never initialized in this mode. Standard input/output is used
 //! exclusively for newline-delimited MCP JSON-RPC messages.
@@ -108,9 +108,9 @@ pub(crate) fn run_stdio(args: Vec<String>) -> Result<(), String> {
             server_info: Implementation {
                 name: "assetvault".into(),
                 version: env!("CARGO_PKG_VERSION").into(),
-                title: Some("AssetVault MCP".into()),
+                title: Some("PrismVault MCP".into()),
                 description: Some(
-                    "Local, allowlisted access to AssetVault folders and encrypted vaults.".into(),
+                    "Local, allowlisted access to PrismVault folders and encrypted vaults.".into(),
                 ),
                 icons: vec![],
                 website_url: None,
@@ -251,7 +251,7 @@ async fn run_tool(
         Ok(Ok(value)) => json_result(value),
         Ok(Err(error)) => error_result(error),
         Err(error) => Err(CallToolError::from_message(format!(
-            "The AssetVault MCP worker failed: {error}"
+            "The PrismVault MCP worker failed: {error}"
         ))),
     }
 }

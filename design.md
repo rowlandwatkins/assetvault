@@ -1,7 +1,7 @@
-# AssetVault — Design
+# PrismVault — Design
 
 A native macOS digital asset manager built with Rust + [gpui-kit](https://github.com/longbridge/gpui-kit)
-(GPUI, Zed's GPU UI framework). **AssetVault**. It browses image folders and encrypted `.pvlib`
+(GPUI, Zed's GPU UI framework). **PrismVault**. It browses image folders and encrypted `.pvlib`
 vaults, renders 3D models (STL/OBJ/3MF), detects AI-generated imagery and GPS
 location data, shows metadata in a right-hand panel with an offline mini-map,
 and provides an AI Browser for discovering Civitai models, images and videos,
@@ -67,7 +67,7 @@ beta toolchain (`~/.rustup/toolchains/beta-aarch64-apple-darwin/bin`).
 
 ```
 assets/
-├── icon.svg            # AssetVault app icon (vault door holding a photo)
+├── icon.svg            # PrismVault app icon (vault door holding a photo)
 ├── icon-256.png        # PNG rendering of icon.svg (About dialog; GPUI svg() is mask-only)
 ├── AppIcon-legacy.icns # legacy icon (kept for reference)
 ├── guide/*.jpg         # User Guide screenshots (embedded in the in-app guide + docs;
@@ -443,7 +443,7 @@ immediately after conversion). Map images are cached in memory only.
 | `NewVault` | ⌘N (Ctrl+N) | New Vault (save path → password modal) |
 | `NewFolder` | ⇧⌘N (⇧Ctrl+N) | New Folder |
 | `About` | (menu) | Open About dialog (SVG/PNG icon, version, build short hash, author) |
-| `HideApp` | ⌘H | Hide AssetVault (NSApplication `hide:`) |
+| `HideApp` | ⌘H | Hide PrismVault (NSApplication `hide:`) |
 | `HideOthers` | ⌥⌘H | Hide other apps (`hideOtherApplications:`) |
 | `ShowAll` | (menu) | Unhide all apps (`unhideAllApplications:`) |
 | `ToggleSidebar` | ⌥⌘S | Collapse/expand the sidebar |
@@ -458,14 +458,14 @@ immediately after conversion). Map images are cached in memory only.
 The native macOS menu bar is built in `build_app_menus()` and installed with
 `cx.set_menus`:
 
-- **AssetVault**: About AssetVault, Services (system menu), Hide AssetVault,
-  Hide Others, Show All, Quit AssetVault.
+- **PrismVault**: About PrismVault, Services (system menu), Hide PrismVault,
+  Hide Others, Show All, Quit PrismVault.
 - **File**: Open…, New Vault…, New Folder….
 - **Edit**: Undo, Redo, Cut, Copy, Paste, Delete, Select All (gpui-kit input
   actions; macOS adds Writing Tools / Dictation / Emoji automatically).
 - **View**: Toggle Sidebar, Toggle Metadata Panel (macOS adds Enter Full Screen).
 - **Window**: Minimize, Zoom (macOS adds Fill / Center / Move & Resize etc.).
-- **Help**: AssetVault User Guide (⌘?), About AssetVault.
+- **Help**: PrismVault User Guide (⌘?), About PrismVault.
 
 The **User Guide** (action `UserGuide`, Help menu / ⌘?) is a scrollable overlay
 dialog with sections (`GUIDE_SECTIONS` in main.rs): heading, body text and an
@@ -479,7 +479,7 @@ the root.
 
 The **About dialog** is a GPUI overlay: the full-colour app icon (a 256 px PNG
 rendered from `assets/icon.svg`, decoded to a `RenderImage` — GPUI's `svg()`
-element only paints a single-colour alpha mask), `AssetVault`, `Version 0.1.0`,
+element only paints a single-colour alpha mask), `PrismVault`, `Version 0.1.0`,
 `Build <short hash>` (from `build.rs` → `ASSETVAULT_BUILD_HASH`), `by Rowland
 Watkins`, and Close (Esc).
 
@@ -541,7 +541,7 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 
 ## 12. Known limitations / future work
 
-- App identity: bundle id `com.cydeas.assetvault`, bundle/executable `AssetVault` /
+- App identity: bundle id `com.cydeas.assetvault`, bundle/executable `PrismVault` /
   `assetvault`; legacy cache/config directories are migrated on first run.
 - No folder watcher / auto-refresh (the `notify` dep is present but unwired).
 - Semantic search/embeddings and HDR detection modules exist but are not in the UI.

@@ -2,7 +2,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
-  <Bundle Name="AssetVault" Manufacturer="AssetVault" Version="$(var.ProductVersion)"
+  <Bundle Name="PrismVault" Manufacturer="PrismVault" Version="$(var.ProductVersion)"
           UpgradeCode="9fa7e9ec-4657-46a8-b706-f77c35d8282a" Compressed="yes"
           IconSourceFile="$(sys.SOURCEFILEDIR)assetvault.ico">
     <BootstrapperApplication>
@@ -17,7 +17,7 @@
         Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Version" Variable="VcVersion" />
     <Chain>
       <!-- Setup downloads this from Microsoft; never embed or publish it. SourceFile only supplies the
-           size and hash that Burn checks. Don't remove the shared runtime when removing or rolling back AssetVault. -->
+           size and hash that Burn checks. Don't remove the shared runtime when removing or rolling back PrismVault. -->
       <ExePackage Id="VcRuntimeX64" Name="VC_redist.x64.exe" SourceFile="$(var.VcRedistPath)"
           Compressed="no" DownloadUrl="$(var.VcRedistUrl)" PerMachine="yes" Permanent="yes" Vital="yes"
           DetectCondition="VcInstalled = 1 AND VcVersion &gt;= v$(var.VcRedistVersion)"
