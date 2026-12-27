@@ -11,6 +11,11 @@ versions, previews, and metadata to an offline library.
 [Download AssetVault](https://github.com/rowlandwatkins/assetvault/releases/latest) ·
 [User guide](docs/user-guide.md)
 
+> **Project status — parked 2026-12-27:** AssetVault is paused.
+> See the [parking and restart checklist](docs/parked-2026-12-27.md).
+> Published 0.6.0 retains the documented non-UTF-8 MCP limitation; the local fix
+> is not pushed or released.
+
 > **Upgrading from v0.5.3 or earlier?** [Install one full archive before later core
 > updates](docs/update-release-note.md). For **v0.5.0–v0.5.2**, install it in a
 > separate location; do not use the old app’s **Restart & Install**.

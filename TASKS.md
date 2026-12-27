@@ -2,6 +2,16 @@
 
 > Design & architecture: see **[design.md](design.md)**.
 
+## Parked — 2026-12-27
+
+AssetVault is parked. Local `master` is `72581f7`;
+`origin/master` is `0c6493e`, with **11 local commits ahead** and unrelated
+unstaged work remaining. **Do not push blindly.** Published 0.6.0 retains the
+non-UTF-8 MCP collision; the local raw-path fix is not released. See the
+[parking and restart checklist](docs/parked-2026-12-27.md) for the exact stack,
+safety limitation, validation evidence, and restart gates. No code was changed
+for this parking checkpoint and no push, tag, or release was created.
+
 ## In Progress
 
 ### Next-release acceptance
