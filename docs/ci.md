@@ -34,7 +34,9 @@ rehearsal branch, pull requests, and manual dispatch:
    `LIBMPV_LIB_DIR` (link) and on `PATH` (runtime DLL). The opaque shinchiro
    DLL is no longer used.
 4. `cargo test --locked --target x86_64-pc-windows-gnu`
-5. `cargo build --release --locked --target x86_64-pc-windows-gnu`
+5. `cargo build --release --locked --target x86_64-pc-windows-gnu`, then verify
+   the executable's Windows GUI subsystem, headless MCP over redirected stdio,
+   and native GUI launch
 6. stage the full Windows payload (binary, runtime DLLs, models and notices) with
    `scripts/stage-windows-package.ps1`, the same staging script as tagged builds,
    and upload the portable ZIP and SHA-256

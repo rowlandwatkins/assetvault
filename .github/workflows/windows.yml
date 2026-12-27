@@ -100,12 +100,14 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target x86_64-pc-windows-gnu
 
-      - name: Smoke test application
+      - name: Smoke test console-free GUI and MCP stdio
         shell: pwsh
         run: |
           $runtime = "target\x86_64-pc-windows-gnu\release"
           Copy-Item "playback/dlls/*.dll" $runtime
           Copy-Item -LiteralPath $env:ORT_DYLIB_PATH -Destination $runtime
+          python scripts/smoke-mcp-stdio.py "$runtime\assetvault.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'GUI subsystem or MCP stdio smoke test failed' }
           $process = Start-Process -FilePath "$runtime\assetvault.exe" -WorkingDirectory $runtime -PassThru
           try {
             Start-Sleep -Seconds 10
