@@ -23,6 +23,8 @@ The Store edition also leaves out WD ViT Tagger v3 and its tag list. They can la
 
 The `msix` job in the [Windows workflow](ci.md) packages the checksum-verified CI ZIP. [`scripts/test-windows-msix.ps1`](../scripts/test-windows-msix.ps1) then signs a copy with a throwaway certificate, installs it, compares every file with the ZIP, checks that the Danbooru files are missing, confirms which edition the packaged and portable copies report, waits for a window, and uninstalls it.
 
+The `packaging/msix/taskbar` images keep Windows from putting the taskbar icon on a square of the user's accent colour. They are cropped from `resources/AppIcon.icns`, one per pixel size. Windows finds them through `resources.pri`, which the same job builds with MakePri.
+
 To repeat it on a clean, disposable Windows x64 VM with Python 3.13 and the Windows SDK, as an administrator:
 
 ```powershell

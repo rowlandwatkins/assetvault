@@ -5,6 +5,7 @@ import argparse
 import importlib.util
 from pathlib import Path
 import re
+import shutil
 import tomllib
 from xml.sax.saxutils import escape
 
@@ -12,6 +13,10 @@ from xml.sax.saxutils import escape
 REPO = Path(__file__).resolve().parents[1]
 SOURCES = REPO / 'packaging/msix'
 IMAGES = ('StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png')
+# Without these, Windows puts the icon on a square of the user's accent colour in
+# the taskbar. It finds them by name through resources.pri, which MakePri builds.
+TASKBAR = {f'Square44x44Logo.targetsize-{icon.stem}_altform-{theme}.png': icon
+           for icon in sorted((SOURCES / 'taskbar').glob('*.png')) for theme in ('unplated', 'lightunplated')}
 # The Store edition never loads these. Keep test-windows-msix.ps1 in step.
 OMITTED = {'tags/wd-vit-tagger-v3.onnx', 'tags/danbooru_tags.csv',
            'tags/licenses/wd-vit-tagger-v3-LICENSE.txt'}
@@ -24,7 +29,10 @@ _spec.loader.exec_module(msi)
 
 
 def generate(stage, version, output, identity=TEST_IDENTITY):
-    """Write AppxManifest.xml and mapping.txt into `output`, outside the payload."""
+    """Write AppxManifest.xml, mapping.txt and the images into `output`, outside the payload.
+
+    MakePri must then index `output`/resources as `output`/resources.pri.
+    """
     version = msi.product_version(version)
     name, publisher, publisher_name = identity
     if not re.fullmatch(r'[A-Za-z0-9.-]{3,50}', name):
@@ -37,10 +45,11 @@ def generate(stage, version, output, identity=TEST_IDENTITY):
 
     files, seen = {}, {'appxmanifest.xml'}
     images = {f'Images/{image}': SOURCES / image for image in IMAGES}
+    images |= {f'Images/{image}': source for image, source in TASKBAR.items()}
     for path in sorted(stage.rglob('*')):
         relative = path.relative_to(stage).as_posix()
         key = relative.lower()
-        if (key in seen or key == msi.MARKER or key.split('/')[0] == 'images'
+        if (key in seen or key in (msi.MARKER, 'resources.pri') or key.split('/')[0] == 'images'
                 or path.is_symlink() or path.is_junction()):
             raise ValueError(f'Unsafe or duplicate payload entry: {relative}')
         seen.add(key)
@@ -61,8 +70,14 @@ def generate(stage, version, output, identity=TEST_IDENTITY):
     manifest = output / 'AppxManifest.xml'
     manifest.write_text(text, encoding='utf-8')
 
+    resources = output / 'resources'
+    for target, source in images.items():
+        (resources / target).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, resources / target)
+
     lines = ['[Files]']
-    for target, source in sorted((files | images | {'AppxManifest.xml': manifest}).items()):
+    generated = {'AppxManifest.xml': manifest, 'resources.pri': output / 'resources.pri'}
+    for target, source in sorted((files | images | generated).items()):
         target = target.replace('/', '\\')
         lines.append(f'"{source}" "{target}"')
     (output / 'mapping.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')

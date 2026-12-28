@@ -289,6 +289,13 @@ jobs:
             Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
           if (!$sdk) { throw 'The Windows SDK is missing from this runner.' }
           "WINDOWS_SDK_BIN=$($sdk.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $pri = Join-Path $sdk.DirectoryName 'makepri.exe'
+          & $pri new /pr msix-build/resources /cf packaging/msix/priconfig.xml /mn msix-build/AppxManifest.xml /of msix-build/resources.pri /o
+          if ($LASTEXITCODE -ne 0) { throw 'MakePri failed' }
+          & $pri dump /if msix-build/resources.pri /of msix-build/resources.pri.xml /o
+          if ($LASTEXITCODE -ne 0 -or !(Select-String -Quiet -SimpleMatch 'targetsize-24_altform-unplated.png' msix-build/resources.pri.xml)) {
+            throw 'The taskbar icons are missing from resources.pri'
+          }
           & $sdk.FullName pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix | Select-Object -Last 3
           if ($LASTEXITCODE -ne 0) { throw 'MakeAppx failed' }
 
