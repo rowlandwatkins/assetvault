@@ -1309,6 +1309,7 @@ impl Render for ChartView {
                             .w_full()
                             .max_w(px(38.))
                             .h(px(height))
+                            .flex_shrink_0()
                             .rounded(px(3.))
                             .bg(cx.theme().blue)
                             .opacity(opacity),
@@ -1331,7 +1332,7 @@ impl Render for ChartView {
                             .whitespace_nowrap()
                             .into_any_element()
                     } else {
-                        div().h(px(20.)).into_any_element()
+                        div().h(px(20.)).flex_shrink_0().into_any_element()
                     })
                     .into_any_element()
             })
@@ -1350,7 +1351,8 @@ impl Render for ChartView {
                     .id(format!("{id}-plot"))
                     .w_full()
                     .min_w_0()
-                    .h(px(220.))
+                    // Fits the hover bubble, the tallest bar and its label.
+                    .h(px(236.))
                     .p_3()
                     .rounded(px(8.))
                     .border_1()
