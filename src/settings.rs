@@ -63,11 +63,14 @@ impl PhotosApp {
     pub(super) fn render_settings(
         &self,
         height: f32,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<gpui_kit::AnyElement> {
         if !self.settings_open {
             return None;
         }
+        let clock_progress =
+            clock::roll_progress("settings-clock-roll", self.display.clock_24h, window, cx);
         let checkbox = |label: &'static str, field: Field| {
             let mut options = self.display;
             Checkbox::new(label)
@@ -214,6 +217,42 @@ impl PhotosApp {
                         .child("Names are shown by default. Hide them manually or automatically below 1000 px. Disable automatic mode to keep labels at any width."),
                 )
                 .children(self.navigation_glass_setting(cx))
+                .child(
+                    h_flex()
+                        .items_center()
+                        .justify_between()
+                        .child(heading("Time format"))
+                        .child(
+                            // The real times are dimmed behind this window.
+                            clock::roll(
+                                [false, true].map(|h24| clock::format_hour(14, h24)),
+                                clock_progress,
+                                14.,
+                                20.,
+                                clock::Align::Right,
+                                window,
+                            )
+                            .text_color(cx.theme().blue),
+                        ),
+                )
+                .child(
+                    TabBar::new("settings-clock")
+                        .segmented()
+                        .selected_index(usize::from(self.display.clock_24h))
+                        .on_click(cx.listener(|app, ix: &usize, _, cx| {
+                            app.display.clock_24h = *ix == 1;
+                            app.display.save();
+                            cx.notify();
+                        }))
+                        .child(Tab::new().label("12-hour"))
+                        .child(Tab::new().label("24-hour")),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("Used in Insights and for file dates in the side panel."),
+                )
                 .child(heading("Thumbnails"))
                 .child(self.grid_zoom_controls(false, cx))
                 .children(GRID_OPTIONS.map(|(label, field)| checkbox(label, field)))

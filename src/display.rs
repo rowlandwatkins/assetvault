@@ -28,6 +28,8 @@ pub struct DisplayOptions {
     pub show_hidden: bool,
     /// Optional native Image Browser navigation material (macOS only).
     pub glass_navigation: bool,
+    /// Show clock times as 14:00 instead of 2 PM.
+    pub clock_24h: bool,
     pub gallery_size: crate::panels::GallerySize,
     pub model_detail_size: crate::panels::GallerySize,
     pub panels: crate::panels::PanelPreferences,
@@ -53,6 +55,7 @@ impl Default for DisplayOptions {
             face_overlays: true,
             show_hidden: false,
             glass_navigation: false,
+            clock_24h: false,
             gallery_size: Default::default(),
             model_detail_size: Default::default(),
             panels: Default::default(),
@@ -266,6 +269,16 @@ mod tests {
         let mut reset = saved;
         reset.restore_layout();
         assert!(!reset.glass_navigation);
+    }
+
+    #[test]
+    fn clock_starts_at_12_hours_and_survives_a_layout_reset() {
+        assert!(!DisplayOptions::decode(b"{}").clock_24h);
+        let mut saved = DisplayOptions::decode(br#"{"clock_24h":true}"#);
+        assert!(saved.clock_24h);
+        saved.restore_layout();
+        let again = DisplayOptions::decode(&serde_json::to_vec(&saved).unwrap());
+        assert!(again.clock_24h);
     }
 
     #[test]

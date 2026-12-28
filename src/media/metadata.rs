@@ -198,10 +198,14 @@ pub fn read_metadata(path: &Path) -> Vec<String> {
         return cached;
     }
 
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(error) => return vec![format!("Unable to read image metadata: {error}")],
-    };
+    read_metadata_from_file(path)
+        .unwrap_or_else(|error| vec![format!("Unable to read image metadata: {error}")])
+}
+
+/// Parse the file itself and refresh its cache entry. Only failures to read
+/// the file are errors.
+fn read_metadata_from_file(path: &Path) -> std::io::Result<Vec<String>> {
+    let bytes = std::fs::read(path)?;
     let lines = match read_metadata_lines(&bytes) {
         Ok(lines) if lines.is_empty() => {
             vec![String::from("No image metadata found for this file.")]
@@ -212,7 +216,7 @@ pub fn read_metadata(path: &Path) -> Vec<String> {
     // An unchanged readable file produces the same result even if it has no
     // metadata or cannot be decoded. Retry filesystem read failures instead.
     crate::media::cache::save_exif(path, &lines);
-    lines
+    Ok(lines)
 }
 
 /// Read metadata from raw bytes.
@@ -226,8 +230,16 @@ pub fn read_metadata_lines(bytes: &[u8]) -> std::result::Result<Vec<String>, Str
 
 /// Read the library Insights fields from the same cached metadata lines used
 /// by the inspector. Missing values remain missing; filesystem data is not used.
-pub fn library_metadata(path: &Path) -> LibraryMetadata {
-    metadata_from_lines(&read_metadata(path))
+/// `changed` skips those cached lines, which can outlive a file that was
+/// replaced by an older one.
+pub fn library_metadata(path: &Path, changed: bool) -> std::io::Result<LibraryMetadata> {
+    if !changed
+        && let Some(cached) = crate::media::cache::load_exif(path)
+        && !cached.is_empty()
+    {
+        return Ok(metadata_from_lines(&cached));
+    }
+    read_metadata_from_file(path).map(|lines| metadata_from_lines(&lines))
 }
 
 /// Read library Insights fields from encoded bytes, including vault items.

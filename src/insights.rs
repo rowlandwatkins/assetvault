@@ -1,5 +1,8 @@
 //! Library-wide statistics for the Image Browser Insights page.
+mod cache;
+
 use super::*;
+use crate::clock::format_hour;
 use chrono::{Datelike as _, Local, NaiveDate, NaiveDateTime, Timelike as _};
 use gpui_kit::StatefulInteractiveElement as _;
 use std::{
@@ -9,6 +12,8 @@ use std::{
 };
 
 pub(super) const TREE_ID: &str = "insights";
+/// How much scanning a crash or quit can lose. Leaving the page loses nothing.
+const SAVE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(5);
 const VIDEO_EXTS: &[&str] = &["mp4", "m4v", "mov", "avi", "mkv", "webm", "mpg", "mpeg"];
 
 #[derive(Default)]
@@ -93,7 +98,12 @@ struct ItemResult {
 #[derive(Clone)]
 enum InsightsItem {
     Folder {
+        source: usize,
         path: PathBuf,
+        key: String,
+        signature: Option<cache::Signature>,
+        /// Saved results exist but describe an earlier version of the file.
+        changed: bool,
         size: u64,
         kind: ItemKind,
         favorite: bool,
@@ -101,6 +111,7 @@ enum InsightsItem {
         faces: FaceData,
     },
     Vault {
+        source: usize,
         reader: Arc<vault::LibraryReader>,
         id: vault::ItemId,
         size: u64,
@@ -111,54 +122,96 @@ enum InsightsItem {
     },
 }
 
+/// A result worth saving for the next visit.
+struct Update {
+    source: usize,
+    key: String,
+    signature: cache::Signature,
+    metadata: media::metadata::LibraryMetadata,
+}
+
 impl InsightsItem {
-    fn process(self) -> ItemResult {
+    fn source(&self) -> usize {
         match self {
-            Self::Folder {
-                path,
-                size,
-                kind,
-                favorite,
-                hidden,
-                faces,
-            } => processed_result(
-                kind,
-                size,
-                favorite,
-                hidden,
-                faces,
-                media::metadata::library_metadata(&path),
+            Self::Folder { source, .. } | Self::Vault { source, .. } => *source,
+        }
+    }
+
+    /// Cache key and signature, or `None` when the item cannot be saved.
+    fn identity(&self) -> Option<(String, cache::Signature)> {
+        match self {
+            Self::Folder { key, signature, .. } => signature
+                .filter(|(mtime, _)| *mtime != 0)
+                .map(|signature| (key.clone(), signature)),
+            Self::Vault { id, size, .. } => Some((cache::item_key(id), (0, *size as i64))),
+        }
+    }
+
+    fn result(&self, metadata: media::metadata::LibraryMetadata, error: bool) -> ItemResult {
+        let (Self::Folder {
+            kind,
+            size,
+            favorite,
+            hidden,
+            faces,
+            ..
+        }
+        | Self::Vault {
+            kind,
+            size,
+            favorite,
+            hidden,
+            faces,
+            ..
+        }) = self;
+        processed_result(*kind, *size, *favorite, *hidden, *faces, metadata, error)
+    }
+
+    /// The finished result if nothing has to be read, otherwise the item back.
+    fn finish_from_cache(mut self, caches: &[cache::SourceCache]) -> Result<ItemResult, Self> {
+        let (Self::Folder { kind, .. } | Self::Vault { kind, .. }) = &self;
+        if *kind == ItemKind::Video {
+            // The EXIF reader supports no video container, so reading a whole
+            // movie could never find anything.
+            return Ok(self.result(Default::default(), false));
+        }
+        let Some((key, signature)) = self.identity() else {
+            return Err(self);
+        };
+        match caches[self.source()].get(&key, signature) {
+            cache::Lookup::Hit(metadata) => Ok(self.result(metadata, false)),
+            cache::Lookup::New => Err(self),
+            cache::Lookup::Changed => {
+                if let Self::Folder { changed, .. } = &mut self {
+                    *changed = true;
+                }
+                Err(self)
+            }
+        }
+    }
+
+    /// Read the item itself. Failed reads are not saved, so they are retried.
+    fn process(self) -> (ItemResult, Option<Update>) {
+        let (metadata, error) = match &self {
+            Self::Folder { path, changed, .. } => (
+                media::metadata::library_metadata(path, *changed).ok(),
                 false,
             ),
-            Self::Vault {
-                reader,
-                id,
-                size,
-                kind,
-                favorite,
-                hidden,
-                faces,
-            } => match reader.bytes(&id) {
-                Ok(bytes) => processed_result(
-                    kind,
-                    size,
-                    favorite,
-                    hidden,
-                    faces,
-                    media::metadata::library_metadata_bytes(&bytes),
-                    false,
-                ),
-                Err(_) => processed_result(
-                    kind,
-                    size,
-                    favorite,
-                    hidden,
-                    faces,
-                    media::metadata::LibraryMetadata::default(),
-                    true,
-                ),
+            Self::Vault { reader, id, .. } => match reader.bytes(id) {
+                Ok(bytes) => (Some(media::metadata::library_metadata_bytes(&bytes)), false),
+                Err(_) => (None, true),
             },
-        }
+        };
+        let update = metadata
+            .as_ref()
+            .zip(self.identity())
+            .map(|(metadata, (key, signature))| Update {
+                source: self.source(),
+                key,
+                signature,
+                metadata: metadata.clone(),
+            });
+        (self.result(metadata.unwrap_or_default(), error), update)
     }
 }
 
@@ -201,6 +254,8 @@ struct VaultInput {
 
 struct InputBatch {
     items: Vec<InsightsItem>,
+    /// Saved results, indexed by each item's `source`.
+    caches: Vec<cache::SourceCache>,
     sources: usize,
     locked_vaults: usize,
     errors: usize,
@@ -232,9 +287,12 @@ fn build_inputs(
     hidden: std::collections::BTreeSet<String>,
     vaults: Vec<VaultInput>,
     locked_vaults: usize,
+    cache_root: Option<PathBuf>,
 ) -> InputBatch {
+    let cache_root = cache_root.as_deref();
     let mut batch = InputBatch {
         items: Vec::new(),
+        caches: Vec::new(),
         sources: 0,
         locked_vaults,
         errors: 0,
@@ -247,6 +305,9 @@ fn build_inputs(
             continue;
         };
         batch.sources += 1;
+        let source = batch.caches.len();
+        let mut saved = cache::SourceCache::folder(cache_root, &folder);
+        let mut present = std::collections::HashSet::new();
         for entry in entries.flatten() {
             let path = entry.path();
             if !path.is_file() {
@@ -260,15 +321,21 @@ fn build_inputs(
                 continue;
             };
             let key = inspector_preferences::path_key(&path);
+            let signature = faces::scan::file_signature(&path);
             if kind == ItemKind::Photo
-                && let Some(signature) = faces::scan::file_signature(&path)
+                && let Some(signature) = signature
             {
                 folder_signatures.insert(key.clone(), signature);
             }
+            present.insert(key.clone());
             let favorite = inspector_preferences::path_set_contains(&favorites, &path);
             let hidden = inspector_preferences::path_set_contains(&hidden, &path);
             batch.items.push(InsightsItem::Folder {
+                source,
                 path,
+                key,
+                signature,
+                changed: false,
                 size: metadata.len(),
                 kind,
                 favorite,
@@ -280,6 +347,8 @@ fn build_inputs(
                 },
             });
         }
+        saved.retain(&present);
+        batch.caches.push(saved);
     }
 
     let mark_folder_faces_unavailable = |items: &mut Vec<InsightsItem>| {
@@ -299,14 +368,13 @@ fn build_inputs(
             Ok(folder_faces) => {
                 for item in &mut batch.items {
                     if let InsightsItem::Folder {
-                        path,
+                        key,
                         kind: ItemKind::Photo,
                         faces,
                         ..
                     } = item
                     {
-                        let key = inspector_preferences::path_key(path);
-                        *faces = match folder_faces.get(&key) {
+                        *faces = match folder_faces.get(key) {
                             Some(insight) if insight.current => FaceData::Scanned(insight.faces),
                             Some(_) => FaceData::Stale,
                             None => FaceData::Unscanned,
@@ -333,8 +401,14 @@ fn build_inputs(
             items,
             face_entries,
         } = vault;
-        let face_index = match faces::vault::VaultFaceIndex::load_entries(&reader, &face_entries) {
-            Ok(index) => Some(index),
+        let source = batch.caches.len();
+        let mut saved = cache::SourceCache::vault(cache_root, reader.clone());
+        saved.retain(&items.iter().map(|item| cache::item_key(&item.id)).collect());
+        let face_counts =
+            saved.update_faces(|cached| faces::vault::face_counts(&reader, &face_entries, cached));
+        batch.caches.push(saved);
+        let face_counts = match face_counts {
+            Ok(counts) => Some(counts),
             Err(_) => {
                 batch.face_errors += 1;
                 None
@@ -345,15 +419,15 @@ fn build_inputs(
             let faces = if kind != ItemKind::Photo {
                 FaceData::NotApplicable
             } else {
-                match &face_index {
-                    Some(index) if index.scanned.contains(&item.id) => {
-                        FaceData::Scanned(index.records_for_item(&item.id).len())
-                    }
-                    Some(_) => FaceData::Unscanned,
+                match &face_counts {
+                    Some(counts) => counts
+                        .get(&item.id)
+                        .map_or(FaceData::Unscanned, |count| FaceData::Scanned(*count)),
                     None => FaceData::Unavailable,
                 }
             };
             batch.items.push(InsightsItem::Vault {
+                source,
                 reader: reader.clone(),
                 id: item.id,
                 size: item.size,
@@ -365,6 +439,31 @@ fn build_inputs(
         }
     }
     batch
+}
+
+/// Finish everything that is already saved, leaving only items to read.
+fn split_cached(
+    items: Vec<InsightsItem>,
+    caches: &[cache::SourceCache],
+) -> (Vec<ItemResult>, Vec<InsightsItem>) {
+    let mut results = Vec::with_capacity(items.len());
+    let mut unread = Vec::new();
+    for item in items {
+        match item.finish_from_cache(caches) {
+            Ok(result) => results.push(result),
+            Err(item) => unread.push(item),
+        }
+    }
+    (results, unread)
+}
+
+fn save_updates(caches: &mut [cache::SourceCache], updates: Vec<Update>) {
+    for update in updates {
+        caches[update.source].insert(update.key, update.signature, &update.metadata);
+    }
+    for cache in caches {
+        cache.save();
+    }
 }
 
 impl Stats {
@@ -591,36 +690,46 @@ impl PhotosApp {
         let locked_vaults = self.vaults.len() - vaults.len();
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let batch = cx
+            let (mut batch, mut results, unread) = cx
                 .background_executor()
-                .spawn(
-                    async move { build_inputs(folders, favorites, hidden, vaults, locked_vaults) },
-                )
+                .spawn(async move {
+                    let mut batch = build_inputs(
+                        folders,
+                        favorites,
+                        hidden,
+                        vaults,
+                        locked_vaults,
+                        cache::default_root(),
+                    );
+                    let items = std::mem::take(&mut batch.items);
+                    let (results, unread) = split_cached(items, &batch.caches);
+                    save_updates(&mut batch.caches, Vec::new());
+                    (batch, results, unread)
+                })
                 .await;
-            let total = batch.items.len();
+            let mut done = results.len();
+            let total = done + unread.len();
             this.update(cx, |app, cx| {
                 if is_current(&app.insights, generation) {
+                    app.insights.done = done;
                     app.insights.total = total;
                     cx.notify();
                 }
             })
             .ok();
-            let InputBatch {
-                items,
-                sources,
-                locked_vaults,
-                errors,
-                face_errors,
-            } = batch;
-            let mut results = Vec::with_capacity(total);
-            let mut done = 0;
-            for chunk in items.chunks(8) {
+            let mut updates = Vec::new();
+            let mut saved_at = std::time::Instant::now();
+            for chunk in unread.chunks(8) {
                 let chunk = chunk.to_vec();
                 let completed: Vec<_> = cx
                     .background_executor()
                     .spawn(async move { chunk.into_iter().map(InsightsItem::process).collect() })
                     .await;
                 done += completed.len();
+                for (result, update) in completed {
+                    results.push(result);
+                    updates.extend(update);
+                }
                 let keep_going = this
                     .update(cx, |app, cx| {
                         if !is_current(&app.insights, generation) {
@@ -631,10 +740,34 @@ impl PhotosApp {
                         true
                     })
                     .unwrap_or(false);
+                if !keep_going || saved_at.elapsed() >= SAVE_INTERVAL {
+                    let updates = std::mem::take(&mut updates);
+                    let mut caches = std::mem::take(&mut batch.caches);
+                    batch.caches = cx
+                        .background_executor()
+                        .spawn(async move {
+                            save_updates(&mut caches, updates);
+                            caches
+                        })
+                        .await;
+                    saved_at = std::time::Instant::now();
+                }
                 if !keep_going {
                     return;
                 }
-                results.extend(completed);
+            }
+            let InputBatch {
+                mut caches,
+                sources,
+                locked_vaults,
+                errors,
+                face_errors,
+                ..
+            } = batch;
+            if !updates.is_empty() {
+                cx.background_executor()
+                    .spawn(async move { save_updates(&mut caches, updates) })
+                    .detach();
             }
             this.update(cx, |app, cx| {
                 if !is_current(&app.insights, generation) {
@@ -660,13 +793,17 @@ impl PhotosApp {
         .detach();
     }
 
-    fn render_insights_content(&mut self, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+    fn render_insights_content(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
         let loading = self.insights.loading;
         let done = self.insights.done;
         let total = self.insights.total;
         let stats = self.insights.stats.clone();
         let body = if let Some(stats) = stats {
-            self.render_stats(&stats, cx)
+            self.render_stats(&stats, window, cx)
         } else if loading {
             render_loading(done, total, cx)
         } else {
@@ -693,7 +830,14 @@ impl PhotosApp {
             .into_any_element()
     }
 
-    fn render_stats(&mut self, stats: &Stats, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+    fn render_stats(
+        &mut self,
+        stats: &Stats,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
+        let clock_24h = self.display.clock_24h;
+        let clock_progress = clock::roll_progress("insights-clock", clock_24h, window, cx);
         let coverage = format!(
             "{} open {} · {} locked {} excluded · {} hidden {} included",
             stats.sources,
@@ -717,10 +861,11 @@ impl PhotosApp {
             ),
         };
         let mut highlights = Vec::new();
-        if let Some((hour, count)) = peak_index(&stats.hours) {
+        let peak_hour = peak_index(&stats.hours);
+        if let Some((hour, count)) = peak_hour {
             highlights.push(format!(
                 "Most photos taken at {} · {}",
-                format_hour(hour),
+                format_hour(hour, clock_24h),
                 photo_count(count)
             ));
         }
@@ -741,7 +886,7 @@ impl PhotosApp {
         if let Some((year, count)) = peak_map(&stats.years) {
             highlights.push(format!("Peak year: {year} · {}", photo_count(count)));
         }
-        let hour_labels: Vec<_> = (0..24).map(format_hour).collect();
+        let hour_labels: Vec<_> = (0..24).map(|hour| format_hour(hour, clock_24h)).collect();
         let weekday_labels: Vec<_> = (0..7).map(weekday_short).collect();
         let month_labels: Vec<_> = (1..=12)
             .map(|month| month_short(month).to_string())
@@ -787,8 +932,31 @@ impl PhotosApp {
             .child(
                 v_flex()
                     .gap_1()
-                    .children(highlights.into_iter().map(|text| {
+                    .children(highlights.into_iter().enumerate().map(|(index, text)| {
                         let id = text_id("highlight", &text);
+                        if index == 0
+                            && clock::is_rolling(clock_progress, clock_24h)
+                            && let Some((hour, count)) = peak_hour
+                        {
+                            return h_flex()
+                                .id(id)
+                                .aria_label(text)
+                                .gap_1()
+                                .text_sm()
+                                .line_height(px(20.))
+                                .text_color(cx.theme().secondary_foreground)
+                                .child("Most photos taken at")
+                                .child(clock::roll(
+                                    [false, true].map(|h24| format_hour(hour, h24)),
+                                    clock_progress,
+                                    14.,
+                                    20.,
+                                    clock::Align::Left,
+                                    window,
+                                ))
+                                .child(format!("· {}", photo_count(count)))
+                                .into_any_element();
+                        }
                         Label::new(text)
                             .id(id)
                             .text_sm()
@@ -882,7 +1050,7 @@ pub(super) fn render_workspace(
                 .disabled(loading)
                 .on_click(cx.listener(|app, _, _, cx| app.start_insights_load(cx))),
         );
-    let content = app.render_insights_content(cx);
+    let content = app.render_insights_content(window, cx);
     let main = v_flex().size_full().bg(cx.theme().background);
     #[cfg(target_os = "macos")]
     let main = main.child(app.app_title_bar(window, cx));
@@ -1065,6 +1233,11 @@ impl Render for ChartView {
         let id = self.id.clone();
         let max = self.values.iter().copied().max().unwrap_or(0);
         let label_step = label_step(&id, self.labels.len());
+        // Hour labels roll when the clock format changes; other charts never do.
+        let is_hours = id == "insights-hours";
+        let clock_24h = is_hours && self.labels.first().is_some_and(|label| label.contains(':'));
+        let clock_progress = clock::roll_progress("chart-clock", clock_24h, window, cx);
+        let rolling = is_hours && clock::is_rolling(clock_progress, clock_24h);
         let empty = self.labels.is_empty();
         let columns = self
             .labels
@@ -1140,10 +1313,22 @@ impl Render for ChartView {
                             .bg(cx.theme().blue)
                             .opacity(opacity),
                     )
-                    .child(if index % label_step == 0 {
+                    .child(if rolling && index % label_step == 0 {
+                        clock::roll(
+                            [false, true].map(|h24| format_hour(index, h24)),
+                            clock_progress,
+                            9.,
+                            20.,
+                            clock::Align::Center,
+                            window,
+                        )
+                        .text_color(cx.theme().muted_foreground)
+                        .into_any_element()
+                    } else if index % label_step == 0 {
                         Label::new(label)
                             .text_size(px(9.))
                             .text_color(cx.theme().muted_foreground)
+                            .whitespace_nowrap()
                             .into_any_element()
                     } else {
                         div().h(px(20.)).into_any_element()
@@ -1576,6 +1761,9 @@ fn calendar_months(months: &BTreeMap<(i32, u32), usize>) -> [usize; 12] {
 fn label_step(id: &str, label_count: usize) -> usize {
     if id == "insights-years" && label_count > 12 {
         label_count.div_ceil(12)
+    } else if id == "insights-hours" {
+        // "10 AM" or "10:00" is wider than an hour's column in a small window.
+        3
     } else {
         1
     }
@@ -1629,16 +1817,6 @@ fn format_date(date: NaiveDateTime) -> String {
 
 fn format_month(year: i32, month: u32) -> String {
     format!("{} {year}", month_name(month as usize))
-}
-
-fn format_hour(hour: usize) -> String {
-    match hour {
-        0 => "12a".into(),
-        1..=11 => format!("{hour}a"),
-        12 => "12p".into(),
-        13..=23 => format!("{}p", hour - 12),
-        _ => "?".into(),
-    }
 }
 
 fn weekday_name(weekday: usize) -> &'static str {
@@ -1883,7 +2061,7 @@ mod tests {
         std::fs::write(second.join("notes.txt"), b"ignored").unwrap();
         let favorites = std::collections::BTreeSet::from([inspector_preferences::path_key(&photo)]);
         let hidden = std::collections::BTreeSet::from([inspector_preferences::path_key(&movie)]);
-        let batch = build_inputs(vec![first, second], favorites, hidden, Vec::new(), 2);
+        let batch = build_inputs(vec![first, second], favorites, hidden, Vec::new(), 2, None);
         assert_eq!(batch.sources, 2);
         assert_eq!(batch.locked_vaults, 2);
         assert_eq!(batch.errors, 0);
@@ -1960,7 +2138,7 @@ mod tests {
         assert_eq!(totals.iter().sum::<usize>(), 9);
         assert_eq!(label_step("insights-years", 24), 2);
         assert_eq!(label_step("insights-years", 12), 1);
-        assert_eq!(label_step("insights-hours", 24), 1);
+        assert_eq!(label_step("insights-hours", 24), 3);
     }
 
     #[test]
@@ -2031,6 +2209,7 @@ mod tests {
             .id;
         library.set_star(&id, true).unwrap();
         let item = InsightsItem::Vault {
+            source: 0,
             reader: Arc::new(library.reader().unwrap()),
             id,
             size: bytes.len() as u64,
@@ -2039,7 +2218,8 @@ mod tests {
             hidden: false,
             faces: FaceData::Unscanned,
         };
-        let result = item.process();
+        let (result, update) = item.process();
+        assert!(update.is_some());
         assert!(!result.error);
         assert!(result.favorite);
         assert_eq!(result.capture, Some(capture(2026, 12, 16, 10)));
@@ -2105,6 +2285,7 @@ mod tests {
                 face_entries,
             }],
             0,
+            None,
         );
         assert_eq!(batch.face_errors, 0);
         assert_eq!(batch.sources, 1);
@@ -2114,7 +2295,7 @@ mod tests {
             ..Stats::default()
         };
         for item in batch.items {
-            stats.record(item.process());
+            stats.record(item.process().0);
         }
         assert_eq!(stats.total_items, 2);
         assert_eq!(stats.faces_scanned, 2);
@@ -2128,5 +2309,252 @@ mod tests {
         assert_eq!(stats.apertures["f/2.1–2.8"], 2);
         assert_eq!(stats.isos["ISO 100–200"], 2);
         assert_eq!(stats.focal_lengths["Standard (>24–50mm)"], 2);
+    }
+
+    const CAMERA_JPEG: &[u8] =
+        include_bytes!("../assets/guide/provenance/examples/06-camera-exif.jpg");
+
+    fn camera(name: &str) -> media::metadata::LibraryMetadata {
+        media::metadata::LibraryMetadata {
+            capture_time: Some(capture(2024, 2, 29, 23)),
+            camera: Some(name.into()),
+            aperture: Some(2.8),
+            iso: Some(400),
+            focal_length: Some(23.45),
+        }
+    }
+
+    fn folder_visit(
+        root: &Path,
+        folder: &Path,
+    ) -> (Vec<ItemResult>, Vec<InsightsItem>, Vec<cache::SourceCache>) {
+        let mut batch = build_inputs(
+            vec![folder.to_path_buf()],
+            Default::default(),
+            Default::default(),
+            Vec::new(),
+            0,
+            Some(root.to_path_buf()),
+        );
+        let (results, unread) = split_cached(std::mem::take(&mut batch.items), &batch.caches);
+        save_updates(&mut batch.caches, Vec::new());
+        (results, unread, batch.caches)
+    }
+
+    /// Save made-up results, so a later match proves the file was not read.
+    fn save_as(caches: &mut [cache::SourceCache], unread: &[InsightsItem], name: &str) {
+        let updates = unread
+            .iter()
+            .map(|item| {
+                let (key, signature) = item.identity().unwrap();
+                Update {
+                    source: item.source(),
+                    key,
+                    signature,
+                    metadata: camera(name),
+                }
+            })
+            .collect();
+        save_updates(caches, updates);
+    }
+
+    #[test]
+    fn folder_visits_read_only_new_and_changed_files() {
+        let temp = tempfile::tempdir().unwrap();
+        let (root, folder) = (temp.path().join("cache"), temp.path().join("photos"));
+        std::fs::create_dir(&folder).unwrap();
+        for name in ["a.jpg", "b.jpg", "movie.mp4"] {
+            std::fs::write(folder.join(name), b"first").unwrap();
+        }
+        // Movies are finished without being read at all.
+        let (results, unread, mut caches) = folder_visit(&root, &folder);
+        assert_eq!((results.len(), unread.len()), (1, 2));
+        assert_eq!(results[0].kind, ItemKind::Video);
+        save_as(&mut caches, &unread, "First");
+
+        let (results, unread, _) = folder_visit(&root, &folder);
+        assert_eq!((results.len(), unread.len()), (3, 0));
+        let photo = results
+            .iter()
+            .find(|result| result.kind == ItemKind::Photo)
+            .unwrap();
+        assert_eq!(photo.camera.as_deref(), Some("First"));
+        assert_eq!(photo.capture, Some(capture(2024, 2, 29, 23)));
+        assert_eq!((photo.aperture, photo.iso), (Some(2.8), Some(400)));
+        assert_eq!(photo.focal_length, Some(23.45));
+
+        // An older replacement counts as a change, and a new file is read.
+        std::fs::write(folder.join("a.jpg"), b"second version").unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(folder.join("a.jpg"))
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000))
+            .unwrap();
+        std::fs::write(folder.join("c.jpg"), b"new").unwrap();
+        let (_, unread, mut caches) = folder_visit(&root, &folder);
+        let mut reads: Vec<_> = unread
+            .iter()
+            .map(|item| match item {
+                InsightsItem::Folder { path, changed, .. } => (
+                    path.file_name().unwrap().to_str().unwrap().to_string(),
+                    *changed,
+                ),
+                InsightsItem::Vault { .. } => unreachable!(),
+            })
+            .collect();
+        reads.sort();
+        assert_eq!(reads, [("a.jpg".into(), true), ("c.jpg".into(), false)]);
+        save_as(&mut caches, &unread, "Second");
+
+        // A removed file leaves the totals and the saved results.
+        std::fs::remove_file(folder.join("b.jpg")).unwrap();
+        let (results, unread, _) = folder_visit(&root, &folder);
+        assert_eq!((results.len(), unread.len()), (3, 0));
+        assert!(!results.iter().any(|r| r.camera.as_deref() == Some("First")));
+        std::fs::write(folder.join("b.jpg"), b"first").unwrap();
+        assert_eq!(folder_visit(&root, &folder).1.len(), 1);
+    }
+
+    #[test]
+    fn an_unmounted_folder_or_damaged_cache_is_harmless() {
+        let temp = tempfile::tempdir().unwrap();
+        let (root, folder) = (temp.path().join("cache"), temp.path().join("photos"));
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join("a.jpg"), b"first").unwrap();
+        let (_, unread, mut caches) = folder_visit(&root, &folder);
+        save_as(&mut caches, &unread, "First");
+        let away = temp.path().join("away");
+        std::fs::rename(&folder, &away).unwrap();
+        std::fs::create_dir(&folder).unwrap();
+        assert!(folder_visit(&root, &folder).0.is_empty());
+        std::fs::remove_dir(&folder).unwrap();
+        std::fs::rename(&away, &folder).unwrap();
+        assert!(folder_visit(&root, &folder).1.is_empty());
+
+        let file = std::fs::read_dir(&root).unwrap().next().unwrap().unwrap();
+        std::fs::write(file.path(), b"{ damaged").unwrap();
+        assert_eq!(folder_visit(&root, &folder).1.len(), 1);
+    }
+
+    fn face_record() -> faces::vault::VaultFaceRecord {
+        let mut embedding = vec![0.0; faces::EMBEDDING_DIM];
+        embedding[0] = 1.0;
+        faces::vault::VaultFaceRecord {
+            bbox: [0.0, 0.0, 10.0, 10.0],
+            score: 0.9,
+            person_id: 7,
+            label: None,
+            embedding,
+            crop_jpeg: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn vault_results_are_reused_and_unreadable_without_the_vault() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("cache");
+        let create = |name: &str| {
+            vault::Library::create_with(
+                &temp.path().join(name),
+                "test",
+                vault::crypto::KdfParams {
+                    m_cost: 8,
+                    t_cost: 1,
+                    ..Default::default()
+                },
+                false,
+            )
+            .unwrap()
+        };
+        let mut library = create("one.pvlib");
+        let first = library.add("first.jpg", 0, CAMERA_JPEG).unwrap();
+        let mut other = CAMERA_JPEG.to_vec();
+        other.push(b'\n');
+        library.add("second.jpg", 0, &other).unwrap();
+        let reader = library.reader().unwrap();
+        faces::vault::persist_item(&mut library, &reader, first, &[face_record()]).unwrap();
+
+        // Returns the number of items read and the finished statistics.
+        let visit = |library: &vault::Library| {
+            let mut batch = build_inputs(
+                Vec::new(),
+                Default::default(),
+                Default::default(),
+                vec![VaultInput {
+                    reader: Arc::new(library.reader().unwrap()),
+                    items: vault_items(library),
+                    face_entries: library
+                        .entries()
+                        .iter()
+                        .filter_map(|entry| entry.embed.map(|embed| (entry.id, embed)))
+                        .collect(),
+                }],
+                0,
+                Some(root.clone()),
+            );
+            assert_eq!(batch.face_errors, 0);
+            let (results, unread) = split_cached(std::mem::take(&mut batch.items), &batch.caches);
+            let read = unread.len();
+            let mut stats = Stats::default();
+            let mut updates = Vec::new();
+            for result in results {
+                stats.record(result);
+            }
+            for (result, update) in unread.into_iter().map(InsightsItem::process) {
+                stats.record(result);
+                updates.extend(update);
+            }
+            save_updates(&mut batch.caches, updates);
+            (read, stats)
+        };
+        let summary = |stats: &Stats| {
+            (
+                (stats.total_items, stats.bytes, stats.favorites),
+                (stats.first_capture, stats.hours, stats.months.clone()),
+                (stats.cameras.clone(), stats.apertures.clone()),
+                (stats.isos.clone(), stats.focal_lengths.clone()),
+                (stats.faces_with, stats.faces_unscanned, stats.faces_max),
+            )
+        };
+
+        let (read, fresh) = visit(&library);
+        assert_eq!((read, fresh.faces_max, fresh.faces_unscanned), (2, 1, 1));
+        let (read, cached) = visit(&library);
+        assert_eq!(read, 0);
+        assert_eq!(summary(&cached), summary(&fresh));
+
+        // Nothing identifying is on disk, in the contents or the file name.
+        let file = std::fs::read_dir(&root).unwrap().next().unwrap().unwrap();
+        let sealed = std::fs::read(file.path()).unwrap();
+        for text in ["Sample Camera", "camera", "items", "version"] {
+            assert!(!sealed.windows(text.len()).any(|w| w == text.as_bytes()));
+        }
+        let stranger = create("two.pvlib").reader().unwrap();
+        assert!(stranger.open_sidecar(&sealed).is_err());
+        assert_ne!(stranger.sidecar_name(), reader.sidecar_name());
+
+        // Favorites and faces are current even though no photo is reread.
+        library.set_star(&first, true).unwrap();
+        let two = [face_record(), face_record()];
+        faces::vault::persist_item(&mut library, &reader, first, &two).unwrap();
+        let (read, stats) = visit(&library);
+        assert_eq!((read, stats.favorites, stats.faces_max), (0, 1, 2));
+
+        // Password changes and compaction keep the saved photo details.
+        library.change_password("new password").unwrap();
+        library.compact().unwrap();
+        let (read, stats) = visit(&library);
+        assert_eq!((read, stats.favorites, stats.faces_max), (0, 1, 2));
+
+        // Only a new photo is read; a damaged file costs one full rescan.
+        other.push(b'\n');
+        library.add("third.jpg", 0, &other).unwrap();
+        assert_eq!(visit(&library).0, 1);
+        let mut damaged = std::fs::read(file.path()).unwrap();
+        *damaged.last_mut().unwrap() ^= 1;
+        std::fs::write(file.path(), damaged).unwrap();
+        assert_eq!(visit(&library).0, 3);
+        assert_eq!(visit(&library).0, 0);
     }
 }

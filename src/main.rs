@@ -6,6 +6,7 @@ mod activity_symbols;
 mod ai_browser;
 mod ai_search;
 mod civitai_download;
+mod clock;
 mod command_palette;
 mod dates;
 mod display;
@@ -665,7 +666,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Grid, badges and sorting",
-        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images show SDR at the top-left after background analysis, with AI stacked below it when both are present; HDR stays below the format badge at the top-right. Unreadable or unsupported files show no dynamic-range badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open PrismVault → Settings (⌘,) to change these preferences, put search and sort on a second bar or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
+        body: "Image Browser and AI Browser Models/Images/Videos grids use two to five columns, targeting comfortable card widths as the window and side panels change. GIF and 3D badges appear by default. HEIF images show SDR at the top-left after background analysis, with AI stacked below it when both are present; HDR stays below the format badge at the top-right. Unreadable or unsupported files show no dynamic-range badge. Use the Display Options sliders icon for filenames, extensions, format badges, AI and GPS indicators, and uncropped thumbnails, or open PrismVault → Settings (⌘,) to change these preferences, put search and sort on a second bar, choose a 12-hour or 24-hour clock, or restore defaults. Changes save automatically. A pink AI badge indicates a filename or metadata match, not proof of origin. A pin marks GPS data. The sort button next to the search box offers Date, Name, Size and File type, plus Reverse order. Clicking a folder or vault in the left pane switches the grid between folders and vaults. The offline Model Library keeps its own model-card size slider.",
         image: include_bytes!("../assets/guide/02-sort.jpg"),
     },
     GuideSection {
@@ -932,6 +933,23 @@ const EXIF_GROUPS: &[&str] = &[
     "Other",
 ];
 
+/// EXIF describes orientation by where the first row and column of pixels go.
+/// Say how the photo is turned for display instead.
+fn describe_orientation(value: String) -> String {
+    match value.as_str() {
+        "row 0 at top and column 0 at left" => "Normal",
+        "row 0 at top and column 0 at right" => "Mirrored",
+        "row 0 at bottom and column 0 at right" => "Rotated 180°",
+        "row 0 at bottom and column 0 at left" => "Flipped vertically",
+        "row 0 at left and column 0 at top" => "Mirrored, rotated 90° left",
+        "row 0 at right and column 0 at top" => "Rotated 90° right",
+        "row 0 at right and column 0 at bottom" => "Mirrored, rotated 90° right",
+        "row 0 at left and column 0 at bottom" => "Rotated 90° left",
+        _ => return value,
+    }
+    .to_string()
+}
+
 /// Turn raw EXIF/metadata lines ("Label: Value") into grouped, humanised
 /// entries. Message-only results (errors / "no metadata") become a single
 /// `Message` entry.
@@ -961,6 +979,7 @@ fn exif_entries(lines: Vec<String>, has_location: bool) -> Vec<MetaEntry> {
     for (label, value) in paired {
         let group = exif_group(&label);
         let human = humanize_label(&label);
+        let value = if label == "Orientation" { describe_orientation(value) } else { value };
         match groups.iter_mut().find(|(g, _)| *g == group) {
             Some((_, rows)) => rows.push((human, value)),
             None => groups.push((group, vec![(human, value)])),
@@ -1079,8 +1098,8 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
-/// Format a SystemTime as `YYYY-MM-DD HH:MM:SS UTC`.
-fn format_time(t: std::time::SystemTime) -> String {
+/// Format a SystemTime as `YYYY-MM-DD HH:MM:SS UTC`, or with `H:MM:SS AM/PM`.
+fn format_time(t: std::time::SystemTime, clock_24h: bool) -> String {
     let secs = t
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -1099,7 +1118,8 @@ fn format_time(t: std::time::SystemTime) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let mo = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = if mo <= 2 { y + 1 } else { y };
-    format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02} UTC", year, mo, d, h, m, s)
+    let clock = clock::format_clock(h as usize, m as u32, s as u32, clock_24h);
+    format!("{year:04}-{mo:02}-{d:02} {clock} UTC")
 }
 
 /// Shorten a caption without discarding its ending (often the extension).
@@ -4683,7 +4703,7 @@ impl PhotosApp {
                         created: None,
                         modified: std::time::UNIX_EPOCH + Duration::from_secs(item.mtime),
                         storage: ("Vault", vault_path),
-                    }.entries();
+                    }.entries(self.display.clock_24h);
                 }
                 2 => {
                     entries = tag_source
@@ -4739,7 +4759,7 @@ impl PhotosApp {
                         "Path",
                         crate::fsutil::display_os_str(file.path.as_os_str()),
                     ),
-                }.entries();
+                }.entries(self.display.clock_24h);
             }
             (2, Some(_), None) => {
                 entries = tag_source
@@ -4817,6 +4837,7 @@ impl PhotosApp {
             );
         }
         let mut row_ix = 0usize;
+        let clock_progress = clock::roll_progress("meta-clock", self.display.clock_24h, window, cx);
         let mut heading_ix = 0usize;
         let mut sections = Vec::new();
         let mut current_section: Option<(String, usize, bool)> = None;
@@ -5141,6 +5162,19 @@ impl PhotosApp {
                         continue;
                     }
                     let copy_val = value.clone();
+                    let rolling = clock::is_rolling(clock_progress, self.display.clock_24h)
+                        && matches!(label.as_str(), "Added" | "Created" | "Modified");
+                    let shown = match rolling.then(|| clock::split_time(&value)).flatten() {
+                        // Wraps between words, as the plain text does.
+                        Some((date, times)) => h_flex()
+                            .flex_wrap()
+                            .gap_x(px(3.))
+                            .child(date.to_string())
+                            .child(clock::roll(times, clock_progress, 12., 19., clock::Align::Left, window))
+                            .child("UTC")
+                            .into_any_element(),
+                        None => value.into_any_element(),
+                    };
                     meta_rows.push(
                         h_flex()
                             .id(("meta-row", ix))
@@ -5167,7 +5201,7 @@ impl PhotosApp {
                                     .text_xs()
                                     .whitespace_normal()
                                     .text_color(cx.theme().foreground)
-                                    .child(value),
+                                    .child(shown),
                             )
                             .on_click(cx.listener(move |app, event: &gpui_kit::ClickEvent, window, app_cx| {
                                 if event.click_count() >= 2 {
@@ -6754,7 +6788,7 @@ impl Render for PhotosApp {
         };
         let vault_modal = self.render_vault_prompt(cx);
         let about_modal = self.render_about(cx);
-        let settings_modal = self.render_settings(window_h.as_f32(), cx);
+        let settings_modal = self.render_settings(window_h.as_f32(), window, cx);
         let filters_modal = self.render_ai_filters(window_h.as_f32(), cx);
         let archive_modal = self.render_archive_review(window_h.as_f32(), cx);
         let guide_modal = self.render_user_guide(cx);

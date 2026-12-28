@@ -240,6 +240,54 @@ fn embed_is_current(embed: &Embedding) -> bool {
         && embed.dtype == VAULT_FACE_DTYPE
 }
 
+/// A face count saved with the stored bundle it was read from.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct CachedFaceCount {
+    bundle: String,
+    faces: usize,
+}
+
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Face counts for current scans, decrypting only bundles that `cache` does
+/// not already describe. Also returns whether `cache` changed.
+pub(crate) fn face_counts(
+    reader: &LibraryReader,
+    entries: &[(ItemId, Embedding)],
+    cache: &mut HashMap<String, CachedFaceCount>,
+) -> (Result<HashMap<ItemId, usize>, String>, bool) {
+    let mut counts = HashMap::new();
+    let mut changed = false;
+    for (id, embed) in entries {
+        if !embed_is_current(embed) {
+            continue;
+        }
+        let Some(bundle) = reader.embedding_nonce(id).map(|nonce| hex(&nonce)) else {
+            continue;
+        };
+        let key = hex(id);
+        if let Some(saved) = cache.get(&key)
+            && saved.bundle == bundle
+        {
+            counts.insert(*id, saved.faces);
+            continue;
+        }
+        let Some(bytes) = reader.embedding_bytes(id) else {
+            continue;
+        };
+        let faces = match decode_bundle(&bytes) {
+            Ok(records) => records.len(),
+            Err(error) => return (Err(error), changed),
+        };
+        cache.insert(key, CachedFaceCount { bundle, faces });
+        changed = true;
+        counts.insert(*id, faces);
+    }
+    (Ok(counts), changed)
+}
+
 impl VaultFaceIndex {
     /// Loads encrypted face bundles from an unlocked vault into memory.
     pub fn load(library: &Library, reader: &LibraryReader) -> Result<Self, String> {

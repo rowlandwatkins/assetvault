@@ -338,7 +338,7 @@ fn recorded_size(lines: &[String]) -> Option<(u32, u32)> {
 }
 
 impl FileDetails<'_> {
-    pub fn entries(self) -> Vec<MetaEntry> {
+    pub fn entries(self, clock_24h: bool) -> Vec<MetaEntry> {
         use MetaEntry::{Heading, Row};
         let format = Path::new(&self.name)
             .extension()
@@ -373,12 +373,12 @@ impl FileDetails<'_> {
         }
         rows.push(Heading("Dates".into()));
         if let Some(time) = self.added {
-            rows.push(Row("Added".into(), format_time(time)));
+            rows.push(Row("Added".into(), format_time(time, clock_24h)));
         }
         if let Some(time) = self.created {
-            rows.push(Row("Created".into(), format_time(time)));
+            rows.push(Row("Created".into(), format_time(time, clock_24h)));
         }
-        rows.push(Row("Modified".into(), format_time(self.modified)));
+        rows.push(Row("Modified".into(), format_time(self.modified, clock_24h)));
         rows.push(Heading("Storage".into()));
         rows.push(Row(self.storage.0.into(), self.storage.1));
         rows
@@ -408,7 +408,7 @@ mod tests {
     fn added_date_is_listed_in_dates() {
         use std::time::{Duration, UNIX_EPOCH};
         let now = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
-        let entries = FileDetails {
+        let entries = |clock_24h| FileDetails {
             name: "a.jpg".into(),
             size: 1,
             dimensions: Some((10, 10)),
@@ -420,7 +420,17 @@ mod tests {
             modified: now,
             storage: ("Path", "/tmp/a.jpg".into()),
         }
-        .entries();
-        assert!(entries.iter().any(|entry| matches!(entry, MetaEntry::Row(label, _) if label == "Added")));
+        .entries(clock_24h);
+        for (clock_24h, expected) in [
+            (false, "2023-11-14 10:13:20 PM UTC"),
+            (true, "2023-11-14 22:13:20 UTC"),
+        ] {
+            for name in ["Added", "Modified"] {
+                assert!(entries(clock_24h).iter().any(|entry| matches!(
+                    entry,
+                    MetaEntry::Row(label, value) if label == name && value == expected
+                )));
+            }
+        }
     }
 }

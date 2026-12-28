@@ -1,6 +1,6 @@
 use crate::vault::LibraryError;
 use crate::vault::catalogue::{Catalogue, Embedding};
-use crate::vault::crypto::{Keys, TAG_LEN, open};
+use crate::vault::crypto::{Keys, NONCE_LEN, SecretKey, TAG_LEN, open, random_bytes, seal};
 use crate::vault::format::{
     Commit, ConceptRecord, EmbedEntryRecord, EntryRecord, HASH_LEN, HEADER_LEN, ItemId, LibraryId,
     PersonDetailsRecord, RECORD_HEADER_LEN, RecordKind, StarRecord, ThumbEntryRecord, advance_tail,
@@ -11,6 +11,10 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::path::Path;
 use std::sync::Mutex;
+use zeroize::Zeroizing;
+
+const SIDECAR_KEY_CONTEXT: &str = "pvlib v1 insights sidecar key";
+const SIDECAR_NAME_CONTEXT: &str = "pvlib v1 insights sidecar name";
 
 pub(crate) fn replay(
     file: &File,
@@ -261,6 +265,54 @@ impl LibraryReader {
         };
 
         read_embed(&self.file, &self.library_id, &self.keys, offset, len).ok()
+    }
+
+    /// Identifies one stored version of an item's embedding without decrypting
+    /// it: every write, including compaction, uses a new random nonce.
+    pub(crate) fn embedding_nonce(&self, id: &ItemId) -> Option<[u8; NONCE_LEN]> {
+        let (offset, _) = *self
+            .embeds
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(id)?;
+        let mut header = [0u8; RECORD_HEADER_LEN];
+        read_exact_at(&self.file, &mut header, offset).ok()?;
+        let (kind, _, nonce) = parse_record_header(&header).ok()?;
+        (kind == Some(RecordKind::Embed)).then_some(nonce)
+    }
+
+    /// File name for data kept outside the vault. It comes from a key, so it
+    /// cannot be matched to a vault file without the password.
+    pub(crate) fn sidecar_name(&self) -> String {
+        let name = blake3::derive_key(SIDECAR_NAME_CONTEXT, self.keys.meta.as_slice());
+        blake3::Hash::from_bytes(name).to_hex().to_string()
+    }
+
+    fn sidecar_key(&self) -> SecretKey {
+        Zeroizing::new(blake3::derive_key(
+            SIDECAR_KEY_CONTEXT,
+            self.keys.meta.as_slice(),
+        ))
+    }
+
+    /// Encrypt derived data that is kept outside the vault file.
+    pub(crate) fn seal_sidecar(&self, plaintext: &[u8]) -> Result<Vec<u8>, LibraryError> {
+        let nonce = random_bytes::<NONCE_LEN>();
+        let mut sealed = nonce.to_vec();
+        sealed.extend(seal(
+            &self.sidecar_key(),
+            &nonce,
+            &self.library_id,
+            plaintext,
+        )?);
+        Ok(sealed)
+    }
+
+    pub(crate) fn open_sidecar(&self, sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>, LibraryError> {
+        let (nonce, ciphertext) = sealed
+            .split_first_chunk::<NONCE_LEN>()
+            .ok_or(LibraryError::Corrupt("sidecar is truncated"))?;
+        open(&self.sidecar_key(), nonce, &self.library_id, ciphertext).map(Zeroizing::new)
     }
 
     pub(crate) fn remember_thumbnail(&self, id: ItemId, offset: u64, len: u64) {
