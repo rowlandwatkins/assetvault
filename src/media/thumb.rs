@@ -78,7 +78,8 @@ pub fn make_preview(path: &Path) -> Option<Vec<u8>> {
     sips_jpeg(path, PREVIEW_MAX)
 }
 
-/// Decode a bounded cached JPEG for the startup grid off the UI thread.
+/// Decode a bounded cached JPEG for the startup grid off the UI thread. `sips`
+/// leaves the pixels unturned and records the orientation in the thumbnail.
 pub fn decode_cached_thumbnail(path: &Path) -> Option<image::RgbaImage> {
     let file = std::fs::File::open(path).ok()?;
     if file.metadata().ok()?.len() > 1024 * 1024 {
@@ -90,7 +91,11 @@ pub fn decode_cached_thumbnail(path: &Path) -> Option<image::RgbaImage> {
     limits.max_image_width = Some(THUMB_MAX);
     limits.max_image_height = Some(THUMB_MAX);
     reader.limits(limits);
-    Some(reader.decode().ok()?.into_rgba8())
+    let mut decoder = reader.into_decoder().ok()?;
+    let transform = orientation(&mut decoder);
+    let mut image = DynamicImage::from_decoder(decoder).ok()?;
+    image.apply_orientation(transform);
+    Some(image.into_rgba8())
 }
 
 /// Generate a thumbnail from the exact snapshot being imported, not a second
@@ -347,9 +352,13 @@ mod orientation_tests {
         let image = image::RgbImage::from_fn(320, 160, |x, _| {
             image::Rgb(if x < 160 { [255, 0, 0] } else { [0, 0, 255] })
         });
+        tag_jpeg(&DynamicImage::ImageRgb8(image), tag)
+    }
+
+    fn tag_jpeg(image: &DynamicImage, tag: u8) -> Vec<u8> {
         let mut jpeg = Vec::new();
         image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
-            .encode_image(&image)
+            .encode_image(image)
             .unwrap();
         // APP1 with a little-endian TIFF IFD containing only tag 0x0112.
         let mut exif =
@@ -369,6 +378,23 @@ mod orientation_tests {
             assert_eq!(image.height(), image.width() * 2);
             assert!(image.get_pixel(10, 10)[0] > 220);
             assert!(image.get_pixel(10, image.height() - 10)[2] > 220);
+        }
+    }
+
+    #[test]
+    fn startup_preview_honours_the_thumbnail_orientation() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("thumb.jpg");
+        // Sized like a real thumbnail: the preview refuses anything larger.
+        let small = DynamicImage::ImageRgb8(image::RgbImage::from_fn(256, 128, |x, _| {
+            image::Rgb(if x < 128 { [255, 0, 0] } else { [0, 0, 255] })
+        }));
+        for (tag, size) in [(1, (256, 128)), (3, (256, 128)), (6, (128, 256))] {
+            std::fs::write(&path, tag_jpeg(&small, tag)).unwrap();
+            let image = decode_cached_thumbnail(&path).unwrap();
+            assert_eq!(image.dimensions(), size);
+            let first = image.get_pixel(10, 10);
+            assert!(first[if tag == 3 { 2 } else { 0 }] > 220);
         }
     }
 

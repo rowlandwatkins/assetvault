@@ -21,6 +21,9 @@ use gpui_kit::{IntoElement, ParentElement, Styled, div, img, px};
 
 const PEOPLE_SCAN_CHUNK: usize = 6;
 const VAULT_SCAN_CHUNK: usize = 3;
+/// Portraits made at once. Each may convert a whole HEIC photo, so making them
+/// all together starves the thumbnails and metadata work of threads.
+const COVER_WORKERS: usize = 3;
 mod scan_progress;
 const ICON_PENCIL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>"#;
 const FACE_REMOVAL_MESSAGE: &str = "Removed face from image. The original photo is unchanged.";
@@ -106,6 +109,8 @@ pub(crate) struct PeopleState {
     pub(crate) covers: HashMap<PersonKey, Arc<gpui_kit::RenderImage>>,
     pub(crate) profile_covers: HashSet<PersonKey>,
     pub(crate) cover_pending: HashSet<PersonKey>,
+    cover_queue: std::collections::VecDeque<(PersonKey, PathBuf, [f32; 4])>,
+    cover_workers: usize,
     pub(crate) rename_target: Option<PersonKey>,
     pub(crate) inline_rename: Option<PersonKey>,
     pub(crate) rename_input: Entity<InputState>,
@@ -149,6 +154,8 @@ impl PeopleState {
             covers: HashMap::new(),
             profile_covers: HashSet::new(),
             cover_pending: HashSet::new(),
+            cover_queue: std::collections::VecDeque::new(),
+            cover_workers: 0,
             rename_target: None,
             inline_rename: None,
             rename_input,
@@ -624,7 +631,8 @@ impl PhotosApp {
     }
 
     fn ensure_people_covers(&mut self, cx: &mut Context<Self>) {
-        let jobs: Vec<(PersonKey, PathBuf, [f32; 4])> = self
+        // Replacing the queue drops portraits a previous folder no longer needs.
+        self.people.cover_queue = self
             .people
             .summaries
             .iter()
@@ -643,9 +651,29 @@ impl PhotosApp {
                 Some((summary.key, path.clone(), *bbox))
             })
             .collect();
-        for (key, path, bbox) in jobs {
-            self.people.cover_pending.insert(key);
-            cx.spawn(async move |this, cx| {
+        let wanted = self.people.cover_queue.len().min(COVER_WORKERS);
+        while self.people.cover_workers < wanted {
+            self.people.cover_workers += 1;
+            self.start_cover_worker(cx);
+        }
+    }
+
+    fn start_cover_worker(&self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            while let Some((key, path, bbox)) = this
+                .update(cx, |app, _| {
+                    let job = app.people.cover_queue.pop_front();
+                    match &job {
+                        Some((key, ..)) => {
+                            app.people.cover_pending.insert(*key);
+                        }
+                        None => app.people.cover_workers -= 1,
+                    }
+                    job
+                })
+                .ok()
+                .flatten()
+            {
                 let crop = cx
                     .background_executor()
                     .spawn(async move { face_crop_rgba(&path, bbox, 192) })
@@ -661,9 +689,9 @@ impl PhotosApp {
                     cx.notify();
                 })
                 .ok();
-            })
-            .detach();
-        }
+            }
+        })
+        .detach();
     }
 
     /// Add people through the existing local face-detection workflow. With no
