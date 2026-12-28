@@ -541,7 +541,7 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 
 ## 12. Known limitations / future work
 
-- App identity: bundle id `com.cydeas.assetvault`, bundle/executable `PrismVault` /
+- App identity: bundle id `me.rowlandwatkins.prismvault.direct`, bundle/executable `PrismVault` /
   `assetvault`; legacy cache/config directories are migrated on first run.
 - No folder watcher / auto-refresh (the `notify` dep is present but unwired).
 - Semantic search/embeddings and HDR detection modules exist but are not in the UI.

@@ -1,0 +1,53 @@
+# Mac App Store edition
+
+**Status: in preparation. Nothing has been sent to Apple.**
+
+The App Store needs its own build, unlike the Microsoft Store: Apple requires the
+app sandbox, and the GPL video libraries cannot be included.
+
+| | Download | Mac App Store |
+| --- | --- | --- |
+| Photos, People, tags, 3D, vaults, Model Library | Yes | Yes |
+| AI Browser and its video player | Yes | No |
+| Danbooru tags | Yes | No |
+| MCP server | Yes | No: the sandbox refuses the folders a client names |
+| Updates | In the app | Through the App Store |
+
+## Build and test
+
+```sh
+scripts/build-app-store.sh debug   # target/app-store/PrismVault.app
+scripts/test-app-store.py          # needs a logged-in Mac
+```
+
+`build-app-store.sh` builds a staged copy of the source with
+`--no-default-features --features app-store`. In that copy only,
+`patch-app-store-toolkit.py` replaces the window toolkit's private AppKit calls,
+because App Review can reject them. The build stops if a call it does not expect
+appears, if a private name is left in the app, if any library other than Apple's
+is linked, or if another dependency changes.
+
+Without the private calls, diagonal resize pointers use the public macOS 15
+version, **Fill** in the title bar settings zooms the window instead, a title bar
+click may wait briefly for a double click, and a window may reopen on the current
+Space.
+
+## File access
+
+`packaging/macos-app-store.entitlements` allows the Pictures folder, and files and
+folders the user picks. There is no network access.
+
+macOS forgets a picked file when the app quits, so `src/vault_access.rs` saves a
+security-scoped bookmark for each listed vault in `vault-access.json`, beside
+`vaults.json`. It holds no password. If a vault is moved or its bookmark is lost,
+it has to be opened from the file picker again.
+
+## Before a submission
+
+1. Create **Apple Distribution** and **Mac Installer Distribution** certificates,
+   a Mac App Store provisioning profile for `me.rowlandwatkins.prismvault`, and the
+   App Store Connect record.
+2. Build with `ASSETVAULT_STORE_IDENTITY`, `ASSETVAULT_STORE_INSTALLER` and
+   `ASSETVAULT_STORE_PROFILE` set. This also makes `PrismVault.pkg`.
+3. Answer Apple's encryption questions: vaults use XChaCha20-Poly1305 and Argon2.
+4. Try it through TestFlight, including the file picker and dropping files.

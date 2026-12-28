@@ -6,6 +6,8 @@
 #   ./build-app.sh              # debug build
 #   ./build-app.sh release      # release build
 #
+# scripts/build-app-store.sh sets ASSETVAULT_APP_STORE=1 for the Mac App Store.
+#
 # Output: target/AssetVault.app. With ASSETVAULT_PLAYBACK_PREFIX set, use
 # a fresh target/playback.XXXXXXXX directory, never the normal app bundle.
 
@@ -16,7 +18,10 @@ cd "$SCRIPT_DIR"
 
 # The bundle file name stays AssetVault.app: installed updaters look for it.
 APP_NAME="AssetVault"
-BUNDLE_ID="com.cydeas.assetvault"
+BUNDLE_ID="me.rowlandwatkins.prismvault.direct"
+# The App Store edition is a separate app, so both can be installed. src/edition.rs
+# holds the same two IDs.
+[[ -z "${ASSETVAULT_APP_STORE:-}" ]] || BUNDLE_ID="me.rowlandwatkins.prismvault"
 VERSION="${ASSETVAULT_VERSION:-$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
 if [[ -z "$VERSION" ]]; then
     echo "✗ Could not determine version from Cargo.toml" >&2
@@ -37,6 +42,7 @@ if [[ "$PROFILE" == "release" ]]; then
     CARGO_PROFILE_FLAG="--release"
 fi
 
+APP_STORE="${ASSETVAULT_APP_STORE:-}"
 BIN_NAME="assetvault"
 BIN_PATH="target/${PROFILE}/${BIN_NAME}"
 DIST_DIR="$SCRIPT_DIR/target"
@@ -52,7 +58,13 @@ MACOS_DIR="${APP_DIR}/Contents/MacOS"
 RESOURCES_DIR="${APP_DIR}/Contents/Resources"
 
 echo "▸ Building ${APP_NAME} (${PROFILE})…"
-cargo build --locked $CARGO_PROFILE_FLAG
+if [[ -n "$APP_STORE" ]]; then
+    # The staged copy replaces one toolkit crate, so its lock file must change;
+    # build-app-store.sh checks that nothing else did.
+    cargo build $CARGO_PROFILE_FLAG --no-default-features --features app-store
+else
+    cargo build --locked $CARGO_PROFILE_FLAG
+fi
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "✗ Binary not found at $BIN_PATH"
@@ -64,7 +76,7 @@ rm -rf "$APP_DIR"
 # Clean up the legacy bundle from before the rename.
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$SCRIPT_DIR/LICENSE" "$SCRIPT_DIR/SOURCE-OFFER.md" "$RESOURCES_DIR/"
-python3 "$SCRIPT_DIR/scripts/package-notices.py" "$RESOURCES_DIR"
+python3 "$SCRIPT_DIR/scripts/package-notices.py" ${APP_STORE:+--app-store} "$RESOURCES_DIR"
 
 # Info.plist
 cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
@@ -170,7 +182,12 @@ if [[ -z "$DYLIBS_BUNDLER" ]]; then
     done
 fi
 
-if [[ -n "$DYLIBS_BUNDLER" ]]; then
+if [[ -n "$APP_STORE" ]]; then
+    if otool -L "${MACOS_DIR}/${BIN_NAME}" | tail -n +2 | grep -vE '^[[:space:]]+(/usr/lib/|/System/Library/)'; then
+        echo "✗ The App Store build must use only Apple's own libraries" >&2
+        exit 1
+    fi
+elif [[ -n "$DYLIBS_BUNDLER" ]]; then
     echo "▸ Bundling dynamic libraries (libmpv and dependencies)…"
     search=/opt/homebrew/lib
     if [[ -n "$PLAYBACK" ]]; then
@@ -254,7 +271,12 @@ echo "  Requires macOS $MIN_MACOS or later"
 if [[ -n "$PLAYBACK" ]]; then
     python3 scripts/playback-bundle.py check "$APP_DIR" "$PLAYBACK"
 fi
-bash "$SCRIPT_DIR/scripts/sign-macos-app.sh" "$APP_DIR"
+if [[ -n "$APP_STORE" ]]; then
+    # The Store edition does not offer Danbooru tags.
+    rm -f "${RESOURCES_DIR}/tags/wd-vit-tagger-v3.onnx" "${RESOURCES_DIR}/tags/danbooru_tags.csv"
+else
+    bash "$SCRIPT_DIR/scripts/sign-macos-app.sh" "$APP_DIR"
+fi
 
 echo ""
 echo "✓ Built: ${APP_DIR}"

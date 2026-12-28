@@ -42,7 +42,7 @@ DESKTOP
   cat > "$pkgdir/usr/share/metainfo/assetvault.metainfo.xml" <<'METAINFO'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.cydeas.assetvault</id>
+  <id>me.rowlandwatkins.prismvault</id>
   <name>PrismVault</name>
   <summary>Browse image folders, 3D models and encrypted vaults</summary>
   <developer_name>Rowland Watkins</developer_name>

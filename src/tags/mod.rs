@@ -407,6 +407,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "app-store", ignore = "checks the ordinary edition")]
     fn the_store_edition_never_runs_the_danbooru_model() {
         let mut png = std::io::Cursor::new(vec![]);
         RgbImage::new(8, 8)

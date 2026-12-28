@@ -394,7 +394,8 @@ Use fresh portable installations or separate app bundles, isolated user settings
 
 - [x] **Renamed product to AssetVault** (2026-12-16) — app/window/menu/About/
       User Guide name `AssetVault`; Cargo package and binary `assetvault`;
-      bundle `target/AssetVault.app` with id `com.cydeas.assetvault`; config/
+      bundle `target/AssetVault.app` (app ID since changed to
+      `me.rowlandwatkins.prismvault.direct`); config/
       cache directories moved to `assetvault` (one-time migration from the
       legacy `AssetVault` directory preserves the vault list,
       display prefs and caches); `ASSETVAULT_BUILD_HASH`; sips temp prefix

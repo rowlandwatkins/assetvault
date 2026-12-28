@@ -22,15 +22,19 @@ SECTIONS = (
     ('Windows playback and toolchain attributions and licence texts', 'notices/windows-playback.txt'),
 )
 
+# The Mac App Store edition has no video player.
+PLAYBACK = ('notices/macos-playback.txt', 'notices/windows-playback.txt')
 
 NOTICE = 'THIRD_PARTY_NOTICES.txt'
 SOURCE_OFFER = 'SOURCE-OFFER.md'
 
 
-def notices():
+def notices(app_store=False):
     parts = ['PrismVault — third-party attributions and licence texts\n']
     rust_report = json.loads((ASSETS.parent / 'docs/rust-notice-inventory.json').read_text())
     for title, source in SECTIONS:
+        if app_store and source in PLAYBACK:
+            continue
         if source == 'notices/rust-dependencies.txt':
             title = f"{title} ({rust_report['package_versions']} package versions)"
         text = (ASSETS / source).read_text(encoding='utf-8')
@@ -78,6 +82,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--verify-release', metavar='VERSION')
+    parser.add_argument('--app-store', action='store_true', help='leave out the video libraries')
     args = parser.parse_args()
     if args.verify_release:
         for variant in ('', 'core-'):
@@ -86,6 +91,6 @@ if __name__ == '__main__':
             verify(args.directory / (base + 'linux-x86_64.tar.gz'), 'AssetVault-linux-x86_64/')
             verify(args.directory / (base + 'macOS-arm64.zip'), 'AssetVault.app/Contents/Resources/')
     else:
-        content = notices()
+        content = notices(args.app_store)
         with (args.directory / NOTICE).open('xb') as output:
             output.write(content)

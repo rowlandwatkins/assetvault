@@ -16,7 +16,7 @@ case "$output" in "$app"/*) fail 'The output must be outside the app bundle.' ;;
 [[ ! -e $output && ! -L $output ]] || fail "Output already exists: $output"
 
 plist="$app/Contents/Info.plist"
-[[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist") == com.cydeas.assetvault ]] || fail 'Unexpected bundle identifier.'
+[[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist") == me.rowlandwatkins.prismvault.direct ]] || fail 'Unexpected bundle identifier.'
 [[ -x $app/Contents/MacOS/assetvault ]] || fail 'Missing AssetVault executable.'
 for required in \
     Frameworks/libonnxruntime.dylib \

@@ -264,6 +264,7 @@ mod tests {
         ));
     }
     #[test]
+    #[cfg_attr(feature = "app-store", ignore = "checks the ordinary edition")]
     fn streams_a_multi_buffer_response_over_loopback() {
         use std::net::TcpListener;
         let dir = tempfile::tempdir().unwrap();

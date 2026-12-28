@@ -1,16 +1,37 @@
-//! One executable serves every download. A copy running from its own MSIX
-//! package is the Microsoft Store edition: no online catalogue, no Danbooru
-//! tagger, no self-update.
+//! One executable serves every ordinary download. A copy running from its own
+//! MSIX package is the Microsoft Store edition: no online catalogue, no Danbooru
+//! tagger, no self-update. The Mac App Store needs its own build (`app-store`),
+//! which has the same limits and leaves the GPL video libraries out.
 
+#[cfg(all(feature = "app-store", feature = "video"))]
+compile_error!("Build `app-store` with --no-default-features: it must not link libmpv.");
+
+/// Matches the bundle identifier that build-app.sh writes.
+pub(crate) const APP_ID: &str = if cfg!(feature = "app-store") {
+    "me.rowlandwatkins.prismvault"
+} else {
+    "me.rowlandwatkins.prismvault.direct"
+};
 /// Shown if anything still asks for the catalogue in the Store edition.
 pub(crate) const OFFLINE: &str =
-    "The online catalogue is not part of the Microsoft Store version of PrismVault.";
+    if cfg!(feature = "app-store") {
+        "The online catalogue is not part of the App Store version of PrismVault."
+    } else {
+        "The online catalogue is not part of the Microsoft Store version of PrismVault."
+    };
 pub(crate) const STORE_UPDATES: &str =
-    "This version of PrismVault is updated through the Microsoft Store.";
+    if cfg!(feature = "app-store") {
+        "This version of PrismVault is updated through the App Store."
+    } else {
+        "This version of PrismVault is updated through the Microsoft Store."
+    };
 
 /// `ASSETVAULT_EDITION=store` previews the Store edition from any build. No
 /// value turns the restrictions off in a packaged copy.
 pub(crate) fn is_store() -> bool {
+    if cfg!(feature = "app-store") {
+        return true;
+    }
     #[cfg(test)]
     if let Some(store) = OVERRIDE.get() {
         return store;
@@ -80,10 +101,21 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg_attr(feature = "app-store", ignore = "checks the ordinary edition")]
     fn ordinary_builds_keep_the_catalogue() {
         assert!(!is_store());
         assert!(as_store(is_store));
         assert!(!is_store());
+    }
+
+    #[cfg(feature = "app-store")]
+    #[test]
+    fn the_app_store_build_is_always_the_store_edition() {
+        assert!(is_store());
+        assert!(OFFLINE.contains("App Store") && STORE_UPDATES.contains("App Store"));
+        assert!(!OFFLINE.contains("Microsoft") && !STORE_UPDATES.contains("Microsoft"));
+        let url = "https://image.civitai.com/a/b.mp4";
+        assert_eq!(crate::video::validate_video_url(url).unwrap_err(), OFFLINE);
     }
 
     /// Each HTTP client must be reviewed for the Store edition before it is

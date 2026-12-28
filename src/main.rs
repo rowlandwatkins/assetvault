@@ -18,6 +18,7 @@ mod inspector;
 mod inspector_preferences;
 mod insights;
 mod media;
+#[cfg(feature = "mcp")]
 mod mcp;
 mod overview;
 mod people;
@@ -29,6 +30,8 @@ mod source_tree;
 mod tags;
 mod update;
 mod vault;
+#[cfg(target_os = "macos")]
+mod vault_access;
 mod vault_search;
 mod vault_lifecycle;
 mod vault_import;
@@ -299,6 +302,13 @@ fn main() {
     let mut arguments = std::env::args();
     let _ = arguments.next();
     match arguments.next().as_deref() {
+        // The sandbox would refuse every folder an MCP client names.
+        #[cfg(not(feature = "mcp"))]
+        Some("mcp-stdio" | "--mcp-stdio") => {
+            eprintln!("This version of PrismVault does not include the MCP server.");
+            std::process::exit(2);
+        }
+        #[cfg(feature = "mcp")]
         Some("mcp-stdio" | "--mcp-stdio") => {
             if let Err(error) = mcp::run_stdio(arguments.collect()) {
                 eprintln!("PrismVault MCP: {error}");
@@ -320,7 +330,7 @@ fn main() {
     app.run(move |cx| {
         let launch = LaunchFolder::prepare(cx);
         gpui_kit::init(cx);
-        cx.set_app_identity("com.cydeas.assetvault", "PrismVault");
+        cx.set_app_identity(edition::APP_ID, "PrismVault");
         cx.activate(true);
 
         cx.bind_keys([
@@ -1628,6 +1638,8 @@ fn save_vault_paths(slots: &[VaultSlot]) {
     if let Err(error) = write_vault_paths(&vault_list_file(), paths) {
         eprintln!("Cannot save the vault list: {error}");
     }
+    #[cfg(target_os = "macos")]
+    vault_access::remember(slots.iter().map(|slot| slot.path.as_path()));
 }
 
 /// Replace the list in one step so an interrupted save keeps the old shortcuts.
@@ -1708,6 +1720,12 @@ impl LaunchFolder {
     fn prepare(cx: &App) -> Self {
         migrate_legacy_dirs();
         let path = dirs::picture_dir().filter(|path| !path.as_os_str().is_empty());
+        // In the sandbox this is a link to the real Pictures folder.
+        #[cfg(target_os = "macos")]
+        let path = path.map(|path| match vault_access::sandboxed() {
+            true => path.canonicalize().unwrap_or(path),
+            false => path,
+        });
         let display = DisplayOptions::load();
         let inspector_preferences = inspector_preferences::InspectorPreferences::load();
         // Start the bounded cache lookup before initializing components or
@@ -2804,6 +2822,8 @@ impl PhotosApp {
             let opened = cx
                 .background_executor()
                 .spawn(async move {
+                    #[cfg(target_os = "macos")]
+                    vault_access::restore(&open_path);
                     match mode {
                         VaultPromptMode::Create => {
                             vault::Library::create(&open_path, &password, false)

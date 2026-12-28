@@ -591,6 +591,7 @@ pub(super) fn fetch_thumbnail_bytes(raw: &str) -> Option<Vec<u8>> {
 mod tests {
     use super::*;
     #[test]
+    #[cfg_attr(feature = "app-store", ignore = "checks the ordinary edition")]
     fn store_edition_has_no_catalogue_client() {
         assert!(crate::edition::as_store(client).is_none());
         assert!(client().is_some());

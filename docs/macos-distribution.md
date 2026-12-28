@@ -1,9 +1,9 @@
 # Mac distribution
 
 Releases are signed with a **Developer ID Application** certificate, notarized by
-Apple and published as a disk image, so a downloaded copy opens normally. The
-Mac App Store is not used: its sandbox and terms do not suit the bundled GPL
-video libraries.
+Apple and published as a disk image, so a downloaded copy opens normally. A
+separate [Mac App Store edition](mac-app-store.md) is being prepared; it has not
+been submitted.
 
 | File | For |
 | --- | --- |
@@ -75,6 +75,8 @@ problem. Then try an in-app update from the previous version.
 
 - The hardened runtime needs no entitlements. Face scans, vaults and H.264 and
   VP9 playback were tried under it on macOS 27 on 2026-12-28.
-- The bundle ID stays `com.cydeas.assetvault`. Changing it would lose people's
-  window layout and permissions.
+- The bundle ID is `me.rowlandwatkins.prismvault.direct`; the App Store edition's is
+  `me.rowlandwatkins.prismvault`. Up to 0.8.0 the download used an older ID, so
+  the first later version may ask again for access to folders. Settings, vaults
+  and updates do not depend on the ID.
 - After moving from an ad-hoc version, macOS may ask again for access to folders.
