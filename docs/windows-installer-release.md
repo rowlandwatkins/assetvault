@@ -1,6 +1,6 @@
 # Windows installer release checklist
 
-**Status: hold publication.** The Windows CI lane can build and test both unsigned installers. Public CI does not upload them, and the tagged release workflow and portable updater do not publish or route to them. Do not remove that gate just because installation or test signing succeeds.
+**Status: hold publication of Setup.exe and the MSI.** This does not affect the [Microsoft Store version](microsoft-store.md), which is published, or the portable ZIP. The Windows CI lane can build and test both unsigned installers. Public CI does not upload them, and the tagged release workflow and portable updater do not publish or route to them. Do not remove that gate just because installation or test signing succeeds.
 
 ## Distribution decisions
 

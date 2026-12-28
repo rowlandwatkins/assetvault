@@ -6,19 +6,19 @@ metadata, and keep private originals in encrypted `.pvlib` vaults. Face
 recognition and image tagging run on your device, and the GPS map works offline.
 
 The separate **AI Browser** is for discovering Civitai media and saving model
-versions, previews, and metadata to an offline library.
+versions, previews, and metadata to an offline library. The Microsoft Store
+version does not include it.
 
-[Download PrismVault](https://github.com/rowlandwatkins/prismvault/releases/latest) ·
+[Get it from the Microsoft Store](https://apps.microsoft.com/detail/9NHZ8XMTLWTT) ·
+[Other downloads](https://github.com/rowlandwatkins/prismvault/releases/latest) ·
 [User guide](docs/user-guide.md)
 
 > **PrismVault was called AssetVault until 2026-12-27.** Download and program file
 > names, settings folders and Linux package names still say `assetvault`, so existing
 > installations keep updating and nobody loses settings.
 
-> **Project status — parked 2026-12-27:** PrismVault is paused.
-> See the [parking and restart checklist](docs/parked-2026-12-27.md).
-> Published 0.6.0 retains the documented non-UTF-8 MCP limitation; the fix is on
-> `master` but not yet released.
+> **Using the MCP server in 0.6.0?** It can mix up files whose names contain
+> invalid characters. The fix is on `master` and will be in the next release here.
 
 > **Upgrading from v0.5.3 or earlier?** [Install one full archive before later core
 > updates](docs/update-release-note.md). For **v0.5.0–v0.5.2**, install it in a

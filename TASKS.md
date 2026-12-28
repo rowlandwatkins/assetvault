@@ -2,13 +2,13 @@
 
 > Design & architecture: see **[design.md](design.md)**.
 
-## Parked — 2026-12-27
+## Status — 2026-12-28
 
-AssetVault is parked. The completed work is pushed to `master` and passed the
-macOS and Windows workflows at `ae3c531`, but it is not released. Published 0.6.0
-retains the non-UTF-8 MCP collision. See the
-[parking and restart checklist](docs/parked-2026-12-27.md) for the current state,
-safety limitation, validation evidence, and remaining checks.
+Work has resumed. PrismVault 0.7.0 is live in the
+[Microsoft Store](docs/microsoft-store.md). Version 0.8.0 is on `master`, with
+[Mac signing](docs/macos-distribution.md) in rehearsal. The latest GitHub release
+is still 0.6.0, which has the non-UTF-8 MCP collision. The
+[parking notes](docs/parked-2026-12-27.md) keep the earlier validation evidence.
 
 ## In Progress
 
@@ -31,7 +31,7 @@ Use fresh portable installations or separate app bundles, isolated user settings
 - [ ] **Complete the MIT release preparation** — AssetVault's own code is MIT and third-party licences are preserved. Canonical SigLIP export, guide/media provenance, deterministic playback sources, clean-recipient rebuilds and native artifact validation are complete. The maintainer elected **keep all current components** on 2026-12-23 and authorized candidate validation and conditional v0.5.4 preparation. v0.5.4 and v0.5.5 are published; remaining work is native updater and distribution follow-up. This is not independent legal clearance; documented evidence limitations remain. The maintainer is the sole reviewer/contact; no external reviewer or written response **from the maintainer** is required. **v0.5.4 and v0.5.5 tag and master pushes completed.** See [licensing](docs/licensing.md), [playback-windows.md](docs/playback-windows.md), the [model evidence review](docs/siglip-onnx/review-2026-12-23.md), the [Google/WebLI review packet](docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md), and the [unused historical request draft](docs/siglip-onnx/webli-external-review-request-2026-12-23.md).
 
 
-- [ ] **Resolve the distribution/licence release gate** — engineering checks pass, including native updater run `51042631879` and real-application smoke run `51046366080` (329 tests, 3 ignored; artifact `17542546305`). The maintainer accepted both manual gates. The [2026-12-23 distribution review](docs/distribution-review-2026-12-23.md) found GPL-enabled default playback, incomplete notices/source delivery, stale Mac source evidence and undocumented model/guide provenance. **AppImage and its Intel dependency chain are removed from the project**; new builds run with `$APPIMAGE` set cannot self-update and are directed to the portable tarball, `.deb` or pacman package. Older AppImage binaries are not changed retroactively and require manual migration. Local and native CI removal checks pass. The selected macOS/Windows strategy is MIT with reproducible source packages; full notices are expanded; maintainer WebLI/Danbooru derived-model review and maintainer distribution review remain; no external reviewer or written response **from the maintainer** is required. Third-party evidence questions remain independent. The onnx-community converter is removed. **v0.5.4 and v0.5.5 tag and master release pushes completed; distribution follow-up remains.** AUR stays skipped.
+- [ ] **Follow up the distribution and licence questions** — not a release gate: the maintainer has chosen to publish with these open. Engineering checks pass, including native updater run `51042631879` and real-application smoke run `51046366080` (329 tests, 3 ignored; artifact `17542546305`). The maintainer accepted both manual gates. The [2026-12-23 distribution review](docs/distribution-review-2026-12-23.md) found GPL-enabled default playback, incomplete notices/source delivery, stale Mac source evidence and undocumented model/guide provenance. **AppImage and its Intel dependency chain are removed from the project**; new builds run with `$APPIMAGE` set cannot self-update and are directed to the portable tarball, `.deb` or pacman package. Older AppImage binaries are not changed retroactively and require manual migration. Local and native CI removal checks pass. The selected macOS/Windows strategy is MIT with reproducible source packages; full notices are expanded; maintainer WebLI/Danbooru derived-model review and maintainer distribution review remain; no external reviewer or written response **from the maintainer** is required. Third-party evidence questions remain independent. The onnx-community converter is removed. **v0.5.4 and v0.5.5 tag and master release pushes completed; distribution follow-up remains.** AUR stays skipped.
 - [ ] [Dependency review](docs/distribution-review.md): review the uncommitted ZIP and manifest-verifier upgrades, test full/core extraction on native Windows, and rerun RustSec before release. Track upstream migrations for the six current unmaintained warnings separately.
 - [ ] Follow up the [isolated Mac app experiment](docs/playback-build.md) with a clean-host test, audible sync and Gallery switching, CDN coverage, release packaging and the [source inventory gaps](docs/playback-review.md): retain the [recovered GLib patch and bottle evidence](docs/macos-bottles.md), check GLib/gettext data lookups without Homebrew under a non-English locale, review HDR/ICC behaviour, and complete release build inputs, linked notices and CoreAudio patch preservation. The reduced Mac bundle also launched after the scratch libraries were removed.
 - [ ] Test the [Windows Schannel/WASAPI candidate](docs/playback-windows.md) on native Windows without Wine workarounds. Check real audio, HTTPS, ICU, DLL loading and old/new updater inventories before changing CI.

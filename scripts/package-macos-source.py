@@ -111,8 +111,8 @@ For a disposable CI-style build, pour into /opt/homebrew with --force, then:
 Use the Golden Gate lock on the matching local platform. Do not pour into a
 real workstation Homebrew without reviewing --force carefully. Original source
 archives are included for source review and rebuilding; a complete clean-host
-AssetVault/Rust/toolchain rebuild and qualified distribution review remain
-release gates. See docs/licensing.md and SHA256SUMS for inventory and limits.
+AssetVault/Rust/toolchain rebuild and qualified distribution review have not
+been done. See docs/licensing.md and SHA256SUMS for inventory and limits.
 
 Notice regeneration (after cargo fetch --locked and with the recorded caches):
   python3 scripts/dependency-inventory.py > docs/dependency-inventory.json

@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -166,12 +165,7 @@ class WebliReviewTests(unittest.TestCase):
         disposition = pins['maintainer_disposition']
         self.assertEqual(disposition['action'], 'keep_all_and_proceed_with_candidate_validation')
         self.assertEqual(disposition['candidate_version'], '0.6.0')
-        cargo_manifest = ROOT / 'Cargo.toml'
-        if cargo_manifest.is_file():
-            with cargo_manifest.open('rb') as stream:
-                self.assertEqual(tomllib.load(stream)['package']['version'], disposition['candidate_version'])
-        # Playback-source archives intentionally rely on the Git tag for the
-        # application manifest; they still carry and check the candidate pin.
+        # A record of the 0.6.0 decision. Later versions do not need a new one.
         self.assertEqual(set(disposition['components'].values()), {'keep'})
         approval = disposition['release_approval']
         self.assertEqual(approval['status'], 'published')

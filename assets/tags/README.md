@@ -113,7 +113,8 @@ to a separate conversion.
 
 ## Distribution status
 
-**HOLD — not legal clearance.** The following remain open:
+**Published with open questions — not legal clearance.** The maintainer chose on
+2026-12-23 to keep all current components. The following remain open:
 
 1. The onnx-community conversion dependency has been removed and replaced by a
    reproducible canonical export. WebLI and Danbooru source terms and their
@@ -121,11 +122,9 @@ to a separate conversion.
    derived-model review is still required and is not legal clearance. See
    `docs/siglip-onnx/webli-qualified-review-packet-2026-12-23.md`. The
    maintainer is the sole reviewer/contact; no external reviewer or written
-   response **from the maintainer** is required. No target jurisdiction or
-   release approval decision is recorded. Third-party evidence questions remain
+   response **from the maintainer** is required. Third-party evidence questions remain
    independent.
 2. Maintainer review of WD/Danbooru model and tag distribution, including the
    underlying dataset material and Danbooru's uploader-warranty limitation.
 
-Do not tag or publish a new release on the assumption that an Apache-2.0 model
-label resolves all of these questions.
+An Apache-2.0 model label does not resolve all of these questions.

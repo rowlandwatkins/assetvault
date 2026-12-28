@@ -7,7 +7,7 @@
 - Offer a signed and notarized disk image for Mac, so macOS no longer blocks the download.
 - Say correctly that the Mac app needs macOS 15 or later. Earlier versions claimed macOS 13, but include video libraries built for 15.
 
-### PrismVault 0.7.0 (not released yet)
+### PrismVault 0.7.0 (Microsoft Store only, 2026-12-28)
 
 - **AssetVault is now PrismVault.** Settings, vaults and in-app updates carry over. Download and program file names still say `assetvault`.
 - Fix MCP mixing up files whose names contain invalid characters. Version 0.6.0 is affected.

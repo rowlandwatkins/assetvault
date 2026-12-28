@@ -51,7 +51,7 @@ and the third-party licence texts with both installer and portable distributions
   checks its hash. Do not publish that file or a `/layout` folder containing it.
 
 Model-weight and dataset distribution rights are separate from the licence of
-the executable and remain release-review items.
+the executable and remain open questions.
 
 ## Source and release status
 
@@ -69,5 +69,6 @@ response **from the maintainer** is required. Third-party rights and evidence
 questions remain independent. See the [current distribution review](distribution-review-2026-12-23.md),
 [model evidence review](siglip-onnx/review-2026-12-23.md), and
 [Google/WebLI maintainer review packet](siglip-onnx/webli-qualified-review-packet-2026-12-23.md).
-No target jurisdiction or release approval decision is recorded. AppImage
-remains discontinued.
+The maintainer has chosen to publish with these questions open. The dated reviews
+keep their original HOLD wording as a record; it does not block releases.
+AppImage remains discontinued.

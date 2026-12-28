@@ -1,6 +1,6 @@
 # Microsoft Store package (MSIX)
 
-**Status: builds and tests in CI; not submitted or published.**
+PrismVault has been in the [Microsoft Store](https://apps.microsoft.com/detail/9NHZ8XMTLWTT) since 2026-12-28, starting with 0.7.0. Its Store ID is `9NHZ8XMTLWTT`.
 
 Every Windows download contains the same `assetvault.exe`. When the app finds it is running from its own MSIX package it becomes the **Store edition**. The ZIP, MSI and `Setup.exe` copies are unaffected.
 
@@ -35,12 +35,14 @@ makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
 
 - **Settings:** if `%APPDATA%\assetvault` or `%LOCALAPPDATA%\assetvault` already exists, the Store edition shares it with the ZIP version. Otherwise Windows keeps settings, favourites and the face index inside the package, and uninstalling deletes them. Photos and vault files in ordinary folders stay.
 - **Visual C++ runtime:** the package requires Microsoft's `VCLibs.140.00.UWPDesktop` 14.0.33728 or later. The bundled ONNX Runtime was built with toolset 14.44, and runtimes before 14.40 are known to break such code. Tagging and face-scan start-up worked with 14.0.33728. Microsoft's direct download is still 14.0.33321, so sideloading on a PC without the newer runtime fails.
-- **Guide screenshots** still show the AI Browser button.
+- **Guide pictures** inside the app show the AI Browser button, which the Store edition does not have.
 
-## Before submitting
+## Before submitting an update
+
+Version 0.7.0 was submitted without the certification kit run in step 2 being recorded here.
 
 1. Done: **PrismVault** is reserved in Partner Center. If the identity ever changes, set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
 2. Run the Windows App Certification Kit on that package. This has not been done.
 3. Complete the [listing draft](microsoft-store-listing.md), which includes the `runFullTrust` reason and the [privacy policy](../PRIVACY.md) link. Add the age rating and screenshots without the AI Browser.
-4. Resolve the model redistribution holds in the [installer checklist](windows-installer-release.md#distribution-decisions); the Danbooru one does not apply, because the Store edition leaves that model out. **SigLIP 2, decided 2026-12-27:** the maintainer accepts including it in the Store edition under Google's Apache-2.0 release, knowing that its WebLI training data is not fully documented. This is a maintainer decision, not legal clearance, and does not cover other downloads.
+4. Models: the Store edition leaves the Danbooru model out. **SigLIP 2, decided 2026-12-27:** the maintainer accepts including it in the Store edition under Google's Apache-2.0 release, knowing that its WebLI training data is not fully documented. This is a maintainer decision, not legal clearance, and does not cover other downloads.
 5. Test video playback, a real vault, a face scan on real photos, and an update delivered by the Store.

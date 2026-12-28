@@ -90,8 +90,8 @@ onnx-community conversion is downloaded. Releases bundle both ONNX models,
 model README alongside `faces/`. `labels.bin` and `danbooru_tags.csv` are
 committed under `assets/tags/`. Export evidence and dataset terms are in
 `docs/siglip-onnx/`. The current vocabulary is an original
-140-label PrismVault list; ONNX conversion/dataset rights remain explicit
-distribution holds, not cleared by the model cards.
+140-label PrismVault list; ONNX conversion/dataset rights remain open
+questions, not settled by the model cards.
 
 ## Offline provenance and package checks
 
@@ -155,9 +155,9 @@ plus a single publish job:
 
 ```shell
 # 1. Bump Cargo.toml/Cargo.lock and update release notes, migration/current-
-#    version docs, task/progress ledgers and any candidate pins/tests.
+#    version docs and task/progress ledgers.
 #    build-app.sh reads the version from Cargo.toml automatically.
-git add Cargo.toml Cargo.lock README.md TASKS.md docs scripts/test-webli-review.py
+git add Cargo.toml Cargo.lock README.md TASKS.md docs
 git commit -m "Release vX.Y.Z"
 git push origin master
 
