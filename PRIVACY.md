@@ -37,4 +37,4 @@ PrismVault does not knowingly collect information from anyone, including childre
 
 ## Changes and questions
 
-Changes to this policy will be published on this page. For questions, [open an issue on GitHub](https://github.com/rowlandwatkins/assetvault/issues). Issues are public, so please don't include private information.
+Changes to this policy will be published on this page. For questions, [open an issue on GitHub](https://github.com/rowlandwatkins/prismvault/issues). Issues are public, so please don't include private information.

@@ -2,7 +2,7 @@
 
 ## Continuous integration — `.github/workflows/macos.yml`
 
-Runs on GitHub Actions for `rowlandwatkins/assetvault` (branch `master`,
+Runs on GitHub Actions for `rowlandwatkins/prismvault` (branch `master`,
 pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 
 0. Fetch the exact Sequoia playback bottles with `scripts/fetch-macos-bottles.py` into the runner's disposable `/opt/homebrew`, relocate them and verify all locked UUIDs. Never pour with `--force` into a real workstation Homebrew.

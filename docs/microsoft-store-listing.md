@@ -44,11 +44,9 @@ photo viewer; photo organizer; encrypted photos; photo vault; face recognition; 
 | Age rating | IARC questionnaire answered as "All Other App Types", "No" to every question |
 | Memory | 4 GB minimum, 8 GB recommended (peak 685 MB while tagging on a 4 GB Windows 11 PC) |
 | Price | Free |
-| Privacy policy | `https://github.com/rowlandwatkins/assetvault/blob/master/PRIVACY.md` |
-| Website | `https://github.com/rowlandwatkins/assetvault` |
-| Support | `https://github.com/rowlandwatkins/assetvault/issues` |
-
-Update these links after the repository is renamed.
+| Privacy policy | `https://github.com/rowlandwatkins/prismvault/blob/master/PRIVACY.md` |
+| Website | `https://github.com/rowlandwatkins/prismvault` |
+| Support | `https://github.com/rowlandwatkins/prismvault/issues` |
 
 ## Reason for `runFullTrust`
 

@@ -8,7 +8,7 @@ recognition and image tagging run on your device, and the GPS map works offline.
 The separate **AI Browser** is for discovering Civitai media and saving model
 versions, previews, and metadata to an offline library.
 
-[Download PrismVault](https://github.com/rowlandwatkins/assetvault/releases/latest) ·
+[Download PrismVault](https://github.com/rowlandwatkins/prismvault/releases/latest) ·
 [User guide](docs/user-guide.md)
 
 > **PrismVault was called AssetVault until 2026-12-27.** Download and program file

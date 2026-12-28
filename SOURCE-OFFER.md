@@ -6,7 +6,7 @@ components retain their own licences; see `THIRD_PARTY_NOTICES.txt`.
 The corresponding PrismVault source is the exact commit identified by the
 application's About panel and the release tag at:
 
-<https://github.com/rowlandwatkins/assetvault>
+<https://github.com/rowlandwatkins/prismvault>
 
 Platform source archives and build instructions are published alongside the
 release when available. The Windows playback archive is named
@@ -38,7 +38,7 @@ their own source and notice requirements, which remain independent of
 PrismVault's MIT licence.
 
 **Release status: v0.5.4 published.** Platform source archives and evidence
-accompany the release at <https://github.com/rowlandwatkins/assetvault/releases/tag/v0.5.4>.
+accompany the release at <https://github.com/rowlandwatkins/prismvault/releases/tag/v0.5.4>.
 This file does not assert that generated-input recovery, third-party notices,
 model/image provenance or maintainer distribution review is complete; documented
 limitations and follow-up checks remain. It is not legal clearance.

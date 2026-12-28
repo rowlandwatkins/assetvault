@@ -55,7 +55,7 @@ the executable and remain release-review items.
 
 ## Source and release status
 
-Project source: <https://github.com/rowlandwatkins/assetvault>
+Project source: <https://github.com/rowlandwatkins/prismvault>
 
 `SOURCE-OFFER.md` and the platform source archives are optional convenience
 and reproducibility materials, not a GPL corresponding-source offer. They

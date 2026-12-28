@@ -25,11 +25,11 @@ use std::time::Duration;
 
 const UPDATE_PUBLIC_KEY_HEX: &str =
     "b72e8be4251125f2a998def31de806dbd9043e97971208652ce0213fe48c70fa";
-const RELEASE_BASE: &str = "https://github.com/rowlandwatkins/assetvault/releases";
+const RELEASE_BASE: &str = "https://github.com/rowlandwatkins/prismvault/releases";
 const LATEST_MANIFEST: &str =
-    "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json";
+    "https://github.com/rowlandwatkins/prismvault/releases/latest/download/latest.json";
 const LATEST_SIGNATURE: &str =
-    "https://github.com/rowlandwatkins/assetvault/releases/latest/download/latest.json.sig";
+    "https://github.com/rowlandwatkins/prismvault/releases/latest/download/latest.json.sig";
 
 const LEGACY_APPIMAGE_MESSAGE: &str = "AppImage releases are discontinued. Install the portable Linux tarball, .deb, or pacman package from GitHub Releases and migrate this installation manually.";
 
