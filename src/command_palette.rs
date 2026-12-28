@@ -35,15 +35,17 @@ enum CommandAction {
     ManageFolders,
     NewVault,
     OpenVault,
+    LockVaults,
     Fullscreen,
 }
 
 impl CommandAction {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 6] = [
         Self::AddFolder,
         Self::ManageFolders,
         Self::NewVault,
         Self::OpenVault,
+        Self::LockVaults,
         Self::Fullscreen,
     ];
 
@@ -53,6 +55,7 @@ impl CommandAction {
             Self::ManageFolders => "Manage folders",
             Self::NewVault => "New Vault…",
             Self::OpenVault => "Open Vault…",
+            Self::LockVaults => "Lock All Vaults",
             Self::Fullscreen => "Fullscreen",
         }
     }
@@ -63,6 +66,7 @@ impl CommandAction {
             Self::ManageFolders => "manage folders sources remove open directory library",
             Self::NewVault => "new create encrypted vault library pvlib",
             Self::OpenVault => "open unlock existing encrypted vault library pvlib",
+            Self::LockVaults => "lock close secure private encrypted vault",
             Self::Fullscreen => "fullscreen full screen toggle zoom window",
         }
     }
@@ -424,6 +428,7 @@ impl PhotosApp {
             CommandAction::ManageFolders => self.show_folder_manager(window, cx),
             CommandAction::NewVault => self.begin_new_vault(cx),
             CommandAction::OpenVault => self.open_vault_picker(cx),
+            CommandAction::LockVaults => self.lock_all_vaults(window, cx),
             CommandAction::Fullscreen => window.toggle_fullscreen(),
         }
     }
@@ -762,13 +767,14 @@ mod tests {
     fn empty_query_preserves_menu_order() {
         assert_eq!(
             labels(""),
-            ["Add Folder…", "Manage folders", "New Vault…", "Open Vault…", "Fullscreen"]
+            ["Add Folder…", "Manage folders", "New Vault…", "Open Vault…", "Lock All Vaults", "Fullscreen"]
         );
     }
 
     #[test]
     fn filtering_is_live_case_insensitive_and_fuzzy() {
-        assert_eq!(labels("VAULT"), ["New Vault…", "Open Vault…"]);
+        assert_eq!(labels("VAULT"), ["New Vault…", "Open Vault…", "Lock All Vaults"]);
+        assert_eq!(labels("lock"), ["Lock All Vaults", "Open Vault…"]);
         assert_eq!(labels("fold"), ["Add Folder…", "Manage folders"]);
         assert_eq!(labels("fscr"), ["Fullscreen"]);
         assert!(labels("no-such-command").is_empty());

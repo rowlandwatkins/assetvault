@@ -175,7 +175,7 @@ pub(crate) fn describe_rgb(image: &RgbImage) -> Result<Vec<(String, f32)>, Strin
 pub(crate) fn describe_photo_encoded(bytes: &[u8]) -> PhotoTags {
     let Some(decoded) = crate::media::thumb::decode_bytes_for_analysis(bytes, 1024) else {
         let error = if crate::media::thumb::image_extension_hint(bytes) != "img" {
-            "Could not decode HEIC/HEIF/AVIF for tagging (macOS ImageIO/sips is required on Mac)."
+            crate::media::thumb::undecodable_message(crate::media::thumb::image_extension_hint(bytes))
                 .to_string()
         } else {
             "Could not decode image for tagging.".to_string()

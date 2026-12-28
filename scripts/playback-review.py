@@ -141,6 +141,7 @@ def prepare(sources, out, fetch, formulas):
                      ROOT / 'scripts/build-playback.sh', ROOT / 'scripts/test-playback.py',
                      ROOT / 'scripts/mpv-0.42.0-coreaudio.patch', ROOT / 'scripts/playback-review.py',
                      ROOT / 'scripts/playback-bundle.py', ROOT / 'build-app.sh',
+                     ROOT / 'scripts/sign-macos-app.sh',
                      ROOT / 'docs/playback-windows.md', ROOT / 'scripts/mingw64.ini',
                      ROOT / 'scripts/playback-mingw.sh', ROOT / 'scripts/playback-pe.py'):
             dest = stage / file.relative_to(ROOT)

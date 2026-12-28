@@ -35,11 +35,16 @@ done
 work=$(mktemp -d "$output_dir/.assetvault-dmg.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/payload"
-/usr/bin/ditto "$app" "$work/payload/AssetVault.app"
+# Finder shows the file name, so install under the product name. The updater
+# accepts any name, and the name is not part of the signature.
+/usr/bin/ditto "$app" "$work/payload/PrismVault.app"
 ln -s /Applications "$work/payload/Applications"
 /usr/bin/hdiutil create -volname PrismVault -fs HFS+ -format UDZO \
     -srcfolder "$work/payload" "$work/AssetVault.dmg"
 /usr/bin/hdiutil verify "$work/AssetVault.dmg"
+if [[ -n ${ASSETVAULT_SIGN_IDENTITY:-} ]]; then
+    /usr/bin/codesign --sign "$ASSETVAULT_SIGN_IDENTITY" --timestamp "$work/AssetVault.dmg"
+fi
 python3 - "$work/AssetVault.dmg" "$output" <<'PY'
 import os
 import sys

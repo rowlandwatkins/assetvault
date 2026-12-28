@@ -9,7 +9,8 @@ pull requests and `workflow_dispatch`) on the `macos-15` Apple silicon runner:
 1. `cargo test`
 2. `bash build-app.sh release`
 3. `ditto -c -k --keepParent target/AssetVault.app AssetVault-macos-15.app.zip`
-4. upload the zip as a workflow artifact (14-day retention)
+4. build and check the disk image
+5. upload the zip and disk image as workflow artifacts (14-day retention)
 
 `actions/checkout@v7` is required: PrismVault uses **SHA-256 Git object format**,
 which `actions/checkout@v4` cannot fetch (it initialises a SHA-1 repository and
@@ -132,7 +133,8 @@ plus a single publish job:
 1. verify the tag (`vX.Y.Z`) matches `version` in `Cargo.toml`
 2. **macOS arm64** (`macos-15`): fetch exact Sequoia bottles, `cargo test --locked`,
    `build-app.sh release` (version from `Cargo.toml`), verify every locked UUID,
-   then `AssetVault-<version>-macOS-arm64.zip` + sha256
+   sign with Developer ID, notarize, then package
+   `AssetVault-<version>-macOS-arm64.zip` and `.dmg` + sha256
 3. **Windows x86-64** (`windows-latest`): MinGW + `x86_64-pc-windows-gnu`,
    the pinned 16-DLL runtime from `windows-playback.yml`, test, build and package
    `assetvault.exe` + runtime DLLs as `AssetVault-<version>-windows-x86_64.zip`
@@ -166,7 +168,8 @@ git push origin vX.Y.Z
 
 The workflow publishes these assets on the GitHub Release:
 
-- `AssetVault-<version>-macOS-arm64.zip` and `.sha256`
+- `AssetVault-<version>-macOS-arm64.dmg` and `.sha256` (for people)
+- `AssetVault-<version>-macOS-arm64.zip` and `.sha256` (full + `-core-`, for the updater)
 - `AssetVault-<version>-macos-playback-source.tar.gz` and `.sha256`
 - `AssetVault-<version>-windows-x86_64.zip` and `.sha256` (contains
   `assetvault.exe` + the pinned runtime DLLs; unsigned, so SmartScreen may warn)
@@ -203,19 +206,11 @@ On macOS, `build-app.sh` bundles libmpv and its Homebrew dependencies into
 `@executable_path/../Frameworks`, and verifies no `/opt/homebrew` or
 `/usr/local` paths remain before signing. Release builds require
 `dylibbundler` (`brew install mpv dylibbundler`); the resulting app is
-self-contained for playback (still ad-hoc signed unless a Developer ID /
-notarization step is added).
+self-contained for playback.
 
 ### Signing and Gatekeeper
 
-`build-app.sh` currently ad-hoc codesigns the app (`codesign --sign -`). It runs
-on Apple silicon Macs, but other machines may show a Gatekeeper warning until
-the user right-clicks → **Open** or clears the quarantine attribute:
-
-```shell
-xattr -dr com.apple.quarantine AssetVault.app
-```
-
-Proper distribution would need an Apple Developer ID Application certificate and
-notarization (`xcrun notarytool`), stored as GitHub Actions secrets; the
-release workflow can be extended for that later.
+Releases are signed with a Developer ID certificate and notarized. Everyday CI
+builds are ad-hoc signed, so macOS blocks them if they are downloaded in a
+browser. Setup, rehearsal and release steps are in
+[macos-distribution.md](macos-distribution.md).

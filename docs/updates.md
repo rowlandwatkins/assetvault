@@ -150,8 +150,7 @@ for v0.5.1).
 
 - Downloads and manifest are HTTPS; manifest integrity and authenticity are
   protected by the Ed25519 signature; archives are checked with SHA-256.
-- macOS app bundles are still ad-hoc signed unless Developer ID/notarization is
-  configured; macOS may prompt/reject replacing an app in a protected location,
+- macOS releases are signed with Developer ID and notarized from 0.8.0; macOS may prompt/reject replacing an app in a protected location,
   and `codesign --verify` is checked before offering Restart.
 - Windows portable builds are unsigned; SmartScreen may warn. Windows PowerShell is required. Native Windows recovery testing is pending.
 - The installation’s parent directory must be writable and have room for the entire replacement, including reused models. Linux and macOS require filesystem support for directory exchange. Package-manager installations should use the distribution package instead.

@@ -71,7 +71,7 @@ def main():
             'All 26 captures use scratch homes and synthetic fixtures; no real home directory or personal media is an input.',
             'AI Browser captures use only the fictional loopback catalogue and original media in this directory.',
             'People captures use only person-3 and person-7 plus their documented horizontal-mirror derivatives.',
-            'The About capture used the temporary capture-only keybinding recorded in source-inputs.json; the exact source was restored and rebuilt afterwards.',
+            'The build used for all captures had the temporary About keybinding recorded in source-inputs.json, made in a separate copy of the source.',
             'The in-app User Guide capture contains thumbnails from the preceding guide-image iteration, avoiding a false claim of a self-referential fixed point.',
             'No real Civitai artwork, usernames, metadata, or face photographs are intentionally included.',
         ],

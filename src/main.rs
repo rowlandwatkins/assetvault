@@ -81,6 +81,7 @@ gpui_kit::actions!(
         OpenModelLibrary,
         NewVault,
         NewFolder,
+        LockVaults,
         About,
         CommandPalette,
         ShowImages,
@@ -210,6 +211,8 @@ fn build_app_menus(cx: &App) -> Vec<Menu> {
                 MenuItem::separator(),
                 MenuItem::action("New Vault…", NewVault),
                 MenuItem::action("New Folder…", NewFolder),
+                MenuItem::separator(),
+                MenuItem::action("Lock All Vaults", LockVaults),
             ],
             disabled: false,
         },
@@ -350,6 +353,10 @@ fn main() {
             KeyBinding::new("shift-cmd-n", NewFolder, None),
             #[cfg(not(target_os = "macos"))]
             KeyBinding::new("shift-ctrl-n", NewFolder, None),
+            #[cfg(target_os = "macos")]
+            KeyBinding::new("cmd-l", LockVaults, None),
+            #[cfg(not(target_os = "macos"))]
+            KeyBinding::new("ctrl-l", LockVaults, None),
             #[cfg(target_os = "macos")]
             KeyBinding::new("cmd-h", HideApp, None),
             #[cfg(target_os = "macos")]
@@ -730,7 +737,7 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
     },
     GuideSection {
         title: "Vaults: lock and unlock",
-        body: "Vaults appear in the left pane with a lock icon. Vault paths are remembered between launches (paths only — never passwords). Click a locked vault to enter its password; the first time you create a vault you choose a password (Argon2id key derivation, XChaCha20-Poly1305 encryption).",
+        body: "Vaults appear in the left pane with a lock icon. Vault paths are remembered between launches (paths only — never passwords). Click a locked vault to enter its password. To lock it again, choose Lock above its photos, or press ⌘L to lock every open vault (Ctrl+L on Windows and Linux). Quitting also locks them. The first time you create a vault you choose a password (Argon2id key derivation, XChaCha20-Poly1305 encryption).",
         image: include_bytes!("../assets/guide/09-vault-unlock.jpg"),
     },
     GuideSection {
@@ -2417,7 +2424,7 @@ impl PhotosApp {
                         return Ok(image);
                     }
                     let jpeg = media::thumb::sips_jpeg_bytes(&bytes, &ext, 2560)
-                        .ok_or_else(|| "Unable to decode this image format.".to_string())?;
+                        .ok_or_else(|| media::thumb::undecodable_message(&ext).to_string())?;
                     decode_image(&jpeg)
                         .ok_or_else(|| "Unable to decode this image format.".to_string())
                 })
@@ -2864,6 +2871,7 @@ impl PhotosApp {
                             app.vault_focus_pending = true;
                             app.people.filter = None;
                             app.people.loaded_vault = None;
+                            app.people.scan_error = None;
                             app.people.summaries.clear();
                             app.clear_tags();
                             app.kick_vault_ai_scan(index, cx);
@@ -4181,6 +4189,8 @@ impl PhotosApp {
             "Reading capture dates…".to_string()
         } else if let Some(session) = self.active_vault() {
             session.items.count_label()
+        } else if self.current_vault.is_some() {
+            "Locked".to_string()
         } else if self.scanning {
             "Scanning folder…".to_string()
         } else if self.search_query.is_empty() && total_items == self.all_files.len() {
@@ -4663,6 +4673,8 @@ impl PhotosApp {
                 if let Some(session) = self.current_vault.and_then(|i| self.vaults.get(i))
                     .and_then(|slot| slot.session.as_ref()) {
                     entries = session.overview.entries(source_title, true);
+                } else if self.current_vault.is_some() {
+                    message = Some("Unlock this vault to see its overview.".into());
                 } else if self.current_folder.is_none() {
                     message = Some("Open a folder or vault to see its overview.".into());
                 } else if self.scanning {
@@ -6429,14 +6441,28 @@ impl PhotosApp {
                                                                 .child(vault_name),
                                                         ),
                                                 )
-                                                .child(
-                                                    Button::new("vault-add-photos")
-                                                        .small()
-                                                        .label("Add Photos…")
-                                                        .on_click(cx.listener(|app, _, _, cx| {
-                                                            app.add_photos_to_vault(cx)
-                                                        })),
-                                                ),
+                                                .children(unlocked.then(|| {
+                                                    h_flex()
+                                                        .gap_2()
+                                                        .child(
+                                                            Button::new("vault-lock")
+                                                                .small()
+                                                                .icon(Icon::new(gpui_kit::assets::IconName::LockKeyhole))
+                                                                .label("Lock")
+                                                                .tooltip("Lock this vault")
+                                                                .on_click(cx.listener(move |app, _, window, cx| {
+                                                                    app.lock_vault(vault_index, window, cx)
+                                                                })),
+                                                        )
+                                                        .child(
+                                                            Button::new("vault-add-photos")
+                                                                .small()
+                                                                .label("Add Photos…")
+                                                                .on_click(cx.listener(|app, _, _, cx| {
+                                                                    app.add_photos_to_vault(cx)
+                                                                })),
+                                                        )
+                                                })),
                                         )
                                         .child(
                                             div()
@@ -6444,7 +6470,33 @@ impl PhotosApp {
                                                 .flex_1()
                                                 .min_h_0()
                                                 .child(
-                                                if no_matches && self.active_date_category().is_some() {
+                                                if !unlocked {
+                                                    v_flex()
+                                                        .size_full()
+                                                        .items_center()
+                                                        .justify_center()
+                                                        .gap_3()
+                                                        .child(
+                                                            Icon::new(gpui_kit::assets::IconName::LockKeyhole)
+                                                                .with_size(px(40.))
+                                                                .text_color(cx.theme().muted_foreground),
+                                                        )
+                                                        .child(
+                                                            div()
+                                                                .text_lg()
+                                                                .text_color(cx.theme().foreground)
+                                                                .child("This vault is locked"),
+                                                        )
+                                                        .child(
+                                                            Button::new("vault-unlock")
+                                                                .primary()
+                                                                .label("Unlock…")
+                                                                .on_click(cx.listener(move |app, _, _, cx| {
+                                                                    app.select_vault(vault_index, cx)
+                                                                })),
+                                                        )
+                                                        .into_any_element()
+                                                } else if no_matches && self.active_date_category().is_some() {
                                                     self.render_date_empty_state(cx)
                                                 } else if no_matches {
                                                     v_flex().size_full().items_center().justify_center().gap_3()
@@ -6780,6 +6832,7 @@ impl Render for PhotosApp {
             .on_action(cx.listener(|app, _: &OpenModelLibrary, window, cx| app.enter_model_library(window,cx)))
             .on_action(cx.listener(|app, _: &NewVault, _, cx| app.begin_new_vault(cx)))
             .on_action(cx.listener(|app, _: &NewFolder, _, cx| app.new_folder(cx)))
+            .on_action(cx.listener(|app, _: &LockVaults, window, cx| app.lock_all_vaults(window, cx)))
             .on_action(cx.listener(|app, _: &About, _, cx| {
                 app.about_open = true;
                 cx.notify();
@@ -6922,6 +6975,8 @@ impl PhotosApp {
                 .id("vault-prompt")
                 .absolute()
                 .inset_0()
+                // Clicks beside the dialog must not reach the photos behind it.
+                .occlude()
                 .bg(gpui_kit::rgba(0x000000cc))
                 .child(
                     div().absolute().inset_0().flex().items_center().justify_center().child(

@@ -1,12 +1,12 @@
 # Desktop installer prototypes
 
-These formats are not release downloads. The Windows installers are for CI validation, and the macOS DMG is a local prototype. The full portable archives, signed core/full updater routes, and [Linux packages](packaging.md) are unchanged.
+The Windows installers are for CI validation, and the macOS DMG is published from 0.8.0. The full portable archives, signed core/full updater routes, and [Linux packages](packaging.md) are unchanged.
 
 | Platform | Installer | Who installs later updates? |
 | --- | --- | --- |
 | Windows x64 | WiX Setup.exe with the per-machine MSI, which downloads the Visual C++ runtime if needed; standalone MSI also available | A newer Setup.exe or MSI. The portable ZIP continues to use the in-app updater. |
 | Windows x64 | [Microsoft Store MSIX](microsoft-store.md), without the AI Browser | Microsoft Store. |
-| macOS Apple silicon | Read-only DMG containing `AssetVault.app` and an `Applications` shortcut | The existing updater can continue after the user copies the app to an eligible writable location. The DMG is not an updater archive. |
+| macOS Apple silicon | Read-only DMG containing `PrismVault.app` and an `Applications` shortcut | The existing updater can continue after the user copies the app to an eligible writable location. The DMG is not an updater archive. |
 
 ## Windows: WiX MSI
 
@@ -42,7 +42,7 @@ Follow the [Windows installer release checklist](windows-installer-release.md) f
 
 ## macOS: drag-and-drop DMG
 
-The local prototype wraps an existing signed, complete `AssetVault.app` in a read-only `hdiutil` image with an `Applications` shortcut. The image does not contain a package installer, scripts, or a second payload.
+Release builds sign and notarize the app and image; see [macos-distribution.md](macos-distribution.md). The script wraps a signed, complete `AssetVault.app` as `PrismVault.app` in a read-only `hdiutil` image with an `Applications` shortcut. The image does not contain a package installer, scripts, or a second payload.
 
 On macOS with Python 3, run these commands from the repo root. Use the complete app from the full release ZIP, or a complete [local build](../README.md#building) at `target/AssetVault.app`:
 
@@ -56,10 +56,4 @@ The test mounts the image read-only, checks its layout, copies the app to a scra
 
 The Apple-silicon rehearsal wrapped the checksum-verified full v0.6.0 ZIP. The copied app matched all 81 bundle entries, including notices. LaunchServices started the copy in headless help mode after the image was ejected. Existing output and output inside the source bundle were rejected. macOS 27 printed `hdiutil` deprecation warnings; the script uses `hdiutil` for compatibility with older hosts.
 
-The copied app is ad-hoc signed and `stapler validate` found no ticket on the DMG. Gatekeeper assessments were disabled on the test Mac and were not changed. This is not a Gatekeeper, Finder, or post-install update acceptance result.
-
-Before release:
-
-- For Finder acceptance, use a disposable macOS account with synthetic data. Mount the DMG, drag the app into an empty test folder, eject the image, then double-click the copy. Confirm the app opens from the copied path. Do not replace an existing installation. Record any Gatekeeper dialog separately; run that check with assessments enabled on a clean Mac using a quarantined download.
-- Keep publishing the existing ZIPs and leave `latest.json` pointing to them. The app should explain that it must be copied off the mounted image before updating. Rehearse signed updates after copying to a writable destination, and clear error handling when the destination is not writable.
-- A DMG alone does not improve Gatekeeper trust. With Developer ID available, sign the app and image, notarize and staple the distribution, and test the downloaded, quarantined image on a clean Mac. An ad-hoc-signed DMG remains a local prototype, not evidence of notarized distribution.
+That rehearsal used an ad-hoc signed app. Follow [Before publishing](macos-distribution.md#before-publishing) for each signed image.

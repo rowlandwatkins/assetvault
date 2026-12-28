@@ -1,5 +1,8 @@
-AssetVault synthetic guide capture commands
+PrismVault synthetic guide capture commands
 ============================================
+The current images were taken on 2026-12-28 with capture-guide.py, which drives
+the whole set. Everything below is the older record it was based on.
+
 The first sections are the historical 2026-12-22 sequences. The appendix records
 the targeted 2026-12-24 refresh captures. Coordinates are logical 1200x800 GPUI
 driver coordinates. Verify framing after any UI change. Use a debug build only;

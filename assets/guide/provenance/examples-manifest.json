@@ -42,7 +42,7 @@
       "file": "06-camera-exif.jpg",
       "origin": "generate-examples.py plus update-camera-exif.py",
       "regeneration": "byte-identical",
-      "sha256": "9c9dae8ef32ecc608bc574d68e5e8f46f2dd2c8131fca863f061ae80acf587e4"
+      "sha256": "539d2dc9a4803fed9d5451bc6840b5ef1849aba46bbfc42f1abcba5d326aeaec"
     },
     {
       "bytes": 13267,

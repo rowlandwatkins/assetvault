@@ -855,6 +855,11 @@ impl PhotosApp {
 
     fn start_vault_people_scan(&mut self, cx: &mut Context<Self>) {
         let Some(vi) = self.current_vault else { return };
+        if self.active_vault().is_none() {
+            self.people.scan_error = Some("Unlock this vault before scanning for faces.".into());
+            cx.notify();
+            return;
+        }
         if !self.load_current_vault_faces() {
             cx.notify();
             return;

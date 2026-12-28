@@ -140,9 +140,9 @@ im = scene("06-camera-exif.jpg", (40, 70, 120), (220, 180, 140), (255, 225, 160)
            [((40, 60, 90), 0.80, 0.03, 4), ((60, 90, 100), 0.90, 0.02, 5)],
            "Camera EXIF Sample", "Rich EXIF metadata (camera, exposure, time)")
 exif = Image.Exif()
-exif[0x010F] = "AssetVault"                       # Make
+exif[0x010F] = "PrismVault"                       # Make
 exif[0x0110] = "Sample Camera X1"               # Model
-exif[0x0131] = "AssetVault Sample Generator"      # Software
+exif[0x0131] = "PrismVault Sample Generator"      # Software
 exif[0x0132] = "2026:12:16 10:00:00"            # DateTime
 exif[0x0112] = 1                                # Orientation
 exif[0x8769] = {                                # Exif IFD

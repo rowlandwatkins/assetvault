@@ -59,7 +59,7 @@ The same sample library on all three platforms. Select a preview for that platfo
 - GPS location detection (EXIF + XMP fallback) with pin badge, `Location` row,
   offline vector mini-map (Natural Earth 1:110m) and a zoom/pan map overlay,
   plus "Open in Maps"
-- HEIC/HEIF/AVIF thumbnails and previews via macOS `sips`
+- HEIC/HEIF/AVIF thumbnails and previews on macOS (`sips`) and Windows (system codecs)
 - HEIF **HDR/SDR badges** computed in the existing background scans; vault
   detection uses decrypted bytes in memory only and never writes plaintext caches
 - Filename search and sorting (Date / Name / Size / File type + Reverse) in folders and [unlocked vaults](docs/search-and-indexing.md). Vault searches stay in memory.
@@ -123,7 +123,7 @@ bundle the models in `faces/` and the runtime (`libonnxruntime.dylib`,
 `Contents/Frameworks`. Models and runtime are git-ignored and SHA-256 pinned.
 
 HEIC/HEIF/AVIF photos are supported for tagging and face scans on macOS via
-ImageIO/`sips` (private temp preview), including unlocked vault items.
+ImageIO/`sips` (private temp preview) and on Windows via its own codecs, including unlocked vault items.
 
 See [docs/semantic-tags.md](docs/semantic-tags.md) for the tag pipeline and the
 decision to keep derived tag results session-only (not persisted in folders or
@@ -137,8 +137,8 @@ release builds bundle them under `tags/`. Regenerate `labels.bin` for a custom
 vocabulary with `scripts/make-tag-labels.py` (see `assets/tags/README.md`).
 
 Prebuilt releases are attached to GitHub Releases: Apple silicon macOS
-(`AssetVault-<version>-macOS-arm64.zip`, ad-hoc signed — right-click → Open on
-first launch), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
+(`AssetVault-<version>-macOS-arm64.dmg`, macOS 15 or later; drag the app to
+Applications), Windows x86-64 (`AssetVault-<version>-windows-x86_64.zip`, with
 `libmpv-2.dll` bundled) and Linux x86-64 (`AssetVault-<version>-linux-x86_64.tar.gz`,
 plus `.deb` and `.pkg.tar.zst` pacman packages), each with a SHA-256 checksum.
 The Linux builds need X11/XWayland and Vulkan; all supported Linux packages use
@@ -171,7 +171,7 @@ src/
 │   ├── scan.rs      # Non-recursive folder scan
 │   ├── metadata.rs  # EXIF/PNG metadata, UserComment decode, AI detection
 │   ├── cache.rs     # Disk caches (EXIF, thumbnails, previews, AI flags, GPS)
-│   ├── thumb.rs     # Thumbnails/previews; sips fallback for HEIC/AVIF; 3D render
+│   ├── thumb.rs     # Thumbnails/previews; sips/WIC fallback for HEIC/AVIF; 3D render
 │   ├── geo.rs       # GPS extraction (EXIF + XMP fallback)
 │   ├── map.rs       # Offline vector map renderer (+ land.txt Natural Earth data)
 │   ├── mesh.rs      # 3D mesh parsing (STL/OBJ/3MF)

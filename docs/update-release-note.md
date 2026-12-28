@@ -1,3 +1,12 @@
+### PrismVault 0.8.0 (not released yet)
+
+- Lock vaults without closing them: use the **Lock** button above a vault's photos, or **File → Lock All Vaults** (⌘L, Ctrl+L on Windows and Linux).
+- Show HEIC and AVIF photos on Windows, in folders and vaults. Some PCs first need extensions from the Microsoft Store; the app says which.
+- Stop clicks beside the vault password box reaching the photos behind it.
+- Retake the User Guide pictures with the new name.
+- Offer a signed and notarized disk image for Mac, so macOS no longer blocks the download.
+- Say correctly that the Mac app needs macOS 15 or later. Earlier versions claimed macOS 13, but include video libraries built for 15.
+
 ### PrismVault 0.7.0 (not released yet)
 
 - **AssetVault is now PrismVault.** Settings, vaults and in-app updates carry over. Download and program file names still say `assetvault`.

@@ -29,7 +29,7 @@ SCRIPTS = [
     'siglip-export-requirements.txt', 'siglip-export-requirements.in',
     'update-manifest.py', 'test-update-manifest.py', 'test-update-migration.py',
     'package-candidate.py', 'test-package-candidate.py', 'playback-review.py',
-    'playback-pe.py', 'mingw64.ini',
+    'playback-pe.py', 'mingw64.ini', 'sign-macos-app.sh',
 ]
 DOCS = ['licensing.md', 'playback-build.md', 'playback-review.md', 'playback-windows.md',
         'macos-bottles.md', 'macos-playback-source-lock.json',

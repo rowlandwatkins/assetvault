@@ -16,7 +16,7 @@ Face recognition and image tagging run on your own PC, so your photos stay with 
 
 PrismVault is free and open source.
 
-Please note: HEIC and AVIF photos, including many iPhone photos, can be listed but not previewed on Windows yet.
+Please note: HEIC and AVIF photos, including many iPhone photos, need Microsoft's image and video extensions. Many PCs already have them; if yours doesn't, PrismVault tells you which to install.
 
 ## Product features
 

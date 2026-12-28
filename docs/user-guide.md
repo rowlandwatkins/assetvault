@@ -18,6 +18,10 @@ for Civitai. This guide covers the current feature set.
 
 ![The in-app User Guide](../assets/guide/13-user-guide.jpg)
 
+## Installing on Mac
+
+Open the `.dmg` file, drag **PrismVault** to **Applications**, then open it from there. It needs an Apple silicon Mac with macOS 15 or later. Move it out of the disk image or Downloads folder before using in-app updates. If you have an older copy called **AssetVault**, you can delete that app once the new one opens; your settings and vaults are kept.
+
 ## Installing on Linux
 
 Linux releases are available as a portable `.tar.gz` (with the in-app updater), a `.deb` package for Debian/Ubuntu, and an Arch pacman package. The `.deb` and pacman packages install a `/usr/bin/assetvault` launcher and use the distribution’s `libmpv2` and Vulkan stack; package updates are installed through the package manager. All supported Linux packages need X11/XWayland, a Vulkan-capable driver and a glibc at least as new as the build distribution. **AppImage is discontinued.** New builds run with `$APPIMAGE` set show a migration message and cannot self-update. This does not change older AppImage binaries retroactively: existing users should stop using their built-in updater, download a supported package from GitHub Releases, and migrate manually.
@@ -108,8 +112,9 @@ The status bar shows `N of M items`. Clear with × or, when nothing matches,
 Each unlocked vault keeps its own search and sort while you switch sources. Reselecting a vault clears the temporary People restriction along with its filter chip.
 
 A vault permits one cooperating writer at a time. If it is already open elsewhere, close that session before unlocking it again. This is not a synchronisation protocol: do not edit copies of the same vault concurrently through a cloud drive. Closing a vault releases its session and clears related viewing state; an in-flight read can finish, but its results are discarded. Activity uses generic encrypted-item labels instead of decrypted filenames.
-Switching away does **not** lock the vault. Close its sidebar row with × to
-discard the session. Reopening requires the password and starts unfiltered.
+Switching away does **not** lock the vault. Use [**Lock**](#vaults) to lock it, or
+close its sidebar row with × to lock it and remove it from the list. Unlocking
+requires the password and starts unfiltered.
 There is no saved search history or separate vault index. See [search and indexing](search-and-indexing.md).
 
 ![Sort menu](../assets/guide/02-sort.jpg)
@@ -125,7 +130,7 @@ When the current source has no indexed people, **PEOPLE** shows **No People**. T
 
 The properties capsule's **People** tab complements that workspace rather than replacing it. For the selected folder photo or unlocked vault item, it shows real detected-face thumbnails, detection scores, named/unknown totals and assignment state. **Scan faces** starts the same local scan, **Open People** opens the full workspace, the person button applies the existing photo filter, and **Edit person** reuses the rename/merge dialog. An unassigned folder face offers **Add to Person** to create and name a cluster. Empty states distinguish no selection, no indexed faces and an active scan. Folder crops load asynchronously; encrypted vault crops are decoded only from the unlocked session's in-memory records, and cached thumbnails are invalidated after scans, edits and vault close.
 
-Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF and AVIF; HEIC/HEIF/AVIF use macOS ImageIO on Mac). To add a missed face manually, select an image, open the properties **People** tab and choose **Add missing person…**. This works with empty or populated face lists. Adjust the new box and choose **Add face** once the preview is ready; Cancel leaves the index unchanged. Detection and embedding run locally, then the new face is clustered and saved in the folder SQLite index or encrypted vault bundle. Existing people and face captures are not replaced.
+Choose **Scan faces** to index the current folder or unlocked vault (JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF and AVIF; HEIC, HEIF and AVIF work on Mac and Windows). To add a missed face manually, select an image, open the properties **People** tab and choose **Add missing person…**. This works with empty or populated face lists. Adjust the new box and choose **Add face** once the preview is ready; Cancel leaves the index unchanged. Detection and embedding run locally, then the new face is clustered and saved in the folder SQLite index or encrypted vault bundle. Existing people and face captures are not replaced.
 
 Later scans skip unchanged folder files and saved vault results. In a vault, progress counts photos and faces only after the encrypted result is saved. A photo with no faces still counts as scanned. Unreadable photos are skipped; a save failure stops the scan. If **Activity → Local tasks** shows **Partial** or **Failed**, resolve the problem and choose **Scan faces** again. Saved results are kept, and unsaved photos are retried. Each detected face is grouped into a suggested cluster (person). Clusters appear as native face cards with a representative crop, name and photo/face counts. When saved, an optional profile image and a human-readable lifespan or age line appear on the card too.
 
@@ -388,7 +393,7 @@ Selecting a folder photo or an unlocked vault item shows a **Tags** tab beside *
 
 Tags are computed off the UI thread and cached in memory for the session; vault tags are never written to disk and are cleared when the vault is locked or closed. The models and vocabulary are local; if a model is missing, its section shows instructions to run `scripts/fetch-tag-models.sh`. Release builds include both models and the tag tables, except the Microsoft Store version, which has only SigLIP 2. `labels.txt` → `labels.bin` is replaceable via `scripts/make-tag-labels.py` (text tower required) for a custom SigLIP vocabulary.
 
-**HEIC / HEIF / AVIF:** on macOS, tagging (and face scans) decode these through macOS ImageIO (`sips`) into a temporary preview first, using the same private temporary-directory path as the viewer; no plaintext vault image persists. Folder photos and unlocked vault items are both supported. On Windows/Linux, HEIC/HEIF/AVIF analysis is unavailable unless the image has a cached JPEG preview (the same limitation as the viewer).
+**HEIC / HEIF / AVIF:** on macOS, tagging (and face scans) decode these through macOS ImageIO (`sips`) into a temporary preview first, using the same private temporary-directory path as the viewer; no plaintext vault image persists. Folder photos and unlocked vault items are both supported. On Windows, the system's own image codecs decode them in memory; see [Tips and limitations](#tips-and-limitations) for the extensions some PCs need. On Linux, they cannot be analysed or shown.
 
 
 ## Location and maps
@@ -438,6 +443,11 @@ with a **closed padlock** when locked and an **open padlock** when unlocked;
 their paths are remembered between launches (paths only — passwords are never
 stored). Click a locked vault to enter its password (press **Enter** to submit).
 
+An unlocked vault stays unlocked until you lock it, close it or quit. Click
+**Lock** above its photos to lock it, or choose **File → Lock All Vaults**
+(⌘L, or Ctrl+L on Windows and Linux) to lock every vault at once. Locking stops
+any import into the vault; photos already added are kept.
+
 ![Vault grid with metadata and map](../assets/guide/10-vault-grid.jpg)
 
 When unlocked, the vault shows its items in the grid with the same badges:
@@ -455,8 +465,8 @@ When unlocked, the vault shows its items in the grid with the same badges:
 
 Vaults use the same [gallery](#gallery). The filmstrip reads encrypted
 thumbnails into memory, never the folder thumbnail cache. The selected item
-is decrypted and decoded off the UI thread (HEIC/AVIF conversion uses a private
-temporary directory that is deleted immediately).
+is decrypted and decoded off the UI thread (on Mac, HEIC/AVIF conversion uses a
+private temporary directory that is deleted immediately).
 
 ## Appearance (light & dark)
 
@@ -476,6 +486,7 @@ palette in dark mode). The choice applies for the current session.
 | Open… | ⌘O |
 | New Vault… | ⌘N |
 | New Folder… | ⇧⌘N |
+| Lock All Vaults | ⌘L (Ctrl+L on Linux/Windows) |
 | Command palette | ⌘C (Ctrl+Shift+P on Linux/Windows) |
 | Image Browser card context menu | Shift+F10 or right-click an image card |
 | Focus search | ⌘F |
@@ -544,5 +555,8 @@ for source-delivery status and outstanding redistribution items.
 - Updates from 0.5.0–0.5.2 require the one-time separate full installation; the SigLIP vision-pin transition also requires 0.5.3 and earlier to install one full archive once
   described above; later portable updates need a dedicated app folder. Keep
   backups until you have confirmed the new version launches and opens your data.
-- HEIC/HEIF/AVIF analysis and decoding use macOS ImageIO on Mac; on Windows and
-  Linux those formats work only when a cached JPEG preview exists.
+- HEIC, HEIF and AVIF photos work on Mac and Windows, but not yet on Linux.
+  Windows needs **HEIF Image Extensions** from the Microsoft Store, plus **HEVC
+  Video Extensions** for HEIC or **AV1 Video Extension** for AVIF. Many PCs
+  already have them. Restart PrismVault after installing them. Photos added to a
+  vault without them are kept, but have no thumbnail.

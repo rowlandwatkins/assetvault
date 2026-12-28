@@ -62,6 +62,15 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+      - name: Load the Developer ID certificate
+        run: bash scripts/import-macos-certificate.sh
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+
       - name: Build .app bundle
         run: bash build-app.sh release
 
@@ -86,6 +95,9 @@ jobs:
           test -f target/AssetVault.app/Contents/Resources/tags/labels.bin
           test -f target/AssetVault.app/Contents/Resources/tags/danbooru_tags.csv
 
+      - name: Notarize the app
+        run: bash scripts/notarize-macos.sh target/AssetVault.app
+
       - name: Package .app
         run: |
           set -euo pipefail
@@ -101,6 +113,22 @@ jobs:
           ditto -c -k --keepParent staging-core/AssetVault.app "$CORE"
           shasum -a 256 "$CORE" | tee "${CORE}.sha256"
 
+      - name: Package and notarize the disk image
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          DMG="AssetVault-${VERSION}-macOS-arm64.dmg"
+          bash scripts/package-macos-dmg.sh target/AssetVault.app "$DMG"
+          bash scripts/notarize-macos.sh "$DMG"
+          bash scripts/test-package-macos-dmg.sh target/AssetVault.app "$DMG"
+          shasum -a 256 "$DMG" | tee "${DMG}.sha256"
+
+      - name: Remove signing credentials
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary-key.p8"
+
       - name: Package macOS playback source
         run: |
           set -euo pipefail
@@ -112,6 +140,8 @@ jobs:
         with:
           name: release-macos-arm64
           path: |
+            AssetVault-*-macOS-arm64.dmg
+            AssetVault-*-macOS-arm64.dmg.sha256
             AssetVault-*-macOS-arm64.zip
             AssetVault-*-macOS-arm64.zip.sha256
             AssetVault-*-core-macOS-arm64.zip

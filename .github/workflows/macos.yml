@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      notarize:
+        description: Sign with Developer ID and notarize, as a release would
+        type: boolean
+        default: false
 
 concurrency:
   group: assetvault-macos-${{ github.ref }}
@@ -59,6 +64,16 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+      - name: Load the Developer ID certificate
+        if: inputs.notarize
+        run: bash scripts/import-macos-certificate.sh
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+
       - name: Build .app bundle
         run: bash build-app.sh release
 
@@ -74,6 +89,26 @@ jobs:
           fi
           codesign --verify --deep --strict --verbose=2 target/AssetVault.app
 
+      - name: Notarize the app
+        if: inputs.notarize
+        run: bash scripts/notarize-macos.sh target/AssetVault.app
+
+      - name: Package the disk image
+        env:
+          NOTARIZE: ${{ inputs.notarize }}
+        run: |
+          set -euo pipefail
+          DMG="AssetVault-${{ matrix.runner }}.dmg"
+          bash scripts/package-macos-dmg.sh target/AssetVault.app "$DMG"
+          if [ "$NOTARIZE" = true ]; then bash scripts/notarize-macos.sh "$DMG"; fi
+          bash scripts/test-package-macos-dmg.sh target/AssetVault.app "$DMG"
+
+      - name: Remove signing credentials
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary-key.p8"
+
       - name: Package .app
         run: |
           ditto -c -k --keepParent target/AssetVault.app "AssetVault-${{ matrix.runner }}.app.zip"
@@ -82,5 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: AssetVault-${{ matrix.runner }}
-          path: AssetVault-${{ matrix.runner }}.app.zip
+          path: |
+            AssetVault-${{ matrix.runner }}.app.zip
+            AssetVault-${{ matrix.runner }}.dmg
           retention-days: 14

@@ -1056,7 +1056,12 @@ impl PhotosApp {
                     {
                         "Preparing preview…".into()
                     } else {
-                        "Preview unavailable".into()
+                        self.viewer
+                            .and_then(|i| self.files.get(i))
+                            .filter(|f| media::thumb::needs_sips(&f.path))
+                            .and_then(|f| f.path.extension()?.to_str())
+                            .map_or("Preview unavailable", media::thumb::undecodable_message)
+                            .into()
                     }
                 }))
                 .into_any_element();

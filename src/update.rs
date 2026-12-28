@@ -259,6 +259,12 @@ fn current_install_target() -> Result<PathBuf, String> {
         let mut path = exe.as_path();
         while let Some(parent) = path.parent() {
             if parent.extension().and_then(|ext| ext.to_str()) == Some("app") {
+                if runs_from_download(parent) {
+                    return Err(
+                        "Move PrismVault to your Applications folder and open it from there, then update."
+                            .into(),
+                    );
+                }
                 return Ok(parent.to_path_buf());
             }
             path = parent;
@@ -271,6 +277,18 @@ fn current_install_target() -> Result<PathBuf, String> {
             .map(|dir| dir.to_path_buf())
             .ok_or_else(|| "Could not determine the install folder.".into())
     }
+}
+
+/// macOS runs a downloaded app from a read-only copy until it is moved, and a
+/// disk image is read-only too. Neither can be updated in place.
+#[cfg(any(target_os = "macos", test))]
+fn runs_from_download(app: &std::path::Path) -> bool {
+    app.components()
+        .any(|part| part.as_os_str() == "AppTranslocation")
+        || app.parent().is_some_and(|folder| {
+            folder.parent() == Some(std::path::Path::new("/Volumes"))
+                && folder.join("Applications").is_symlink()
+        })
 }
 
 fn cache_dir() -> PathBuf {
@@ -934,6 +952,19 @@ fn spawn_install_helper(prepared: &PreparedUpdate) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mac_download_must_be_moved_before_updating() {
+        use std::path::Path;
+        assert!(runs_from_download(Path::new(
+            "/private/var/folders/x/AppTranslocation/ABC/d/PrismVault.app"
+        )));
+        assert!(!runs_from_download(Path::new("/Applications/PrismVault.app")));
+        // An external drive is fine; only a disk image has the shortcut.
+        assert!(!runs_from_download(Path::new(
+            "/Volumes/No such drive/PrismVault.app"
+        )));
+    }
 
     #[test]
     fn store_edition_never_offers_a_download() {

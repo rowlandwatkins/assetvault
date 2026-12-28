@@ -1,4 +1,5 @@
-//! Keep session teardown in one place. Closing is not deletion of the vault file.
+//! Keep session teardown in one place. Locking keeps the vault in Sources;
+//! closing also removes it from the list. Neither deletes the vault file.
 use super::*;
 
 fn after_removal(index: usize, removed: usize) -> Option<usize> {
@@ -10,17 +11,18 @@ fn after_removal(index: usize, removed: usize) -> Option<usize> {
 }
 
 impl PhotosApp {
-    pub(super) fn close_vault(
-        &mut self,
-        index: usize,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    /// Drop the unlocked session and everything decrypted from it. Background
+    /// work finds its session gone and discards its results.
+    fn end_vault_session(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.cancel_date_scan();
         let Some(slot) = self.vaults.get(index) else {
             return;
         };
-        self.insights.open = false;
+        // The aggregated figures may include this vault.
+        self.insights = insights::State {
+            generation: self.insights.generation.wrapping_add(1),
+            ..Default::default()
+        };
         let active = self.current_vault == Some(index);
         let loaded = self.people.loaded_vault.as_ref() == Some(&slot.path);
         self.property_face_generation = self.property_face_generation.wrapping_add(1);
@@ -72,7 +74,65 @@ impl PhotosApp {
             self.meta_created = None;
             self.meta_dimensions = None;
             self.drop_hover = false;
+            if self.image_text_edit.is_some() {
+                self.close_image_text_editor(window, cx);
+            }
         }
+        self.vaults[index].session = None;
+    }
+
+    /// Lock one vault but keep it in Sources, ready for its password.
+    pub(super) fn lock_vault(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self
+            .vaults
+            .get(index)
+            .is_none_or(|slot| slot.session.is_none())
+        {
+            return;
+        }
+        let insights_open = self.insights.open;
+        self.end_vault_session(index, window, cx);
+        if self.current_vault == Some(index) {
+            self.source_filter = SourceFilter::All;
+            self.source_selection = source_tree::vault_tree_id(index, &self.vaults[index].path);
+        } else if insights_open {
+            self.source_filter = SourceFilter::All;
+            self.source_selection = source_tree::filter_tree_id(SourceFilter::All);
+        }
+        self.refresh_date_scan(cx);
+        self.rebuild_source_tree(cx);
+        cx.notify();
+    }
+
+    /// Lock every unlocked vault, and stop any unlock still in progress.
+    pub(super) fn lock_all_vaults(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self
+            .vault_prompt
+            .as_ref()
+            .is_some_and(|p| p.request.is_some() && p.mode == VaultPromptMode::Unlock)
+        {
+            self.cancel_vault_prompt(window, cx);
+        }
+        for index in 0..self.vaults.len() {
+            self.lock_vault(index, window, cx);
+        }
+    }
+
+    pub(super) fn close_vault(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if index >= self.vaults.len() {
+            return;
+        }
+        self.end_vault_session(index, window, cx);
         self.current_vault = self.current_vault.and_then(|i| after_removal(i, index));
         self.vault_viewer = self
             .vault_viewer

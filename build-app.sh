@@ -23,6 +23,9 @@ if [[ -z "$VERSION" ]]; then
     exit 1
 fi
 
+# Releases up to 0.7.0 all said 1. 0.8.0 becomes 8000, and it only ever grows.
+BUILD_NUMBER=$(awk -F'[.-]' '{print $1 * 1000000 + $2 * 1000 + $3}' <<<"$VERSION")
+
 # Parse flags
 PROFILE="debug"
 if [[ "${1:-}" == "release" ]]; then
@@ -76,7 +79,7 @@ cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>${BUILD_NUMBER}</string>
     <key>CFBundleShortVersionString</key>
     <string>${VERSION}</string>
     <key>CFBundlePackageType</key>
@@ -241,21 +244,17 @@ cp "$SCRIPT_DIR/assets/tags/licenses/"* "${RESOURCES_DIR}/tags/licenses/"
 mkdir -p "$FRAMEWORKS_DIR"
 cp "$SCRIPT_DIR/assets/ort/macos-arm64/libonnxruntime.dylib" "${FRAMEWORKS_DIR}/libonnxruntime.dylib"
 
-# Ad-hoc codesign (required for macOS to run the app). Sign the bundled
-# libraries first, then the bundle itself; --verify fails the build on any
-# signature problem.
-echo "▸ Codesigning (ad-hoc)…"
+# The app needs the newest macOS that any bundled library was built for.
+MIN_MACOS=$(
+    { echo 13.0; find "$MACOS_DIR" "$FRAMEWORKS_DIR" -type f -exec vtool -show-build {} \; 2>/dev/null | awk '$1 == "minos" {print $2}'; } | sort -V | tail -1
+)
+/usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $MIN_MACOS" "$APP_DIR/Contents/Info.plist"
+echo "  Requires macOS $MIN_MACOS or later"
+
 if [[ -n "$PLAYBACK" ]]; then
     python3 scripts/playback-bundle.py check "$APP_DIR" "$PLAYBACK"
 fi
-if [[ -d "$FRAMEWORKS_DIR" ]]; then
-    find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -exec codesign --force --sign - {} \;
-fi
-if ! codesign --force --deep --sign - "$APP_DIR" 2>/dev/null; then
-    echo "✗ codesign failed" >&2
-    exit 1
-fi
-codesign --verify --deep --strict "$APP_DIR"
+bash "$SCRIPT_DIR/scripts/sign-macos-app.sh" "$APP_DIR"
 
 echo ""
 echo "✓ Built: ${APP_DIR}"

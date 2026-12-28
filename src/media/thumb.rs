@@ -1,7 +1,8 @@
 //! Thumbnail and viewer-preview generation.
 //!
 //! Uses the `image` crate for formats it can decode (JPEG/PNG/WebP/BMP/TIFF)
-//! and falls back to macOS `sips` (ImageIO) for HEIC/HEIF/AVIF.
+//! and falls back to the system for HEIC/HEIF/AVIF: `sips` (ImageIO) on macOS
+//! and WIC on Windows. Linux has no fallback.
 
 use image::{DynamicImage, ImageDecoder, ImageReader, metadata::Orientation};
 use std::io::Cursor;
@@ -169,8 +170,8 @@ pub fn image_extension_hint(bytes: &[u8]) -> &'static str {
 }
 
 /// Decodes an image for analysis (tagging / face detection). Uses the
-/// `image` crate first, then falls back to macOS ImageIO via `sips` for
-/// HEIC/HEIF/AVIF. `max_dim` bounds the generated preview for `sips`; the
+/// `image` crate first, then falls back to `sips` (macOS) or WIC (Windows) for
+/// HEIC/HEIF/AVIF. `max_dim` bounds the generated preview; on macOS the
 /// source is passed through a private temporary directory and removed
 /// immediately.
 pub fn decode_bytes_for_analysis(bytes: &[u8], max_dim: u32) -> Option<DynamicImage> {
@@ -266,7 +267,12 @@ fn sips_jpeg(path: &Path, max_dim: u32) -> Option<Vec<u8>> {
         .and_then(|_| std::fs::read(&out_file).ok())
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn sips_jpeg(path: &Path, max_dim: u32) -> Option<Vec<u8>> {
+    sips_jpeg_bytes(&std::fs::read(path).ok()?, "", max_dim)
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn sips_jpeg(_path: &Path, _max_dim: u32) -> Option<Vec<u8>> {
     None
 }
@@ -288,7 +294,39 @@ pub fn sips_jpeg_bytes(bytes: &[u8], ext: &str, max_dim: u32) -> Option<Vec<u8>>
     sips_jpeg(&in_file, max_dim)
 }
 
-#[cfg(not(target_os = "macos"))]
+/// The same conversion with Windows' own codecs, entirely in memory. Only
+/// HEIC/HEIF/AVIF data is handed over; other formats stay with `image`.
+#[cfg(windows)]
+pub fn sips_jpeg_bytes(bytes: &[u8], _ext: &str, max_dim: u32) -> Option<Vec<u8>> {
+    if image_extension_hint(bytes) == "img" {
+        return None;
+    }
+    let image = crate::media::wic::decode(bytes, max_dim)?;
+    let mut jpeg = Vec::new();
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 88);
+    DynamicImage::ImageRgb8(image.into_rgb8())
+        .write_with_encoder(encoder)
+        .ok()?;
+    Some(jpeg)
+}
+
+/// What to tell someone whose photo could not be shown.
+pub fn undecodable_message(ext: &str) -> &'static str {
+    match ext.to_ascii_lowercase().as_str() {
+        "heic" | "heif" if cfg!(windows) => {
+            "Windows cannot open this photo yet. Install HEVC Video Extensions and HEIF Image Extensions from the Microsoft Store, then restart PrismVault. If it still will not open, the file may be damaged."
+        }
+        "avif" if cfg!(windows) => {
+            "Windows cannot open this photo yet. Install AV1 Video Extension and HEIF Image Extensions from the Microsoft Store, then restart PrismVault. If it still will not open, the file may be damaged."
+        }
+        "heic" | "heif" | "avif" if cfg!(target_os = "linux") => {
+            "HEIC and AVIF photos cannot be shown on Linux yet."
+        }
+        _ => "Unable to decode this image format.",
+    }
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn sips_jpeg_bytes(_bytes: &[u8], _ext: &str, _max_dim: u32) -> Option<Vec<u8>> {
     None
 }

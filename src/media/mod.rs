@@ -9,3 +9,5 @@ pub mod metadata;
 pub mod render3d;
 pub mod scan;
 pub mod thumb;
+#[cfg(windows)]
+pub mod wic;

@@ -27,11 +27,11 @@ mkdir "$mount" "$work/copied"
 /usr/bin/hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
 attached=true
 [[ -L $mount/Applications && $(readlink "$mount/Applications") == /Applications ]] || fail 'Missing Applications shortcut.'
-[[ -d $mount/AssetVault.app && ! -L $mount/AssetVault.app ]] || fail 'Missing AssetVault.app.'
-/usr/bin/ditto "$mount/AssetVault.app" "$work/copied/AssetVault.app"
-/usr/bin/codesign --verify --deep --strict "$work/copied/AssetVault.app"
+[[ -d $mount/PrismVault.app && ! -L $mount/PrismVault.app ]] || fail 'Missing PrismVault.app.'
+/usr/bin/ditto "$mount/PrismVault.app" "$work/copied/PrismVault.app"
+/usr/bin/codesign --verify --deep --strict "$work/copied/PrismVault.app"
 
-python3 - "$mount" "$app" "$work/copied/AssetVault.app" <<'PY'
+python3 - "$mount" "$app" "$work/copied/PrismVault.app" <<'PY'
 import hashlib
 import os
 import stat
@@ -43,7 +43,7 @@ if not os.statvfs(volume).f_flag & os.ST_RDONLY:
     sys.exit('The image did not mount read-only')
 # HFS+ may add filesystem service directories; do not count these as payload.
 service_paths = {'.fseventsd', '.Spotlight-V100', '.Trashes'}
-if {p.name for p in volume.iterdir()} - service_paths != {'AssetVault.app', 'Applications'}:
+if {p.name for p in volume.iterdir()} - service_paths != {'PrismVault.app', 'Applications'}:
     sys.exit('Unexpected image contents')
 
 
@@ -85,7 +85,7 @@ if [[ ${3:-} == --launch ]]; then
     # The help path exits before GUI initialization. Use LaunchServices but
     # don't bring a window to the foreground or touch the user's home.
     if ! /usr/bin/open -n -g -j -W -o "$work/stdout" --stderr "$work/stderr" \
-        --env "HOME=$work/home" -a "$work/copied/AssetVault.app" --args mcp-stdio --help; then
+        --env "HOME=$work/home" -a "$work/copied/PrismVault.app" --args mcp-stdio --help; then
         grep . "$work/stderr" >&2 || true
         fail 'LaunchServices could not start the copied app.'
     fi

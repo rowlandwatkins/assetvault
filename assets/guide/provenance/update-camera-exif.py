@@ -33,9 +33,9 @@ d.text((60, 52), "Camera EXIF Sample", fill=(255,255,255), font=FONT_B)
 d.text((60, 128), "Rich EXIF metadata (camera, exposure, time)", fill=(240,245,255), font=FONT_S)
 R = TiffImagePlugin.IFDRational
 exif = Image.Exif()
-exif[0x010F] = "AssetVault"
+exif[0x010F] = "PrismVault"
 exif[0x0110] = "Sample Camera X1"
-exif[0x0131] = "AssetVault Sample Generator"
+exif[0x0131] = "PrismVault Sample Generator"
 exif[0x0132] = "2026:12:16 10:00:00"
 exif[0x0112] = 1
 exif[0x8769] = {

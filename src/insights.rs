@@ -1170,7 +1170,7 @@ impl Render for ChartView {
                     .rounded(px(8.))
                     .border_1()
                     .border_color(cx.theme().border)
-                    .on_hover(cx.listener(|view, hovered, _, cx| {
+                    .on_hover(cx.listener(|view, hovered: &bool, _, cx| {
                         if !*hovered {
                             view.clear_hover(cx);
                         }

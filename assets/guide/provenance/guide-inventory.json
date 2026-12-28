@@ -1,268 +1,268 @@
 {
-  "capture_limitations": "About required a temporary capture-only keybinding, recorded in source-inputs.json and removed afterwards. The in-app Guide thumbnails show the preceding image iteration.",
+  "capture_limitations": "About required a temporary capture-only keybinding, recorded in source-inputs.json and made in a separate copy. The in-app Guide thumbnails show the preceding image iteration.",
   "capture_manifest": "capture-manifest.json records every source PNG hash and the JPEG conversion.",
   "files": [
     {
-      "bytes": 82216,
+      "bytes": 88805,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/01-overview.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "192b2b48089e451cb0c4d48d9599ff5795cb4061fa5cb9fd9734ceb755626375"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "ef080f8ff7656dfdb6bee14bb6eb2dc8480a484409acb2b41e085d69c080f5fd"
     },
     {
-      "bytes": 84742,
+      "bytes": 91314,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/02-sort.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "1cac4a4e9527131d9fc2412bd5c033e93d6b4a931fd8b28e24eeb3888b8af504"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "80610769339cbc598b07fd385bd6b86fe8e7cef066b675cb81d73f8fafae4fac"
     },
     {
-      "bytes": 41389,
+      "bytes": 48084,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/03-search.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "7a332c8a23f3d6f0e5524786c3ff5211fdcdd0016ead3fa216f8b7a8da2dc98e"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "7b118a978eaeae6b18e7fd824ba2dd816a1075774719439876e51f2e7639c48c"
     },
     {
-      "bytes": 61452,
+      "bytes": 61055,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/04-viewer.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "6a357103f621d241ab9412d2cc3e534c1ae9628601dd74ef833177b1da547954"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "520e8cfa9bc07acbf3f5911ec674b5b20131165dae9608d65aeb089c7ffc9792"
     },
     {
-      "bytes": 22427,
+      "bytes": 22584,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/05-3d-viewer.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "ad1986ec5d99edcb061edbf5b7029e0f6becb366d4038a12ec5f6cb1e05ea414"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "78504e64e2d8f172387c4f3da8a2e4f79d3ae66385f3949bedd4a964d8c7323a"
     },
     {
-      "bytes": 47091,
+      "bytes": 53749,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/06-exif.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "702a7a97c3d82c4181af5a19e5ffc3bee51de217d896d4c5b64b0a6c4b613714"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "dc655ddf51821dd04cebaf8b224624609751ecc3c6d2d6ab4493411938218b8b"
     },
     {
-      "bytes": 29401,
+      "bytes": 29363,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/07-map-overlay.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL examples; Natural Earth commit ca96624a56bd078437bca8184e78163e5039ad19",
-      "sha256": "69574926800cf79253490011944cb37033d3a6cfe07d54d03aa6ab77fd03a6d8"
+      "origin": "2026-12-28 GPUI capture; original PIL examples; Natural Earth commit ca96624a56bd078437bca8184e78163e5039ad19",
+      "sha256": "f053f8b8f405a8d28bdf670dc69e9658cd6a834964fa155ef27cbc10a83dfdfb"
     },
     {
-      "bytes": 83226,
+      "bytes": 89616,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/08-new-menu.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "8f4d2aa3496580e4b36287366496adf3c02cb43a40355d4dbd19630cbe88c5cd"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "06449c571252d5162e26baf0d82f8cc1226287731b6253333439cc4926115896"
     },
     {
-      "bytes": 28887,
+      "bytes": 46073,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/09-vault-unlock.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "ea1a06523caa2aca6171ca353e96c0be273827360b41ef762ea5ba56c80d04a0"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "a272a4ce0f5c3129bbae5412957c4fd5d7d79c9d0a902857b0d3f34bd35fe223"
     },
     {
-      "bytes": 61696,
+      "bytes": 69527,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/10-vault-grid.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "41dd9786e3ed0bed20405a41e1fb8992d72fc7130ed4e4d9de1c67105e07ca2d"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "f8baa94e5519b45610733f9f118defbeb9922974bcaaa9205930c58d3155b035"
     },
     {
-      "bytes": 54105,
+      "bytes": 53903,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/11-vault-viewer.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "19a261c5ac4db00661605762cf5ed80cf687537ce489cd836a61da84345a055c"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "82fcd419d71435ccc13c3ff0d9082b99506e795162177514e61b0e810b8a40c3"
     },
     {
-      "bytes": 43926,
+      "bytes": 47140,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/12-about.jpg",
-      "origin": "2026-12-24 GPUI capture; original AssetVault icon; temporary capture-only keybinding recorded in source-inputs.json",
-      "sha256": "b50b600055c5192dfdbaaee0b9a9eba2273ff88a114f601ac60251a615a428c4"
+      "origin": "2026-12-28 GPUI capture; original app icon; temporary capture-only keybinding recorded in source-inputs.json",
+      "sha256": "7a457e4fb1bd91c4988e10e916eec041781da2f7c2e8f5a025730ba979f397e7"
     },
     {
-      "bytes": 115989,
+      "bytes": 143175,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/13-user-guide.jpg",
-      "origin": "2026-12-24 GPUI capture of the in-app guide; embedded thumbnails are from the preceding guide-image iteration",
-      "sha256": "c836bb87e03e42da9d1a1ba102f425900f38f3808e2b4badba3d0c693e3fced4"
+      "origin": "2026-12-28 GPUI capture of the in-app guide; embedded thumbnails are from the preceding guide-image iteration",
+      "sha256": "69e9d0340bf984bd9092f271cbfa2a00234242c1b67693f029af7fae751aaf66"
     },
     {
-      "bytes": 73345,
+      "bytes": 80619,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/14-dark-mode.jpg",
-      "origin": "2026-12-24 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
-      "sha256": "8e91e40ce0ee488fc02cb963f9317fb0b4b5283afab9ddf8642d4f34c87c5001"
+      "origin": "2026-12-28 GPUI capture; original PIL-drawn Examples and synthetic vault; see capture-manifest.json",
+      "sha256": "a9a4ed47c9925155c3cae368fd4059590744c1fecec027bf7f482e8497ffad23"
     },
     {
-      "bytes": 80931,
+      "bytes": 84820,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/15-ai-models.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "c6d44a2a171b58f593b9e75b84087976f4f1f4a129274cb177806129934ae13e"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "71a933aa75e9dabb878590a925f8e5312c16243cba01c4008877df8e2980091c"
     },
     {
-      "bytes": 54035,
+      "bytes": 56662,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/16-ai-filters.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "2904a43ebc6ded924a98dadcfe7e14e188a916354090020038a487ee408211b5"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "1e252557e9c39922971d79673bdf7158825b6950eaac1c3b4ff6ff05130a00c7"
     },
     {
-      "bytes": 61461,
+      "bytes": 61512,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/17-ai-details.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "884835f1411f61073d978a3f78a8547e96473189172beafeeab9325724affd22"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "1ee906d4c4c4051532a1b50a13d1eb2a82bb6bd84236bf0234bdd510dfb7c1ff"
     },
     {
-      "bytes": 64868,
+      "bytes": 69464,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/18-ai-settings.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "c7837aa23a7c1dfa6c64bec804ba45f14bb8570f57e8f1556a0b1f047086a002"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "9d4e5d611ea876ff4984641b7061fb7c2ffc20afb1a29ab9aa6002f75886a06d"
     },
     {
-      "bytes": 54470,
+      "bytes": 54455,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/19-ai-downloads.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "e410e66ffd7652764f8e1424502748043e3d9a7391631ecfc6b41e6463864d05"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "27c0356935973ed47f14e60ee7883e2824b09c3e2c6c4309756298c9ac8fc827"
     },
     {
-      "bytes": 38059,
+      "bytes": 38176,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/20-people.jpg",
-      "origin": "2026-12-24 GPUI capture; two MPFB synthetic identities and mirror derivatives; see people-guide-manifest.json",
-      "sha256": "8704db0c89ffe5521b0f584b92a8dbe90cadb79c448374c3967ee85e26534730"
+      "origin": "2026-12-28 GPUI capture; two MPFB synthetic identities and mirror derivatives; see people-guide-manifest.json",
+      "sha256": "48ab4195681851bf6f32733725041b8a7698255b84d562422e4923b93ef6ab03"
     },
     {
-      "bytes": 33482,
+      "bytes": 34817,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/21-people-overlay.jpg",
-      "origin": "2026-12-24 GPUI capture; two MPFB synthetic identities and mirror derivatives; see people-guide-manifest.json",
-      "sha256": "6b74db18312b2ec09e732f38da5418cab89917f1a1a9738f2f668651100c2a17"
+      "origin": "2026-12-28 GPUI capture; two MPFB synthetic identities and mirror derivatives; see people-guide-manifest.json",
+      "sha256": "7dba78594496cf6b1a7bd6b7a1a5cd39c16541283c108713773af3b75fc97b0a"
     },
     {
-      "bytes": 89703,
+      "bytes": 91904,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/22-ai-image-tags.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "0c46cf42b5f880f8cd33bb1a20cb1609c961958dcebd459816717fd118161629"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "d19b5d9a6c7648d3d1274872f391d6e017fc6a2a0a845a2b85bb147185e5ca2d"
     },
     {
-      "bytes": 74906,
+      "bytes": 74769,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/23-ai-tag-viewer.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "266ba0243815b7fcfeed6f60cf117432697bf6350f0100805a56616bee79ec20"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "8379560fc6373338fc72cab83edc3ae68b3fd8f736a5ecb2082702193f05b718"
     },
     {
-      "bytes": 43090,
+      "bytes": 42958,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/24-ai-user-viewer.jpg",
-      "origin": "2026-12-24 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
-      "sha256": "b6929b065316375731bfd2b3c63f7325a728e5f243da27def8bf59e3b60cb2d7"
+      "origin": "2026-12-28 GPUI capture; fictional loopback catalogue and original media; see capture-manifest.json",
+      "sha256": "28e67c5f973434c01e9e8f7eb88ec1e3c7bcf01b11709e8e7aadd37c7a9230b3"
     },
     {
-      "bytes": 70874,
+      "bytes": 72886,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/25-activity-local-tasks.jpg",
-      "origin": "2026-12-24 GPUI capture; synthetic folder, face scan and local Activity tasks; see capture-manifest.json",
-      "sha256": "b5d24416ac10e457ad8a6895d75c530ab25389b2eb9fd3c25d2807f2815fb6e6"
+      "origin": "2026-12-28 GPUI capture; synthetic folder, face scan and local Activity tasks; see capture-manifest.json",
+      "sha256": "8b00fe2d536b310417ccec4d5a93bcacc5adae2891b48d6d8c6998288d28b03e"
     },
     {
-      "bytes": 79616,
+      "bytes": 86379,
       "dimensions": [
         900,
         600
       ],
       "file": "assets/guide/26-settings-updates.jpg",
-      "origin": "2026-12-24 GPUI capture; synthetic folder and Settings Updates panel; no update check was clicked",
-      "sha256": "bb6d653bbca00778b64f9ddaad47b8db2462d1da86e9198d89ffdd525141ea3f"
+      "origin": "2026-12-28 GPUI capture; synthetic folder and Settings Updates panel; no update check was clicked",
+      "sha256": "252187d3933e9b901d634f8cb738fb2a6d2cd8a9ad9dfa427e30115eabbd95de"
     }
   ],
   "review_method": "Full 26-frame contact-sheet review plus targeted full-resolution checks of menus, dark surfaces, People, Activity, About and Settings. No real people or Civitai metadata identified in the current images.",
-  "reviewed_at": "2026-12-24"
+  "reviewed_at": "2026-12-28"
 }
