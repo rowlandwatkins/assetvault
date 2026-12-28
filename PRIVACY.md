@@ -1,6 +1,6 @@
 # PrismVault privacy policy
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 PrismVault is a free, open-source app by Rowland Watkins. It works on files on your own device. It has no accounts, adverts, analytics or crash reporting, and its developer does not receive your photos, face data or any other information from the app.
 
@@ -20,16 +20,17 @@ For ordinary folders, face data, and any names, dates and profile pictures you a
 ## When PrismVault uses the internet
 
 - **Microsoft Store version:** the app does not contact any online service itself. Microsoft handles downloads and updates under the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
+- **Mac App Store version:** the app does not contact any online service itself. Apple handles downloads and updates under the [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
 - **Other versions:** if you use the AI Browser, your searches, requests and IP address go to Civitai and the services that host its files. If you check for or install an update, your request and IP address go to GitHub. Their own privacy policies apply.
 - **All versions:** if you choose **Open in Maps**, your browser or maps app opens Apple Maps with that photo's location. The built-in map works offline.
 
 ## AI assistants
 
-You can choose to connect an AI assistant to PrismVault through its MCP command. The assistant can then read details such as file names, metadata, keywords and people's names from the folders and vaults you allow. If it runs online, its provider may receive those details under its own privacy policy. PrismVault does not connect to an assistant unless you set this up.
+You can choose to connect an AI assistant to PrismVault through its MCP command. The Mac App Store version does not include this command. The assistant can then read details such as file names, metadata, keywords and people's names from the folders and vaults you allow. If it runs online, its provider may receive those details under its own privacy policy. PrismVault does not connect to an assistant unless you set this up.
 
 ## Deleting your data
 
-Uninstalling PrismVault does not delete your photos, vaults or caption files. The Microsoft Store version's own settings, caches and face data are normally removed when you uninstall it. If you also used another version, they may be shared and stay in the `assetvault` folders inside `%APPDATA%` and `%LOCALAPPDATA%`. You can delete those folders after uninstalling.
+Uninstalling PrismVault does not delete your photos, vaults or caption files. The Microsoft Store version's own settings, caches and face data are normally removed when you uninstall it. If you also used another version, they may be shared and stay in the `assetvault` folders inside `%APPDATA%` and `%LOCALAPPDATA%`. You can delete those folders after uninstalling. The Mac App Store version keeps its settings, caches and face data in `~/Library/Containers/me.rowlandwatkins.prismvault`, which you can delete after removing the app.
 
 ## Children
 

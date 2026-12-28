@@ -1,6 +1,7 @@
 # Mac App Store edition
 
-**Status: in preparation. Nothing has been sent to Apple.**
+**Status: in preparation. Nothing has been sent to Apple.** The store text is in
+[mac-app-store-listing.md](mac-app-store-listing.md).
 
 The App Store needs its own build, unlike the Microsoft Store: Apple requires the
 app sandbox, and the GPL video libraries cannot be included.
