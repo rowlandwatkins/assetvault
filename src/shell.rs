@@ -417,11 +417,6 @@ impl PhotosApp {
         };
         let images_selected = self.active_section == super::ai_browser::Section::Images;
         let ai_selected = self.active_section == super::ai_browser::Section::AiBrowser;
-        let (ai_name, ai_hint) = if super::edition::is_store() {
-            ("Model Library", "Model Library — saved model records")
-        } else {
-            ("AI Browser", "AI Browser — CivitAI downloads")
-        };
         let people_selected = self.active_section == super::ai_browser::Section::People;
         v_flex()
             .w(px(self.display.panels.activity_rail_width(viewport_width)))
@@ -452,20 +447,20 @@ impl PhotosApp {
                 images_selected,
                 cx,
             ))
-            .child(Self::activity_row(
+            .children((!super::edition::is_store()).then(|| Self::activity_row(
                 self.activity_nav_button(
                     "workspace-ai",
                     super::activity_symbols::Symbol::AiBrowser,
-                    ai_name,
+                    "AI Browser",
                     ai_selected,
                     viewport_width,
                     cx,
                 )
-                .tooltip(ai_hint)
+                .tooltip("AI Browser — CivitAI downloads")
                 .on_click(cx.listener(|app, _, _, cx| app.select_ai_browser(cx))),
                 ai_selected,
                 cx,
-            ))
+            )))
             .child(Self::activity_row(
                 self.activity_nav_button(
                     "workspace-people",

@@ -8,7 +8,8 @@ app sandbox, and the GPL video libraries cannot be included.
 
 | | Download | Mac App Store |
 | --- | --- | --- |
-| Photos, People, tags, 3D, vaults, Model Library | Yes | Yes |
+| Photos, People, tags, 3D, vaults | Yes | Yes |
+| Model Library (records saved by the AI Browser) | Yes | No |
 | AI Browser and its video player | Yes | No |
 | Danbooru tags | Yes | No |
 | MCP server | Yes | No: the sandbox refuses the folders a client names |
@@ -50,6 +51,8 @@ it has to be opened from the file picker again.
    App Store Connect record.
 2. Build with `ASSETVAULT_STORE_IDENTITY`, `ASSETVAULT_STORE_INSTALLER` and
    `ASSETVAULT_STORE_PROFILE` set. This also makes `PrismVault.pkg`.
+   Apple never accepts a build number twice, so to upload the same version again
+   also set `ASSETVAULT_BUILD_REVISION=1` (8000 becomes 8000.1), then 2, and so on.
 3. Encryption: vaults use XChaCha20-Poly1305 and Argon2id, declared on 2026-12-28 as
    standard algorithms that are not Apple's, with the app not available in France.
    App Store Connect asked for no documents, so the build sets

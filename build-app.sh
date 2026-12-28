@@ -30,6 +30,12 @@ fi
 
 # Releases up to 0.7.0 all said 1. 0.8.0 becomes 8000, and it only ever grows.
 BUILD_NUMBER=$(awk -F'[.-]' '{print $1 * 1000000 + $2 * 1000 + $3}' <<<"$VERSION")
+# Apple never accepts a build number twice. For another App Store upload of the
+# same version, ASSETVAULT_BUILD_REVISION=1 makes 8000 into 8000.1.
+if [[ -n "${ASSETVAULT_BUILD_REVISION:-}" ]]; then
+    [[ "$ASSETVAULT_BUILD_REVISION" =~ ^[1-9][0-9]?$ ]] || { echo '✗ ASSETVAULT_BUILD_REVISION must be 1 to 99' >&2; exit 1; }
+    BUILD_NUMBER="$BUILD_NUMBER.$ASSETVAULT_BUILD_REVISION"
+fi
 
 # Parse flags
 PROFILE="debug"

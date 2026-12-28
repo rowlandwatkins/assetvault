@@ -9,7 +9,7 @@ Every Windows download contains the same `assetvault.exe`. When the app finds it
 | Photos, vaults, People, SigLIP 2 tags, MCP | Yes | Yes |
 | Civitai browsing and downloads | Yes | No |
 | Danbooru tags (WD ViT Tagger v3) | Yes | No |
-| Saved model records | AI Browser → Library | Model Library |
+| Saved model records (Model Library) | Yes | No |
 | Updates | In-app updater, or a newer installer | Microsoft Store |
 | Command for MCP | `assetvault.exe mcp-stdio` | `prismvault mcp-stdio` |
 

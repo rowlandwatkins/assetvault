@@ -299,12 +299,14 @@ impl PhotosApp {
     }
 
     pub(super) fn select_ai_browser(&mut self, cx: &mut Context<Self>) {
+        if edition::is_store() {
+            return;
+        }
         self.insights.open = false;
         self.active_section = Section::AiBrowser;
         self.rebuild_source_tree(cx);
         self.ai_browser.show_downloads = false;
         self.hovered_name = None;
-        self.ai_browser.library.active |= edition::is_store();
         if self.ai_browser.library.active {
             cx.notify();
             return;
@@ -514,7 +516,9 @@ impl PhotosApp {
     }
 
     pub(crate) fn enter_model_library(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.archive_review.is_some()
+        // Records come from the AI Browser, which the Store edition lacks.
+        if edition::is_store()
+            || self.archive_review.is_some()
             || self.model_record.is_some()
             || self.settings_open
             || self.vault_prompt.is_some()

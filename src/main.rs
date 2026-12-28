@@ -208,15 +208,18 @@ fn build_app_menus(cx: &App) -> Vec<Menu> {
         },
         Menu {
             name: "File".into(),
-            items: vec![
-                MenuItem::action("Open…", OpenFolder),
-                MenuItem::action("Model Library", OpenModelLibrary),
-                MenuItem::separator(),
-                MenuItem::action("New Vault…", NewVault),
-                MenuItem::action("New Folder…", NewFolder),
-                MenuItem::separator(),
-                MenuItem::action("Lock All Vaults", LockVaults),
-            ],
+            items: [
+                Some(MenuItem::action("Open…", OpenFolder)),
+                (!edition::is_store()).then(|| MenuItem::action("Model Library", OpenModelLibrary)),
+                Some(MenuItem::separator()),
+                Some(MenuItem::action("New Vault…", NewVault)),
+                Some(MenuItem::action("New Folder…", NewFolder)),
+                Some(MenuItem::separator()),
+                Some(MenuItem::action("Lock All Vaults", LockVaults)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
             disabled: false,
         },
         Menu {
@@ -779,8 +782,11 @@ const GUIDE_SECTIONS: &[GuideSection] = &[
 
 /// Guide wording that differs in the Store edition. A test keeps it matched.
 const STORE_GUIDE_TEXT: &[(&str, &str)] = &[
-    ("includes an AI Browser for Civitai plus local People and tags", "includes local People, tags and a Model Library for saved model records"),
-    ("Image Browser, AI Browser, People", "Image Browser, Model Library, People"),
+    ("includes an AI Browser for Civitai plus local People and tags", "includes local People and tags"),
+    ("Use ⌘1–⌘6 for Image Browser, AI Browser, People,", "Use ⌘1 and ⌘3–⌘6 for Image Browser, People,"),
+    (" The offline Model Library keeps its own model-card size slider.", ""),
+    ("accepts folders, existing .pvlib vaults and model records", "accepts folders and existing .pvlib vaults"),
+    ("Open Vault or Model Record…", "Open Vault…"),
     ("Image Browser and AI Browser Models/Images/Videos grids use", "Image Browser grids use"),
     (" and the WD ViT Tagger v3 Danbooru model (rating, character and general tags — useful for Civitai JPGs with no EXIF)", ""),
 ];
@@ -2619,11 +2625,16 @@ impl PhotosApp {
             self.pick_open_path(true, true, cx);
             return;
         }
+        let (title, file) = if edition::is_store() {
+            ("Open a source", "Open Vault…")
+        } else {
+            ("Open a source or model record", "Open Vault or Model Record…")
+        };
         let choice = window.prompt(
             gpui_kit::PromptLevel::Info,
-            "Open a source or model record",
+            title,
             None,
-            &["Open Folder…", "Open Vault or Model Record…", "Cancel"],
+            &["Open Folder…", file, "Cancel"],
             cx,
         );
         cx.spawn(async move |this, cx| {
@@ -2641,6 +2652,8 @@ impl PhotosApp {
     fn pick_open_path(&mut self, files: bool, directories: bool, cx: &mut Context<Self>) {
         if self.gallery_open() { self.close_viewer(cx); }
         let prompt = match (files, directories) {
+            (true, true) if edition::is_store() => "Open a folder or vault",
+            (true, false) if edition::is_store() => "Open a vault",
             (true, true) => "Open a folder, vault or model record",
             (true, false) => "Open a vault or model record",
             _ => "Open a folder",
@@ -2668,7 +2681,7 @@ impl PhotosApp {
                             app.add_folder_path(path, cx);
                         } else if vault::is_vault_file(&path) {
                             app.open_vault(path, cx);
-                        } else if model_record::is_record(&path) {
+                        } else if !edition::is_store() && model_record::is_record(&path) {
                             app.open_model_record(path, cx);
                         }
                     }
@@ -4413,7 +4426,11 @@ impl PhotosApp {
                     .primary()
                     .icon(Icon::new(IconName::FolderOpen))
                     .label(if compact { "" } else { "Open" })
-                    .tooltip_with_action("Open folder, vault or model record", &OpenFolder, None)
+                    .tooltip_with_action(
+                        if edition::is_store() { "Open folder or vault" } else { "Open folder, vault or model record" },
+                        &OpenFolder,
+                        None,
+                    )
                     .on_click(cx.listener(|app, _, window, cx| app.open(window, cx)))
             })
             .children(vault_mode.then(|| Button::new("open-record").small().ghost()
@@ -7254,7 +7271,7 @@ mod guide_tests {
         let store = guide_sections_for(true);
         assert!(store.len() > 10);
         for section in store {
-            for word in ["AI Browser", "ivitai", "ivitAI", "anbooru", "NSFW", "GitHub", "Restart & Install"] {
+            for word in ["AI Browser", "ivitai", "ivitAI", "anbooru", "NSFW", "GitHub", "Restart & Install", "Model Library", "odel record", "Model Record"] {
                 assert!(!section.title.contains(word), "{}: {word}", section.title);
                 assert!(!section.body.contains(word), "{}: {word}", section.title);
             }

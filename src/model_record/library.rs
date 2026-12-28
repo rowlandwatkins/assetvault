@@ -35,8 +35,7 @@ impl Library {
         })
         .detach();
         Self {
-            // The Store edition only ever shows the local half.
-            active: edition::is_store(),
+            active: false,
             search,
             root: None,
             cancel: Arc::default(),
@@ -108,13 +107,6 @@ impl Drop for Library {
 }
 impl PhotosApp {
     pub(crate) fn ai_mode_tabs(&self, cx: &Context<Self>) -> gpui_kit::AnyElement {
-        if edition::is_store() {
-            return h_flex()
-                .flex_1()
-                .justify_center()
-                .child("Model Library")
-                .into_any_element();
-        }
         let active = self.ai_browser.library.active;
         h_flex()
             .flex_1()
