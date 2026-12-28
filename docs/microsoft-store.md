@@ -48,7 +48,7 @@ why the Store has 0.8.1: its only difference from the uploaded 0.8.0 is that Mod
 Version 0.7.0 was submitted without the certification kit run in step 2 being recorded here.
 
 1. Done: **PrismVault** is reserved in Partner Center. If the identity ever changes, set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
-2. Run the Windows App Certification Kit on that package. 0.8.0 passed on 2026-12-28 (kit 10.0.26100.9457, Windows 11), and 0.8.1 passed the same day. Its optional "Blocked executables" check fails because the app can start other programs; that matters only for Windows in S mode.
+2. Run the Windows App Certification Kit on that package. 0.8.0 passed on 2026-12-28 (kit 10.0.26100.9457, Windows 11), and 0.8.1 and 0.8.2 passed the same day. Its optional "Blocked executables" check fails because the app can start other programs; that matters only for Windows in S mode.
 3. Complete the [listing draft](microsoft-store-listing.md), which includes the `runFullTrust` reason and the [privacy policy](../PRIVACY.md) link. Add the age rating and screenshots without the AI Browser.
 4. Models: the Store edition leaves the Danbooru model out. **SigLIP 2, decided 2026-12-27:** the maintainer accepts including it in the Store edition under Google's Apache-2.0 release, knowing that its WebLI training data is not fully documented. This is a maintainer decision, not legal clearance, and does not cover other downloads.
 5. Test video playback, a real vault, a face scan on real photos, and an update delivered by the Store.

@@ -116,7 +116,7 @@ Use fresh portable installations or separate app bundles, isolated user settings
 - [ ] **Vault management UI** — remove items from a vault, change password,
       export/decrypt a file back out (format/compaction APIs exist in
       `src/vault/`).
-- [ ] **Folder watcher** — add a file-notification backend and auto-refresh
+- [x] **Folder watcher** — add a file-notification backend and auto-refresh
       the grid when the open folder changes on disk. The previously unused
       direct `notify` dependency was removed during review cleanup.
 - [ ] **Inspector** — copy affordances. See the [review](docs/design-review.md#delivery-order-and-acceptance).
@@ -585,7 +585,7 @@ bash build-app.sh release   # then open the .app in target/
 
 ## Known Limitations
 
-- No folder watcher / auto-refresh; a notification backend still needs to be selected and integrated.
+- The folder watcher covers the open folder only, not subfolders or open Insights; changes made by another computer on a network drive may be missed.
 - Semantic embeddings (`media/embedding.rs`) are not exposed in the UI; HEIF
   HDR/SDR badges are implemented, but semantic search remains unwired.
 - Mini-map uses 1:110m Natural Earth coastlines/countries only (no roads/labels);

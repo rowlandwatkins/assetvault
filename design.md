@@ -543,7 +543,7 @@ closes. Inputs autofocus (search not automatic; password modal autofocuses).
 
 - App identity: bundle id `me.rowlandwatkins.prismvault.direct`, bundle/executable `PrismVault` /
   `assetvault`; legacy cache/config directories are migrated on first run.
-- No folder watcher / auto-refresh (the `notify` dep is present but unwired).
+- The folder watcher covers the open folder only, not its subfolders.
 - Semantic search/embeddings and HDR detection modules exist but are not in the UI.
 - Mini-map detail is 1:110 m Natural Earth (coastlines/countries only; no roads or
   labels); "Open in Maps" provides full detail.

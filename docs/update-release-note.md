@@ -1,6 +1,19 @@
-### PrismVault 0.8.0
+### PrismVault 0.8.2
 
 **On a Mac, download the `.dmg`.** On Windows, use the [Microsoft Store](https://apps.microsoft.com/detail/9NHZ8XMTLWTT) (an earlier version until its update is approved, and without the AI Browser) or the `windows-x86_64.zip`. Files with `core` in their name are only for the in-app updater.
+
+- Refresh the open folder by itself when photos are added, changed, renamed or removed.
+- Show the rest of your photos sooner at startup. Making the People portraits no longer holds up the thumbnails.
+- Open **Insights** faster: results are saved, and only new or changed photos are read again. Results for a vault are stored encrypted.
+- Choose a 12-hour or 24-hour clock in **Settings**. Insights now shows hours as "10 AM" instead of "10a".
+- Fix some iPhone photos appearing upside down for a moment at startup.
+- Fix the tallest bar in Insights charts being slightly too short and out of line.
+- Say how a photo is turned in plain words in the EXIF tab, such as "Rotated 180°".
+- Remove the coloured square behind the taskbar icon in the Microsoft Store version.
+
+There is no 0.8.1 download: that version went only to the Microsoft Store.
+
+### PrismVault 0.8.0
 
 - Lock vaults without closing them: use the **Lock** button above a vault's photos, or **File → Lock All Vaults** (⌘L, Ctrl+L on Windows and Linux).
 - Show HEIC and AVIF photos on Windows, in folders and vaults. Some PCs first need extensions from the Microsoft Store; the app says which.
