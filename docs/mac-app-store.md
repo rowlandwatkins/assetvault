@@ -1,6 +1,6 @@
 # Mac App Store edition
 
-**Status: in preparation. Nothing has been sent to Apple.** The store text is in
+**Status: build 0.8.0 (8000.1) is uploaded and passed a TestFlight check on 2026-12-28. It has not been submitted for review.** The store text is in
 [mac-app-store-listing.md](mac-app-store-listing.md).
 
 The App Store needs its own build, unlike the Microsoft Store: Apple requires the

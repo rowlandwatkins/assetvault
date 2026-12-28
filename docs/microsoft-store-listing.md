@@ -56,6 +56,6 @@ photo viewer; photo organizer; encrypted photos; photo vault; face recognition; 
 
 > No account is needed. Open any folder of pictures to start. To try a vault, choose New, then New Vault, and set a password. To try face recognition, open People and choose Scan faces. All processing is local. The Store version has no online content.
 
-## Screenshots to take
+## Screenshots
 
-Use the Store version with sample pictures only: the photo grid, a photo with its details, People, a vault, and the offline map. The existing screenshots show the AI Browser and the old name.
+Retaken on 2026-12-28 from the 0.8.0 Store version with sample pictures: photos and map, full-size view, vault, offline map, Insights and dark mode. The trailer was recorded again from the same version.

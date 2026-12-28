@@ -70,4 +70,5 @@ has its own rules for secure-storage apps.
 ## Screenshots
 
 Six 2880 × 1800 pictures of the App Store build with sample files: photos and map,
-full-size view, encrypted vault, People, 3D models and dark mode.
+full-size view, encrypted vault, People, 3D models and dark mode. A 27-second
+1920 × 1080 app preview shows browsing, a vault, People, the map and dark mode.
