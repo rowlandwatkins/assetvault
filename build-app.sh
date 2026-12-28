@@ -274,6 +274,9 @@ fi
 if [[ -n "$APP_STORE" ]]; then
     # The Store edition does not offer Danbooru tags.
     rm -f "${RESOURCES_DIR}/tags/wd-vit-tagger-v3.onnx" "${RESOURCES_DIR}/tags/danbooru_tags.csv"
+    # App Store Connect asked for no encryption documents, with France left out.
+    # See docs/mac-app-store.md before changing the countries or the encryption.
+    /usr/libexec/PlistBuddy -c 'Add :ITSAppUsesNonExemptEncryption bool false' "$APP_DIR/Contents/Info.plist"
 else
     bash "$SCRIPT_DIR/scripts/sign-macos-app.sh" "$APP_DIR"
 fi

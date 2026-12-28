@@ -50,5 +50,10 @@ it has to be opened from the file picker again.
    App Store Connect record.
 2. Build with `ASSETVAULT_STORE_IDENTITY`, `ASSETVAULT_STORE_INSTALLER` and
    `ASSETVAULT_STORE_PROFILE` set. This also makes `PrismVault.pkg`.
-3. Answer Apple's encryption questions: vaults use XChaCha20-Poly1305 and Argon2.
+3. Encryption: vaults use XChaCha20-Poly1305 and Argon2id, declared on 2026-12-28 as
+   standard algorithms that are not Apple's, with the app not available in France.
+   App Store Connect asked for no documents, so the build sets
+   `ITSAppUsesNonExemptEncryption` to false. Apple defines that as exempt from its
+   documentation requirements, not as having no encryption. Adding France needs a
+   French encryption declaration, and then this setting must be reviewed.
 4. Try it through TestFlight, including the file picker and dropping files.
