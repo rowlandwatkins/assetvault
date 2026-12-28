@@ -39,6 +39,10 @@ makeappx pack /o /f msix-build/mapping.txt /p AssetVault-windows-x86_64.msix
 
 ## Before submitting an update
 
+Partner Center refuses a second package with a version it has ever received, even one that was
+never published. After changing an uploaded package, raise the version in `Cargo.toml`. This is
+why the Store has 0.8.1: its only difference from the uploaded 0.8.0 is that Model Library is gone.
+
 Version 0.7.0 was submitted without the certification kit run in step 2 being recorded here.
 
 1. Done: **PrismVault** is reserved in Partner Center. If the identity ever changes, set the repository variables `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER` and `MSIX_PUBLISHER_NAME` to the exact values it assigns. CI then uploads the unsigned package as `AssetVault-windows-x86_64-msix-store-upload`; the Store signs it.
