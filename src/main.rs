@@ -40,6 +40,7 @@ mod weights;
 mod model_record;
 mod video;
 mod faces;
+mod folder_watch;
 mod fsutil;
 use vault_search::{Change as VaultChange, VaultView};
 
@@ -559,6 +560,8 @@ struct PhotosApp {
     map_overlay_cache: Option<(String, Arc<gpui_kit::RenderImage>)>,
     /// True while a background folder scan is in flight.
     scanning: bool,
+    /// Refreshes the open folder when its files change; dropping it stops.
+    folder_watch: Option<gpui_kit::Task<()>>,
     /// Bumped on each folder load so stale scan results are ignored.
     scan_generation: u64,
     /// True while the background processing job (AI detection + thumbnails)
@@ -1935,6 +1938,7 @@ impl PhotosApp {
             folder_overview: overview::Overview::default(),
             process_total: 0,
             process_generation: 0,
+            folder_watch: None,
             media_metadata_run: None,
             thumbnail_run: None,
             thumb_ready: HashMap::new(),
@@ -3418,6 +3422,7 @@ impl PhotosApp {
         match dir {
             Some(dir) => {
                 self.scanning = true;
+                self.watch_folder(dir.clone(), cx);
                 if self.can_show_startup_preview() {
                     let task = preview.unwrap_or_else(|| folder_startup_preview(
                         cx.background_executor(), dir.clone(), self.inspector_preferences.hidden_paths.clone(),
@@ -3460,6 +3465,7 @@ impl PhotosApp {
                 .detach();
             }
             None => {
+                self.folder_watch = None;
                 self.all_files.clear();
                 self.scanning = false;
                 self.cancel_date_scan();

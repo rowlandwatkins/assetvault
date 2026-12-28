@@ -168,6 +168,24 @@ fn thumbnail_file(path: &Path) -> PathBuf {
     cache_dir().join("thumbs").join(format!("{hash}.{suffix}"))
 }
 
+/// Drop everything derived from the contents of `path`, returning the cached
+/// images. A replacement file can be older than the cache, so modification
+/// times alone would keep the previous photo's thumbnail.
+pub fn forget(path: &Path) -> [PathBuf; 2] {
+    let hash = hash_path(path);
+    for kind in ["exif", "geo", "ai"] {
+        let _ = fs::remove_file(cache_dir().join(format!("{hash}.{kind}.json")));
+    }
+    let images = [
+        thumbnail_file(path),
+        preview_dir().join(format!("{hash}.jpg")),
+    ];
+    for image in &images {
+        let _ = fs::remove_file(image);
+    }
+    images
+}
+
 pub fn save_thumb(path: &Path, jpeg: &[u8]) {
     let file = thumbnail_file(path);
     if let Some(parent) = file.parent() {

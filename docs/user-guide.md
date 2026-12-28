@@ -543,8 +543,9 @@ for source-delivery status and outstanding redistribution items.
   on disk in plaintext.
 - The mini-map uses 1:110 m land outlines (coastlines/countries); use
   **Open in Maps** for full detail.
-- There is no folder watcher — re-open or re-select a folder to refresh after
-  files change on disk.
+- The open folder refreshes by itself a moment after files are added, changed,
+  renamed or removed. Changes made by another computer on a network drive may
+  not be noticed; select another folder and come back to refresh.
 - Vault photo imports process one original at a time into a vault (512 MiB
   limit per original) with background Activity progress and cancellation.
   This is not a streaming-encryption or process-wide memory limit. Large AI
