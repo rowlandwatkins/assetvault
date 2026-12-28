@@ -5,9 +5,9 @@
 ## Status — 2026-12-28
 
 Work has resumed. PrismVault 0.7.0 is live in the
-[Microsoft Store](docs/microsoft-store.md). Version 0.8.0 is on `master`, with
-[Mac signing](docs/macos-distribution.md) in rehearsal. The latest GitHub release
-is still 0.6.0, which has the non-UTF-8 MCP collision. The
+[Microsoft Store](docs/microsoft-store.md). Version 0.8.0 is
+the first GitHub release under the new name and the first with a
+[signed Mac download](docs/macos-distribution.md). The
 [parking notes](docs/parked-2026-12-27.md) keep the earlier validation evidence.
 
 ## In Progress

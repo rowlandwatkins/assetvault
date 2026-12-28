@@ -18,7 +18,7 @@ version does not include it.
 > installations keep updating and nobody loses settings.
 
 > **Using the MCP server in 0.6.0?** It can mix up files whose names contain
-> invalid characters. The fix is on `master` and will be in the next release here.
+> invalid characters. Update to 0.8.0 or later.
 
 > **Upgrading from v0.5.3 or earlier?** [Install one full archive before later core
 > updates](docs/update-release-note.md). For **v0.5.0–v0.5.2**, install it in a

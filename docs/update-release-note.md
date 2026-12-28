@@ -1,4 +1,6 @@
-### PrismVault 0.8.0 (not released yet)
+### PrismVault 0.8.0
+
+**On a Mac, download the `.dmg`.** On Windows, use the [Microsoft Store](https://apps.microsoft.com/detail/9NHZ8XMTLWTT) (an earlier version until its update is approved, and without the AI Browser) or the `windows-x86_64.zip`. Files with `core` in their name are only for the in-app updater.
 
 - Lock vaults without closing them: use the **Lock** button above a vault's photos, or **File → Lock All Vaults** (⌘L, Ctrl+L on Windows and Linux).
 - Show HEIC and AVIF photos on Windows, in folders and vaults. Some PCs first need extensions from the Microsoft Store; the app says which.
